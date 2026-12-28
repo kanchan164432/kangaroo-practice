@@ -41,14 +41,18 @@ function lockedView() {
     if (pw.value.length < 8) { msg.textContent = 'Password must be at least 8 characters.'; return; }
     if (window.USERS[i]) { msg.textContent = 'That login ID is taken. Choose another.'; return; }
     const req = `${i}:${await derive(i, pw.value)}`, box = h('textarea', { readonly: '', rows: '3', style: 'width:100%;font-family:monospace' }, req);
-    out.append(h('div', { class: 'card' }, h('h3', {}, 'Step 2: pay and send this request'), h('p', {}, `Access fee: ${c.price}`),
-      h('p', {}, 'Zelle: ', h('b', {}, c.zelle)), h('p', {}, 'Venmo: ', h('b', {}, c.venmo)), h('p', {}, c.note), box,
-      h('button', { class: 's', type: 'button', onclick: () => { navigator.clipboard.writeText(req); box.select(); } }, 'Copy request'),
-      h('p', { class: 'muted' }, 'Remember your password. We cannot recover it. Once approved, log in with your login ID and password.')));
+    out.append(h('div', { class: 'card' }, h('h3', {}, 'Your request code'), h('p', {}, `Pay ${c.price} to ${c.zelle} (Zelle or Venmo) and put this code in the payment note:`), box,
+      h('button', { class: 's', type: 'button', onclick: () => { navigator.clipboard.writeText(req); box.select(); } }, 'Copy code'),
+      h('p', { class: 'muted' }, 'Remember your password. It cannot be recovered. Once your payment is approved, log in above with your login ID and password.')));
   }
-  show(h('div', { class: 'card' }, h('h2', {}, 'Practice questions'),
-    h('form', { onsubmit: login }, id, pw, msg, h('div', { class: 'row' }, h('button', { class: 'p' }, 'Log in'), h('button', { class: 's', type: 'button', onclick: request }, 'New here? Create login'))),
-    h('p', { class: 'muted' }, 'To create a login, choose a login ID and password above, then tap "Create login" and follow the payment steps.')), out);
+  show(h('div', { class: 'card' }, h('h2', {}, 'Math Practice: pay to unlock'),
+      h('p', {}, h('b', {}, c.price), ' one-time access to all practice questions.'),
+      h('p', {}, 'Zelle: ', h('b', {}, c.zelle)), h('p', {}, 'Venmo: ', h('b', {}, c.venmo)),
+      h('ol', {}, h('li', {}, 'Choose a login ID and password below and tap "Create login" to get your request code.'),
+        h('li', {}, 'Pay by Zelle or Venmo and paste the request code in the payment note.'),
+        h('li', {}, 'After your payment is approved, log in below.'))),
+    h('div', { class: 'card' }, h('h3', {}, 'Log in or create login'),
+      h('form', { onsubmit: login }, id, pw, msg, h('div', { class: 'row' }, h('button', { class: 'p' }, 'Log in'), h('button', { class: 's', type: 'button', onclick: request }, 'Create login')))), out);
 }
 
 function dashView(s) {
