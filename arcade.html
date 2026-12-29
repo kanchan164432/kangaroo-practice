@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/arcade.html"><title>Brain Arcade: Timed Maths and Hindi Letters Games | Kangaroo Corner</title>
+<meta name="description" content="Free brain games for kids: a timed maths mastery game and a Hindi letters game with sound. Earn stars and watch your mastery circle fill. No ads, no sign-up.">
+<link rel="stylesheet" href="site.css">
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0 16px}
+.tabs button{font:inherit;font-weight:800;padding:12px 20px;border:0;border-radius:15px;background:#fff;color:#4a148c;box-shadow:0 4px 8px #0002;cursor:pointer;min-height:48px}
+.tabs button[aria-selected=true]{background:#9c27b0;color:#fff;box-shadow:0 4px #4a148c}
+.gp{max-width:560px;margin:0 auto;background:#fff;border:4px solid #9c27b0;border-radius:25px;padding:22px;box-shadow:0 10px 25px #00000026;text-align:center}
+#hi.gp{border-color:#ffb300}
+.sc{display:flex;justify-content:space-between;background:#f3e5f5;padding:10px 15px;border-radius:15px;font-weight:700;margin-bottom:12px}
+.tbar{height:16px;background:#e0e0e0;border-radius:10px;overflow:hidden;border:2px solid #7b1fa2;margin:8px 0}
+#tfill{height:100%;width:100%;background:linear-gradient(90deg,#9c27b0,#e040fb)}
+.circ{width:130px;height:130px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#4a148c}
+.qbox{font-size:clamp(30px,8vw,42px);font-weight:800;color:#fff;background:#9c27b0;padding:12px 24px;border-radius:20px;margin:10px auto;width:min(100%,360px)}
+.msg{min-height:44px;font-weight:700;margin:6px 0}
+.gp input{width:170px;font-size:24px;text-align:center;border:3px solid #9c27b0;border-radius:12px;padding:10px}
+.go{font:inherit;font-weight:800;font-size:18px;padding:10px 24px;border:0;border-radius:12px;background:#9c27b0;color:#fff;box-shadow:0 4px #4a148c;cursor:pointer;min-height:48px;margin:4px}
+.go.alt{background:#e9ecff;color:#364fc7;box-shadow:0 4px #b8c2f5}
+.ops{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.ops button{font:inherit;font-weight:800;padding:8px 18px;border-radius:12px;border:2px solid #9c27b0;background:#fff;color:#9c27b0;cursor:pointer;min-height:44px}.ops button[aria-pressed=true]{background:#9c27b0;color:#fff}
+#hch{font-size:clamp(70px,22vw,110px);color:#bf360c;line-height:1.1;margin:6px 0}
+.ho{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ho button{font:inherit;font-weight:800;font-size:20px;padding:16px;border:3px solid #ffd54f;border-radius:14px;background:#fff8e1;cursor:pointer;min-height:56px}
+.ho .right{background:#2db36b;border-color:#1e8f52;color:#fff}.ho .wrong{background:#e5484d;border-color:#b4282d;color:#fff}
+#hi .circ{color:#bf360c}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="friends.html">👫 Friends</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🏆 Maths Club</a></header>
+<main class="sm" id="main">
+<h1>🕹️ Brain Arcade</h1>
+<p class="lead">Quick games to train your brain. Every right answer earns a star, a clap and a "Good job!". Pick a game.</p>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" type="button">🔢 Maths Mastery</button><button role="tab" id="t2" aria-selected="false" type="button">🪔 Hindi Letters</button></div>
+
+<section class="gp" id="ma">
+<div class="ops" role="group" aria-label="Choose a kind of sum"><button type="button" data-op="x" aria-pressed="true">× Times</button><button type="button" data-op="+" aria-pressed="false">+ Add</button><button type="button" data-op="-" aria-pressed="false">− Take away</button></div>
+<div class="sc"><span>⭐ Score: <b id="ms">0</b></span><span>🔥 Streak: <b id="mk">0</b></span><span>🏆 Best: <b id="mb">0</b></span></div>
+<div class="tbar" aria-hidden="true"><div id="tfill"></div></div>
+<div class="circ" id="mc"><span id="mp">0%</span></div><p class="muted">Mastery: how many of the sums you can answer right two times in a row.</p>
+<div class="qbox" id="mq" aria-live="polite">Ready?</div>
+<div><input id="mi" type="number" inputmode="numeric" aria-label="Your answer" disabled><button class="go" id="mgo" type="button">Start</button></div>
+<p class="msg" id="mm" aria-live="polite">You get 10 seconds for each question.</p>
+<button class="go alt" id="mre" type="button">Reset my mastery</button>
+</section>
+
+<section class="gp" id="hi" hidden>
+<div class="ops" role="group" aria-label="Choose letters"><button type="button" data-set="v" aria-pressed="true">अ Vowels</button><button type="button" data-set="c" aria-pressed="false">क Consonants</button><button type="button" data-set="a" aria-pressed="false">All</button></div>
+<div class="sc"><span>⭐ Score: <b id="hs">0</b></span><span>🔥 Streak: <b id="hk">0</b></span></div>
+<div class="circ" id="hc"><span id="hp">0%</span></div><p class="muted">Mastery: letters you got right two times in a row.</p>
+<div id="hch" lang="hi">अ</div>
+<button class="go alt" id="hsp" type="button">🔊 Listen</button>
+<p>Which sound does this letter make?</p>
+<div class="ho" id="ho"></div><p class="msg" id="hm" aria-live="polite"></p>
+<button class="go alt" id="hre" type="button">Reset my mastery</button>
+</section>
+<p class="muted" style="text-align:center">Progress and stars are saved on this device only. The 🔊 button needs a Hindi voice on your device; if you hear nothing, the letter and its sound are still shown.</p>
+<h2>Keep learning</h2>
+<p class="nav2"><a href="study.html">📚 Study</a> <a href="fractions.html">🍕 Fractions</a> <a href="periodic-table.html">🧪 Periodic table</a> <a href="kids.html">🎮 Fun Zone</a></p>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="parents.html">Parents &amp; teachers</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script>
+(function(){
+'use strict';
+function $(i){return document.getElementById(i)}
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var ctx;function clap(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=ctx||new AC();[0,.13,.26].forEach(function(dt){var n=Math.floor(ctx.sampleRate*.08),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);var s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();f.type='bandpass';f.frequency.value=1800;g.gain.value=.7;s.buffer=b;s.connect(f);f.connect(g);g.connect(ctx.destination);s.start(ctx.currentTime+dt)})}catch(e){}}
+function reward(){try{var L=ls('kids.starlog',{all:{},days:{}});if(!L.days)L={all:{},days:{}};var n=new Date(),p=function(x){return String(x).padStart(2,'0')},d=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());L.days[d]=L.days[d]||{};L.days[d].study=(+L.days[d].study||0)+1;L.all.study=(+L.all.study||0)+1;sv('kids.starlog',L);var tot=0;for(var k in L.all)tot+=+L.all[k]||0;
+var t=$('goodjob');if(!t){t=document.createElement('div');t.id='goodjob';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff3bf;border:3px solid #f59f00;border-radius:30px;padding:10px 20px;font-weight:800;font-size:1.2rem;box-shadow:0 6px 18px #0004;z-index:50;pointer-events:none;transition:opacity .4s';document.body.appendChild(t)}
+var m=['Good job!','Well done!','Great work!','Super!','Brilliant!'];t.textContent='\uD83D\uDC4F '+m[Math.floor(Math.random()*m.length)]+'  \u2B50 +1  (\uD83C\uDF1F '+tot+')';t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(function(){t.style.opacity=0},1400)}catch(e){}clap()}
+function rnd(n){return Math.floor(Math.random()*n)}
+function shuf(a){return a.sort(function(){return Math.random()-.5})}
+function circle(el,pct,col){el.style.background='radial-gradient(closest-side,#fff 79%,transparent 80% 100%),conic-gradient('+col+' '+pct+'%,#e0e0e0 0)'}
+
+/* tabs */
+function tab(n){$('ma').hidden=n!==1;$('hi').hidden=n!==2;$('t1').setAttribute('aria-selected',n===1);$('t2').setAttribute('aria-selected',n===2);if(n!==1)stopM()}
+$('t1').onclick=function(){tab(1)};$('t2').onclick=function(){tab(2)};
+
+/* ---- maths ---- */
+var op='x',mem=ls('arc.math',{}),score=0,streak=0,best=ls('arc.mbest',0),run=false,cur,tm,left;
+$('mb').textContent=best;
+function facts(){var f=[],a,b;if(op==='x'){for(a=1;a<=10;a++)for(b=1;b<=10;b++)f.push(a+'x'+b)}else if(op==='+'){for(a=1;a<=10;a++)for(b=1;b<=10;b++)f.push(a+'+'+b)}else{for(a=2;a<=20;a++)for(b=1;b<a&&b<=10;b++)f.push(a+'-'+b)}return f}
+function ans(k){var m=k.match(/(\d+)([x+-])(\d+)/),a=+m[1],b=+m[3];return m[2]==='x'?a*b:m[2]==='+'?a+b:a-b}
+function lab(k){var m=k.match(/(\d+)([x+-])(\d+)/);return m[1]+' '+(m[2]==='x'?'\u00D7':m[2]==='-'?'\u2212':'+')+' '+m[3]}
+function mast(){var f=facts(),n=0;f.forEach(function(k){if((mem[k]||0)>=2)n++});var p=Math.round(100*n/f.length);$('mp').textContent=p+'%';circle($('mc'),p,'#9c27b0')}
+function pick(){var f=facts(),w=[],t=0;f.forEach(function(k){var x=(mem[k]||0)>=2?1:6;w.push(x);t+=x});var r=Math.random()*t;for(var i=0;i<f.length;i++){r-=w[i];if(r<0)return f[i]}return f[0]}
+function stopM(){run=false;clearInterval(tm);$('mi').disabled=true;$('mgo').textContent='Start'}
+function nextQ(){cur=pick();$('mq').textContent=lab(cur)+' = ?';$('mi').value='';$('mi').focus();left=100;$('tfill').style.width='100%';clearInterval(tm);tm=setInterval(function(){left-=1;$('tfill').style.width=left+'%';if(left<=0){clearInterval(tm);miss('Time is up! '+lab(cur)+' = '+ans(cur))}},100)}
+function miss(t){mem[cur]=0;sv('arc.math',mem);streak=0;$('mk').textContent=0;$('mm').textContent=t;mast();clearInterval(tm);setTimeout(function(){if(run)nextQ()},1400)}
+function check(){if(!run||$('mi').value==='')return;var v=+$('mi').value;clearInterval(tm);if(v===ans(cur)){mem[cur]=Math.min(2,(mem[cur]||0)+1);sv('arc.math',mem);score++;streak++;$('ms').textContent=score;$('mk').textContent=streak;if(score>best){best=score;sv('arc.mbest',best);$('mb').textContent=best}$('mm').textContent='\u2713 Correct!';reward();mast();setTimeout(function(){if(run)nextQ()},700)}else miss('Not quite. '+lab(cur)+' = '+ans(cur))}
+$('mgo').onclick=function(){if(run){stopM();$('mm').textContent='Stopped. Press Start to play again.';return}run=true;score=0;streak=0;$('ms').textContent=0;$('mk').textContent=0;$('mi').disabled=false;$('mgo').textContent='Stop';$('mm').textContent='';nextQ()};
+$('mi').addEventListener('keydown',function(e){if(e.key==='Enter')check()});$('mi').addEventListener('input',function(){if(run&&cur&&String($('mi').value).length>=String(ans(cur)).length&&$('mi').value!=='')check()});
+document.querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){op=b.dataset.op;document.querySelectorAll('[data-op]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});stopM();$('mq').textContent='Ready?';mast()}});
+$('mre').onclick=function(){if(confirm('Clear your maths mastery on this device?')){mem={};sv('arc.math',mem);mast()}};mast();
+
+/* ---- Hindi ---- */
+var V=[['अ','a'],['आ','aa'],['इ','i'],['ई','ee'],['उ','u'],['ऊ','oo'],['ऋ','ri'],['ए','e'],['ऐ','ai'],['ओ','o'],['औ','au'],['अं','am'],['अः','ah']];
+var C=[['क','ka'],['ख','kha'],['ग','ga'],['घ','gha'],['ङ','nga'],['च','cha'],['छ','chha'],['ज','ja'],['झ','jha'],['ञ','nya'],['ट','ta (hard)'],['ठ','tha (hard)'],['ड','da (hard)'],['ढ','dha (hard)'],['ण','na (hard)'],['त','ta'],['थ','tha'],['द','da'],['ध','dha'],['न','na'],['प','pa'],['फ','pha'],['ब','ba'],['भ','bha'],['म','ma'],['य','ya'],['र','ra'],['ल','la'],['व','va'],['श','sha'],['ष','sha (hard)'],['स','sa'],['ह','ha']];
+var set='v',hm=ls('arc.hindi',{}),hs=0,hk=0,hcur,hlock=false;
+function pool(){return set==='v'?V:set==='c'?C:V.concat(C)}
+function hmast(){var p=pool(),n=0;p.forEach(function(x){if((hm[x[0]]||0)>=2)n++});var q=Math.round(100*n/p.length);$('hp').textContent=q+'%';circle($('hc'),q,'#ffb300')}
+function say(){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(hcur[0]);u.lang='hi-IN';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+function hnext(){hlock=false;$('hm').textContent='';var p=pool(),w=[],t=0;p.forEach(function(x){var k=(hm[x[0]]||0)>=2?1:5;w.push(k);t+=k});var r=Math.random()*t,i=0;for(;i<p.length-1;i++){r-=w[i];if(r<0)break}hcur=p[i];$('hch').textContent=hcur[0];
+var o=[hcur[1]];shuf(p.slice()).forEach(function(x){if(o.length<4&&o.indexOf(x[1])<0)o.push(x[1])});shuf(o);var box=$('ho');box.textContent='';
+o.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=function(){if(hlock)return;hlock=true;var ok=s===hcur[1];b.className=ok?'right':'wrong';
+if(ok){hm[hcur[0]]=Math.min(2,(hm[hcur[0]]||0)+1);hs++;hk++;reward();$('hm').textContent='\u2713 Yes!'}else{hm[hcur[0]]=0;hk=0;[].forEach.call(box.children,function(x){if(x.textContent===hcur[1])x.className='right'});$('hm').textContent='It sounds like '+hcur[1]+'.'}
+sv('arc.hindi',hm);$('hs').textContent=hs;$('hk').textContent=hk;hmast();setTimeout(hnext,ok?800:1700)};box.appendChild(b)});say()}
+$('hsp').onclick=say;
+document.querySelectorAll('[data-set]').forEach(function(b){b.onclick=function(){set=b.dataset.set;document.querySelectorAll('[data-set]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});hmast();hnext()}});
+$('hre').onclick=function(){if(confirm('Clear your Hindi mastery on this device?')){hm={};sv('arc.hindi',hm);hmast()}};
+hmast();hnext();
+})();
+</script>
+<script src="config.js"></script><script src="stats.js"></script>
+<script src="translate-widget.js"></script></body></html>
