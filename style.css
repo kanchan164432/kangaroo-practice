@@ -15,3 +15,5 @@ button.s{background:#fff;border:1px solid #bbb;border-radius:6px;padding:.5rem .
 table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid #eee;padding:.4rem;text-align:left}
 .row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .tag{background:#fff1e6;color:var(--c);border-radius:4px;padding:1px 6px;font-size:.8rem}
+
+.tag.orig{background:#e7f5ff;color:#1864ab}.tag.var{background:#fff3bf;color:#7c5e00}

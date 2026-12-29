@@ -3,7 +3,7 @@ const KEY = 'mp.session', progKey = e => 'mp.progress.' + e;
 const GRADES = null;
 function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else e.setAttribute(k, v); }
+  for (const [k, v] of Object.entries(attrs)) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'class') e.className = v; else e.setAttribute(k, v); }
   for (const k of kids.flat()) if (k != null && k !== '') e.append(k.nodeType ? k : document.createTextNode(k));
   return e;
 }
@@ -19,7 +19,8 @@ async function checkLogin(id, pw) { return window.USERS[id] === await derive(id,
 
 // Deterministic shuffle so the correct answer is not always first.
 function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
-const BANK = window.QUESTIONS.map(q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; });
+const VAR = window.VARIANTS || [];
+const BANK = window.QUESTIONS.flatMap(q => [q, ...VAR.filter(v => v.parent === q.id)]).map(q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; });
 
 const session = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const load = e => { try { return JSON.parse(localStorage.getItem(progKey(e))) || {}; } catch { return {}; } };
@@ -64,7 +65,11 @@ function dashView(s) {
 }
 
 function levelView(s, id) {
-  const qs = BANK.filter(q => q.level === id), p = load(s.id);
+  const all = BANK.filter(q => q.level === id), p = load(s.id);
+  let mode = localStorage.getItem('mp.mode') || 'all';
+  let qs = all;
+  const setMode = m => { mode = m; localStorage.setItem('mp.mode', m); qs = m === 'orig' ? all.filter(x => !x.parent) : all; i = Math.max(0, qs.findIndex(x => !(x.id in p))); paint(); };
+  qs = mode === 'orig' ? all.filter(x => !x.parent) : all;
   let i = Math.max(0, qs.findIndex(q => !(q.id in p)));
   function paint() {
     const q = qs[i], done = qs.filter(x => x.id in p).length, score = qs.filter(x => p[x.id] === x.answer).length, answered = q.id in p;
@@ -73,7 +78,8 @@ function levelView(s, id) {
       if (answered) { b.disabled = true; if (k === q.answer) b.classList.add('right'); else if (k === p[q.id]) b.classList.add('wrong'); }
       return b; });
     show(h('div', { class: 'row' }, h('a', { href: '#' }, '← Levels'), h('span', { class: 'muted' }, `${done}/${qs.length} answered, ${score} correct`)),
-      h('div', { class: 'card' }, h('p', { class: 'muted' }, `Question ${i + 1} of ${qs.length}`), h('h3', {}, q.q), ...opts,
+      h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Show:'), h('button', { class: mode === 'all' ? 'p' : 's', onclick: () => setMode('all') }, 'All questions'), h('button', { class: mode === 'orig' ? 'p' : 's', onclick: () => setMode('orig') }, 'Originals only')),
+      h('div', { class: 'card' }, h('p', { class: 'muted' }, `Question ${i + 1} of ${qs.length} `, q.parent ? h('span', { class: 'tag var' }, `Variant ${q.variant} of 10 · numbers changed from original ${q.parent}`) : h('span', { class: 'tag orig' }, `Original question ${q.id}`)), h('h3', {}, q.q), ...opts,
         answered ? h('p', { class: p[q.id] === q.answer ? 'ok' : 'err' }, (p[q.id] === q.answer ? 'Correct. ' : 'Not quite. ') + q.explain) : ''),
       h('div', { class: 'row' }, h('button', { class: 's', disabled: i === 0 ? '' : null, onclick: () => { i--; paint(); } }, 'Previous'),
         h('button', { class: 's', onclick: () => { if (confirm('Reset your answers for this level?')) { qs.forEach(x => delete p[x.id]); save(s.id, p); i = 0; paint(); } } }, 'Reset level'),

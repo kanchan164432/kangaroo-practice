@@ -16,3 +16,13 @@ const derive = async (id, pw) => { const key = await crypto.webcrypto.subtle.imp
   assert.equal(run('--remove', 'kid_1').status, 0); assert.deepEqual(JSON.parse(fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8').replace(/^window\.USERS = /, '').replace(/;\s*$/, '')), {});
   console.log('ALL TESTS PASSED');
 })().catch(e => { console.error('FAIL', e); process.exit(1); });
+
+// variants
+{
+  const assert = require('assert'); global.window = {}; require('./questions.js'); require('./variants.js');
+  const V = window.VARIANTS, ids = new Set(V.map(v => v.id));
+  assert.equal(V.length, 400); assert.equal(ids.size, 400);
+  for (const q of window.QUESTIONS) assert.equal(V.filter(v => v.parent === q.id).length, 10, q.id);
+  for (const v of V) { assert.equal(new Set([v.correct, ...v.wrong]).size, 5, v.id); assert.equal(v.wrong.length, 4, v.id); }
+  console.log('variants OK');
+}
