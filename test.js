@@ -26,3 +26,13 @@ const derive = async (id, pw) => { const key = await crypto.webcrypto.subtle.imp
   for (const v of V) { assert.equal(new Set([v.correct, ...v.wrong]).size, 5, v.id); assert.equal(v.wrong.length, 4, v.id); }
   console.log('variants OK');
 }
+
+// papers
+{
+  const assert = require('assert'); global.window = {}; require('./papers.js');
+  const P = window.PAPERS; assert.equal(P.length, 1440);
+  assert.equal(new Set(P.map(q => q.id)).size, 1440);
+  for (let l = 1; l <= 5; l++) for (let k = 1; k <= 12; k++) assert.equal(P.filter(q => q.level === l && q.paper === k).length, 24, `L${l} paper ${k}`);
+  for (const q of P) { assert.equal(new Set([q.correct, ...q.wrong]).size, 5, q.id); assert.ok(q.explain, q.id); }
+  console.log('papers OK');
+}

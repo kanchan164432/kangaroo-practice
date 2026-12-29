@@ -56,19 +56,32 @@ function lockedView() {
       h('form', { onsubmit: login }, id, pw, msg, h('div', { class: 'row' }, h('button', { class: 'p' }, 'Log in'), h('button', { class: 's', type: 'button', onclick: request }, 'Create login')))), out);
 }
 
+const PQ = (window.PAPERS || []).map(q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; });
+const paperQs = (lv, k) => PQ.filter(q => q.level === lv && q.paper === k);
+const NPAPERS = 12;
+
+function papersView(s, lv) {
+  const p = load(s.id), L = window.LEVELS.find(l => l.id === lv);
+  show(h('div', { class: 'row' }, h('a', { href: '#' }, '← Levels')), h('h2', {}, `${L.name} · Grades ${L.grades.replace('Grades ', '')} · Papers`),
+    h('p', { class: 'muted' }, 'Each paper has 24 original questions in the style of a maths contest: easy at the start, harder at the end.'),
+    ...Array.from({ length: NPAPERS }, (_, i) => i + 1).map(k => { const qs = paperQs(lv, k), done = qs.filter(q => q.id in p), ok = done.filter(q => p[q.id] === q.answer);
+      return h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', {}, `Paper ${k}`), h('a', { href: `#paper/${lv}/${k}` }, done.length ? (done.length === qs.length ? 'Review' : 'Continue') : 'Start')),
+        h('p', { class: 'muted' }, `${done.length}/${qs.length} answered, ${ok.length} correct`), h('div', { class: 'bar' }, h('div', { style: `width:${100 * done.length / qs.length}%` }))); }));
+}
+
 function dashView(s) {
   const p = load(s.id);
   show(h('p', { class: 'muted' }, `Signed in as ${s.id}. Progress is saved in this browser.`), h('h2', {}, 'Choose a level'),
     ...window.LEVELS.map(l => { const qs = BANK.filter(q => q.level === l.id), done = qs.filter(q => q.id in p), ok = done.filter(q => p[q.id] === q.answer);
-      return h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', {}, h('b', {}, l.name), ' ', h('span', { class: 'tag' }, l.grades)), h('a', { href: `#level/${l.id}` }, done.length ? 'Continue' : 'Start')),
+      return h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', {}, h('b', {}, l.name), ' ', h('span', { class: 'tag' }, l.grades)), h('span', {}, PQ.length ? h('a', { href: `#papers/${l.id}` }, 'Papers') : '', PQ.length ? '  ·  ' : '', h('a', { href: `#level/${l.id}` }, 'Practice' + (done.length ? ' (continue)' : '')))),
         h('p', { class: 'muted' }, `${done.length}/${qs.length} answered, ${ok.length} correct`), h('div', { class: 'bar' }, h('div', { style: `width:${100 * done.length / qs.length}%` }))); }));
 }
 
-function levelView(s, id) {
-  const all = BANK.filter(q => q.level === id), p = load(s.id);
-  let mode = localStorage.getItem('mp.mode') || 'all';
+function levelView(s, id, paper) {
+  const all = paper ? paperQs(id, paper) : BANK.filter(q => q.level === id), p = load(s.id);
+  let mode = paper ? 'all' : (localStorage.getItem('mp.mode') || 'all');
   let qs = all;
-  const setMode = m => { mode = m; localStorage.setItem('mp.mode', m); qs = m === 'orig' ? all.filter(x => !x.parent) : all; i = Math.max(0, qs.findIndex(x => !(x.id in p))); paint(); };
+  const setMode = m => { mode = m; if (!paper) localStorage.setItem('mp.mode', m); qs = m === 'orig' ? all.filter(x => !x.parent) : all; i = Math.max(0, qs.findIndex(x => !(x.id in p))); paint(); };
   qs = mode === 'orig' ? all.filter(x => !x.parent) : all;
   let i = Math.max(0, qs.findIndex(q => !(q.id in p)));
   function paint() {
@@ -77,9 +90,9 @@ function levelView(s, id) {
       const b = h('button', { class: 'opt', onclick: () => { p[q.id] = k; save(s.id, p); paint(); } }, `${'ABCDE'[k]}. ${o}`);
       if (answered) { b.disabled = true; if (k === q.answer) b.classList.add('right'); else if (k === p[q.id]) b.classList.add('wrong'); }
       return b; });
-    show(h('div', { class: 'row' }, h('a', { href: '#' }, '← Levels'), h('span', { class: 'muted' }, `${done}/${qs.length} answered, ${score} correct`)),
-      h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Show:'), h('button', { class: mode === 'all' ? 'p' : 's', onclick: () => setMode('all') }, 'All questions'), h('button', { class: mode === 'orig' ? 'p' : 's', onclick: () => setMode('orig') }, 'Originals only')),
-      h('div', { class: 'card' }, h('p', { class: 'muted' }, `Question ${i + 1} of ${qs.length} `, q.parent ? h('span', { class: 'tag var' }, `Variant ${q.variant} of 10 · numbers changed from original ${q.parent}`) : h('span', { class: 'tag orig' }, `Original question ${q.id}`)), h('h3', {}, q.q), ...opts,
+    show(h('div', { class: 'row' }, h('a', { href: paper ? `#papers/${id}` : '#' }, paper ? `← Papers` : '← Levels'), h('span', { class: 'muted' }, `${done}/${qs.length} answered, ${score} correct`)),
+      paper ? '' : h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Show:'), h('button', { class: mode === 'all' ? 'p' : 's', onclick: () => setMode('all') }, 'All questions'), h('button', { class: mode === 'orig' ? 'p' : 's', onclick: () => setMode('orig') }, 'Originals only')),
+      h('div', { class: 'card' }, h('p', { class: 'muted' }, `${paper ? `Paper ${paper} · ` : ''}Question ${i + 1} of ${qs.length} `, paper ? '' : q.parent ? h('span', { class: 'tag var' }, `Variant ${q.variant} of 10 · numbers changed from original ${q.parent}`) : h('span', { class: 'tag orig' }, `Original question ${q.id}`)), h('h3', {}, q.q), ...opts,
         answered ? h('p', { class: p[q.id] === q.answer ? 'ok' : 'err' }, (p[q.id] === q.answer ? 'Correct. ' : 'Not quite. ') + q.explain) : ''),
       h('div', { class: 'row' }, h('button', { class: 's', disabled: i === 0 ? '' : null, onclick: () => { i--; paint(); } }, 'Previous'),
         h('button', { class: 's', onclick: () => { if (confirm('Reset your answers for this level?')) { qs.forEach(x => delete p[x.id]); save(s.id, p); i = 0; paint(); } } }, 'Reset level'),
@@ -94,6 +107,8 @@ async function route() {
   setNav(s);
   if (!s) return lockedView();
   const [page, arg] = location.hash.slice(1).split('/');
+  if (page === 'papers' && PQ.some(q => q.level === Number(arg))) return papersView(s, Number(arg));
+  if (page === 'paper') { const [, lv, k] = location.hash.slice(1).split('/'); if (paperQs(Number(lv), Number(k)).length) return levelView(s, Number(lv), Number(k)); }
   if (page === 'level' && BANK.some(q => q.level === Number(arg))) return levelView(s, Number(arg));
   dashView(s);
 }
