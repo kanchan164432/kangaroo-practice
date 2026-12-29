@@ -206,7 +206,7 @@ function hubView(s) {
     todayBox());
 }
 
-// Daily extras from daily.json (filled each day by fetch-daily.js: Wikipedia, NASA, Open Trivia DB).
+// Daily extras from daily.json (filled each day by fetch-daily.js: Wikipedia, NASA, The Met Open Access, Open Trivia DB).
 function todayBox() {
   const box = h('div', { style: 'margin-top:22px' });
   fetch('daily.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
@@ -215,6 +215,7 @@ function todayBox() {
     const parts = [h('h2', { style: 'text-align:center;margin:0 0 10px' }, '✨ Today')];
     if (d.history && d.history.length) parts.push(card(h('h3', {}, '📜 Today in history'), ...d.history.slice(0, 3).map(x => h('p', {}, h('b', {}, x.year + ': '), link(x.url, x.text)))));
     if (d.apod) parts.push(card(h('h3', {}, '🔭 NASA picture of the day'), h('img', { src: d.apod.url, alt: d.apod.title, loading: 'lazy', style: 'width:100%;border-radius:12px' }), h('p', {}, h('b', {}, d.apod.title)), h('p', { class: 'muted' }, d.apod.text + ' Credit: ' + d.apod.credit)));
+    if (d.art) parts.push(card(h('h3', {}, '🖼️ Art of the day'), h('img', { src: d.art.img, alt: d.art.title, loading: 'lazy', style: 'width:100%;border-radius:12px' }), h('p', {}, h('b', {}, link(d.art.url, d.art.title)), ' by ' + d.art.artist + (d.art.date ? ', ' + d.art.date : '')), h('p', { class: 'muted' }, 'The Metropolitan Museum of Art, Open Access (public domain).')));
     if (d.trivia && d.trivia.length) { const q = d.trivia[(new Date().getDate()) % d.trivia.length]; const opts = [q.a, ...q.w].map((a, i) => ({ a, k: (i * 7 + q.q.length) % 5 })).sort((x, y) => x.k - y.k || x.a.localeCompare(y.a)); const fb = h('p', {});
       parts.push(card(h('h3', {}, '❓ Question of the day'), h('p', {}, q.q), ...opts.map(o => h('button', { class: 's', style: 'display:block;width:100%;margin:6px 0;text-align:left', onclick: () => { fb.textContent = o.a === q.a ? '✅ Correct!' : '❌ Not quite. The answer is ' + q.a + '.'; } }, o.a)), fb)); }
     if (parts.length > 1) { parts.push(h('p', { class: 'muted', style: 'text-align:center;font-size:13px' }, 'Updated daily from free sources: Wikipedia (CC BY-SA), NASA, Open Trivia Database (CC BY-SA).')); box.append(...parts); }
