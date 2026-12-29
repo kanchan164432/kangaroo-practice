@@ -178,13 +178,22 @@
       if (trail) { cx.strokeStyle = '#feca57'; cx.lineWidth = 2; cx.beginPath(); for (let i = 0; i <= idx && i < trail.path.length; i++) cx.lineTo(trail.path[i][0], trail.path[i][1]); cx.stroke(); const p = trail.path[Math.min(idx, trail.path.length - 1)]; em('🚀', p[0], p[1], 20); }
       else { const a = ang * Math.PI / 180, L = 20 + pw * 0.9; cx.strokeStyle = '#ff6fb5'; cx.lineWidth = 3; cx.setLineDash([6, 6]); cx.beginPath(); cx.moveTo(OE.x, OE.y); cx.lineTo(OE.x + L * Math.sin(a), OE.y - L * Math.cos(a)); cx.stroke(); cx.setLineDash([]); } };
     const fin = () => { const r = trail; busy = false;
-      if (r.res === 'hit') { msg = 'You reached ' + OL[li].t.n + '! 🎉'; ui(); win(msg); timers.push(setTimeout(() => { li = (li + 1) % OL.length; trail = null; msg = 'Set angle and power, then launch!'; ui(); }, 2500)); busy = true; return; }
+      if (r.res === 'hit') { msg = 'You reached ' + OL[li].t.n + '! 🎉'; ui(); win(msg); timers.push(setTimeout(() => { li = (li + 1) % OL.length; trail = null; busy = false; fl = false; msg = 'Set angle and power, then launch!'; ui(); }, 2500)); busy = true; return; }
       msg = r.res === 'crash' ? 'Crashed into ' + r.what + '. Closest to target: ' + Math.round(r.miss) + ' px.' : 'Flew past. Closest to target: ' + Math.round(r.miss) + ' px. Try again!'; ui(); };
     const launch = () => { if (busy) return; trail = orbitSim(li, ang, pw); idx = 0; busy = true; msg = 'Flying...'; ui(); beep([300, 500, 700]); };
     let fl = false;
     loop(cv, 30, () => { if (busy && trail && !fl) { idx += 5; if (idx >= trail.path.length - 1) { idx = trail.path.length - 1; fl = true; fin(); } } draw(); });
     const adj = (da, dp) => { if (busy) return; trail = null; fl = false; ang = (ang + da + 360) % 360; pw = clamp(pw + dp, 10, 100); ui(); };
     $('#kn-am').onclick = () => adj(-1, 0); $('#kn-ap').onclick = () => adj(1, 0); $('#kn-pm').onclick = () => adj(0, -1); $('#kn-pp').onclick = () => adj(0, 1); $('#kn-lc').onclick = () => { fl = false; launch(); };
+    // drag on the board to aim: direction = where you point, power = how far from Earth
+    let drag = false;
+    const aimTo = e => { if (busy) return; const r = cv.getBoundingClientRect(), k = W / r.width, px = (e.clientX - r.left) * k - OE.x, py = (e.clientY - r.top) * k - OE.y;
+      const d = Math.hypot(px, py); if (d < 4) return; trail = null; fl = false; ang = (Math.round(Math.atan2(px, -py) * 180 / Math.PI) + 360) % 360; pw = clamp(Math.round((d - 20) / 0.9), 10, 100); ui(); };
+    cv.style.touchAction = 'none';
+    cv.addEventListener('pointerdown', e => { if (busy) return; drag = true; try { cv.setPointerCapture(e.pointerId); } catch (x) {} aimTo(e); });
+    cv.addEventListener('pointermove', e => { if (drag) aimTo(e); });
+    const up = () => { drag = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    $('#kn-s5').insertAdjacentHTML('afterend', '<div class="say" style="font-size:.7em">Drag on the board to aim: where you point is the direction, and further from Earth is more power.</div>');
     keys(cv, (e, d) => { if (!d) return; const k = e.key, s = e.shiftKey ? 5 : 1;
       if (k === 'ArrowLeft') adj(-s, 0); else if (k === 'ArrowRight') adj(s, 0); else if (k === 'ArrowUp') adj(0, s); else if (k === 'ArrowDown') adj(0, -s); else if (k === 'Enter' || k === ' ') { fl = false; launch(); } });
     ui(); draw();
