@@ -202,8 +202,26 @@ function hubView(s) {
   show(h('div', { style: 'text-align:center;margin:6px 0 18px' }, h('h1', { style: 'margin:0;font-size:clamp(28px,7vw,44px)' }, 'Learn, play and have fun 🦘'),
       h('p', { class: 'muted', style: 'font-size:clamp(16px,4vw,20px);margin:6px 0' }, 'Maths challenges, study help and free games for every age.')),
     isOwner(s) ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
-    h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px' }, ...SECTIONS.map(card)));
+    h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px' }, ...SECTIONS.map(card)),
+    todayBox());
 }
+
+// Daily extras from daily.json (filled each day by fetch-daily.js: Wikipedia, NASA, Open Trivia DB).
+function todayBox() {
+  const box = h('div', { style: 'margin-top:22px' });
+  fetch('daily.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+    const link = (u, t) => u ? h('a', { href: u, target: '_blank', rel: 'noopener' }, t) : t;
+    const card = (...k) => h('div', { class: 'card' }, ...k);
+    const parts = [h('h2', { style: 'text-align:center;margin:0 0 10px' }, '✨ Today')];
+    if (d.history && d.history.length) parts.push(card(h('h3', {}, '📜 Today in history'), ...d.history.slice(0, 3).map(x => h('p', {}, h('b', {}, x.year + ': '), link(x.url, x.text)))));
+    if (d.apod) parts.push(card(h('h3', {}, '🔭 NASA picture of the day'), h('img', { src: d.apod.url, alt: d.apod.title, loading: 'lazy', style: 'width:100%;border-radius:12px' }), h('p', {}, h('b', {}, d.apod.title)), h('p', { class: 'muted' }, d.apod.text + ' Credit: ' + d.apod.credit)));
+    if (d.trivia && d.trivia.length) { const q = d.trivia[(new Date().getDate()) % d.trivia.length]; const opts = [q.a, ...q.w].map((a, i) => ({ a, k: (i * 7 + q.q.length) % 5 })).sort((x, y) => x.k - y.k || x.a.localeCompare(y.a)); const fb = h('p', {});
+      parts.push(card(h('h3', {}, '❓ Question of the day'), h('p', {}, q.q), ...opts.map(o => h('button', { class: 's', style: 'display:block;width:100%;margin:6px 0;text-align:left', onclick: () => { fb.textContent = o.a === q.a ? '✅ Correct!' : '❌ Not quite. The answer is ' + q.a + '.'; } }, o.a)), fb)); }
+    if (parts.length > 1) { parts.push(h('p', { class: 'muted', style: 'text-align:center;font-size:13px' }, 'Updated daily from free sources: Wikipedia (CC BY-SA), NASA, Open Trivia Database (CC BY-SA).')); box.append(...parts); }
+  }).catch(() => {});
+  return box;
+}
+
 
 async function route() {
   let s = session();
