@@ -42,7 +42,8 @@
     BANDS.forEach(b => { const t = totals(L, b.id), cur = band === b.id;
       const r = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;margin:6px 0;border-radius:14px;font-size:18px;background:' + (cur ? '#fff3bf' : '#f1f3f5'));
       r.appendChild(el('span', 'text-align:left', b.emoji + ' ' + b.label)); r.appendChild(el('span', 'font-size:15px;color:#555', 'today ' + t.day + ' · week ' + t.week + ' · month ' + t.month)); r.appendChild(el('b', '', '⭐ ' + t.all)); wrap.appendChild(r); });
-    wrap.appendChild(el('div', 'font-size:14px;color:#555;margin:14px 0', 'A star is added each time you win a game. They are kept in this browser on this device. If you clear your browser data or use another device, the count starts again.'));
+    { const t = totals(L, 'study'); if (t.all) { const r = el('div', 'display:flex;justify-content:space-between;gap:8px;padding:10px 14px;margin:6px 0;border-radius:14px;font-size:18px;background:#f1f3f5'); r.appendChild(el('span', '', '📚 Study')); r.appendChild(el('b', '', '🌟 ' + t.all)); wrap.appendChild(r); } }
+    wrap.appendChild(el('div', 'font-size:14px;color:#555;margin:14px 0', 'A star is added each time you win a game or answer a Study question right. They are kept in this browser on this device. If you clear your browser data or use another device, the count starts again.'));
     app.appendChild(wrap);
   }
   chip.onclick = view; chip.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); view(); } };

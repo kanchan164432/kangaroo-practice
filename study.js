@@ -66,6 +66,38 @@
     next();
     document.title = deck.name + ' flash cards | Kangaroo Corner';
   }
+
+  /* ---------- stars, clap and "Good job" for right answers (stars shared with the Fun Zone, this device only) ---------- */
+  var clapCtx;
+  function clap() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC || LS.get('mute') === true) return;
+      clapCtx = clapCtx || new AC(); var ac = clapCtx;
+      [0, 0.13, 0.26].forEach(function (dt) {
+        var len = Math.floor(ac.sampleRate * 0.08), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+        f.type = 'bandpass'; f.frequency.value = 1800; g.gain.value = 0.7; src.buffer = buf;
+        src.connect(f); f.connect(g); g.connect(ac.destination); src.start(ac.currentTime + dt);
+      });
+    } catch (e) { /* ignore */ }
+  }
+  function reward() {
+    try {
+      var KEY = 'kids.starlog', L = { all: {}, days: {} };
+      try { var v = JSON.parse(localStorage.getItem(KEY)); if (v && v.days) L = v; } catch (e) { /* new */ }
+      var n = new Date(), p = function (x) { return String(x).padStart(2, '0'); }, d = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate());
+      L.days[d] = L.days[d] || {}; L.days[d].study = (+L.days[d].study || 0) + 1; L.all.study = (+L.all.study || 0) + 1;
+      localStorage.setItem(KEY, JSON.stringify(L));
+      var tot = 0; for (var k in L.all) tot += +L.all[k] || 0;
+      var t = document.getElementById('goodjob');
+      if (!t) { t = el('div'); t.id = 'goodjob'; t.setAttribute('role', 'status'); t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff3bf;border:3px solid #f59f00;border-radius:30px;padding:10px 20px;font-weight:800;font-size:1.2rem;box-shadow:0 6px 18px #0004;z-index:50;pointer-events:none;transition:opacity .4s'; document.body.appendChild(t); }
+      var msgs = ['Good job!', 'Well done!', 'Great work!', 'Super!', 'Brilliant!'];
+      t.textContent = '👏 ' + msgs[Math.floor(Math.random() * msgs.length)] + '  ⭐ +1  (🌟 ' + tot + ')'; t.style.opacity = 1;
+      clearTimeout(t._h); t._h = setTimeout(function () { t.style.opacity = 0; }, 1400);
+    } catch (e) { /* ignore */ }
+    clap();
+  }
   var seq = -1, optMode = LS.get('opts');
   function useOpts() { return deck && deck.group !== 'Times tables' && deck.cards.length >= 4 && optMode !== false; }
   function drawOpts() {
@@ -121,6 +153,7 @@
   }
   function answer(knew) {
     if (!deck) return;
+    if (knew) reward();
     state[cur] = knew ? Math.min(3, state[cur] + 1) : 1;
     var s = {}; for (var k in state) s[k] = state[k]; LS.set('leitner.' + deck.id, s);
     last = cur; next();
@@ -189,7 +222,7 @@
     q.o.forEach(function (o) {
       var bt = el('button', 'btn opt', o); bt.type = 'button';
       bt.onclick = function () {
-        var ok = o === q.a; if (ok) score++;
+        var ok = o === q.a; if (ok) { score++; reward(); }
         Array.prototype.forEach.call(b.querySelectorAll('.opt'), function (x) { x.disabled = true; if (x.textContent === q.a) x.classList.add('right'); });
         if (!ok) bt.classList.add('wrong');
         fb.appendChild(el('p', ok ? 'ok-t' : 'bad-t', ok ? '✓ Correct!' : '✗ Not quite. The answer is ' + q.a + '.'));
