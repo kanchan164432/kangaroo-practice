@@ -1,6 +1,6 @@
 // Merges the extra game text (parts a to d), adds Hangman, and holds the per-age differences for games that appear in several age lists.
 // Lookup: "Name@band" first, then "Name". Entry: s skills, t strategy tips, l ways to play better, f FAQ, p parents sentence.
-const X = Object.assign({}, require('./gen-game-extra-a.js'), require('./gen-game-extra-b.js'), require('./gen-game-extra-c.js'), require('./gen-game-extra-d.js'));
+const X = Object.assign({}, require('./gen-game-extra-a.js'), require('./gen-game-extra-b.js'), require('./gen-game-extra-c.js'), require('./gen-game-extra-d.js'), require('./gen-game-extra-e.js'));
 
 X['Hangman@2'] = { s: ['Spelling short picture words', 'Using the picture as a clue', 'Thinking about which letters come up often'],
   t: ['Look at the picture first. It is a big clue to the word.', 'Try vowels such as A, E and O early, because most words have at least one.', 'Count the underscores. The number of letters rules out lots of words.', 'You have 6 hearts, so a wrong guess is not a disaster. Use each one to learn something.', 'You can tap the letters or type them on a keyboard, whichever is quicker.'],

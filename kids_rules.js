@@ -73,7 +73,12 @@
     ['maze chase', 'Eat every dot and keep away from the ghosts. You have 3 lives. Swipe on the maze or tap the arrow buttons, or use the arrow keys or W A S D.'],
     ['carrom', 'Slide the striker along your line, then drag back from it like a slingshot and let go. Or use the arrow keys to aim and press Space twice for power and shoot. Pocket all 9 white coins before the computer, cover the queen with your next pocket, and do not pocket the striker.'],
     ['cricket', 'Tap the pitch or the HIT button (or press Space) when the ball is inside the glowing ring. Perfect timing scores 6. You have 12 balls to chase the target.'],
-    ['sprint', 'Answer as many sums as you can in 60 seconds.']
+    ['sprint', 'Answer as many sums as you can in 60 seconds.'],
+    ['gravity flip', 'Choose a gravity direction (arrow buttons, arrow keys, or swipe the board). The ball slides until a wall stops it. Roll over the green star to finish. Black holes swallow the ball, so that move is undone. Use Undo or the Hint button. Fewer moves earn more stars.'],
+    ['slingshot', 'Set the angle and power with the sliders (or drag on the board from the probe), then press Launch. Planets pull the probe towards them, so bend your shot round them and hit the red target. Do not touch a planet. Fewer shots earn more stars.'],
+    ['drop and bounce', 'Pick a tool (ramp, bumper or fan), then tap the board to place it. Tap a placed item to pick it up again. Press Release and the ball falls. Steer it into the green goal. You only have the items shown on the buttons.'],
+    ['gravity runner', 'Tap the board, press FLIP, or press Space to swap gravity between the floor and the ceiling. Stay on the side with no spike or block. You get faster as you go. Your best distance is saved.'],
+    ['tower balance', 'Drag or use the arrows to move the falling piece, tap or press the rotate button to turn it, and Drop to send it down fast. Build as high as you can. If the weight of the pieces is not over what supports them, the tower topples. Your best height is saved.']
   ];
   const seen = JSON.parse(localStorage.getItem('kids.helpseen') || '{}');
   const find = g => { g = (g || '').toLowerCase(); const hit = R.find(r => new RegExp('\\b' + r[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(g)); return hit ? hit[1] : null; };
