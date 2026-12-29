@@ -50,6 +50,14 @@
     ['slide puzzle', 'Slide the tiles into number order using the empty space.'],
     ['whack', 'Hit the moles as they pop up! Click them or press the number keys (like a phone keypad).'],
     ['typing', 'Type each word as fast as you can. The timer starts when you type your first letter.'],
+    ['peg puzzle', 'Jump one peg over a neighbour into an empty hole. The jumped peg is removed. Leave just one peg to win.'],
+    ['kakurasu', 'Tap squares to place marks. A mark counts its column number across and its row number down. Make every row and column add up to its clue.'],
+    ['sokoban', 'Push every box onto a target spot with the arrow keys. You can push but never pull, so do not trap a box in a corner. Z undoes a move.'],
+    ['shape maths', 'Work out the area or perimeter of the shape shown and pick the right answer.'],
+    ['rhyme', 'Pick the word that rhymes with the one shown.'],
+    ['memory', 'Flip two cards at a time to find matching pairs. Match them all to win.'],
+    ['roller coaster', 'Pick the riders, then press GO and enjoy the ride. Fill the cars to win.'],
+    ['rocket', 'Tap or press Space to blast the rocket up. Collect stars and reach the Moon.'],
     ['sprint', 'Answer as many sums as you can in 60 seconds.']
   ];
   const seen = JSON.parse(localStorage.getItem('kids.helpseen') || '{}');

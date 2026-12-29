@@ -444,7 +444,7 @@
     clearTimers(); if (keyFn) removeEventListener('keydown', keyFn);
     const ID = 'kr-n'; let s, mode, sel, cur, busy, lastTo, msg;
     const T = (fn, ms) => timers.push(setTimeout(() => { if ($('#' + ID)) fn(); }, ms));
-    app.innerHTML = head(ID, "Nine Men's Morris ⚫", 'Place your 9 pieces, then slide them along the lines. Three in a row is a mill: remove an enemy piece! Reduce the enemy to 2 pieces or block them to win. With 3 pieces left you can fly!') + '<div id="kr-ns"></div><div class="kr-st" id="kr-nm"></div><div id="kr-ne"></div></div>';
+    app.innerHTML = head(ID, "Nine Men's Morris", 'Place your 9 pieces, then slide them along the lines. Three in a row is a mill: remove an enemy piece! Reduce the enemy to 2 pieces or block them to win. With 3 pieces left you can fly!') + '<div id="kr-ns"></div><div class="kr-st" id="kr-nm"></div><div id="kr-ne"></div></div>';
     bindDiff(morris);
     const X = u => 25 + 50 * u, COLP = ['', '#e03131', '#1971c2'], over = () => s.over !== 0;
     function draw() {
