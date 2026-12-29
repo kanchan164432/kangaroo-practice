@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6ff;color:#222;line-height:1.5}
 .sh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;background:#5f7dff;color:#fff}
-.sh a{color:#fff;text-decoration:none;font-weight:700}
+.sh a{color:#fff;text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 .sh .brand{margin-right:auto;font-size:1.1em}
 .sm{max-width:900px;margin:0 auto;padding:16px}
 .sm h1{margin:.3em 0;font-size:clamp(26px,6vw,38px)}

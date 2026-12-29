@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="canonical" href="https://kangaroo.kanchankumari.com/daily-puzzle.html"><title>Daily Puzzles: Word Guess and Target Number, a New Puzzle Every Day | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Daily Puzzles: Word Guess and Target Number, a New Puzzle Every Day | Kangaroo Corner"><meta property="og:description" content="Two free puzzles every day for kids and grown-ups: guess the 5-letter word in six tries, then make the target number with maths. Same puzzle for everyone, streaks, sharing and no sign-up."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/daily-puzzle.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png">
-<meta name="description" content="Two free puzzles every day for kids and grown-ups: guess the 5-letter word in six tries, then make the target number with maths. Same puzzle for everyone, streaks, sharing and no sign-up.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/daily-puzzle.html"><title>Daily Puzzles: Word Guess, Target Number and Number Grid, Three New Puzzles Every Day | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Daily Puzzles: Word Guess, Target Number and Number Grid, Three New Puzzles Every Day | Kangaroo Corner"><meta property="og:description" content="Three free puzzles every day for kids and grown-ups: guess the 5-letter word in six tries, make the target number with maths, then fill the number grid with logic. Same puzzles for everyone, streaks, sharing and no sign-up."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/daily-puzzle.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png">
+<meta name="description" content="Three free puzzles every day for kids and grown-ups: guess the 5-letter word in six tries, make the target number with maths, then fill the number grid with logic. Same puzzles for everyone, streaks, sharing and no sign-up.">
 <link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Kangaroo Corner Daily Puzzles","url":"https://kangaroo.kanchankumari.com/daily-puzzle.html","description":"Three free daily puzzles for kids and grown-ups: Word Guess, Target Number and Number Grid. Same puzzles for everyone, streaks, sharing and no sign-up.","applicationCategory":"GameApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <style>
 .dp-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .dp-ctl label{font-weight:700}
@@ -54,14 +55,41 @@ textarea.sbox{width:100%;min-height:96px;font-size:15px;margin-top:8px}
 .dp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .dp-btns .btn{min-height:52px}
 .faq h3{margin:.8em 0 .2em;font-size:1.05em}
+.tabs{grid-template-columns:repeat(3,1fr)}
+.tabs button{padding:4px}
+#gboard{display:grid;grid-template-columns:repeat(6,1fr);max-width:340px;margin:8px auto;border:3px solid #364fc7;border-radius:8px;background:#364fc7;gap:1px}
+.gcell{position:relative;aspect-ratio:1;min-width:44px;min-height:44px;border:0;border-radius:0;background:#fff;color:#222;font:inherit;font-size:clamp(22px,7vw,30px);font-weight:800;cursor:pointer;padding:0}
+.gcell.br{margin-right:2px}.gcell.bb{margin-bottom:2px}
+.gcell.given{background:#e9ecff;color:#1b2a6b}
+.gcell.mine{color:#2b6cb0}
+.gcell.rev{color:#2b8a3e}
+.gcell.sel{background:#fff3bf;outline:3px solid #222;outline-offset:-3px;z-index:1}
+.gcell.bad{background:#ffe3e3;color:#c92a2a}
+.gcell .gm{position:absolute;top:1px;right:4px;font-size:13px;font-weight:800;color:#c92a2a}
+.gcell:focus-visible{outline:3px solid #222;outline-offset:-3px;z-index:1}
+#gpad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:340px;margin:10px auto}
+.gnum{min-height:52px;font:inherit;font-weight:800;font-size:1.3em;border:2px solid #5f7dff;background:#fff;color:#364fc7;border-radius:12px;cursor:pointer}
+.gnum:disabled,.gtool:disabled{opacity:.5;cursor:default}
+#gtools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin:8px auto}
+.gtool{min-height:48px;font:inherit;font-weight:700;border:0;border-radius:12px;background:#e9ecff;color:#364fc7;cursor:pointer;padding:0 2px}
+.gnum:focus-visible,.gtool:focus-visible{outline:3px solid #222;outline-offset:2px}
+body.hc .gcell{background:#fff;color:#000}
+body.hc .gcell.given{background:#222;color:#fff}
+body.hc .gcell.mine{color:#0b4a9e;text-decoration:underline}
+body.hc .gcell.sel{background:#85c0f9}
+body.hc .gcell.bad{background:#000;color:#fff}
+body.hc .gcell.bad .gm{color:#f5793a}
+body.hc #gboard{border-color:#000;background:#000}
+#gleft{text-align:center;font-weight:700;min-height:1.4em}
+@media (prefers-reduced-motion:reduce){.gcell,.gnum{transition:none}}
 [hidden]{display:none!important}
 </style></head>
 <body>
 <header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🏆 Maths Club</a></header>
 <main class="sm" id="main">
 
-<h1>🧩 Daily Puzzles: Word Guess and Target Number</h1>
-<p class="lead">Two free brain games, a fresh pair every day, the same for everyone. Guess the secret word, then hit the target number. No sign-up.</p>
+<h1>🧩 Daily Puzzles: Word Guess, Target Number and Number Grid</h1>
+<p class="lead">Three free brain games, a fresh set every day, the same for everyone. Guess the secret word, hit the target number, then fill the number grid. No sign-up.</p>
 
 <div class="dp-ctl">
 <label for="dpick">Play an earlier day:</label>
@@ -75,6 +103,7 @@ textarea.sbox{width:100%;min-height:96px;font-size:15px;margin-top:8px}
 <div class="tabs" role="tablist" aria-label="Choose a puzzle">
 <button type="button" role="tab" id="tabw" aria-selected="true" aria-controls="pw">🔤 Word Guess</button>
 <button type="button" role="tab" id="tabt" aria-selected="false" aria-controls="pt" tabindex="-1">🎯 Target Number</button>
+<button type="button" role="tab" id="tabg" aria-selected="false" aria-controls="pg" tabindex="-1">🔢 Number Grid</button>
 </div>
 
 <section id="pw" role="tabpanel" aria-labelledby="tabw">
@@ -126,8 +155,34 @@ textarea.sbox{width:100%;min-height:96px;font-size:15px;margin-top:8px}
 <span class="muted" id="tsharemsg" role="status" aria-live="polite"></span>
 <textarea class="sbox" id="tsharebox" readonly aria-label="Your result text, ready to copy"></textarea>
 <p class="muted">Score: exact is 100. Each step away costs 6 points. Your streak counts days you finish within 5 of the target.</p>
+<p class="muted">One more today? Try the <a href="#grid" onclick="document.getElementById('tabg').click();return false">Number Grid</a>.</p>
 </div>
 <div class="dp-card"><h3 style="margin-top:0">Your Target Number stats</h3><p class="muted" id="tstreakline"></p><div id="tstats"></div></div>
+</section>
+
+<section id="pg" role="tabpanel" aria-labelledby="tabg" hidden>
+<h2>Number Grid</h2>
+<p class="muted">Fill every empty square with a number from 1 to 6. Each row, each column and each of the six boxes (the thick-lined 2 by 3 blocks) must hold 1, 2, 3, 4, 5 and 6 exactly once. Every grid has just one correct answer, so work it out with logic.</p>
+<p class="muted" id="gdiff"></p>
+<div class="dp-msg" id="gmsg" role="status" aria-live="polite"></div>
+<div id="gboard" role="group" aria-label="Number grid, 6 by 6. Use the arrow keys to move and the number keys 1 to 6 to fill a square."></div>
+<div id="gleft" aria-live="off"></div>
+<div id="gpad" role="group" aria-label="Number buttons"></div>
+<div id="gtools" role="group" aria-label="Grid tools">
+<button class="gtool" id="gerase" type="button" aria-label="Erase the selected square">⌫ Erase</button>
+<button class="gtool" id="gundo" type="button" aria-label="Undo the last change">↩ Undo</button>
+<button class="gtool" id="gclear" type="button" aria-label="Clear all my numbers">Clear</button>
+<button class="gtool" id="gcheck" type="button" aria-label="Check my numbers">✓ Check</button>
+</div>
+<div class="dp-btns"><button class="btn alt" id="ggive" type="button">I give up</button></div>
+<div class="dp-card" id="gres" hidden>
+<h3 id="gresmsg" style="margin-top:0"></h3>
+<button class="btn" id="gshare" type="button">📤 Share my result</button>
+<span class="muted" id="gsharemsg" role="status" aria-live="polite"></span>
+<textarea class="sbox" id="gsharebox" readonly aria-label="Your result text, ready to copy"></textarea>
+<p class="muted">The squares you share show only which cells you filled in, never the numbers, so there are no spoilers. Your streak counts every day you solve the grid without giving up.</p>
+</div>
+<div class="dp-card"><h3 style="margin-top:0">Your Number Grid stats</h3><p class="muted" id="gstreakline"></p><div id="gstats"></div></div>
 </section>
 
 <h2>How to play</h2>
@@ -146,10 +201,18 @@ textarea.sbox{width:100%;min-height:96px;font-size:15px;margin-top:8px}
 <li>Stuck? Press I give up and then Show a solution to see one way to reach the target.</li>
 </ol>
 
+<h3>Number Grid</h3>
+<ol>
+<li>Tap a square, then tap a number (or press 1 to 6 on your keyboard). Arrow keys move between squares.</li>
+<li>Each row, column and 2 by 3 box needs the numbers 1 to 6 once each. The numbers already in the grid are your clues.</li>
+<li>Press Check any time. It marks squares that repeat a number with a ! and tells you how many of your numbers are wrong, but never shows the answer. Fewer checks make a nicer share.</li>
+<li>Made a mistake? Undo steps back one change, and Clear wipes all of your numbers (you can still undo it).</li>
+</ol>
+
 <h2>A new puzzle every day</h2>
-<p>Daily Puzzles is a pair of free brain games for kids and grown-ups: guess the secret five-letter word in six tries, then use your maths to hit the target number. It works on phones, tablets and computers, and everyone in the world gets the same puzzles on the same date, so you can compare with friends and family.</p>
-<p>Both puzzles change at midnight in your own time zone. The puzzle for a date is the same for every player, which makes it fun to compare results at breakfast or in the family chat. The Share button copies a short result made of coloured squares, with no spoilers, so nobody sees the answer by mistake. You can also replay any of the last 14 days from the picker at the top of the page. Replays are saved but do not change your streak.</p>
-<p>Word Guess is a good way to build spelling and vocabulary, and Target Number is a friendly workout for mental arithmetic and for planning ahead. Parents and teachers can use them as a five-minute warm-up. Looking for more? Try the <a href="study.html">flash cards and quizzes</a> or the <a href="kids.html">Fun Zone games</a>.</p>
+<p>Daily Puzzles is a set of three free brain games for kids and grown-ups: guess the secret five-letter word in six tries, use your maths to hit the target number, then solve a logic number grid. It works on phones, tablets and computers, and everyone in the world gets the same puzzles on the same date, so you can compare with friends and family.</p>
+<p>All three puzzles change at midnight in your own time zone. The puzzle for a date is the same for every player, which makes it fun to compare results at breakfast or in the family chat. Each Share button copies a short result made of coloured squares, with no spoilers, so nobody sees the answer by mistake. You can also replay any of the last 14 days from the picker at the top of the page. Replays are saved but do not change your streak.</p>
+<p>Word Guess is a good way to build spelling and vocabulary, Target Number is a friendly workout for mental arithmetic and for planning ahead, and Number Grid trains careful logical thinking (it is a small Sudoku, getting harder through the week). Parents and teachers can use them as a five-minute warm-up. Looking for more? Try the <a href="study.html">flash cards and quizzes</a> or the <a href="kids.html">Fun Zone games</a>.</p>
 
 <div class="faq">
 <h2>Questions and answers</h2>
@@ -158,6 +221,7 @@ textarea.sbox{width:100%;min-height:96px;font-size:15px;margin-top:8px}
 <h3>When does the next puzzle appear?</h3><p>At midnight where you are. The countdown near the top of the page shows how long is left.</p>
 <h3>Why does the puzzle say my word is not in the list?</h3><p>Guesses must be real five-letter English words from our word list, which has several thousand common words. Names, abbreviations and very rare words may be missing. Try another word.</p>
 <h3>Is the Target Number puzzle always possible?</h3><p>Yes. Every day's target is made from a real sum using your numbers, so an exact answer always exists. If you give up, the Show a solution button shows one way.</p>
+<h3>Is the Number Grid always solvable?</h3><p>Yes. Every day's grid is built so that it has exactly one answer, and the computer checks that before you ever see it. Easier days give more clues, and harder days give fewer, so they take more careful thinking.</p>
 <h3>Can I use the puzzles with my class or family?</h3><p>Of course. Everyone gets the same puzzle on the same date, so you can race to solve it, compare results, or pick an earlier date for a group activity.</p>
 <h3>Is it colour-blind friendly?</h3><p>Yes. Every coloured tile and key also shows a mark (✓, ? or ✗), and the High contrast button switches to orange, blue and black. The result squares you share use matching colours.</p>
 </div>
