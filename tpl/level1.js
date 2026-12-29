@@ -1,11 +1,12 @@
 // Level 1 (Explorer, grades 3-4): 24 templates x 17 param sets.
 const H = require('./helpers');
 const { pad, lcm } = H;
-const NAMES = H.NAMES.length >= 17 ? H.NAMES : H.NAMES.concat(['Eli', 'Nina', 'Jack', 'Hana', 'Leo']); // 17 papers need 17 names
+const NAMES0 = H.NAMES.length >= 17 ? H.NAMES : H.NAMES.concat(['Eli', 'Nina', 'Jack', 'Hana', 'Leo']); // 17 papers need 17 names
+const NAMES = NAMES0.concat(['Maya', 'Finn', 'Ivy', 'Sam', 'Ana', 'Dev', 'Lucy', 'Max', 'Yara', 'Theo', 'Ruby', 'Arjun', 'Chloe', 'Ali', 'Emma', 'Jonas', 'Tara', 'Oscar', 'Leila', 'Ryan', 'Nora', 'Kabir', 'Elsa', 'Hugo', 'Mina', 'Dan', 'Rosa', 'Isaac', 'Amy', 'Zack', 'Lily', 'Omid', 'Sofia', 'Colin', 'Dina', 'Evan', 'Gita', 'Joel', 'Kira', 'Luca', 'Nadia', 'Paul', 'Rita', 'Seth', 'Uma', 'Vera', 'Will', 'Xena', 'Yusuf', 'Zara', 'Abby', 'Boris', 'Cleo', 'Drew', 'Esha', 'Fay', 'Glen', 'Heidi', 'Ian', 'Jade', 'Kofi', 'Lara', 'Milo', 'Nell', 'Owen', 'Pia', 'Quinn', 'Remy', 'Sia', 'Tobi']).filter((v, i, a) => a.indexOf(v) === i);
 const pos = a => a.filter(v => Number.isFinite(v) && v > 0 && Number.isInteger(v));
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-module.exports = [
+const T = [
   // Q1 subtraction with borrowing
   { P: [[82, 37], [91, 48], [75, 29], [63, 38], [100, 46], [84, 57], [72, 35], [90, 64], [61, 27], [56, 19], [83, 45], [94, 68], [87, 49], [93, 56], [71, 34], [66, 28], [85, 58]],
     f: ([a, b], k) => ({
@@ -199,3 +200,65 @@ module.exports = [
       explain: `${b} pears weigh ${b * w} g, so ${a} apples weigh ${b * w} g and one apple weighs ${ap} g. Then ${m} apples weigh ${m * ap} g.`,
       brute: () => { for (let x = 1; x <= 1000; x++) if (a * x === b * w) { let t = 0; for (let i = 0; i < m; i++) t += x; return t; } } }; } },
 ];
+
+// ---- Practice sets: 68 extra param sets per template (P[17 + (paper-1)*4 + (set-1)]), generated deterministically ----
+const ITEMS = ['notebooks', 'pencil cases', 'rulers', 'puzzles', 'badges', 'sketchbooks', 'erasers', 'balloons', 'cards', 'stamps', 'toy cars', 'bookmarks', 'oranges', 'markers', 'lollipops', 'notepads', 'comic books', 'stickers', 'crayons', 'cupcakes', 'postcards', 'apples', 'muffins', 'key rings', 'magnets', 'cookies', 'pens', 'bananas', 'ice creams', 'water bottles'];
+const gcd2 = (a, b) => b ? gcd2(b, a % b) : a;
+const mk = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const GEN = [
+  r => { const a = r(50, 100), b = r(18, a - 12); return (b % 10 > a % 10) ? [a, b] : null; },
+  r => [r(3, 12), r(4, 25), r(2, 12)],
+  r => { const pay = [20, 50, 100, 200][r(0, 3)], pr = r(3, 40), n = r(2, 9); return n * pr < pay && n * pr >= pay / 4 ? [n, pr, pay] : null; },
+  r => [r(2, 15), r(3, 15)],
+  r => { const h1 = r(1, 11), m1 = r(0, 11) * 5, d = r(8, 40) * 5, t = h1 * 60 + m1 + d; let h2 = Math.floor(t / 60) % 12; if (h2 === 0) h2 = 12; return [h1, m1, h2, t % 60]; },
+  r => { const a = r(2, 9), b = r(1, 9); return a !== b ? [r(1, 15), a, b] : null; },
+  r => { const n = r(40, 120), k = r(4, 12); return n % k ? [n, k] : null; },
+  r => [r(1, 9), r(3, 95)],
+  r => { const b = r(3, 9); return [b * r(5, 16), b]; },
+  r => [r(12, 45), r(10, 30), r(2, 6)],
+  r => [r(5, 20), r(2, 8)],
+  r => [r(3, 30)],
+  r => [r(2, 9), r(2, 20), r(3, 20)],
+  r => [r(2, 18)],
+  r => { const n = r(8, 400); return n % 7 ? [r(0, 6), n] : null; },
+  r => [r(2, 9), r(3, 15), r(3, 14), ITEMS[r(0, ITEMS.length - 1)]],
+  r => { const h = r(8, 30); return [h, r(3, h - 2)]; },
+  r => { const d = r(3, 25), g = r(4, 14); return [d * g, d]; },
+  r => [2 * r(1, 150)],
+  r => { const a = r(2, 6), b = r(2, 6); return [a, b, a * b * r(1, 12)]; },
+  r => { const a = r(2, 10), b = r(2, 10); return a !== b ? [a, b, r(30, 120)] : null; },
+  r => [r(3, 10), r(2, 7)],
+  r => [r(1, 9), r(20, 130)],
+  r => { const a = r(2, 6), b = r(2, 9), w = r(10, 90); return a !== b && (b * w) % a === 0 ? [a, b, w, r(3, 14)] : null; },
+];
+const okSet = (t, p, idx) => { try {
+  const r = t.f(p, idx); let c, w;
+  if (r.correctStr !== undefined) { c = r.correctStr; w = r.wrongStr.map(String); }
+  else { c = r.str !== undefined ? String(r.str) : String(r.ans); const cs = r.str !== undefined ? r.cands() : r.cands(r.ans); w = []; for (const v of cs) { const s = String(v); if (s !== c && !w.includes(s)) w.push(s); } if (w.length < 4 && /^-?\d+$/.test(c)) for (const d of [1, -1, 2, -2, 3, -3, 4, 5, 6, 10, -10]) { const s = String(+c + d); if (+s >= 0 && s !== c && !w.includes(s)) w.push(s); } w = w.slice(0, 4); }
+  if (w.length !== 4 || new Set([c, ...w]).size !== 5) return null;
+  if (String(r.brute()) !== c) return null;
+  if (/NaN|undefined|Infinity/.test(r.q + c + r.explain) || (/^-?\d+(\.\d+)?$/.test(c) && (!Number.isInteger(+c) || +c <= 0))) return null;
+  return r.q; } catch (e) { return null; } };
+T.forEach((t, qi) => {
+  const rng = mk(1000 + 77 * qi), r = (a, b) => a + Math.floor(rng() * (b - a + 1));
+  const used = new Set(), seenP = new Set(); const texts = [];
+  t.P.slice(0, 17).forEach((p, i) => { used.add(t.f(p, i).q); seenP.add(JSON.stringify(p)); });
+  for (let k = 0; k < 17; k++) {
+    const grp = [t.P[k]];
+    for (let s = 0; s < 4; s++) {
+      const idx = 17 + k * 4 + s; let found = null;
+      for (let at = 0; at < 6000 && !found; at++) {
+        const p = GEN[qi](r); if (!p || (at < 2000 && seenP.has(JSON.stringify(p)))) continue;
+        const need = at < 3000 ? Math.min(2, p.length) : 1;
+        if (!grp.every(g => p.filter((v, j) => v !== g[j]).length >= need)) continue;
+        const q = okSet(t, p, idx); if (!q) continue;
+        if (at < 4000 && used.has(q)) continue;
+        if (grp.some((g, gi) => t.f(g, gi === 0 ? k : 17 + k * 4 + gi - 1).q === q)) continue;
+        found = p; used.add(q);
+      }
+      if (!found) throw new Error(`level1 Q${qi + 1}: cannot generate set ${s + 1} for paper ${k + 1}`);
+      seenP.add(JSON.stringify(found)); grp.push(found); t.P.push(found);
+    }
+  }
+});
+module.exports = T;

@@ -7,7 +7,7 @@ const fact = n => (n <= 1 ? 1 : n * fact(n - 1));
 const near = x => [x + 1, x - 1, x + 2, x - 2, x + 3, x - 3, x * 2];
 const pos = a => a.filter(v => v > 0);
 
-module.exports = [
+const T = [
   // 1 log definition
   { P: [[2, 5], [3, 4], [5, 3], [10, 4], [2, 8], [4, 3], [3, 5], [6, 2], [7, 3], [5, 4], [2, 10], [9, 3], [2, 6], [2, 7], [3, 6], [6, 3], [8, 3]],
     f: ([b, e]) => { const ans = b ** e; return { q: `If log${subs(b)} x = ${e}, what is x?`, ans, cands: x => pos([b * e, e ** b, x + b, b ** (e - 1), b ** (e + 1), x - b]), explain: `log${subs(b)} x = ${e} means x = ${b}${sup(e)} = ${ans}.`, brute: () => { let v = 1; for (let i = 0; i < e; i++) v *= b; return v; } }; } },
@@ -25,9 +25,9 @@ module.exports = [
     f: ([a, b, c, d]) => { const m1 = Math.hypot(a, b), m2 = Math.hypot(c, d), ans = m1 * m2; return { q: `Let z = ${a} + ${b}i and w = ${c} + ${d}i, where i² = −1. What is |zw|?`, ans, cands: x => pos([m1 + m2, a * c + b * d, a * c - b * d, x + m1, x - m2, a * d + b * c]), explain: `|zw| = |z||w| = ${m1} × ${m2} = ${ans}.`, brute: () => { const re = a * c - b * d, im = a * d + b * c; return Math.round(Math.sqrt(re * re + im * im)); } }; } },
   // 6 two dice
   { P: [[0, 3], [0, 4], [0, 5], [0, 6], [0, 9], [1, 8], [1, 9], [1, 10], [1, 11], [2, 4], [2, 5], [2, 6], [0, 8], [0, 10], [1, 7], [2, 7], [2, 9]],
-    f: ([mode, s]) => { let cnt = 0; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) { const t = x + y; if (mode === 0 ? t === s : mode === 1 ? t >= s : t <= s) cnt++; }
+    f: ([mode, s, v = 0]) => { let cnt = 0; for (let x = 1; x <= 6; x++) for (let y = 1; y <= 6; y++) { const t = x + y; if (mode === 0 ? t === s : mode === 1 ? t >= s : t <= s) cnt++; }
       const w = mode === 0 ? 'exactly' : mode === 1 ? 'at least' : 'at most'; let c2 = 0; for (let t = 2; t <= 12; t++) { const ways = 6 - Math.abs(t - 7); if (mode === 0 ? t === s : mode === 1 ? t >= s : t <= s) c2 += ways; }
-      return { q: `Two fair six-sided dice are rolled. What is the probability that the sum of the numbers is ${w} ${s}?`, str: frac(cnt, 36), cands: () => [frac(cnt + 1, 36), frac(cnt - 1, 36), frac(cnt + 2, 36), frac(cnt + 3, 36), frac(cnt * 2, 36), frac(cnt, 12), frac(cnt, 18)], explain: `${cnt} of the 36 equally likely outcomes work, giving ${frac(cnt, 36)}.`, brute: () => frac(c2, 36) }; } },
+      return { q: `${['Two fair six-sided dice are rolled.', 'A red die and a blue die, both fair and six-sided, are rolled together.', 'Two ordinary dice are thrown.', 'You roll a pair of fair dice.', 'Two standard six-sided dice are tossed.'][v]} What is the probability that the sum of the numbers is ${w} ${s}?`, str: frac(cnt, 36), cands: () => [frac(cnt + 1, 36), frac(cnt - 1, 36), frac(cnt + 2, 36), frac(cnt + 3, 36), frac(cnt * 2, 36), frac(cnt, 12), frac(cnt, 18)], explain: `${cnt} of the 36 equally likely outcomes work, giving ${frac(cnt, 36)}.`, brute: () => frac(c2, 36) }; } },
   // 7 tan from sin
   { P: [[3, 5], [5, 13], [8, 17], [7, 25], [20, 29], [12, 13], [9, 41], [4, 5], [15, 17], [21, 29], [11, 61], [24, 25], [28, 53], [16, 65], [33, 65], [40, 41], [48, 73]],
     f: ([p, q]) => { const b = Math.round(Math.sqrt(q * q - p * p)); return { q: `The angle x is acute and sin x = ${p}/${q}. What is tan x?`, str: frac(p, b), cands: () => [frac(p, q), frac(b, q), frac(b, p), frac(q, p), frac(q, b), frac(p, q - p)], explain: `The adjacent side is √(${q}² − ${p}²) = ${b}, so tan x = ${p}/${b} = ${frac(p, b)}.`, brute: () => { const t = Math.tan(Math.asin(p / q)); for (let d = 1; d < 200; d++) { const n = Math.round(t * d); if (Math.abs(n / d - t) < 1e-9) return frac(n, d); } } }; } },
@@ -65,7 +65,7 @@ module.exports = [
     f: ([b, e]) => { const N = b ** e; return { q: `What is log${subs(b)}${b + 1} · log${subs(b + 1)}${b + 2} · log${subs(b + 2)}${b + 3} ⋯ log${subs(N - 1)}${N}?`, ans: e, cands: x => pos([N, b * e, x + 1, x - 1, x * 2, N - b, x + 2]), explain: `The product telescopes (change of base) to log${subs(b)}${N} = ${e}.`, brute: () => { let p = 1; for (let i = b; i < N; i++) p *= Math.log(i + 1) / Math.log(i); return Math.round(p); } }; } },
   // 18 real part of (1 + i sqrt3)^n
   { P: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
-    f: n => { const ans = Math.round(2 ** n * Math.cos(n * Math.PI / 3)); return { q: `What is the real part of (1 + i√3)${sup(n)}, where i² = −1?`, ans, cands: x => [-x, 2 ** n, -(2 ** n), 2 ** (n - 1), x * 2, Math.round(x / 2), n], explain: `1 + i√3 = 2(cos 60° + i sin 60°), so the ${n}th power has real part 2${sup(n)} cos(${60 * n}°) = ${ans}.`, brute: () => { let a = 1, b = 1; for (let i = 1; i < n; i++) { const na = a - 3 * b, nb = a + b; a = na; b = nb; } return a; } }; } },
+    f: pr => { const [n, kind] = Array.isArray(pr) ? pr : [pr, 0]; const base = ['1 + i√3', '1 − i√3', '√3 + i'][kind], ang = [60, -60, 30][kind], x0 = kind === 2 ? Math.sqrt(3) : 1, y0 = [Math.sqrt(3), -Math.sqrt(3), 1][kind]; const ans = Math.round(2 ** n * Math.cos(n * ang * Math.PI / 180)); const cs = ans === 0 ? 0 : 1; return { q: `What is the real part of (${base})${sup(n)}, where i² = −1?`, ans, cands: x => [-x, 2 ** n, -(2 ** n), 2 ** (n - 1), x * 2, Math.round(x / 2), n, 2 ** (n - 1) + 1, -(2 ** (n - 1))], explain: `${base} = 2(cos ${ang}° + i sin ${ang}°), so the ${n}th power has real part 2${sup(n)} cos(${ang * n}°) = ${ans}.`, brute: () => { let a = 1, b = 0; for (let i = 0; i < n; i++) { const na = a * x0 - b * y0, nb = a * y0 + b * x0; a = na; b = nb; } return Math.round(a); } }; } },
   // 19 inclusion-exclusion
   { P: [[100, 2, 3, 5], [200, 2, 3, 7], [150, 3, 5, 7], [120, 2, 5, 7], [210, 2, 3, 5], [300, 2, 3, 11], [180, 3, 5, 7], [250, 2, 5, 11], [140, 2, 3, 13], [360, 2, 3, 5], [330, 3, 7, 11], [500, 2, 5, 7], [225, 2, 5, 7], [280, 3, 5, 11], [420, 2, 3, 7], [320, 2, 7, 11], [450, 3, 5, 13]],
     f: ([N, p, q, r]) => { const fl = d => Math.floor(N / d); const ans = N - fl(p) - fl(q) - fl(r) + fl(p * q) + fl(p * r) + fl(q * r) - fl(p * q * r); return { q: `How many integers from 1 to ${N} are divisible by none of ${p}, ${q} and ${r}?`, ans, cands: x => pos([N - fl(p) - fl(q) - fl(r), N - fl(p) - fl(q) - fl(r) + fl(p * q) + fl(p * r) + fl(q * r), x + fl(p * q * r) + 1, x - 2, x + 3, N - fl(p * q * r)]), explain: `By inclusion-exclusion: ${N} − (${fl(p)} + ${fl(q)} + ${fl(r)}) + (${fl(p * q)} + ${fl(p * r)} + ${fl(q * r)}) − ${fl(p * q * r)} = ${ans}.`, brute: () => { let c = 0; for (let i = 1; i <= N; i++) if (i % p && i % q && i % r) c++; return c; } }; } },
@@ -86,3 +86,69 @@ module.exports = [
   { P: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
     f: n => { const num = 3 * (n + 1) * (n + 2) - 2 * (2 * n + 3), den = 4 * (n + 1) * (n + 2), ans = frac(num, den); return { q: `What is the value of 1/(1·3) + 1/(2·4) + 1/(3·5) + … + 1/(${n}·${n + 2})?`, str: ans, cands: () => ['3/4', frac(n, n + 2), frac(n, n + 1), frac(n, 2 * (n + 2)), frac(num + 1, den), frac(num - 1, den), frac(num, den * 2)], explain: `Using 1/(k(k+2)) = ½(1/k − 1/(k+2)), the sum telescopes to ${ans}.`, brute: () => { let nu = 0, de = 1; for (let k = 1; k <= n; k++) { nu = nu * (k * (k + 2)) + de; de = de * (k * (k + 2)); const g = gcd(nu, de); nu /= g; de /= g; } return frac(nu, de); } }; } },
 ];
+
+// ---- Practice sets: 68 generated param sets per template (deterministic seeded PRNG), appended after the 17 paper sets. ----
+const NP5 = 17, NEW5 = 68;
+const rngOf = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const PY = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25], [10, 24, 26], [28, 45, 53], [11, 60, 61], [16, 63, 65], [33, 56, 65], [36, 77, 85], [39, 80, 89]];
+const WORDS5 = 'APPLE TOOTH LITTLE BUTTON COTTON SUMMER HAPPY MUFFIN KITTEN PUPPY SILLY BETTER DINNER LADDER RABBIT COPPER GIGGLE HELLO BALLET TATTOO CARROT SPOON ESSAY SWEET TEETH KAYAK LEVEL RADAR STATUS CHEESE COFFEES BOTTOM BUFFALO LOLLIPOP BALLOONS MAMMOTH TOMORROW SUNDAY GRADUATE ILLINOIS CARNIVAL DECEMBER TENNESSEE BOOKKEEPER PASSAGE PUZZLE SCISSORS MIDDLE NOODLES PARALLEL POTATO PEPPERS CASSETTE DOLLARS REFEREE SEVENTEEN ERRORS MOSSES TREES BUBBLES COMMITTEE EXCEED SUCCEED ACCESS BARRIER LETTUCE MATTER PATTERN SPRINKLER APPEAL BANDANA NANNA REGGAE VANILLA ABRACADABRA MARRIAGE TRIANGLE BASEBALL'.split(' ');
+const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1)), rp = (r, a) => a[Math.floor(r() * a.length)];
+const GEN5 = [
+  r => { const b = ri(r, 2, 15), e = ri(r, 2, 10); return b ** e <= 1000000 ? [b, e] : null; },
+  r => { const a = ri(r, -9, 9), b = ri(r, 1, 16); return a && a + b && a * b ? [a, b] : null; },
+  r => [ri(r, 1, 30), ri(r, 2, 15), ri(r, 8, 40)],
+  r => [ri(r, 1, 9), ri(r, 2, 7), ri(r, 2, 9)],
+  r => { const x = rp(r, [...PY, [4, 3, 5], [8, 6, 10], [12, 5, 13], [24, 7, 25], [21, 20, 29]]), y = rp(r, [...PY, [15, 8, 17], [24, 10, 26], [21, 28, 35]]); return [x[0], x[1], y[0], y[1]]; },
+  r => { const mode = ri(r, 0, 2); const s = mode === 0 ? ri(r, 2, 12) : mode === 1 ? ri(r, 3, 12) : ri(r, 2, 11); return [mode, s, ri(r, 0, 4)]; },
+  r => { const m = ri(r, 2, 10), n = ri(r, 1, m - 1); if (gcd(m, n) !== 1 || (m - n) % 2 === 0) return null; const t = [m * m - n * n, 2 * m * n, m * m + n * n], sw = r() < 0.5; const p = sw ? t[1] : t[0], k = rp(r, [1, 1, 1, 2]); return t[2] * k <= 190 ? [p * k, t[2] * k] : null; },
+  r => [ri(r, 2, 15), ri(r, 20, 120), rp(r, [5, 7, 8, 9, 11, 13])],
+  r => { const b = ri(r, 2, 12), x = ri(r, 2, 10); return b ** x * (1 + b) <= 1e7 ? [b, x] : null; },
+  r => { const a = ri(r, 1, 20), t = ri(r, 2, 9); return a * t ** 3 % 3 === 0 ? [a, ri(r, 1, 9), t] : null; },
+  r => rp(r, WORDS5),
+  r => [ri(r, 1, 9), ri(r, 2, 6), ri(r, 4, 10)],
+  r => [ri(r, 2, 9), ri(r, 2, 15), ri(r, 1, 12)],
+  r => { const a = ri(r, -9, 9), b = ri(r, -9, 9), c = ri(r, -12, 12), x = ri(r, -5, 5); return a && b && c && x ? [a, b, c, x] : null; },
+  r => { const t = rp(r, PY); const sw = r() < 0.5; const x0 = ri(r, 0, 9), y0 = ri(r, 0, 9), d = ri(r, 1, 9); return [sw ? t[1] : t[0], sw ? t[0] : t[1], t[2], x0, y0, d]; },
+  r => { const n = ri(r, 5, 11); return [n, ri(r, 2, n - 1), ri(r, 2, 9)]; },
+  r => { const b = ri(r, 2, 12), e = ri(r, 2, 12); return b ** e <= 300000 ? [b, e] : null; },
+  r => { const kind = ri(r, 0, 2), n = ri(r, 2, 36); return kind === 2 && n % 2 && n % 3 ? null : [n, kind]; },
+  r => { const ps = [2, 3, 5, 7, 11, 13], a = ri(r, 0, 5); let b = ri(r, 0, 5), c = ri(r, 0, 5); if (a === b || b === c || a === c) return null; const [x, y, z] = [ps[a], ps[b], ps[c]].sort((u, v) => u - v); return [ri(r, 6, 60) * 10, x, y, z]; },
+  r => { const m = ri(r, 3, 15), n = ri(r, 6, 30); return n <= 3 * m && n > m ? [n, m] : null; },
+  r => [ri(r, 2, 12), ri(r, 2, 12)],
+  r => ri(r, 2, 100) * 4,
+  r => [ri(r, 0, 3), ri(r, 3, 30)],
+  r => ri(r, 21, 100),
+];
+const valid5 = (t, p) => {
+  try {
+    const rr = t.f(p, 0); let correct, wrong;
+    const pickW = (c, cands) => { const o = []; for (const x of cands) { const s = String(x); if (s !== c && !o.includes(s)) o.push(s); if (o.length === 4) break; } return o; };
+    if (rr.correctStr !== undefined) { correct = rr.correctStr; wrong = rr.wrongStr.map(String); }
+    else if (rr.str !== undefined) { correct = String(rr.str); wrong = pickW(correct, rr.cands()); }
+    else { correct = String(rr.ans); wrong = pickW(correct, rr.cands(rr.ans)); }
+    if (wrong.length !== 4 || /NaN|undefined|Infinity/.test(correct + wrong.join('|') + rr.q + rr.explain)) return null;
+    if (String(rr.brute()) !== correct) return null;
+    return rr.q;
+  } catch (e) { return null; }
+};
+const apart5 = (p, g) => g.every(o => { if (Array.isArray(p)) { let d = 0; p.forEach((v, i) => { if (v !== o[i]) d++; }); return d >= Math.min(2, p.length - 1); } return typeof p === 'number' ? Math.abs(p - o) >= 3 : p !== o; });
+T.forEach((t, qi) => {
+  const r = rngOf(7001 + qi * 131), texts = new Set(), sets = [], qOf = p => { const q = valid5(t, p); return q; };
+  t.P.forEach(p => { const q = qOf(p); if (q) texts.add(q); });
+  for (let k = 0; k < NP5; k++) {
+    const group = [t.P[k]], gt = new Set([qOf(t.P[k])]);
+    for (let s = 0; s < 4; s++) {
+      let chosen = null, fallback = null;
+      for (let tries = 0; tries < 6000 && !chosen; tries++) {
+        const p = GEN5[qi](r); if (!p) continue; const q = qOf(p); if (!q || gt.has(q)) continue;
+        if (!apart5(p, group)) continue;
+        if (!texts.has(q)) chosen = [p, q]; else if (!fallback) fallback = [p, q];
+      }
+      if (!chosen) chosen = fallback;
+      if (!chosen) throw new Error('level5 Q' + (qi + 1) + ': cannot generate practice set');
+      sets.push(chosen[0]); group.push(chosen[0]); gt.add(chosen[1]); texts.add(chosen[1]);
+    }
+  }
+  t.P = t.P.slice(0, NP5).concat(sets);
+});
+module.exports = T;

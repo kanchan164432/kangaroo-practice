@@ -28,7 +28,7 @@ T.push({ P: [[3, 4, 5], [2, 3, 4], [4, 4, 2], [5, 3, 2], [6, 4, 2], [3, 3, 3], [
 
 // Q6 teams containing two named players
 T.push({ P: [[8, 4], [9, 5], [10, 4], [7, 3], [10, 6], [9, 3], [8, 5], [11, 4], [12, 5], [10, 5], [9, 4], [11, 6], [12, 6], [13, 5], [11, 5], [10, 7], [9, 6]],
-  f: ([n, k]) => { const ans = C(n - 2, k - 2); return { q: `A coach chooses a team of ${k} players from a squad of ${n}. How many possible teams include both Ava and Raj, who are in the squad?`, ans, cands: v => [C(n, k), C(n - 2, k), C(n - 1, k - 1), C(n - 2, k - 1), 2 * v, v + 5, v - 3], explain: `Ava and Raj are fixed, so choose the other ${k - 2} players from the remaining ${n - 2}: C(${n - 2},${k - 2}) = ${ans}.`, brute: () => { let c = 0; for (let m = 0; m < (1 << n); m++) { let bits = 0; for (let i = 0; i < n; i++) if (m >> i & 1) bits++; if (bits === k && (m & 1) && (m & 2)) c++; } return c; } }; } });
+  f: ([n, k, cx]) => { const ans = C(n - 2, k - 2); const X = [['A coach', 'team', 'players', 'squad', 'Ava', 'Raj'], ['A teacher', 'quiz team', 'students', 'class', 'Mia', 'Omar'], ['A manager', 'project group', 'staff', 'department', 'Lena', 'Dev'], ['A director', 'committee', 'members', 'club', 'Noor', 'Sam'], ['A captain', 'relay squad', 'runners', 'running club', 'Zoe', 'Ivan'], ['A principal', 'debate panel', 'pupils', 'school', 'Eli', 'Tara']][cx || 0]; return { q: `${X[0]} chooses a ${X[1]} of ${k} ${X[2]} from a ${X[3]} of ${n}. How many possible teams include both ${X[4]} and ${X[5]}, who are in the ${X[3]}?`, ans, cands: v => [C(n, k), C(n - 2, k), C(n - 1, k - 1), C(n - 2, k - 1), 2 * v, v + 5, v - 3], explain: `${X[4]} and ${X[5]} are fixed, so choose the other ${k - 2} ${X[2]} from the remaining ${n - 2}: C(${n - 2},${k - 2}) = ${ans}.`, brute: () => { let c = 0; for (let m = 0; m < (1 << n); m++) { let bits = 0; for (let i = 0; i < n; i++) if (m >> i & 1) bits++; if (bits === k && (m & 1) && (m & 2)) c++; } return c; } }; } });
 
 // Q7 mean after adding one value
 T.push({ P: [[5, 12, 14], [4, 20, 22], [6, 15, 16], [7, 10, 12], [3, 25, 20], [8, 9, 10], [9, 30, 28], [5, 40, 45], [4, 18, 15], [10, 16, 18], [6, 50, 45], [7, 22, 25], [12, 30, 32], [5, 35, 40], [8, 24, 26], [6, 45, 40], [9, 12, 14]],
@@ -52,7 +52,7 @@ T.push({ P: [[3, 4, 5, 7], [5, 12, 13, 3], [8, 15, 17, 2], [7, 24, 25, 3], [20, 
 
 // Q12 chord length in a circle
 T.push({ P: [[5, 3, 4], [13, 5, 12], [17, 15, 8], [25, 7, 24], [17, 8, 15], [29, 21, 20], [10, 8, 6], [20, 16, 12], [15, 12, 9], [26, 10, 24], [20, 12, 16], [34, 16, 30], [37, 12, 35], [41, 9, 40], [25, 20, 15], [30, 18, 24], [50, 30, 40]],
-  f: ([r, d, hc]) => ({ q: `A circle has radius ${r} cm. A chord lies ${d} cm from the centre of the circle. How long, in cm, is the chord?`, ans: 2 * hc, cands: v => [hc, 2 * (r - d), r + d, v + 2, v - 2, 2 * d, v + 4], explain: `Half the chord is √(${r}² − ${d}²) = ${hc}, so the chord is ${2 * hc} cm.`, brute: () => { for (let L = 1; L <= 2 * r; L++) if ((L * L) / 4 + d * d === r * r) return L; } }) });
+  f: ([r, d, hc, cx]) => ({ q: ['A circle has radius ' + r + ' cm. A chord lies ' + d + ' cm from the centre of the circle. How long, in cm, is the chord?', 'A round plate has radius ' + r + ' cm. A straight cut across it passes ' + d + ' cm from the centre of the plate. How long, in cm, is the cut?', 'A circular pond has radius ' + r + ' m. A straight bridge across it lies ' + d + ' m from the centre of the pond. How long, in metres, is the bridge?', 'A wheel has radius ' + r + ' cm. A chord of the wheel is ' + d + ' cm away from its centre. What is the length of that chord in cm?'][cx || 0], ans: 2 * hc, cands: v => [hc, 2 * (r - d), r + d, v + 2, v - 2, 2 * d, v + 4], explain: `Half the length is √(${r}² − ${d}²) = ${hc}, so the length is ${2 * hc}.`, brute: () => { for (let L = 1; L <= 2 * r; L++) if ((L * L) / 4 + d * d === r * r) return L; } }) });
 
 // Q13 remainder of a power
 T.push({ P: [[3, 100, 7], [2, 50, 7], [7, 222, 10], [13, 45, 11], [5, 123, 9], [2, 2025, 9], [3, 2024, 10], [6, 77, 11], [12, 100, 7], [8, 99, 13], [9, 300, 11], [4, 59, 15], [3, 87, 11], [5, 200, 7], [11, 150, 12], [14, 63, 9], [6, 111, 13]],
@@ -78,7 +78,7 @@ T.push({ P: [[4, 4, 2, 2], [5, 4, 2, 2], [5, 5, 3, 2], [6, 4, 3, 2], [5, 5, 2, 3
 
 // Q18 three dice total
 T.push({ P: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 5, 18, [14, 'ge'], [13, 'ge'], [15, 'ge']],
-  f: s0 => { const ge = Array.isArray(s0), s = ge ? s0[0] : s0; let poly1 = [1]; for (let i = 0; i < 3; i++) { const nx = new Array(poly1.length + 6).fill(0); poly1.forEach((c, e) => { for (let d = 1; d <= 6; d++) nx[e + d] += c; }); poly1 = nx; } const w = ge ? poly1.slice(s).reduce((x, y) => x + y, 0) : poly1[s]; return { q: `Three fair six-sided dice are rolled. What is the probability that the three numbers ${ge ? 'have a total of at least' : 'add up to'} ${s}?`, str: frac(w, 216), cands: () => [w - 1, w + 1, w + 2, w - 2, w + 3, w + 4].filter(x => x > 0).map(x => frac(x, 216)).concat([`1/${s}`]), explain: `${w} of the 216 equally likely outcomes have total ${ge ? 'at least ' : ''}${s}, so the probability is ${frac(w, 216)}.`, brute: () => { let c = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let d = 1; d <= 6; d++) if (ge ? a + b + d >= s : a + b + d === s) c++; return frac(c, 216); } }; } });
+  f: s0 => { const arr = Array.isArray(s0), s = arr ? s0[0] : s0, mode = arr ? s0[1] : 'eq', ge = mode === 'ge', le = mode === 'le', ctx = arr && s0[2] ? s0[2] : 0; let poly1 = [1]; for (let i = 0; i < 3; i++) { const nx = new Array(poly1.length + 6).fill(0); poly1.forEach((c, e) => { for (let d = 1; d <= 6; d++) nx[e + d] += c; }); poly1 = nx; } const w = ge ? poly1.slice(s).reduce((x, y) => x + y, 0) : le ? poly1.slice(0, s + 1).reduce((x, y) => x + y, 0) : poly1[s]; const CX = ['Three fair six-sided dice are rolled.', 'Mia rolls three fair six-sided dice.', 'A game uses three ordinary dice, all thrown together.', 'Leo throws three standard dice onto the table.'], ph = ge ? 'have a total of at least' : le ? 'have a total of at most' : 'add up to'; return { q: `${CX[ctx]} What is the probability that the three numbers ${ph} ${s}?`, str: frac(w, 216), cands: () => [w - 1, w + 1, w + 2, w - 2, w + 3, w + 4].filter(x => x > 0).map(x => frac(x, 216)).concat([`1/${s}`]), explain: `${w} of the 216 equally likely outcomes have total ${ge ? 'at least ' : le ? 'at most ' : ''}${s}, so the probability is ${frac(w, 216)}.`, brute: () => { let c = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let d = 1; d <= 6; d++) if (ge ? a + b + d >= s : le ? a + b + d <= s : a + b + d === s) c++; return frac(c, 216); } }; } });
 
 // Q19 inradius from three sides
 T.push({ P: [[13, 14, 15], [9, 10, 17], [10, 17, 21], [5, 5, 6], [6, 25, 29], [13, 13, 24], [17, 17, 16], [8, 15, 17], [20, 21, 29], [25, 25, 14], [10, 10, 12], [15, 15, 24], [7, 15, 20], [11, 25, 30], [12, 16, 20], [26, 28, 30], [17, 25, 26]],
@@ -103,5 +103,51 @@ T.push({ P: [[6, 8, 4], [9, 4, 6], [10, 6, 5], [8, 9, 12], [12, 5, 10], [15, 4, 
 // Q24 bounded stars and bars
 T.push({ P: [[12, 6], [15, 7], [14, 6], [13, 5], [16, 8], [18, 8], [12, 5], [17, 7], [20, 9], [15, 6], [19, 8], [21, 9], [22, 10], [24, 10], [16, 7], [18, 9], [23, 10]],
   f: ([n, m]) => { let ans = 0; for (let j = 0; j <= 3; j++) { const rem = n - 3 - j * m; if (rem >= 0) ans += (j % 2 ? -1 : 1) * C(3, j) * C(rem + 2, 2); } return { q: `A teacher shares ${n} identical stickers among 3 different pupils so that every pupil gets at least 1 and at most ${m} stickers. In how many ways can this be done?`, ans, cands: v => [C(n - 1, 2), C(n + 2, 2), C(n - 1, 2) - 3 * C(n - m - 1, 2), v + 3, v - 3, v + 1, v - 1], explain: `Unrestricted shares with each at least 1 number C(${n - 1},2) = ${C(n - 1, 2)}; inclusion-exclusion removes those where someone gets more than ${m}, leaving ${ans}.`, brute: () => { let c = 0; for (let x = 1; x <= m; x++) for (let y = 1; y <= m; y++) { const z = n - x - y; if (z >= 1 && z <= m) c++; } return c; } }; } });
+
+// ---- Practice sets: extend every P from 17 to 85 with deterministic seeded generation (no Math.random). ----
+{
+  const mkRng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pickOpts = (correct, cands) => { const out = []; for (const c of cands) { const s = String(c); if (s !== correct && !out.includes(s)) out.push(s); if (out.length === 4) break; } if (out.length < 4 && /^-?\d+$/.test(correct)) for (const d of [1, -1, 2, -2, 3, -3, 4, 5, 6, 10, -10]) { const s = String(+correct + d); if (+s >= 0 && s !== correct && !out.includes(s)) out.push(s); if (out.length === 4) break; } return out; };
+  const valid = (t, p, idx) => { try { const r = t.f(p, idx); let correct, wrong; if (r.correctStr !== undefined) { correct = r.correctStr; wrong = r.wrongStr; } else if (r.str !== undefined) { correct = String(r.str); wrong = pickOpts(correct, r.cands()); } else { correct = String(r.ans); wrong = pickOpts(correct, r.cands(r.ans)); } wrong = wrong.map(String); if (wrong.length !== 4 || new Set([correct, ...wrong]).size !== 5) return null; if (String(r.brute()) !== correct) return null; if (/NaN|undefined|Infinity/.test(r.q + correct + wrong.join('|'))) return null; return r.q; } catch (e) { return null; } };
+  const TR = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [9, 40, 41], [12, 35, 37], [11, 60, 61], [28, 45, 53]];
+  const PRIMES = [2, 3, 5, 7, 11, 13];
+  const G = [
+    r => [r.i(2, 9), r.i(1, 9), r.i(1, 8), r.i(2, 30)],
+    r => [r.i(10, 75) * 20, r.p([5, 10, 15, 20, 25, 30, 40, 50]), r.p([5, 10, 15, 20, 25, 30, 40, 50])],
+    r => { const [a, b] = r.p([[3, 4], [5, 12], [8, 15], [7, 24], [20, 21], [6, 8], [9, 12], [15, 20], [12, 16], [10, 24], [30, 40], [18, 24], [16, 30], [21, 28], [14, 48], [9, 40], [12, 35]]); const sw = r.i(0, 1); return [r.i(-9, 9), r.i(-9, 9), (r.i(0, 1) ? 1 : -1) * (sw ? b : a), (r.i(0, 1) ? 1 : -1) * (sw ? a : b)]; },
+    r => { const m = r.i(2, 6), n = m + r.i(1, 6); return [r.i(-15, 25), r.p([-5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8, 9, 11]), m, n, r.i(12, 30)]; },
+    r => [r.i(2, 9), r.i(2, 9), r.i(2, 9)],
+    r => { const n = r.i(8, 17); return [n, r.i(3, Math.min(9, n - 3)), r.i(0, 5)]; },
+    r => { const n = r.i(3, 14), m = r.i(10, 80); return [n, m, m + r.p([-8, -6, -5, -4, -3, -2, 2, 3, 4, 5, 6, 8, 10])]; },
+    r => { const z = () => r.p([-7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8]); return [z(), z(), z(), z(), r.i(1, 10)]; },
+    r => r.i(2, 100),
+    r => [r.i(1, 12), r.i(1, 12), r.i(1, 6), r.i(1, 6), r.i(1, 6), r.i(1, 6)],
+    r => { const [o, a, h] = r.p(TR), sw = r.i(0, 1); return [sw ? a : o, sw ? o : a, h, r.i(1, 9)]; },
+    r => { const [a, b, h] = r.p(TR), k = h < 20 ? r.i(1, 5) : r.i(1, 3), sw = r.i(0, 1); return [h * k, (sw ? a : b) * k, (sw ? b : a) * k, r.i(0, 3)]; },
+    r => [r.i(2, 20), r.i(20, 400), r.p([5, 7, 9, 11, 13, 15, 17, 6, 8, 10, 12, 14, 16])],
+    r => { const n = r.i(2, 4), ps = PRIMES.slice().sort(() => r() - 0.5).slice(0, n).sort((x, y) => x - y); const f = ps.map(p => [p, r.i(1, 6)]); return pw(f) > 200000 ? null : f; },
+    r => { const v = () => [r.i(-8, 12), r.i(-8, 12)], V = [v(), v(), v()]; const a2 = Math.abs(V[0][0] * (V[1][1] - V[2][1]) + V[1][0] * (V[2][1] - V[0][1]) + V[2][0] * (V[0][1] - V[1][1])); return a2 < 12 ? null : V; },
+    r => { const a = r.i(-9, 8), b = a + r.i(3, 18); return [a, b]; },
+    r => { const m = r.i(4, 9), n = r.i(3, 8); return [m, n, r.i(1, m - 1), r.i(1, n - 1)]; },
+    r => { const md = r.p(['eq', 'eq', 'ge', 'le']); const s = md === 'eq' ? r.i(3, 18) : md === 'ge' ? r.i(5, 17) : r.i(4, 16); return [s, md, r.i(0, 3)]; },
+    r => { const a = r.i(5, 40), b = r.i(5, 40), c = r.i(5, 40); const x = [a, b, c].sort((u, v) => u - v); if (x[0] + x[1] <= x[2]) return null; const s = (a + b + c) / 2, A2 = s * (s - a) * (s - b) * (s - c); if (Math.round(Math.sqrt(A2)) ** 2 !== Math.round(A2)) return null; if (Math.round(2 * Math.sqrt(A2) / s * 1e9) % 1e9 > 1) return null; return [a, b, c]; },
+    r => { const s = new Set(); while (s.size < 3) s.add(r.i(2, 16)); return [r.i(60, 2000), ...s]; },
+    r => r.i(4, 99),
+    r => { const m = r.i(2, 9), c = r.i(3, 16); return [m, r.i(1, 20), c, r.i(1, 12)]; },
+    r => { const a = r.i(3, 26), b = r.i(3, 26); const ds = []; for (let c = 2; c <= 25; c++) if ((a * b) % c === 0) ds.push(c); return [a, b, r.p(ds)]; },
+    r => { const m = r.i(4, 12); return [r.i(m + 3, Math.min(3 * m - 1, 32)), m]; },
+  ];
+  if (G.length !== T.length) throw new Error('L4: generator count');
+  T.forEach((t, qi) => {
+    const seen = new Set(); t.P.forEach((p, i) => { const q = valid(t, p, i); if (q) seen.add(q); });
+    const r = mkRng(4000 + qi * 77); r.i = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1)); r.p = a => a[Math.floor(r() * a.length)];
+    let tries = 0, allowDup = false;
+    while (t.P.length < 85) {
+      if (++tries > 40000) { console.log('L4 Q' + (qi + 1) + ' text space exhausted at ' + t.P.length); if (allowDup) throw new Error('L4Q' + (qi + 1) + ': cannot extend'); allowDup = true; tries = 0; }
+      const p = G[qi](r); if (!p) continue; const q = valid(t, p, t.P.length); if (!q) continue;
+      if (seen.has(q) && !allowDup) continue; seen.add(q); t.P.push(p);
+    }
+  });
+}
 
 module.exports = T;

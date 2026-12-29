@@ -4,7 +4,7 @@ const { NAMES, pad, C, lcm } = H;
 const ints = a => a.filter(x => Number.isInteger(x) && x >= 0);
 const things = ['water tank', 'paddling pool', 'fuel can', 'juice jug', 'bath', 'rain barrel'];
 
-module.exports = [
+const T = [
   // 1 fraction of a container still empty
   { P: [[48, 3, 8], [60, 2, 5], [72, 5, 9], [84, 3, 7], [90, 4, 5], [56, 3, 4], [64, 5, 8], [45, 2, 9], [80, 7, 10], [96, 5, 6], [70, 3, 5], [100, 3, 20], [63,4,9],[88,3,8],[54,5,6],[120,7,8],[42,5,7]],
     f: ([N, a, b], k) => { const u = N / b, ans = N - u * a; return { q: `A ${things[k % 6]} holds ${N} litres. It is ${a}/${b} full. How many more litres are needed to fill it completely?`, ans, cands: x => ints([u * a, u, x + u, x - u, N - u, x + 2, x - 2]), explain: `One ${b}th is ${u} litres, so it holds ${u * a} litres now. ${N} - ${u * a} = ${ans}.`, brute: () => { let left = N; for (let i = 0; i < a; i++) left -= u; return left; } }; } },
@@ -78,3 +78,72 @@ module.exports = [
   { P: [[7, 23], [3, 50], [8, 41], [13, 38], [2, 75], [9, 33], [4, 27], [17, 45], [19, 62], [23, 87], [12, 34], [18, 59], [6,31],[14,29],[22,53],[29,70],[16,48]],
     f: ([a, n]) => { const cyc = []; let t = a % 10; do { cyc.push(t); t = (t * a) % 10; } while (t !== cyc[0]); const ans = cyc[(n - 1) % cyc.length]; return { q: `What is the units (last) digit of ${a}^${n}, which is ${n} copies of ${a} multiplied together?`, ans, cands: x => [a % 10, n % 10, (a * n) % 10, (x + 2) % 10, (x + 4) % 10, (x + 6) % 10, (x + 8) % 10, (x + 1) % 10], explain: `The units digits of the powers of ${a} repeat in the cycle ${cyc.join(', ')} (length ${cyc.length}). Power ${n} is position ${(n - 1) % cyc.length + 1} in the cycle: ${ans}.`, brute: () => { let r = 1; for (let i = 0; i < n; i++) r = (r * a) % 10; return r; } }; } },
 ];
+
+// ---- Practice sets: extend each P from 17 to 85 (paper k set s -> P[17 + (k-1)*4 + (s-1)]) ----
+// Deterministic seeded generation; every candidate is validated against the template's own f/cands/brute.
+const mulberry = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const GEN = [
+  /* 1 */ r => { const b = r(3, 12), m = r(4, 15), a = r(1, b - 1); return [b * m, a, b]; },
+  /* 2 */ r => [20 * r(2, 20), 5 * r(1, 12)],
+  /* 3 */ r => { let m = r(1, 8), n = r(1, 9); const u = r(3, 14); return [m, n, (m + n) * u]; },
+  /* 4 */ r => { const s = r(5, 40); return [s, r(2, 2 * s - 2)]; },
+  /* 5 */ r => { const t1 = r(0, 23) * 60 + 5 * r(0, 11), t2 = t1 + 5 * r(12, 120); return [Math.floor(t1 / 60), t1 % 60, Math.floor(t2 / 60) % 24, t2 % 60]; },
+  /* 6 */ r => { const A = r(50, 95), B = A + r(-4, 6), ans = 5 * B - 4 * A; return ans >= 30 && ans <= 100 && B !== A ? [A, B] : null; },
+  /* 7 */ r => [r(5, 30), r(2, 9), r(2, 30)],
+  /* 8 */ r => [r(2, 20), r(2, 20)],
+  /* 9 */ r => [r(12, 80), r(12, 80)],
+  /* 10 */ r => { const a = r(3, 20), b = r(3, 30); return a === b ? null : [r(60, 300), a, b]; },
+  /* 11 */ r => [r(1, 30), r(2, 13), r(10, 50)],
+  /* 12 */ r => r(6, 90),
+  /* 13 */ r => [r(2, 8), r(2, 8), r(2, 6)],
+  /* 14 */ r => { const x = r(2, 20), S = r(2 * x + 4, 100); return (S + x) % 2 ? null : [x, S]; },
+  /* 15 */ r => { const s = r(4, 30); return [s, r(1, Math.min(4, Math.floor(s / 2)))]; },
+  /* 16 */ r => [r(3, 16), r(3, 16)],
+  /* 17 */ r => { const x = r(3, 20), d = r(6, 20), y = r(3, 24); return x === y || (x * d) % y ? null : [x, d, y]; },
+  /* 18 */ r => [r(30, 99), r(1, 9)],
+  /* 19 */ r => { const a = r(4, 18), b = r(5, 30); return a === b ? null : [a, b, r(80, 500)]; },
+  /* 20 */ r => { const a = r(3, 14), b = r(3, 21), c = r(3, 15); return a === b || b === c || a === c ? null : [a, b, c, r(1, Math.min(a, b, c) - 1)]; },
+  /* 21 */ r => [r(5, 60), r(3, 12)],
+  /* 22 */ r => [r(1, 9), r(2, 12)],
+  /* 23 */ r => [r(4, 24), r(4, 24)],
+  /* 24 */ r => { const a = r(2, 30); return [0, 1, 5, 6].includes(a % 10) ? null : [a, r(20, 99)]; },
+];
+const check = (t, p, pi) => {
+  try {
+    const r = t.f(p, pi); let correct, wrong;
+    if (r.correctStr !== undefined) { correct = r.correctStr; wrong = r.wrongStr; }
+    else if (r.str !== undefined) { correct = String(r.str); wrong = r.cands(); }
+    else { if (!Number.isInteger(r.ans) || r.ans < 0) return null; correct = String(r.ans); wrong = r.cands(r.ans); }
+    wrong = wrong.map(String); const w = [];
+    for (const c of wrong) { if (c !== correct && !w.includes(c) && !/NaN|undefined|Infinity|^-|\.\d{3}/.test(c) && (correct.includes(".") || !c.includes("."))) w.push(c); }
+    if (/NaN|undefined|\.\d{3}/.test(correct) || w.length < 4) return null;
+    if (String(r.brute()) !== correct) return null;
+    return r.q;
+  } catch (e) { return null; }
+};
+T.forEach((t, qi) => {
+  const rnd = mulberry(1000 + 7919 * (qi + 1)), r = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const arr = p => (Array.isArray(p) ? p : [p]);
+  const texts = new Set(), keys = new Set();
+  const NP = t.P.length; // 17
+  for (let i = 0; i < NP; i++) { texts.add(check(t, t.P[i], i)); keys.add(JSON.stringify(t.P[i])); }
+  for (let k = 0; k < NP; k++) {
+    const group = [t.P[k]], gq = [check(t, t.P[k], k)];
+    for (let s = 0; s < 4; s++) {
+      const pi = NP + k * 4 + s; let best = null;
+      for (let tries = 0; tries < 20000; tries++) {
+        const p = GEN[qi](r); if (!p) continue; const key = JSON.stringify(p); if (keys.has(key)) continue;
+        const q = check(t, p, pi); if (!q || gq.includes(q)) continue;
+        const clash = group.some(g => arr(g).some((v, i) => v === arr(p)[i])); // share a number in same slot
+        const seenText = texts.has(q);
+        if (!best || (!clash && !seenText)) { if (!best || (!clash && !seenText)) best = { p, q, key }; }
+        if (!clash && !seenText) break;
+        if (tries > 3000 && best && !seenText) break;
+      }
+      if (!best) throw new Error(`level2 Q${qi + 1}: cannot generate practice set ${pi}`);
+      t.P.push(best.p); group.push(best.p); gq.push(best.q); texts.add(best.q); keys.add(best.key);
+    }
+  }
+});
+
+module.exports = T;

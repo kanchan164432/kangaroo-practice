@@ -23,15 +23,23 @@ function loginView(msg) {
       try { await readUsers(t.value.trim()); localStorage.setItem(TK, t.value.trim()); route(); } catch (e) { err.textContent = 'Token rejected: ' + e.message; } } }, t, err, h('button', { class: 'p' }, 'Log in'))));
 }
 
-async function panel(token, note) {
-  const { users, sha } = await readUsers(token), ids = Object.keys(users).sort();
-  const req = h('textarea', { rows: '3', placeholder: "Paste the student's request code here (loginId:64 characters)", style: 'width:100%;font-family:monospace' }), msg = h('p', { class: note ? 'ok' : 'err' }, note || '');
-  async function act(fn, message) { msg.className = 'err'; msg.textContent = 'Saving…'; try { const f = await readUsers(token); fn(f.users); await writeUsers(token, f.users, f.sha, message); panel(token, message + '. The live site updates in about a minute.'); } catch (e) { msg.textContent = e.message; } }
-  show(h('div', { class: 'card' }, h('h2', {}, 'Approve a student'),
-      h('p', { class: 'muted' }, 'After you see their payment, paste the request code from the payment note.'), req,
-      h('button', { class: 'p', onclick: () => { const m = /^([a-z0-9._-]{3,30}):([0-9a-f]{64})$/.exec(req.value.trim()); if (!m) { msg.className = 'err'; msg.textContent = 'That is not a valid request code.'; return; } act(u => { u[m[1]] = m[2]; }, `Approved ${m[1]}`); } }, 'Approve'), msg),
-    h('div', { class: 'card' }, h('h3', {}, `Approved students (${ids.length})`),
-      ids.length ? h('table', {}, h('tbody', {}, ...ids.map(i => h('tr', {}, h('td', {}, i), h('td', {}, h('button', { class: 's', onclick: () => { if (confirm(`Revoke access for ${i}?`)) act(u => { delete u[i]; }, `Revoked ${i}`); } }, 'Revoke')))))) : h('p', { class: 'muted' }, 'None yet.')));
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(12)); let c = ''; for (const x of b) c += ALPHA[x % 32]; return c; };
+async function hashCode(c) { const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: new TextEncoder().encode('kp-code') }, key, 256); return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const fmt = c => c.match(/.{4}/g).join('-');
+
+async function panel(token, note, shownCode) {
+  const { users } = await readUsers(token), hashes = Object.keys(users).sort((a, b) => users[a].localeCompare(users[b]));
+  const label = h('input', { placeholder: 'Who is it for? (first name or note, no email)' }), msg = h('p', { class: note ? 'ok' : 'err' }, note || '');
+  async function act(fn, message, code) { msg.className = 'err'; msg.textContent = 'Saving…'; try { const f = await readUsers(token); fn(f.users); await writeUsers(token, f.users, f.sha, message); panel(token, message + '. The live site accepts it in about a minute.', code); } catch (e) { msg.textContent = e.message; } }
+  show(h('div', { class: 'card' }, h('h2', {}, 'Create a login code'),
+      h('p', { class: 'muted' }, 'After you see the payment, create a code and text or email it to the student. One code is for one student.'), label,
+      h('button', { class: 'p', onclick: async () => { const l = label.value.trim(); if (!l) { msg.className = 'err'; msg.textContent = 'Type a label first, so you can find this code later.'; return; } const c = newCode(), hs = await hashCode(c); act(u => { u[hs] = l; }, `Created code for ${l}`, { c: fmt(c), l }); } }, 'Create code'), msg,
+      shownCode ? h('div', { class: 'card', style: 'background:#fff8e1' }, h('p', {}, `Code for ${shownCode.l}. Copy it now; it cannot be shown again:`), h('p', { style: 'font:700 1.6rem monospace;letter-spacing:.1em' }, shownCode.c),
+        h('button', { class: 's', onclick: () => navigator.clipboard.writeText(shownCode.c) }, 'Copy')) : ''),
+    h('div', { class: 'card' }, h('h3', {}, `Active codes (${hashes.length})`),
+      hashes.length ? h('table', {}, h('tbody', {}, ...hashes.map(x => h('tr', {}, h('td', {}, users[x]), h('td', { class: 'muted' }, x.slice(0, 6)), h('td', {}, h('button', { class: 's', onclick: () => { if (confirm(`Disable the code for ${users[x]}?`)) act(u => { delete u[x]; }, `Revoked ${users[x]}`); } }, 'Disable')))))) : h('p', { class: 'muted' }, 'None yet.')));
 }
 
 async function route() {

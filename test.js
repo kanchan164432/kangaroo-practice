@@ -1,19 +1,19 @@
-// Tests the approve script and that the browser-side hash (Web Crypto PBKDF2) matches Node's. Test-only values.
+// Tests the code script and that the browser-side hash (Web Crypto PBKDF2) matches Node's. Test-only values.
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), crypto = require('crypto'), assert = require('assert');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kp-')); fs.copyFileSync('approve.js', path.join(tmp, 'approve.js'));
 const run = (...a) => cp.spawnSync('node', ['approve.js', ...a], { cwd: tmp, encoding: 'utf8' });
-const derive = async (id, pw) => { const key = await crypto.webcrypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-  return Buffer.from(await crypto.webcrypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: new TextEncoder().encode('kp:' + id) }, key, 256)).toString('hex'); };
+const derive = async c => Buffer.from(await crypto.webcrypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: new TextEncoder().encode('kp-code') }, await crypto.webcrypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits']), 256)).toString('hex');
+const read = () => JSON.parse(fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8').replace(/^window\.USERS = /, '').replace(/;\s*$/, ''));
 (async () => {
-  const h = await derive('kid_1', 'correct horse');
-  assert.equal(h, crypto.pbkdf2Sync('correct horse', 'kp:kid_1', 100000, 32, 'sha256').toString('hex'), 'browser and node hashes agree');
-  assert.equal(run('bad request').status, 1); assert.equal(run('Kid@x.com:' + h).status, 1, 'emails rejected');
-  assert.equal(run(`kid_1:${h}`).status, 0);
-  const f = fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8'), users = JSON.parse(f.replace(/^window\.USERS = /, '').replace(/;\s*$/, ''));
-  assert.equal(users.kid_1, h); assert.ok(!f.includes('correct horse'), 'password not stored');
-  assert.notEqual(users.kid_1, await derive('kid_1', 'wrong password'), 'wrong password differs');
-  assert.notEqual(users.kid_1, await derive('kid_2', 'correct horse'), 'salted by login ID');
-  assert.equal(run('--remove', 'kid_1').status, 0); assert.deepEqual(JSON.parse(fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8').replace(/^window\.USERS = /, '').replace(/;\s*$/, '')), {});
+  assert.equal(run().status, 1);
+  const r = run('--new', 'Test Kid'); assert.equal(r.status, 0);
+  const shown = /: ([A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4})/.exec(r.stdout)[1], code = shown.replace(/-/g, '');
+  const f = fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8'), users = read(), hs = Object.keys(users);
+  assert.equal(hs.length, 1); assert.equal(users[hs[0]], 'Test Kid'); assert.ok(!f.includes(code), 'code itself is not stored');
+  assert.equal(hs[0], await derive(code), 'browser and node hashes agree');
+  assert.notEqual(hs[0], await derive('AAAAAAAAAAAA'), 'wrong code differs');
+  const r2 = run('--new', 'Second'); const c2 = /: ([A-Z2-9-]{14})/.exec(r2.stdout)[1]; assert.notEqual(c2.replace(/-/g, ''), code, 'codes are unique'); assert.equal(Object.keys(read()).length, 2);
+  assert.equal(run('--remove', 'Test Kid').status, 0); assert.deepEqual(Object.values(read()), ['Second']);
   console.log('ALL TESTS PASSED');
 })().catch(e => { console.error('FAIL', e); process.exit(1); });
 
@@ -35,4 +35,17 @@ const derive = async (id, pw) => { const key = await crypto.webcrypto.subtle.imp
   for (let l = 0; l <= 5; l++) for (let k = 1; k <= (l === 0 ? 12 : 17); k++) assert.equal(P.filter(q => q.level === l && q.paper === k).length, 24, `L${l} paper ${k}`);
   for (const q of P) { assert.equal(new Set([q.correct, ...q.wrong]).size, 5, q.id); assert.ok(q.explain, q.id); }
   console.log('papers OK');
+}
+
+// practice sets: 4 per paper question, same 24 questions per paper, all distinct from the original
+{
+  const assert = require('assert'); global.window = {}; delete require.cache[require.resolve('./papers.js')]; require('./papers.js'); require('./practice.js');
+  const O = window.PAPERS, R = window.PRACTICE; assert.equal(R.length, O.length * 4);
+  assert.equal(new Set(R.map(q => q.id)).size, R.length);
+  const orig = new Map(O.map(q => [`${q.level}|${q.paper}|${q.n}`, q]));
+  for (const q of R) {
+    const o = orig.get(`${q.level}|${q.paper}|${q.n}`); assert.ok(o, q.id); assert.notEqual(q.q, o.q, q.id + ' same text as original');
+    assert.equal(new Set([q.correct, ...q.wrong]).size, 5, q.id); assert.ok(q.set >= 1 && q.set <= 4, q.id);
+  }
+  console.log('practice sets OK');
 }

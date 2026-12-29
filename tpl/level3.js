@@ -2,7 +2,7 @@
 const H = require('./helpers');
 const { frac, num, fmt24, sup, C } = H;
 const pos = a => a.filter(x => Number.isFinite(x) && x > 0);
-module.exports = [
+const T = [
 // 1 percentage discount
 { P: [[80, 25], [120, 30], [60, 15], [250, 12], [45, 20], [360, 35], [90, 10], [150, 40], [75, 60], [400, 15], [140, 25], [220, 45], [200, 35], [160, 15], [320, 30], [50, 44], [130, 20]],
   f: ([P, d]) => { const ans = P * (100 - d) / 100; return { q: `A jacket costs £${P}. In a sale its price is cut by ${d}%. What is the sale price, in pounds?`, ans, cands: x => pos([P - d, P * d / 100, P + P * d / 100, x + 5, x - 5, x + 10, x - 10]), explain: `${d}% of ${P} is ${P * d / 100}, so the sale price is ${P} − ${P * d / 100} = ${ans}.`, brute: () => { let cents = P * 100; for (let i = 0; i < d; i++) cents -= P; return cents / 100; } }; } },
@@ -38,7 +38,7 @@ module.exports = [
   f: ([a, b]) => { const ans = a * b / (a + b); if (!Number.isInteger(ans)) throw new Error('Q11'); return { q: `Ana can paint a fence in ${a} hours and Raj can paint the same fence in ${b} hours. Working together, each at the usual steady pace, how many hours do they need?`, ans, cands: x => pos([(a + b) / 2, a + b, Math.abs(a - b), Math.min(a, b) - 1, x + 1, x - 1, x + 2]), explain: `In one hour they do 1/${a} + 1/${b} = ${a + b}/${a * b} of the fence, so they need ${a * b}/${a + b} = ${ans} hours.`, brute: () => { const total = a * b; let done = 0, h = 0; while (done < total) { done += b + a; h++; } return h; } }; } },
 // 12 regular polygon from angle
 { P: [5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72, 90],
-  f: n => { const X = 180 - 360 / n; return { q: `Each interior angle of a regular polygon measures ${X}°. How many sides does the polygon have?`, ans: n, cands: x => pos([x + 1, x - 1, x + 2, x - 2, 360 / (180 - X) + 0 === x ? x + 3 : Math.round(X / 10), x + 4]), explain: `Each exterior angle is 180° − ${X}° = ${180 - X}°, and 360° ÷ ${180 - X}° = ${n}.`, brute: () => { for (let s = 3; s <= 200; s++) if ((s - 2) * 180 === X * s) return s; } }; } },
+  f: p => { const [n, v = 0] = Array.isArray(p) ? p : [p]; const X = 180 - 360 / n; const Q12 = [`Each interior angle of a regular polygon measures ${X}°. How many sides does the polygon have?`, `A regular polygon has equal interior angles of ${X}° each. Work out the number of sides.`, `Every angle inside a regular polygon is ${X}°. How many sides does it have?`, `A regular polygon is drawn with each interior angle equal to ${X}°. How many vertices does it have?`, `The interior angles of a regular polygon are all ${X}°. How many edges does the polygon have?`]; return { q: Q12[v % 5], ans: n, cands: x => pos([x + 1, x - 1, x + 2, x - 2, 360 / (180 - X) + 0 === x ? x + 3 : Math.round(X / 10), x + 4]), explain: `Each exterior angle is 180° − ${X}° = ${180 - X}°, and 360° ÷ ${180 - X}° = ${n}.`, brute: () => { for (let s = 3; s <= 200; s++) if ((s - 2) * 180 === X * s) return s; } }; } },
 // 13 primes in a range
 { P: [[10, 30], [20, 50], [30, 60], [40, 80], [50, 90], [60, 100], [70, 110], [80, 120], [90, 130], [100, 140], [110, 150], [120, 160], [130, 170], [140, 180], [150, 190], [25, 65], [35, 75]],
   f: ([a, b]) => { const isP = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; }; let ans = 0; for (let n = a + 1; n < b; n++) if (isP(n)) ans++; return { q: `How many prime numbers are there between ${a} and ${b}?`, ans, cands: x => pos([x + 1, x - 1, x + 2, x - 2, x + 3, Math.round((b - a) / 2) - 1]), explain: `Checking each number from ${a + 1} to ${b - 1} for factors leaves exactly ${ans} primes.`, brute: () => { let c = 0; for (let n = a + 1; n < b; n++) { let k = 0; for (let d = 1; d <= n; d++) if (n % d === 0) k++; if (k === 2) c++; } return c; } }; } },
@@ -50,10 +50,10 @@ module.exports = [
   f: ([o, x]) => { const Y = o * (100 + x) / 100; if (!Number.isInteger(Y)) throw new Error('Q15'); return { q: `After a ${x}% price rise, a game console costs £${Y}. What did it cost before the rise, in pounds?`, ans: o, cands: y => pos([Y - x, Math.round(Y * (100 - x) / 100), Y - Math.round(Y * x / 100), y + 10, y - 10, y + x, y - 5]), explain: `The new price is ${100 + x}% of the old one, so the old price is ${Y} ÷ ${(100 + x) / 100} = ${o}.`, brute: () => { for (let c = 1; c <= 3000; c++) if (c * (100 + x) === Y * 100) return c; } }; } },
 // 16 Pythagoras ladder
 { P: [[6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17], [12, 16, 20], [15, 20, 25], [7, 24, 25], [10, 24, 26], [20, 21, 29], [18, 24, 30], [24, 32, 40], [21, 28, 35], [9, 40, 41], [11, 60, 61], [16, 30, 34], [28, 45, 53], [27, 36, 45]],
-  f: ([a, b, c]) => ({ q: `A ladder ${c} m long leans against a vertical wall. Its foot is ${a} m from the bottom of the wall. How high up the wall does it reach, in metres?`, ans: b, cands: x => pos([c - a, c + a, x + 1, x - 1, x + 2, a + 2, Math.round((c + a) / 2)]), explain: `By Pythagoras the height is √(${c}² − ${a}²) = √${c * c - a * a} = ${b}.`, brute: () => { for (let h = 1; h <= 100; h++) if (h * h + a * a === c * c) return h; } }) },
+  f: ([a, b, c, v = 0]) => ({ q: [`A ladder ${c} m long leans against a vertical wall. Its foot is ${a} m from the bottom of the wall. How high up the wall does it reach, in metres?`, `A ${c} m rope is pulled tight from the top of a vertical pole to a point on level ground ${a} m from the base of the pole. How tall is the pole, in metres?`, `A kite string ${c} m long is pulled tight to a point ${a} m from the foot of a vertical flagpole and just reaches its top. How tall is the flagpole, in metres?`, `A ${c} m cable runs from the top of a vertical mast to the ground, ${a} m from the base of the mast. How high is the mast, in metres?`, `A ${c} m plank rests on top of a vertical fence post with its lower end ${a} m from the foot of the post. How high is the post, in metres?`][v % 5], ans: b, cands: x => pos([c - a, c + a, x + 1, x - 1, x + 2, a + 2, Math.round((c + a) / 2)]), explain: `By Pythagoras the height is √(${c}² − ${a}²) = √${c * c - a * a} = ${b}.`, brute: () => { for (let h = 1; h <= 100; h++) if (h * h + a * a === c * c) return h; } }) },
 // 17 digit sum
 { P: [4, 6, 7, 9, 10, 12, 14, 15, 17, 19, 21, 22, 5, 8, 11, 13, 16],
-  f: S => { let ans = 0; for (let a = 1; a <= 9; a++) for (let b = 0; b <= 9; b++) { const c = S - a - b; if (c >= 0 && c <= 9) ans++; } return { q: `How many three-digit numbers have digits that add up to ${S}?`, ans, cands: x => pos([x + 1, x - 1, x + 3, x - 3, x + 6, x + 10, x - 6]), explain: `Choose the hundreds digit (1-9) and tens digit (0-9); the units digit is then fixed and must lie between 0 and 9. Counting valid pairs gives ${ans}.`, brute: () => { let c = 0; for (let n = 100; n <= 999; n++) if (String(n).split('').reduce((s, d) => s + +d, 0) === S) c++; return c; } }; } },
+  f: p => { const [S, v = 0] = Array.isArray(p) ? p : [p]; let ans = 0; for (let a = 1; a <= 9; a++) for (let b = 0; b <= 9; b++) { const c = S - a - b; if (c >= 0 && c <= 9) ans++; } const Q17 = [`How many three-digit numbers have digits that add up to ${S}?`, `Counting the numbers from 100 to 999, how many have a digit sum of ${S}?`, `How many three-digit whole numbers have digits adding to ${S}?`, `A three-digit number is chosen so that its digits total ${S}. How many different such numbers exist?`, `Find the number of integers from 100 to 999 whose three digits sum to ${S}.`]; return { q: Q17[v % 5], ans, cands: x => pos([x + 1, x - 1, x + 3, x - 3, x + 6, x + 10, x - 6]), explain: `Choose the hundreds digit (1-9) and tens digit (0-9); the units digit is then fixed and must lie between 0 and 9. Counting valid pairs gives ${ans}.`, brute: () => { let c = 0; for (let n = 100; n <= 999; n++) if (String(n).split('').reduce((s, d) => s + +d, 0) === S) c++; return c; } }; } },
 // 18 units digit of a power
 { P: [[7, 2023], [3, 2024], [2, 1999], [8, 2025], [13, 57], [9, 101], [4, 77], [17, 2026], [19, 150], [12, 89], [23, 333], [14, 62], [3, 2029], [8, 1997], [13, 2031], [2, 2035], [9, 2028]],
   f: ([a, n]) => { const u = a % 10, cyc = []; let v = u; do { cyc.push(v); v = (v * u) % 10; } while (v !== cyc[0] && cyc.length < 10); const ans = cyc[(n - 1) % cyc.length]; return { q: `What is the units digit of ${a}${sup(n)}?`, ans, cands: x => [u, n % 10, (a + n) % 10, (a * n) % 10, (x + 1) % 10, (x + 2) % 10, (x + 5) % 10, (x + 9) % 10], explain: `The units digits of the powers of ${a} repeat in a cycle ${cyc.join(', ')}, and the ${n}th power falls at position ${(n - 1) % cyc.length + 1} of that cycle: ${ans}.`, brute: () => { let r = 1; for (let i = 0; i < n; i++) r = (r * a) % 10; return r; } }; } },
@@ -68,11 +68,96 @@ module.exports = [
   f: ([a, b, c]) => { const A = a * b, B = b * c, Cc = c * a, ans = a * b * c; return { q: `Three faces of a rectangular box that meet at one corner have areas ${A} cm², ${B} cm² and ${Cc} cm². What is the volume of the box in cm³?`, ans, cands: x => pos([A + B + Cc, x + a, x - b, x + c, x + 2 * a, x - 2, Math.round(Math.cbrt(A * B * Cc))]), explain: `If the edges are x, y, z then (xyz)² = ${A} × ${B} × ${Cc} = ${A * B * Cc}, so the volume is ${ans}.`, brute: () => { for (let x = 1; x <= 12; x++) for (let y = 1; y <= 12; y++) for (let z = 1; z <= 12; z++) if (x * y === A && y * z === B && z * x === Cc) return x * y * z; } }; } },
 // 22 angle bisectors
 { P: [40, 50, 56, 64, 70, 76, 84, 90, 96, 104, 110, 120, 44, 58, 72, 86, 100],
-  f: a => { const ans = 90 + a / 2; return { q: `In triangle ABC the angle at A is ${a}°. The bisectors of the angles at B and C meet at point I. How large is angle BIC?`, str: `${ans}°`, cands: () => [90 - a / 2, 180 - a, 90 + a, a / 2, 180 - a / 2, a + 90 - 10, 180 - a - 10].map(x => `${x}°`), explain: `Angles B and C add up to ${180 - a}°, so half of each adds to ${(180 - a) / 2}°. In triangle BIC, angle BIC = 180° − ${(180 - a) / 2}° = ${ans}°.`, brute: () => { const B = 30, Cc = 150 - a; return `${180 - B / 2 - Cc / 2}°`; } }; } },
+  f: p => { const [a, v = 0] = Array.isArray(p) ? p : [p]; const ans = 90 + a / 2; return { q: [`In triangle ABC the angle at A is ${a}°. The bisectors of the angles at B and C meet at point I. How large is angle BIC?`, `Triangle ABC has angle A = ${a}°. The bisectors of angles B and C intersect at I. Find angle BIC.`, `In triangle ABC, angle BAC is ${a}°. Lines bisecting angles ABC and ACB cross at point I. What is the size of angle BIC?`, `Angle A of triangle ABC measures ${a}°. The angle bisectors from B and from C meet at I. What is angle BIC?`, `The angle at vertex A of triangle ABC is ${a}°. If the bisectors of the other two angles meet at I, how large is angle BIC?`][v % 5], str: `${ans}°`, cands: () => [90 - a / 2, 180 - a, 90 + a, a / 2, 180 - a / 2, a + 90 - 10, 180 - a - 10].map(x => `${x}°`), explain: `Angles B and C add up to ${180 - a}°, so half of each adds to ${(180 - a) / 2}°. In triangle BIC, angle BIC = 180° − ${(180 - a) / 2}° = ${ans}°.`, brute: () => { const B = 30, Cc = 150 - a; return `${180 - B / 2 - Cc / 2}°`; } }; } },
 // 23 mixture ratio
 { P: [[3, 2, 5, 4], [2, 1, 3, 7], [4, 3, 5, 5], [5, 2, 4, 3], [3, 4, 7, 5], [1, 2, 5, 6], [5, 3, 8, 4], [2, 3, 4, 9], [7, 2, 5, 3], [3, 1, 4, 8], [4, 5, 9, 3], [2, 1, 4, 5], [3, 2, 6, 5], [4, 1, 3, 6], [5, 3, 7, 2], [2, 3, 5, 8], [3, 5, 8, 4]],
   f: ([a, b, c, u]) => { const M = a * u, ans = (c - b) * u; return { q: `A jug holds milk and water in the ratio ${a} : ${b}, with ${M} litres of milk. How many litres of water must be added so that the ratio becomes ${a} : ${c}?`, ans, cands: x => pos([c - b, M, b * u, c * u, x + u, x - u, (c - b) * a]), explain: `One part is ${u} litres. Water must grow from ${b} parts to ${c} parts, so add ${c - b} parts = ${ans} litres.`, brute: () => { for (let w = 0; w <= 500; w++) if ((b * u + w) * a === c * M) return w; } }; } },
 // 24 triangles in a polygon with no polygon side
 { P: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
-  f: n => { const ans = n * (n - 4) * (n - 5) / 6; return { q: `Three vertices of a regular ${n}-sided polygon are joined to form a triangle. How many such triangles have no side that is also a side of the polygon?`, ans, cands: x => pos([C(n, 3), n * (n - 4), C(n, 3) - n, C(n, 3) - n * (n - 4), x + n, x - n, x + 1]), explain: `Of the ${C(n, 3)} triangles, ${n * (n - 4)} use exactly one polygon side and ${n} use two, so ${C(n, 3)} − ${n * (n - 4)} − ${n} = ${ans}.`, brute: () => { let c = 0; const adj = (i, j) => (i + 1) % n === j || (j + 1) % n === i; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) if (!adj(i, j) && !adj(j, k) && !adj(i, k)) c++; return c; } }; } },
+  f: p => { const [n, v = 0] = Array.isArray(p) ? p : [p]; const ans = n * (n - 4) * (n - 5) / 6; const Q24 = [`Three vertices of a regular ${n}-sided polygon are joined to form a triangle. How many such triangles have no side that is also a side of the polygon?`, `A regular ${n}-gon has its vertices marked. Any three of them make a triangle. How many triangles have no side lying along an edge of the ${n}-gon?`, `Triangles are formed by joining three vertices of a regular ${n}-sided polygon. How many of these triangles share no side with the polygon?`, `How many triangles can be made from the vertices of a regular ${n}-gon so that no two of the chosen vertices are neighbours?`, `Pick three corners of a regular ${n}-sided polygon. How many different triangles have no side on the polygon's boundary?`]; return { q: Q24[v % 5], ans, cands: x => pos([C(n, 3), n * (n - 4), C(n, 3) - n, C(n, 3) - n * (n - 4), x + n, x - n, x + 1]), explain: `Of the ${C(n, 3)} triangles, ${n * (n - 4)} use exactly one polygon side and ${n} use two, so ${C(n, 3)} − ${n * (n - 4)} − ${n} = ${ans}.`, brute: () => { let c = 0; const adj = (i, j) => (i + 1) % n === j || (j + 1) % n === i; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) if (!adj(i, j) && !adj(j, k) && !adj(i, k)) c++; return c; } }; } },
 ];
+
+// ---- Extension: 68 generated param sets per template (4 practice sets for each of the 17 papers) ----
+// Layout: for paper k (1..17) and practice set s (1..4) the set is P[17 + (k-1)*4 + (s-1)]. Deterministic (seeded PRNG).
+const NP3 = 17, NS3 = 4;
+const mk = seed => { let a = seed >>> 0; const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; const int = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1)); return { int, step: (lo, hi, st) => lo + st * int(0, Math.floor((hi - lo) / st)), pick: arr => arr[int(0, arr.length - 1)], rnd }; };
+const TRIPLES = []; for (let a = 3; a <= 100; a++) for (let b = a + 1; b <= 100; b++) { const c = Math.round(Math.sqrt(a * a + b * b)); if (c <= 100 && c * c === a * a + b * b) TRIPLES.push([a, b, c]); }
+const POLY = [5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120, 180];
+const WORK = []; for (let a = 3; a <= 120; a++) for (let b = 3; b <= 120; b++) if (a !== b && (a * b) % (a + b) === 0) WORK.push([a, b]);
+const isPow2 = n => (n & (n - 1)) === 0;
+// G[i](r, s) returns a candidate param set for template i (s = practice set 1..4, used for wording variants); K[i](p) lists the numbers that must differ inside one group.
+const G = [
+  r => [r.step(40, 500, 5), r.int(5, 60)],
+  r => [r.int(2, 25), r.int(3, 14)],
+  r => { const a = r.int(2, 12), b = r.int(2, 12); return [H.lcm(a, b) * r.int(1, 6), a, b]; },
+  r => [r.int(4, 12), r.int(8, 45), r.int(2, 7)],
+  r => [r.int(2, 30), r.int(2, 9)],
+  r => [r.int(1, 30), r.int(3, 16), r.int(9, 45)],
+  r => [r.int(2, 9), r.int(3, 12), r.int(2, 8)],
+  r => [r.int(0, 23), r.step(0, 55, 5), r.int(1, 7), r.step(5, 55, 5)],
+  r => [r.int(3, 12), r.int(1, 11), r.int(5, 30)],
+  r => [r.step(30, 90, 2), r.step(30, 90, 2), r.int(20, 60)],
+  r => r.pick(WORK),
+  (r, s) => [r.pick(POLY), s],
+  r => { const a = r.step(10, 200, 5); return [a, a + r.step(20, 70, 5)]; },
+  r => [r.int(2, 7), r.int(2, 7), r.int(2, 7)],
+  r => [r.step(40, 600, 10), r.int(5, 60)],
+  (r, s) => { const t = r.pick(TRIPLES); return r.rnd() < 0.5 ? [t[0], t[1], t[2], s] : [t[1], t[0], t[2], s]; },
+  (r, s) => [r.int(3, 27), s],
+  r => [r.int(2, 29), r.int(40, 2100)],
+  r => r.int(9, 210),
+  r => [r.int(2, 7), r.int(5, 20), r.int(2, 9)],
+  r => { const a = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; const o = []; while (o.length < 3) { const x = r.pick(a); if (!o.includes(x)) o.push(x); } return o; },
+  (r, s) => [r.step(24, 148, 2), s],
+  r => [r.int(1, 9), r.int(1, 9), r.int(2, 9), r.int(2, 10)],
+  (r, s) => [r.int(7, 40), s],
+];
+const OK = [
+  p => (p[0] * (100 - p[1])) % 100 === 0,
+  p => Math.pow(p[0], p[1]) <= 100000000 && p[0] > 1,
+  p => p[1] !== p[2] && p[0] <= 150,
+  p => true, p => true, p => true, p => true, p => true,
+  p => p[0] > p[1],
+  p => p[0] !== p[1] && (p[0] + p[1]) * p[2] % 60 === 0,
+  p => p[0] !== p[1] && (p[0] * p[1]) % (p[0] + p[1]) === 0,
+  p => true, p => true, p => true,
+  p => (p[0] * (100 + p[1])) % 100 === 0,
+  p => true, p => true,
+  p => p[0] % 10 !== 0,
+  p => !isPow2(p),
+  p => true, p => true, p => true,
+  p => p[2] > p[1],
+  p => true,
+];
+const K = T.map(() => p => (Array.isArray(p) ? p : [p]));
+K[11] = p => [p[0]]; K[16] = p => [p[0]]; K[23] = p => [p[0]]; K[15] = p => [p[0], p[2]]; K[21] = p => [p[0]];
+// Returns the question text if the param set builds a valid question (5 distinct options, one correct, brute agrees, enough candidate distractors), else null.
+const check = (t, p) => { try {
+  const x = t.f(p); let correct, wrong;
+  if (x.correctStr !== undefined) { correct = x.correctStr; wrong = x.wrongStr.map(String); }
+  else if (x.str !== undefined) { correct = String(x.str); wrong = x.cands().map(String); }
+  else { correct = String(x.ans); wrong = x.cands(x.ans).map(String); }
+  wrong = [...new Set(wrong.filter(w => w !== correct && w !== 'NaN' && w !== 'undefined'))];
+  if (wrong.length < 4 || String(x.brute()) !== correct || /NaN|undefined|Infinity/.test(x.q + correct)) return null;
+  return x.q; } catch (e) { return null; } };
+const stats3 = { loose: 0 };
+T.forEach((t, i) => {
+  const r = mk(7919 * (i + 1) + 31), orig = t.P.slice(0, NP3), seen = new Set(orig.map(p => check(t, p)));
+  const gen = [];
+  for (let k = 0; k < NP3; k++) {
+    const group = [orig[k]];
+    for (let s = 1; s <= NS3; s++) {
+      let best = null;
+      for (let tries = 0; tries < 20000 && !best; tries++) {
+        const p = G[i](r, s); if (!OK[i](p)) continue; const q = check(t, p); if (!q || seen.has(q)) continue;
+        const kp = K[i](p), strict = tries < 6000;
+        const ok = group.every(g => { const kg = K[i](g); const diff = kp.filter((v, j) => v !== kg[j]).length; return strict ? diff === kp.length : diff >= Math.min(2, kp.length); });
+        if (ok) { best = p; if (!strict) stats3.loose++; seen.add(q); }
+      }
+      if (!best) throw new Error('level3 Q' + (i + 1) + ': could not generate practice set ' + s + ' for paper ' + (k + 1));
+      group.push(best); gen.push(best);
+    }
+  }
+  t.P = orig.concat(gen);
+});
+module.exports = T;
