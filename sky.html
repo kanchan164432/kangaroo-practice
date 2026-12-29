@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which Planets Can I See Tonight? Venus, Mars, Jupiter, Saturn and the ISS | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Which Planets Can I See Tonight? Venus, Mars, Jupiter, Saturn and the ISS | Kangaroo Corner"><meta property="og:description" content="Pick your country or city and see which planets and the Moon are in your sky tonight, with rise and set times, where to look, and where the International Space Station is right now. Free, no sign-up."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/sky.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Pick your country or city and see which planets and the Moon are in your sky tonight, with rise and set times, where to look, and where the International Space Station is right now. Free, no sign-up.">
+<link rel="stylesheet" href="site.css">
+<style>
+.pick{display:grid;gap:10px;grid-template-columns:1fr}
+.pick label{font-weight:700;display:block;margin-bottom:4px}
+.pick select{width:100%;min-height:46px}
+.box{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.facts{list-style:none;margin:8px 0 0;padding:0}
+.facts li{margin:6px 0;padding-left:0}
+.pl h3{display:flex;align-items:center;gap:8px;margin:.1em 0}
+.pl .dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #364fc7;flex:none}
+.verd{font-weight:800;margin:.2em 0}
+.domewrap{max-width:420px;margin:0 auto}
+.domewrap svg,.mapwrap svg{display:block;width:100%;height:auto}
+.cd{fill:#fff;font:700 14px system-ui,sans-serif}.sm2{fill:#ffffff88;font:10px system-ui,sans-serif}.lb{fill:#fff;font:600 11px system-ui,sans-serif;paint-order:stroke;stroke:#0008;stroke-width:2px}
+.mp{fill:#1b2a6b;font:700 7px system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:1.5px}
+#tslider{width:100%;min-height:44px;accent-color:#5f7dff}
+.mapwrap{border:2px solid #cfd8ff;border-radius:12px;overflow:hidden}
+#issover.good{background:#d3f9d8;border-left:5px solid #2f9e44;padding:10px 12px;border-radius:8px;font-weight:700}
+#isserr{background:#fff3bf;border-left:5px solid #f08c00;padding:10px 12px;border-radius:8px}
+.learn p{margin:.6em 0}
+.warn{background:#ffe3e3;border-left:5px solid #e03131;padding:10px 12px;border-radius:8px}
+@media(min-width:620px){.pick{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🦘 Maths</a></header>
+<main class="sm" id="main">
+<h1>🔭 Which Planets Can I See Tonight?</h1>
+<p class="lead">Choose where you live and this page works out, for tonight, which planets you can spot with your own eyes: Venus, Mars, Jupiter and Saturn. It also shows the Moon, sunrise and sunset, and where the International Space Station (ISS) is right now. Free, no sign-up, and nothing you choose is sent anywhere.</p>
+<p>Four planets are bright enough to see without a telescope, and they look like very bright stars that do not twinkle. Where and when to look changes with the date and with your place on Earth, so pick your country (and a city if you like) below. The page uses the real date and time on your device and a standard astronomy method that is accurate to about one degree, which is about the width of your little finger held at arm's length.</p>
+<noscript><p class="warn">This page needs JavaScript to work out where the planets are. Please turn it on and reload.</p></noscript>
+
+<h2>1. Pick your place</h2>
+<div class="box">
+<div class="pick">
+<div><label for="country">Country</label><select id="country"></select></div>
+<div><label for="city">City (optional)</label><select id="city"></select></div>
+</div>
+<div class="row"><button class="btn alt" id="geo" type="button">📍 Use my location</button><span class="muted" id="geomsg" role="status"></span></div>
+<p class="muted" id="placeinfo" role="status">Loading…</p>
+<p class="muted">Your choice is remembered on this device only. "Use my location" asks your browser for permission, and your position is never sent to us or anyone else.</p>
+</div>
+
+<h2>2. Sun, Moon and darkness</h2>
+<div class="box"><ul class="facts" id="sunmoon"></ul></div>
+
+<h2>3. Your sky tonight</h2>
+<div class="box">
+<p class="muted">You are looking straight up, with the middle of the circle right over your head and the edge being the horizon. North is at the top and East is on the left, just like on a real sky map. Slide the time from sunset to sunrise to watch the sky turn.</p>
+<div class="domewrap"><svg id="dome" viewBox="0 0 300 300" role="img" aria-label="Sky chart"></svg></div>
+<p class="muted" id="belowtxt" role="status"></p>
+<label for="tslider"><strong>Time tonight:</strong> <output id="tlabel" for="tslider"></output></label>
+<input id="tslider" type="range" min="0" max="100" step="1" value="0" aria-label="Time between sunset and sunrise">
+<div class="row"><button class="btn alt" id="tnow" type="button">Back to now</button><span class="muted" id="twil" role="status"></span></div>
+</div>
+
+<h2>4. The four bright planets</h2>
+<div class="cards" id="planets"></div>
+
+<h2>5. Where is the Space Station?</h2>
+<div class="box">
+<p>The ISS is a science lab the size of a football field that circles the Earth about every 90 minutes. This map shows where it is right now, using a free live feed. The red dotted line is where it has just been.</p>
+<div class="mapwrap"><svg id="map" viewBox="0 0 360 180" role="img" aria-label="World map with the ISS and your place marked"><g id="mapbase"></g><g id="mapdyn"></g></svg></div>
+<p id="isserr" role="status" hidden></p>
+<ul class="facts" id="issstats"><li>Loading the live position…</li></ul>
+<p id="issover" role="status"></p>
+<p class="muted" id="issupd"></p>
+<p>Exact times when the ISS passes over your town need special orbit data (called TLE) that changes every few days, so we do not guess them here. NASA has a free tool that tells you the exact times for your street: <a class="btn alt" href="https://spotthestation.nasa.gov/" target="_blank" rel="noopener">NASA Spot the Station (opens in a new tab)</a></p>
+</div>
+
+<h2>Learn: sky facts for kids</h2>
+<div class="box learn">
+<p><strong>Why do planets not twinkle?</strong> Stars are so far away that they look like tiny points, and moving air makes their light flicker. Planets are much closer, so they look like tiny discs and shine with a steady light.</p>
+<p><strong>Why are they called planets?</strong> The word means "wanderer". Over weeks and months, planets slowly move against the background of fixed stars.</p>
+<p><strong>What is the ISS?</strong> The International Space Station is a home and science lab where astronauts live and work, about 400 km above us. It travels at about 28,000 km/h (17,500 mph), so it goes right around the Earth in around 90 minutes. Its big solar panels reflect sunlight, so it looks like a very bright star gliding across the sky.</p>
+<p><strong>Tips for a dark sky:</strong> Go away from street lights, give your eyes 15 minutes to get used to the dark, and use a red torch because white light spoils your night vision. Check that the sky is clear, and bring a grown-up and a warm jacket.</p>
+<p class="warn"><strong>Safety:</strong> Never look at the Sun, not even for a second and not with binoculars or a telescope. It can permanently damage your eyes. Only stargaze after dark and with an adult.</p>
+</div>
+
+<h2>Questions and answers</h2>
+<div class="faq">
+<h3>How accurate is it?</h3><p>Planet positions are good to about one degree, enough to find them by eye. Rise and set times are usually right to within a few minutes, and the Moon can be a little more off.</p>
+<h3>Do I need a telescope?</h3><p>No. Venus, Mars, Jupiter and Saturn can all be seen with your eyes. Binoculars show Jupiter's moons and a telescope shows Saturn's rings.</p>
+<h3>Why is a planet "not visible tonight"?</h3><p>It may be below the horizon all night, or too close to the Sun in the sky so it rises and sets in daylight.</p>
+</div>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="study.html">Study</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script src="sky.js"></script>
+<script src="config.js"></script><script src="stats.js"></script>
+<script src="translate-widget.js"></script></body></html>
