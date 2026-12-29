@@ -11,7 +11,8 @@
 .kh-dp{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:6px auto}
 .kh-dp .pill{margin:0;padding:8px 0}
 .kh-wd{font-size:clamp(34px,10vw,60px);letter-spacing:.15em;font-weight:700;margin:8px 0}
-.kh-keys{max-width:560px;margin:8px auto}`;
+.kh-keys{max-width:560px;margin:8px auto}
+.kh-nb{min-height:48px;min-width:48px}`;
     document.head.appendChild(st); }
   const alive = id => !!document.getElementById(id);
   // one keydown listener per game, removes itself when the game's root is gone
@@ -78,13 +79,78 @@
   }
 
   // ---------- Tic-tac-toe ----------
+  //ENGINE-START
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const winner = b => { for (const [x, y, z] of LINES) if (b[x] && b[x] === b[y] && b[y] === b[z]) return b[x]; return b.every(Boolean) ? 'draw' : null; };
+  // Online play core (no screen code): host = ❌ (symbol X), friend = ⭕. Messages: host -> {k:'go',s} (s: 0 = host starts, 1 = friend starts),
+  // both -> {k:'mv',c,n} (box 0-8, n = moves made after this one), friend -> {k:'again'}. Everything is checked before it is used.
+  const tia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  function tttCore(host, send, ui) {
+    const me = host ? 'X' : 'O', opp = host ? 'O' : 'X', S = { b: null, turn: 'X', over: false, w: null, n: 0, id: 0, gameNo: 0, dead: false };
+    const start = s => { S.b = Array(9).fill(null); S.turn = s === 1 ? 'O' : 'X'; S.over = false; S.w = null; S.n = 0; S.id++; ui.render(S, me); };
+    const place = (c, sym) => {
+      if (S.dead || !S.b || S.over || S.turn !== sym || !tia(c, 0, 8) || S.b[c]) return false;
+      S.b[c] = sym; S.n++; const w = winner(S.b); if (w) { S.over = true; S.w = w; } else S.turn = sym === 'X' ? 'O' : 'X';
+      ui.render(S, me); return true;
+    };
+    const restart = () => { S.gameNo++; start(S.gameNo % 2); send({ k: 'go', s: S.gameNo % 2 }); };
+    return {
+      S, me,
+      begin() { if (host) { S.gameNo = 0; start(0); send({ k: 'go', s: 0 }); } else ui.render(S, me); },
+      move(c) { if (place(c, me)) send({ k: 'mv', c, n: S.n }); },
+      again() { if (S.dead || !S.b || !S.over) return; if (host) restart(); else send({ k: 'again' }); },
+      onMsg(d) {
+        if (S.dead || !d || typeof d !== 'object') return;
+        if (d.k === 'mv') { if (tia(d.c, 0, 8) && tia(d.n, 1, 9) && S.b && d.n === S.n + 1) place(d.c, opp); }
+        else if (d.k === 'go') { if (!host && tia(d.s, 0, 1) && (!S.b || S.over)) start(d.s); }
+        else if (d.k === 'again') { if (host && S.b && S.over) restart(); }
+      },
+    };
+  }
+  //ENGINE-END
   const findMove = (b, m) => { for (const L of LINES) { const v = L.map(i => b[i]); if (v.filter(c => c === m).length === 2 && v.includes(null)) return L[v.indexOf(null)]; } return -1; };
   const aiMove = b => { const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); let m = findMove(b, 'O'); if (m < 0) m = findMove(b, 'X');
     if (m < 0 || Math.random() < 0.25) m = Math.random() < 0.3 ? pick(free) : (b[4] ? pick([0, 2, 6, 8].filter(i => !b[i]).concat(free)) : 4); return free.includes(m) ? m : pick(free); };
-  let ttt2 = false;
+  let ttt2 = false, tttCur = null;
+  function tttOnline(code) {
+    if (!window.KNet) return;
+    clearTimers(); KNet.leave();
+    const ctx = { dead: false, core: null, shown: 0 }; tttCur = ctx;
+    const em = { X: '❌', O: '⭕' };
+    const render = (S, me) => {
+      if (tttCur !== ctx) return; const cells = app.querySelectorAll('.kh-c'), t = $('#kh-tm'), ag = $('#kh-ag'); if (!cells.length || !t) return;
+      if (!S.b) { t.textContent = 'Getting ready…'; return; }
+      S.b.forEach((v, i) => { cells[i].textContent = v ? em[v] : ''; });
+      if (!S.over) { ag.style.display = 'none'; t.textContent = S.turn === me ? 'Your turn ' + em[me] : "Your friend's turn " + em[S.turn]; return; }
+      ag.style.display = ctx.dead ? 'none' : '';
+      if (ctx.shown === S.id) return; ctx.shown = S.id;
+      if (S.w === 'draw') { t.textContent = "It's a draw!"; beep([300, 250]); }
+      else if (S.w === me) { t.textContent = 'You win! 🎉'; win('You win!'); }
+      else { t.textContent = 'Your friend won. Play again!'; beep([300, 250]); }
+    };
+    const build = host => {
+      ctx.core = tttCore(host, d => KNet.send(d), { render });
+      const me = ctx.core.me;
+      app.innerHTML = `<div id="kh-tn"><div class="q">You are ${em[me]}. Get 3 in a row! Tap a box or press keys 1 to 9.</div>
+        <div class="say" id="kh-tm">&nbsp;</div>
+        <div class="kh-board kh-ttt">${Array.from({ length: 9 }, (_, i) => `<button class="kh-c" data-c="${i}" aria-label="Box ${i + 1}"></button>`).join('')}</div>
+        <div><button class="pill kh-nb" id="kh-ag" type="button" style="display:none">🔁 Play again</button> <button class="pill kh-nb" id="kh-lv" type="button">⬅ Leave game</button></div></div>`;
+      app.querySelectorAll('.kh-c').forEach(c => c.onclick = () => ctx.core.move(+c.dataset.c));
+      $('#kh-ag').onclick = () => ctx.core.again(); $('#kh-lv').onclick = () => KNet.leaveGame();
+      onKey('kh-tn', e => { if (tttCur === ctx && /^[1-9]$/.test(e.key)) ctx.core.move(+e.key - 1); });
+      ctx.core.begin();
+    };
+    KNet.onPeer(role => { if (ctx.dead || tttCur !== ctx) return; build(role === 'host'); });
+    KNet.onMessage(d => { if (ctx.dead || tttCur !== ctx || !ctx.core) return; ctx.core.onMsg(d); });
+    KNet.onLeft(why => {
+      if (tttCur !== ctx) return; ctx.dead = true; if (ctx.core) ctx.core.S.dead = true;
+      if (ctx.core && ctx.core.S.over) { const t = $('#kh-tm'), ag = $('#kh-ag'); if (t) t.textContent = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; if (ag) ag.style.display = 'none'; return 'quiet'; }
+    });
+    const o = { onBack: tictactoe, alive: '#kh-tn' };
+    if (code != null) KNet.joinRoom(code, 'tictactoe', o); else KNet.open('tictactoe', o);
+  }
   function tictactoe() {
+    if (window.KNet) { KNet.leave(); tttCur = null; (window.KNetGames = window.KNetGames || {}).tictactoe = Object.assign(window.KNetGames.tictactoe || {}, { name: 'Tic-tac-toe', emoji: '❌', band: BAND, join: code => tttOnline(code) }); }
     clearTimers(); const b = Array(9).fill(null); let lock = false, over = false, turn = 'X';
     const nm = m => m === 'X' ? 'Player 1' : 'Player 2';
     const draw = () => app.querySelectorAll('.kh-c').forEach((c, i) => { c.textContent = b[i] === 'X' ? '❌' : b[i] === 'O' ? '⭕' : ''; });
@@ -98,11 +164,12 @@
       b[i] = 'X'; draw(); if (end()) return; lock = true;
       later(() => { b[aiMove(b)] = 'O'; lock = false; draw(); end(); }, 500); };
     app.innerHTML = `<div id="kh-tt"><div class="q">${ttt2 ? '❌ Player 1 and ⭕ Player 2 take turns.' : 'You are ❌.'} Get 3 in a row! Tap a box or press keys 1 to 9.</div>
-      <div><button class="pill${ttt2 ? '' : ' on'}" id="kh-m1">🤖 vs computer</button> <button class="pill${ttt2 ? ' on' : ''}" id="kh-m2">👥 2 players</button></div>
+      <div><button class="pill${ttt2 ? '' : ' on'}" id="kh-m1">🤖 vs computer</button> <button class="pill${ttt2 ? ' on' : ''}" id="kh-m2">👥 2 players</button>${window.KNet ? ' <button class="pill kh-nb" id="kh-m3" type="button">👫 Play a friend online</button>' : ''}</div>
       <div class="say" id="kh-tm">${ttt2 ? "Player 1's turn ❌" : '&nbsp;'}</div>
       <div class="kh-board kh-ttt">${b.map((_, i) => `<button class="kh-c" data-c="${i}" aria-label="Box ${i + 1}"></button>`).join('')}</div></div>`;
     app.querySelectorAll('.kh-c').forEach(c => c.onclick = () => play(+c.dataset.c));
     $('#kh-m1').onclick = () => { ttt2 = false; tictactoe(); }; $('#kh-m2').onclick = () => { ttt2 = true; tictactoe(); };
+    if (window.KNet) $('#kh-m3').onclick = () => tttOnline();
     onKey('kh-tt', e => { if (/^[1-9]$/.test(e.key)) play(+e.key - 1); });
   }
 
@@ -138,6 +205,7 @@
     choices(r, opts, '', () => alive('kh-rh') && rhyme());
   }
 
+  (window.KNetGames = window.KNetGames || {}).tictactoe = Object.assign(window.KNetGames.tictactoe || {}, { name: 'Tic-tac-toe', emoji: '❌', band: BAND, join: null });
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🐍', 'Snake', 'Eat apples, grow long', '#2f9e44', snake],
     ['🔠', 'Hangman', 'Guess the word', '#7048e8', hangman],

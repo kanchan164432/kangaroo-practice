@@ -45,15 +45,18 @@
   const box = () => O.container || document.getElementById('app');
 
   // ---------- codes ----------
-  const genCode = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, x => ALPHA[x & 31]).join(''); }; // 256 is a multiple of 32: no bias
-  const fmt = c => c.slice(0, 3) + '-' + c.slice(3);
+  // The first letter of a code says which game it is for, so a friend can type just the code on the "Play with Friends" page.
+  const GCH = { ludo: 'L', tictactoe: 'T', connect4: 'C', checkers: 'K', chess: 'H', snakes: 'S', dominoes: 'D', backgammon: 'B', hex: 'X', foxgeese: 'F', othello: 'U', battleship: 'W', mancala: 'M', carrom: 'R' };
+  const gameOfCode = c => Object.keys(GCH).find(k => GCH[k] === String(c || '')[0]) || '';
+  const genCode = g => { const a = new Uint8Array(4); crypto.getRandomValues(a); const c = Array.from(a, x => ALPHA[x & 31]); if (GCH[g]) c[0] = GCH[g]; return c.join(''); }; // 256 is a multiple of 32: no bias
+  const fmt = c => c;
   function normalise(raw) {
     const s = String(raw == null ? '' : raw).toUpperCase().replace(/[\s\-_.]/g, '');
     if (!s) return { ok: false, msg: 'Type the code your friend sent you.' };
     if (/[^A-Z0-9]/.test(s)) return { ok: false, msg: 'Codes only have letters and numbers. Check it with your friend.' };
     if (/[01OI]/.test(s)) return { ok: false, msg: 'Codes never use the letters O or I, or the numbers 0 or 1. Look again, or ask your friend.' };
-    if (s.length < 6) return { ok: false, msg: 'That code is too short. It has 6 letters and numbers, like KRT-482.' };
-    if (s.length > 6) return { ok: false, msg: 'That code is too long. It has 6 letters and numbers, like KRT-482.' };
+    if (s.length < 4) return { ok: false, msg: 'That code is too short. It has 4 letters and numbers, like K7M2.' };
+    if (s.length > 4) return { ok: false, msg: 'That code is too long. It has 4 letters and numbers, like K7M2.' };
     return { ok: true, code: s };
   }
   const link = () => (location.hostname === 'kangaroo.kanchankumari.com' ? PUBLIC : location.origin + location.pathname) + '#join=' + code + '&g=' + encodeURIComponent(game);
@@ -172,7 +175,7 @@
   }
   function viewJoin(msg, val) {
     const c = view(`<h2 id="kn-h" tabindex="-1">🔑 Type your friend’s code</h2>
-      <p class="kn-small">It has 6 letters and numbers, like KRT-482. Dashes and spaces are fine.</p>
+      <p class="kn-small">It has 4 letters and numbers, like K7M2. Dashes and spaces are fine.</p>
       <div class="kn-row"><input class="kn-in" id="kn-in" aria-label="Game code" aria-describedby="kn-m" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" value="${esc(val || '')}"></div>
       <div class="kn-msg bad" id="kn-m" role="alert"></div>
       <div class="kn-row"><button class="kn-btn big good" id="kn-go" type="button">▶ Join</button></div>
@@ -218,11 +221,37 @@
   }
 
   // ---------- connection ----------
+  // ---------- optional move timer: off by default; it only runs when BOTH players switch it on ----------
+  // It is a clock that restarts every time a move goes either way. It never forces a move: at zero it only says "Time's up".
+  const TM_SECS = 30; let tmMine = false, tmTheirs = false, tmLast = 0, tmEl = null, tmInt = 0, tmZero = 0;
+  const tmRaw = on => { try { if (ws && ws.readyState === 1 && peer) ws.send(JSON.stringify({ t: 'm', d: { k: 'knTimer', on: on ? 1 : 0 } })); } catch (e) {} };
+  function tmDraw() {
+    if (!tmEl) return;
+    const run = tmMine && tmTheirs; let txt = '⏱ Timer: off', bg = '#fff', col = '#333';
+    if (tmMine && !tmTheirs) txt = '⏱ Waiting for your friend to switch on the timer…';
+    else if (run) {
+      const left = Math.ceil(TM_SECS - (Date.now() - tmLast) / 1000);
+      if (left > 0) { txt = '⏱ ' + left + 's'; if (left <= 10) { bg = '#ffe3e3'; col = '#c92a2a'; } tmZero = 0; }
+      else { if (!tmZero) tmZero = Date.now(); txt = Date.now() - tmZero > 8000 ? '⏱ Timer on' : "⏰ Time's up! Please move"; bg = '#fff3bf'; }
+    } else if (tmTheirs) txt = '⏱ Your friend wants a timer. Tap to switch on';
+    tmEl.textContent = txt; tmEl.style.background = bg; tmEl.style.color = col;
+    tmEl.setAttribute('aria-pressed', tmMine ? 'true' : 'false');
+  }
+  function tmShow() {
+    if (tmEl || !document.body) return;
+    tmEl = document.createElement('button'); tmEl.type = 'button'; tmEl.id = 'kn-tm';
+    tmEl.title = 'Optional move timer. It only runs if both players switch it on.';
+    tmEl.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:9000;min-height:44px;padding:8px 14px;border:2px solid #5f7dff;border-radius:22px;font:700 16px system-ui,sans-serif;box-shadow:0 2px 8px #0003;cursor:pointer;max-width:70vw';
+    tmEl.onclick = () => { tmMine = !tmMine; tmLast = Date.now(); tmRaw(tmMine); tmDraw(); };
+    document.body.appendChild(tmEl); tmDraw(); tmInt = setInterval(tmDraw, 500);
+  }
+  function tmHide() { clearInterval(tmInt); tmInt = 0; if (tmEl) tmEl.remove(); tmEl = null; tmMine = tmTheirs = false; tmZero = 0; }
+  function tmIncoming(d) { tmTheirs = d.on === 1; tmLast = Date.now(); tmDraw(); }
   function stopTimers() { clearTimeout(tConn); clearTimeout(tWait); clearInterval(tPing); clearInterval(tWatch); tConn = tWait = tPing = tWatch = 0; }
   function teardown() {
     stopTimers();
     if (ws) { const s = ws; ws = null; s.onopen = s.onmessage = s.onclose = s.onerror = null; try { s.close(1000, 'bye'); } catch (e) {} }
-    peer = hello = ended = false;
+    peer = hello = ended = false; tmHide();
   }
   function leave() { teardown(); H = {}; role = ''; code = ''; closeModal(); }
   function leaveGame() { const b = O.onBack; leave(); if (b) b(); }
@@ -250,18 +279,21 @@
     } else if (o.t === 'peer') {
       peer = true; clearTimeout(tWait); tWait = 0;
       if (role === 'join') viewWaitStart();
+      tmShow(); if (tmMine) tmRaw(true);
       if (H.peer) try { H.peer(role); } catch (e) {}
     } else if (o.t === 'left') {
       lostFriend('left');
     } else if (o.t === 'err') {
       const why = o.reason; ended = true;
-      if (why === 'code-in-use' && role === 'host' && tries < 3) { tries++; return connect('host', genCode()); }
+      if (why === 'code-in-use' && role === 'host' && tries < 3) { tries++; return connect('host', genCode(game)); }
       teardown();
       viewError(why === 'no-such-room' ? 'That code did not work. Check it with your friend. They need to make the room first, and codes stop working after about 3 hours.'
         : why === 'room-full' ? 'That room already has two players. Ask your friend to make a new code.'
         : 'Something went wrong. Please try again.', role === 'host' ? () => createRoom(game, O) : null);
     } else if (o.t === 'm') {
       if (!peer) return; const d = clean(o.d); if (d === undefined || d === null || typeof d !== 'object' || Array.isArray(d)) return;
+      if (d.k === 'knTimer') { tmIncoming(d); return; }
+      tmLast = Date.now(); tmZero = 0;
       if (H.msg) try { H.msg(d); } catch (e) {}
     }
   }
@@ -288,7 +320,7 @@
 
   function createRoom(g, opts) {
     if (opts) O = opts; game = g || game; tries = 0; closeModal();
-    viewConnecting(); connect('host', genCode());
+    viewConnecting(); connect('host', genCode(game));
   }
   function joinRoom(raw, g, opts) {
     if (opts) O = opts; game = g || game; closeModal();
@@ -301,7 +333,7 @@
     if (!ws || ws.readyState !== 1 || !peer) return false;
     const d = clean(obj); if (d === undefined) return false;
     const s = JSON.stringify({ t: 'm', d }); if (s.length > MAX_MSG) return false;
-    try { ws.send(s); return true; } catch (e) { return false; }
+    try { ws.send(s); tmLast = Date.now(); tmZero = 0; return true; } catch (e) { return false; }
   }
 
   // ---------- invite links: kids.html#join=CODE&g=ludo ----------
@@ -309,7 +341,7 @@
   function handleHash(openByName) {
     try {
       const h = location.hash; if (!/^#join=/.test(h)) return false;
-      const p = new URLSearchParams(h.slice(1)), c = (p.get('join') || '').slice(0, 20), key = (p.get('g') || 'ludo').toLowerCase();
+      const p = new URLSearchParams(h.slice(1)), c = (p.get('join') || '').slice(0, 20), key = (p.get('g') || gameOfCode(c) || 'ludo').toLowerCase();
       const reg = (window.KNetGames || {})[key];
       history.replaceState(null, '', location.pathname + location.search); // the code does not stay in the address bar or history
       if (!reg) return false;
@@ -345,7 +377,7 @@
   });
 
   window.KNet = {
-    open, createRoom, joinRoom, send, leave, leaveGame, explain, handleHash, games, fmt, normalise, clean,
+    open, createRoom, joinRoom, send, leave, leaveGame, explain, handleHash, games, fmt, normalise, clean, gameOfCode,
     onPeer: f => { H.peer = f; }, onMessage: f => { H.msg = f; }, onLeft: f => { H.left = f; },
     get role() { return role; }, get connected() { return !!(ws && peer); }
   };

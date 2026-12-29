@@ -188,6 +188,7 @@ function savedView(s) {
 // ---- Site hub: the home page. Add a section by adding one line to SECTIONS. ----
 const SECTIONS = [
   { icon: '🎮', title: 'Fun Zone', text: 'Over 100 free games for every age, 0 to 99: puzzles, rockets, Ludo, Chess, Tetris and more. No login.', href: 'kids.html', cta: 'Play now', bg: 'linear-gradient(135deg,#ff6b6b,#ff9f43 50%,#e8590c)' },
+  { icon: '👫', title: 'Play with Friends', text: 'Play board games with a friend on another device. Share a short code. No sign-up, no chat.', href: 'friends.html', cta: 'Play together', bg: 'linear-gradient(135deg,#fab005,#f76707 60%,#d9480f)' },
   { icon: '🧮', title: 'Tools & Calculators', text: 'Free calculators that show their working, printable worksheets and typing practice.', href: 'tools.html', cta: 'Open tools', bg: 'linear-gradient(135deg,#228be6,#1864ab)' },
   { icon: '📚', title: 'Study & Learning', text: 'Flash cards, quizzes for grades 1 to 8 and printable certificates.', href: 'study.html', cta: 'Start learning', bg: 'linear-gradient(135deg,#12b886,#0b7285)' },
   { icon: '💻', title: 'Coding Corner', text: 'Learn basic coding and AI with short lessons you can run right here.', href: 'coding.html', cta: 'Start coding', bg: 'linear-gradient(135deg,#7048e8,#3b5bdb)' },

@@ -24,6 +24,7 @@
   .kl-die i.p{background:#222}
   .kl-dieb.ready .kl-die{outline:6px solid #ffd43b}
   @keyframes kl-roll{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(-12deg)}}
+  .kl-log{max-width:480px;margin:2px auto 8px;padding:0 8px;font-size:clamp(13px,3.4vw,16px);text-align:left;list-style:none}.kl-log li{padding:3px 8px;border-radius:8px;margin:2px 0;background:#f1f3f5}.kl-log li:first-child{font-weight:800;background:#fff3bf}.kl-log li.cap{background:#ffe3e3}
   .kl-msg{text-align:center;font-weight:700;min-height:1.5em;font-size:clamp(15px,4vw,20px);margin:4px 0}
   .kl-modes{flex-direction:column}.kl-modes .go{width:100%;max-width:420px;font-size:clamp(22px,6vw,34px);padding:14px 20px;min-height:64px}
   .kl-leave{min-height:48px;min-width:48px}
@@ -132,6 +133,15 @@
     const isHuman = p => net ? true : cfg.types[p] === 'H';
     const label = p => net ? NAMES[st.colors[p]] + (p === net.me ? ' (You)' : ' (Friend)') : NAMES[st.colors[p]] + (isHuman(p) ? (cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length === 1 ? ' (You)' : ' 🧒') : ' 🤖');
     const later = (f, ms) => timers.push(setTimeout(() => { if (live()) f(); }, ms));
+    let auto = false;
+    const mineNow = () => net ? st.turn === net.me : isHuman(st.turn);
+    const autoStep = () => { // auto mode: roll and pick for me (only on my turns)
+      if (!auto || !st || st.winner >= 0 || !mineNow()) return;
+      if (phase === 'roll') later(() => { if (auto && phase === 'roll' && mineNow()) userRoll(true); }, 700);
+      else if (phase === 'pick') later(() => { if (auto && phase === 'pick' && mineNow() && L.length) choose(aiPick(st, L, st.roll)); }, 700);
+    };
+    const setAuto = on => { auto = on; const b = document.getElementById('kl-auto'); if (b) { b.textContent = on ? '⚡ Auto: ON (tap to stop)' : '⚡ Auto: off'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.style.background = on ? '#fff3bf' : ''; } if (on) autoStep(); };
+    const evs = []; const logEv = (m, cap) => { evs.unshift({ m, cap }); evs.length = Math.min(evs.length, 5); const el = document.getElementById('kl-log'); if (el) { el.innerHTML = ''; evs.forEach(e => { const li = document.createElement('li'); li.textContent = e.m; if (e.cap) li.className = 'cap'; el.appendChild(li); }); } };
     const say = m => { if (msgEl) msgEl.textContent = m; };
 
     function modeScreen() {
@@ -165,13 +175,15 @@
 
     function start(starter) {
       clearTimers(); const my2 = my = ++session;
+      auto = false; evs.length = 0; { const lg = document.getElementById('kl-log'); if (lg) lg.innerHTML = ''; }
       st = newState(net ? [0, 2] : seatColors(cfg.n)); st.turn = net && starter === 1 ? 1 : 0;
       if (net) { net.seqOut = 0; net.seqIn = 0; net.inbox = []; } disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
       app.innerHTML = `<div id="kl-root" class="kl-wrap"><div class="kl-turn" id="kl-turn"></div>${boardSvg()}
         <div class="kl-row"><button class="kl-dieb" id="kl-roll" aria-label="Roll the dice"><div class="kl-die" id="kl-die"></div><span id="kl-lbl"></span></button></div>
-        <div class="kl-msg" id="kl-msg" aria-live="polite"></div>
+        <div class="kl-msg" id="kl-msg" aria-live="polite"></div><ul class="kl-log" id="kl-log" aria-label="What happened"></ul>
         <div class="kl-small">Space or Enter rolls. Keys 1-4 or Left/Right then Enter pick a token.${net ? ' You are ' + NAMES[st.colors[net.me]] + '.' : ''}</div>
         <div class="kl-row" id="kl-end"></div>
+        <div class="kl-row"><button class="pill" id="kl-auto" type="button" aria-pressed="false" title="Let the game roll the dice and move for you">⚡ Auto: off</button></div>
         <div class="kl-row">${net ? '<button class="pill kl-leave" id="kl-new" type="button">🚪 Leave game</button>' : '<button class="pill" id="kl-new">🔄 New game</button>'}</div></div>`;
       msgEl = $('#kl-msg'); turnEl = $('#kl-turn'); dieEl = $('#kl-die'); dieBtn = $('#kl-roll');
       const tk = $('#kl-tk');
@@ -181,7 +193,7 @@
         g.innerHTML = `<g class="kl-in"><circle r=".62" fill="transparent"/><circle class="kl-body" r=".42" fill="${HEX[c]}" stroke="#fff" stroke-width=".1"/><text y=".18">${t + 1}</text></g>`;
         g.onclick = () => tryMove(p, t); tk.appendChild(g); tokEls[p + '_' + t] = g;
       }));
-      showDie(0); renderTokens(); $('#kl-new').onclick = net ? () => KNet.leaveGame() : setup; dieBtn.onclick = () => userRoll(true);
+      showDie(0); renderTokens(); { const ab = $('#kl-auto'); if (ab) { if (!net && cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length > 1) ab.remove(); else ab.onclick = () => setAuto(!auto); } } $('#kl-new').onclick = net ? () => KNet.leaveGame() : setup; dieBtn.onclick = () => userRoll(true);
       const h = e => {
         if (!root()) return removeEventListener('keydown', h);
         if (e.ctrlKey || e.metaKey || e.altKey || phase === 'setup' || my2 !== session) return;
@@ -221,7 +233,7 @@
       dieEl.style.borderColor = HEX[c];
       dieBtn.classList.toggle('ready', mine); $('#kl-lbl').textContent = mine ? 'Tap the dice' : '';
       if (!isHuman(p)) later(() => roll(false), 800);
-      kick();
+      kick(); autoStep();
     }
     function roll(byClick, forced) {
       if (phase !== 'roll' || (byClick && !isHuman(st.turn))) return;
@@ -235,12 +247,12 @@
     }
     function afterRoll() {
       const p = st.turn; L = legal(st, st.roll);
-      if (!L.length) { say(label(p) + ' rolled ' + st.roll + '. No move!'); later(() => { passTurn(st); turnStart(); }, 1000); return; }
+      if (!L.length) { say(label(p) + ' rolled ' + st.roll + '. No move!'); logEv('🎲 ' + label(p) + ' rolled ' + st.roll + ' and could not move.'); later(() => { passTurn(st); turnStart(); }, 1000); return; }
       const same = L.every(t => st.pos[p][t] === st.pos[p][L[0]]);
       if (!isHuman(p)) { later(() => move(aiPick(st, L, st.roll)), 600); return; }
       if (L.length === 1 || same) { say('Moving...'); later(() => move(L[0]), 500); return; }
       phase = 'pick'; sel = 0; renderTokens();
-      say(net && st.turn !== net.me ? 'Waiting for your friend to pick a token…' : 'Pick a glowing token (click it or press ' + L.map(t => t + 1).join(', ') + ')'); kick();
+      say(net && st.turn !== net.me ? 'Waiting for your friend to pick a token…' : 'Pick a glowing token (click it or press ' + L.map(t => t + 1).join(', ') + ')'); kick(); autoStep();
     }
     function tryMove(p, t) { if (phase === 'pick' && p === st.turn && L.includes(t)) choose(t); }
     function move(t) {
@@ -252,13 +264,13 @@
       const step = () => {
         if (i < path.length) { disp[p][t] = path[i++]; renderTokens(); beep([440 + i * 25]); later(step, 150); return; }
         let m = '';
-        if (info.caps.length) { info.caps.forEach(([q, u]) => { disp[q][u] = -1; }); beep([300, 200, 150]); m = 'Captured! Back to the yard! '; }
+        if (info.caps.length) { info.caps.forEach(([q, u]) => { disp[q][u] = -1; logEv('💥 ' + label(p) + ' cut ' + label(q) + "'s token. It goes back to the yard!", true); }); beep([300, 200, 150]); m = '💥 ' + label(p) + ' cut ' + label(info.caps[0][0]) + "'s token! Back to the yard! "; }
         renderTokens();
         if (info.won) return finish(p);
-        if (info.to === 56) m += 'Home! 🏠 ';
-        if (info.extra) m += 'Rolled a 6, roll again!';
+        if (info.to === 56) { m += 'Home! 🏠 '; logEv('🏠 ' + label(p) + ' got a token home!'); }
+        if (info.extra) { m += 'Rolled a 6, roll again!'; logEv('🎲 ' + label(p) + ' rolled a 6 and goes again.'); }
         say(m);
-        later(turnStart, m ? 900 : 350);
+        later(turnStart, info.caps.length ? 1800 : m ? 900 : 350);
       };
       step();
     }

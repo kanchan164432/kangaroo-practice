@@ -246,6 +246,10 @@
   .kr-svg{width:min(96vw,440px);height:auto;display:block;margin:4px auto;touch-action:manipulation;background:#fff;border:3px solid #495057;border-radius:12px;box-sizing:border-box}
   .kr-hit{stroke:transparent;stroke-width:24;cursor:pointer}.kr-hit:hover{stroke:rgba(55,178,77,.35)}
   .kr-pt{cursor:pointer}
+  .kr-modes{display:flex;flex-direction:column;align-items:center;gap:12px;margin:12px 0}.kr-modes .go{width:100%;max-width:420px;min-height:64px;font-size:clamp(20px,5.5vw,30px);padding:12px 20px}
+  .kr-tap{min-height:48px!important;min-width:48px!important}
+  .kr-mb.net{width:min(100vw,560px);padding:4px;gap:3px;grid-template-columns:.8fr repeat(6,1fr) .8fr;border-radius:16px}
+  .kr-bg.big{width:min(100vw,440px)}
   `;
   document.head.appendChild(css);
 
@@ -269,12 +273,12 @@
   const setKey = (id, fn) => { const k = e => { if (!$('#' + id)) return removeEventListener('keydown', k); if (e.ctrlKey || e.metaKey || e.altKey) return; fn(e); }; keyFn = k; addEventListener('keydown', k); };
 
   // ================= 1) Mancala =================
-  function mancala() {
+  function mancalaLocal() {
     clearTimers(); if (keyFn) removeEventListener('keydown', keyFn);
     const ID = 'kr-m'; let b, turn, busy, over, cur;
     const T = (fn, ms) => timers.push(setTimeout(() => { if ($('#' + ID)) fn(); }, ms));
     app.innerHTML = head(ID, 'Mancala 🪨', 'Pick one of your pits (bottom row) and sow its seeds anti-clockwise, one in each pit. Finish in your store for an extra turn. Finish in an empty pit of yours to capture the seeds opposite!', 'm') + '<div class="kr-mb" id="kr-mb"></div><div class="kr-st" id="kr-ms"></div><div id="kr-me"></div></div>';
-    bindDiff(mancala, 'm'); const tw = () => two.m, PN = ['Player 1', 'Player 2'];
+    bindDiff(mancalaLocal, 'm'); modeBtn(ID, mancala); const tw = () => two.m, PN = ['Player 1', 'Player 2'];
     const say = t => $('#kr-ms').innerHTML = t;
     function draw(bd, flash) {
       const mine = turn === 0 && !busy && !over, hu = i => tw() || i < 6;
@@ -314,7 +318,7 @@
       if (tw() ? a !== c : a > c) win(tw() ? (a > c ? 'Player 1 wins at Mancala!' : 'Player 2 wins at Mancala!') : 'You win at Mancala!'); else beep([330, 262, 196]);
     }
     setKey(ID, e => {
-      const k = e.key; if (pkey(k, 'm', mancala)) return;
+      const k = e.key; if (pkey(k, 'm', mancalaLocal)) return;
       if (over) { if (k === 'Enter' || k === ' ') start(); return; }
       if (busy || (turn !== 0 && !tw())) return;
       if (turn === 1 && /^[1-6]$/.test(k)) return tryPlay(13 - +k); if (turn === 1) return;
@@ -325,12 +329,12 @@
   }
 
   // ================= 2) Battleship =================
-  function battleship() {
+  function battleshipLocal() {
     clearTimers(); if (keyFn) removeEventListener('keydown', keyFn);
     const ID = 'kr-b'; let me, foe, phase, horiz, cur, busy, over, m1, m2;
     const T = (fn, ms) => timers.push(setTimeout(() => { if ($('#' + ID)) fn(); }, ms));
     app.innerHTML = head(ID, 'Battleship ⚓', 'Hide your fleet, then take turns firing at squares. Sink all 5 enemy ships first to win!') + '<div id="kr-bb"></div></div>';
-    bindDiff(battleship);
+    bindDiff(battleshipLocal); modeBtn(ID, battleship);
     const nm = (r, c) => 'ABCDEFGHIJ'[c] + (r + 1);
     function grid(bd, show, cls, prev) {
       let h = `<div class="kr-bg ${cls}">`;
@@ -380,7 +384,7 @@
     bb.onclick = e => { const t = e.target.closest('.kr-c'); if (!t || t.parentNode.classList.contains('small')) return; const r = +t.dataset.r, c = +t.dataset.c; if (phase === 'place') place(r, c); else fire(r, c); };
     bb.onmousemove = e => { const t = e.target.closest('.kr-c'); if (!t || t.parentNode.classList.contains('small') || over) return; const r = +t.dataset.r, c = +t.dataset.c; if (cur[0] !== r || cur[1] !== c) { cur = [r, c]; render(); } };
     setKey(ID, e => {
-      const k = e.key, d = dkey(k); if (d !== undefined) { diff = d; return battleship(); }
+      const k = e.key, d = dkey(k); if (d !== undefined) { diff = d; return battleshipLocal(); }
       if (over) { if (k === 'Enter' || k === ' ') newGame(); return; }
       if (phase === 'place') {
         const all = me.ships.length >= BS_SHIPS.length;
@@ -393,6 +397,254 @@
     });
     newGame();
   }
+
+  // ================= Play a friend online (Mancala and Battleship) =================
+  // Same plan as Ludo: the HOST is the first player and goes first, the friend goes second. No names, no text, only small numbers.
+  //   host -> friend {k:'go'} starts a game; friend -> host {k:'again'} asks for another one.
+  //   Mancala:    both sides run the same rules, so only the chosen pit is sent: {k:'mv', n, p}  (n counts that player's moves, p = pit 0-13)
+  //   Battleship: each player hides their own fleet. {k:'rdy'} = fleet placed; {k:'f', n, r, c} = fire; the defender answers
+  //               {k:'a', n, r, c, s} with s 0 = miss, 1 = hit, 2 = sunk (then i = ship 0-4 and z = [row, col, across] of the sunk ship).
+  // Every incoming message is checked (right turn, ranges, legal, not finished, n in order) and ignored if anything is odd.
+  const mia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  let krNet = null; // the online game on screen; handlers of an older one see it is not theirs and stay quiet
+  const stopKr = () => { clearTimers(); if (keyFn) removeEventListener('keydown', keyFn); keyFn = null; krNet = null; };
+  function modeScreen(game, title, name, emoji, local, online) {
+    stopKr(); KNet.leave();
+    (window.KNetGames = window.KNetGames || {})[game] = Object.assign(window.KNetGames[game] || {}, { name, emoji, band: BAND, join: code => online(code) });
+    app.innerHTML = `<div class="kr-wrap" id="kr-mode"><h1>${title}</h1><div class="q">How do you want to play?</div>
+      <div class="kr-modes"><button class="go" id="kr-mc" type="button">🤖 Play the computer</button><button class="go" id="kr-mf" type="button">👫 Play a friend online</button></div>
+      <div class="kr-rule">Playing a friend online needs no sign-up and has no chat. You share a short code.</div></div>`;
+    $('#kr-mc').onclick = local; $('#kr-mf').onclick = () => online();
+  }
+  const modeBtn = (id, entry) => { if (!window.KNet) return; const w = $('#' + id); if (!w) return; const d = document.createElement('div'), b = document.createElement('button'); b.className = 'pill kr-sm kr-tap'; b.type = 'button'; b.textContent = '⬅ Change how to play'; b.onclick = entry; d.appendChild(b); w.appendChild(d); };
+  const onlineOpen = (game, ctx, o, code) => { if (code != null) KNet.joinRoom(code, game, o); else KNet.open(game, o); };
+
+  function mancala() { if (!window.KNet) return mancalaLocal(); modeScreen('mancala', 'Mancala 🪨', 'Mancala', '🪨', mancalaLocal, mancalaOnline); }
+  function mancalaOnline(code) {
+    if (!window.KNet) return;
+    stopKr(); KNet.leave();
+    const ID = 'kr-m', ctx = krNet = { me: 0, host: false, dead: false }, live = () => krNet === ctx;
+    let b = null, turn = 0, busy = false, over = false, cur = 2, seqIn = 0, seqOut = 0, inbox = [];
+    const T = (fn, ms) => timers.push(setTimeout(() => { if (live() && $('#' + ID)) fn(); }, ms));
+    const V = i => ctx.me === 1 ? (i + 7) % 14 : i; // the pit shown at screen position i (my own row is always at the bottom)
+    const myStore = () => ctx.me ? 13 : 6, oppStore = () => ctx.me ? 6 : 13, base = () => ctx.me * 7;
+    const say = t => { const e = $('#kr-ms'); if (e) e.innerHTML = t; };
+    function draw(bd, flash) {
+      const mb = $('#kr-mb'); if (!mb) return;
+      const mine = b && turn === ctx.me && !busy && !over && !ctx.dead;
+      const pit = (i, row, col) => {
+        const n = bd[i], own = MK.own(ctx.me, i), inner = `<span>${n}</span><span class="kr-seeds">${'<i></i>'.repeat(Math.min(n, 10))}</span>`,
+          cl = 'kr-pit' + (own && mine && cur === i - base() ? ' cur' : '') + (flash === i ? ' hi' : '') + (n === 0 ? ' mt' : ''), pos = `style="grid-row:${row};grid-column:${col}"`;
+        return own ? `<button class="${cl}" ${pos} data-p="${i}" type="button" aria-label="Your pit ${i - base() + 1}, ${n} seeds">${inner}</button>` : `<div class="${cl}" ${pos}>${inner}</div>`;
+      };
+      let h = `<div class="kr-store ${flash === oppStore() ? 'hi' : ''}" style="grid-column:1">👫<span>${bd[oppStore()]}</span><small>Friend</small></div><div class="kr-store ${flash === myStore() ? 'hi' : ''}" style="grid-column:8">🙂<span>${bd[myStore()]}</span><small>You</small></div>`;
+      for (let k = 0; k < 6; k++) h += pit(V(12 - k), 1, k + 2) + pit(V(k), 2, k + 2);
+      mb.innerHTML = h;
+    }
+    const nearest = dir => { let i = cur; for (let k = 0; k < 6; k++) { i += dir; if (i < 0 || i > 5) return cur; if (b[base() + i] > 0) return i; } return cur; };
+    const fixCur = () => { if (b[base() + cur] === 0) { const n = nearest(1); cur = n !== cur ? n : nearest(-1); } };
+    function start() {
+      clearTimers();
+      b = MK.init(); turn = 0; busy = false; over = false; cur = 2; seqIn = seqOut = 0;
+      app.innerHTML = `<div class="kr-wrap" id="${ID}"><h1>Mancala 🪨</h1><div class="kr-rule">Your pits are the bottom row. Tap one and sow its seeds anti-clockwise, one in each pit. Finish in your store for an extra turn. Finish in an empty pit of yours to capture the seeds opposite!</div><div class="kr-mb net" id="kr-mb"></div><div class="kr-st" id="kr-ms" aria-live="polite"></div><div id="kr-me"></div><div><button class="pill kr-sm kr-tap" id="kr-lv" type="button">🚪 Leave game</button></div></div>`;
+      $('#kr-lv').onclick = () => KNet.leaveGame(); $('#kr-mb').onclick = e => { const t = e.target.closest('[data-p]'); if (t) tryPlay(+t.dataset.p); };
+      if (keyFn) removeEventListener('keydown', keyFn);
+      setKey(ID, e => {
+        if (!live() || !b) return; const k = e.key;
+        if (over) { if (k === 'Enter' || k === ' ') playAgain(); return; }
+        if (busy || turn !== ctx.me) return;
+        if (k === 'ArrowLeft') { cur = nearest(-1); draw(b); } else if (k === 'ArrowRight') { cur = nearest(1); draw(b); }
+        else if (k === 'Enter' || k === ' ') tryPlay(base() + cur); else if (/^[1-6]$/.test(k)) tryPlay(base() + +k - 1);
+      });
+      draw(b); say(turn === ctx.me ? 'Your turn: tap a pit on the bottom row (or press 1 to 6, or arrows and Enter).' : '👫 Waiting for your friend to play first…');
+    }
+    function tryPlay(i) {
+      if (!b || busy || over || ctx.dead) return;
+      if (turn !== ctx.me) return say("It is your friend's turn. Please wait.");
+      if (!MK.own(ctx.me, i)) return say('Use your own row, the bottom one.');
+      if (!b[i]) return say('That pit is empty. Pick another one.');
+      if (!KNet.send({ k: 'mv', n: seqOut + 1, p: i })) return say('Could not reach your friend. Try again.');
+      seqOut++; cur = i - base(); run(ctx.me, i);
+    }
+    function run(p, pit) {
+      busy = true; const r = MK.play(b, p, pit), d = b.slice(), st = p ? 13 : 6, mineP = p === ctx.me; let k = 0; d[pit] = 0; draw(d, pit);
+      say(mineP ? 'Sowing…' : '👫 Your friend is sowing…');
+      const step = () => {
+        if (k < r.path.length) { const q = r.path[k++]; d[q]++; beep([260 + k * 45]); draw(d, q); T(step, 280); return; }
+        if (r.cap) { say(mineP ? '🎉 Capture! You take the seeds opposite!' : '👫 Capture! Your friend takes your seeds.'); beep([523, 659, 784]); d[r.cap.pit] = 0; d[r.cap.opp] = 0; d[st] += r.cap.n; draw(d, st); T(done, 900); } else done();
+      };
+      const done = () => {
+        b = r.b; if (r.over) { draw(b); return end(); }
+        turn = r.extra ? p : 1 - p; busy = false; if (turn === ctx.me) fixCur(); draw(b, r.extra ? st : undefined);
+        say(turn === ctx.me ? (r.extra ? '⭐ Extra turn! Pick again.' : 'Your turn.') : (r.extra ? '👫 Your friend gets an extra turn…' : "👫 Your friend's turn…"));
+        drain();
+      };
+      step();
+    }
+    function end() {
+      over = true; busy = false; const a = b[myStore()], c = b[oppStore()]; draw(b);
+      say(`Game over! Leftover seeds go to their owner's store.<br>${a > c ? `🏆 You win ${a} to ${c}!` : a < c ? `👫 Your friend wins ${c} to ${a}. Good game!` : `🤝 A draw, ${a} each!`}`);
+      if (!ctx.dead) { $('#kr-me').innerHTML = again(); $('.kr-again').onclick = playAgain; $('.kr-again').classList.add('kr-tap'); }
+      if (a > c) win('You win at Mancala!'); else beep([330, 262, 196]);
+    }
+    function playAgain() {
+      if (!b || !over || ctx.dead) return;
+      if (ctx.host) { start(); KNet.send({ k: 'go' }); } else { say('Asked your friend to start again…'); KNet.send({ k: 'again' }); }
+    }
+    const accept = d => {
+      if (!d || typeof d !== 'object') return null; const k = d.k;
+      if (k === 'go' || k === 'again') return { k };
+      if (k === 'mv' && mia(d.p, 0, 13) && mia(d.n, 1, 1e6)) return { k, p: d.p, n: d.n };
+      return null;
+    };
+    function drain() {
+      while (inbox.length && live() && !ctx.dead) {
+        if (busy) return;
+        const m = inbox.shift();
+        if (m.k === 'go') { if (!ctx.host && (!b || over)) start(); }
+        else if (!b) continue;
+        else if (m.k === 'again') { if (ctx.host && over) { start(); KNet.send({ k: 'go' }); } }
+        else if (!over && turn === 1 - ctx.me && m.n === seqIn + 1 && MK.own(1 - ctx.me, m.p) && b[m.p] > 0) { seqIn++; run(1 - ctx.me, m.p); return; }
+      }
+    }
+    KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
+    KNet.onMessage(d => { if (!live() || ctx.dead) return; const m = accept(d); if (!m) return; if (inbox.length >= 8) inbox.shift(); inbox.push(m); drain(); });
+    KNet.onLeft(why => {
+      if (!live()) return; ctx.dead = true; clearTimers();
+      if (b && over) { say(why === 'left' ? 'Your friend left.' : 'The connection was lost.'); const a = $('.kr-again'); if (a) a.remove(); return 'quiet'; }
+    });
+    onlineOpen('mancala', ctx, { onBack: mancala, alive: '#' + ID }, code);
+  }
+
+  function battleship() { if (!window.KNet) return battleshipLocal(); modeScreen('battleship', 'Battleship ⚓', 'Battleship', '⚓', battleshipLocal, battleshipOnline); }
+  function battleshipOnline(code) {
+    if (!window.KNet) return;
+    stopKr(); KNet.leave();
+    const ID = 'kr-b', ctx = krNet = { me: 0, host: false, dead: false }, live = () => krNet === ctx;
+    // phase: 'place' (hiding my fleet), 'ready' (fleet hidden, waiting for the friend), 'battle', 'over'.
+    // me = my fleet (the friend's shots land here). fv = what I know about the friend's waters: shots only, plus ships once they are reported sunk.
+    let me = null, fv = null, phase = '', horiz = true, cur = [4, 4], myTurn = false, pending = null, seqIn = 0, seqOut = 0, myRdy = false, frRdy = false, won = false, m1 = '', m2 = '';
+    const nm = (r, c) => 'ABCDEFGHIJ'[c] + (r + 1);
+    const left = bd => bd.ships.filter((s, i) => !bsSunk(bd, i)).length;
+    function grid(bd, show, cls, prev, curOn) {
+      let h = `<div class="kr-bg ${cls}">`;
+      for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) {
+        const o = bd.occ[r][c], sh = bd.shots[r][c]; let k = 'kr-c', t = '';
+        if (sh === 1) { k += ' miss'; t = '•'; } else if (sh === 2) { const sk = o >= 0 && bsSunk(bd, o); k += sk ? ' sunk' : ' hit'; t = sk ? '🔥' : '💥'; } else if (show && o >= 0) k += ' ship';
+        if (prev && prev.set.has(r * 10 + c)) k += prev.ok ? ' pok' : ' pbad';
+        if (curOn && cur[0] === r && cur[1] === c) k += ' cur';
+        h += `<div class="${k}" data-r="${r}" data-c="${c}">${t}</div>`;
+      }
+      return h + '</div>';
+    }
+    const clampPos = (r, c, len) => horiz ? [r, Math.min(c, 10 - len)] : [Math.min(r, 10 - len), c];
+    const lv = '<div><button class="pill kr-sm kr-tap" id="kr-lv" type="button">🚪 Leave game</button></div>';
+    function render() {
+      const el = $('#kr-bb'); if (!el) return;
+      if (phase === 'place') {
+        const sp = BS_SHIPS[me.ships.length]; let prev = null;
+        if (sp) { const [r, c] = clampPos(cur[0], cur[1], sp[1]), cells = bsCells(r, c, sp[1], horiz); prev = { set: new Set(cells.map(([y, x]) => y * 10 + x)), ok: bsFits(me, r, c, sp[1], horiz) }; }
+        el.innerHTML = `<div class="kr-st">${sp ? `Hide your ${sp[0]} (${sp[1]} squares) ${horiz ? 'across ↔' : 'down ↕'}` : '⚓ Fleet hidden! Tell your friend you are ready.'}</div>${grid(me, true, 'mine', prev, true)}
+          <div>${sp ? '<button class="pill kr-sm kr-tap" id="kr-rot" type="button">🔄 Rotate (R)</button>' : ''}<button class="pill kr-sm kr-tap" id="kr-und" type="button">↩ Undo (Backspace)</button><button class="pill kr-sm kr-tap" id="kr-rnd" type="button">🎲 Random fleet (F)</button></div>
+          ${sp ? '<div class="kr-rule">Tap a square, or move with arrows and press Enter. Your friend cannot see your fleet.</div>' : '<button class="go kr-sm kr-tap" id="kr-start" type="button">I am ready! (Enter)</button>'}${lv}`;
+        if ($('#kr-rot')) $('#kr-rot').onclick = rotate; $('#kr-und').onclick = undo; $('#kr-rnd').onclick = randomFleet; if ($('#kr-start')) $('#kr-start').onclick = ready;
+      } else if (phase === 'ready') {
+        el.innerHTML = `<div class="kr-st">✅ Your fleet is hidden.<br>⏳ Waiting for your friend to be ready…</div><div class="kr-lbl">⚓ Your fleet</div>${grid(me, true, 'mine small')}${lv}`;
+      } else {
+        const can = phase === 'battle' && myTurn && !pending && !ctx.dead;
+        el.innerHTML = `<div class="kr-st">${m1 || '&nbsp;'}<br>${m2 || '&nbsp;'}</div><div class="kr-lbl">🎯 Enemy waters (${5 - fv.ships.length} ships left)${can ? ': tap to fire' : ''}</div>${grid(fv, false, 'foe big', null, can)}
+          <div class="kr-lbl">⚓ Your fleet (${left(me)} ships left)</div>${grid(me, true, 'mine small')}${phase === 'over' && !ctx.dead ? again() : ''}${lv}`;
+        if (phase === 'over' && !ctx.dead) { $('.kr-again').onclick = playAgain; $('.kr-again').classList.add('kr-tap'); }
+      }
+      $('#kr-lv').onclick = () => KNet.leaveGame();
+    }
+    function start() {
+      clearTimers(); me = bsNew(); fv = bsNew(); phase = 'place'; horiz = true; cur = [4, 4]; myTurn = false; pending = null; seqIn = seqOut = 0; myRdy = frRdy = won = false; m1 = m2 = '';
+      app.innerHTML = `<div class="kr-wrap" id="${ID}"><h1>Battleship ⚓</h1><div class="kr-rule">Hide your fleet where only you can see it. Then take turns firing. Sink all 5 enemy ships first to win!</div><div id="kr-bb" aria-live="polite"></div></div>`;
+      $('#kr-bb').onclick = e => { const t = e.target.closest('.kr-c'); if (!t || t.parentNode.classList.contains('small')) return; const r = +t.dataset.r, c = +t.dataset.c; if (phase === 'place') place(r, c); else fire(r, c); };
+      if (keyFn) removeEventListener('keydown', keyFn);
+      setKey(ID, e => {
+        if (!live() || !me) return; const k = e.key;
+        if (phase === 'over') { if (k === 'Enter' || k === ' ') playAgain(); return; }
+        if (phase === 'place') {
+          const all = me.ships.length >= BS_SHIPS.length;
+          if (/^[rR]$/.test(k)) return rotate(); if (/^[fF]$/.test(k)) return randomFleet(); if (k === 'Backspace') return undo();
+          if (all && (/^[sS]$/.test(k) || k === 'Enter' || k === ' ')) return ready();
+          if (k === 'Enter' || k === ' ') return place(cur[0], cur[1]);
+        }
+        if (k.startsWith('Arrow') && phase !== 'ready') { const dr = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0, dc = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0; cur = [Math.max(0, Math.min(9, cur[0] + dr)), Math.max(0, Math.min(9, cur[1] + dc))]; render(); }
+        else if (phase === 'battle' && (k === 'Enter' || k === ' ')) fire(cur[0], cur[1]);
+      });
+      render();
+    }
+    function rotate() { if (phase !== 'place') return; horiz = !horiz; render(); }
+    function undo() { if (phase !== 'place') return; bsUndo(me); render(); }
+    function randomFleet() { if (phase !== 'place') return; bsRandom(me); render(); }
+    function place(r, c) { if (phase !== 'place') return; const sp = BS_SHIPS[me.ships.length]; if (!sp) return; const [y, x] = clampPos(r, c, sp[1]); beep([bsPlace(me, y, x, horiz) ? 392 : 200]); render(); }
+    function ready() {
+      if (phase !== 'place' || me.ships.length < BS_SHIPS.length || ctx.dead) return;
+      if (!KNet.send({ k: 'rdy' })) return;
+      myRdy = true; phase = 'ready'; if (frRdy) battle(); else render();
+    }
+    function battle() { phase = 'battle'; myTurn = ctx.host; cur = [4, 4]; m1 = myTurn ? 'Battle begins! You fire first. Tap an enemy square.' : 'Battle begins! Your friend fires first…'; m2 = ''; render(); }
+    function fire(r, c) {
+      if (phase !== 'battle' || !myTurn || pending || ctx.dead || !mia(r, 0, 9) || !mia(c, 0, 9) || fv.shots[r][c]) return;
+      cur = [r, c];
+      if (!KNet.send({ k: 'f', n: seqOut + 1, r, c })) { m2 = 'Could not reach your friend. Try again.'; return render(); }
+      seqOut++; pending = { r, c, n: seqOut }; m1 = `You fired at ${nm(r, c)}…`; m2 = ''; beep([300]); render();
+    }
+    // the friend fired at my waters: I answer (they never see my fleet, only the result)
+    function onFire(d) {
+      if (phase !== 'battle' || myTurn || pending || d.n !== seqIn + 1 || !mia(d.r, 0, 9) || !mia(d.c, 0, 9) || me.shots[d.r][d.c]) return;
+      const x = bsFire(me, d.r, d.c); if (!x) return; seqIn++;
+      const a = { k: 'a', n: d.n, r: d.r, c: d.c, s: x.res === 'miss' ? 0 : x.res === 'hit' ? 1 : 2 };
+      if (a.s === 2) { const id = me.occ[d.r][d.c], sh = me.ships[id]; a.i = id; a.z = [sh.cells[0][0], sh.cells[0][1], sh.cells[0][0] === sh.cells[sh.cells.length - 1][0] ? 1 : 0]; }
+      KNet.send(a);
+      m1 = `👫 Your friend fired at ${nm(d.r, d.c)}: ${x.res === 'miss' ? 'miss' : x.res === 'hit' ? 'hit!' : `it sank your ${x.ship.name}!`}`; m2 = '';
+      if (bsAllSunk(me)) { phase = 'over'; m2 = 'Your friend sank your whole fleet. Good game!'; beep([330, 262, 196]); } else { myTurn = true; m2 = 'Your turn: tap an enemy square.'; }
+      render();
+    }
+    // the friend answered my shot
+    function onAnswer(d) {
+      if (phase !== 'battle' || !pending || d.n !== pending.n || d.r !== pending.r || d.c !== pending.c || !mia(d.s, 0, 2)) return;
+      const r = d.r, c = d.c; let sunk = null;
+      if (d.s === 2) {
+        const z = d.z; if (!mia(d.i, 0, 4) || !Array.isArray(z) || z.length !== 3 || !mia(z[0], 0, 9) || !mia(z[1], 0, 9) || !mia(z[2], 0, 1)) return;
+        if (fv.ships.some(s => s.id === d.i)) return;
+        const cells = bsCells(z[0], z[1], BS_SHIPS[d.i][1], !!z[2]);
+        if (!cells.every(([y, x]) => y < 10 && x < 10 && fv.shots[y][x] !== 1) || !cells.some(([y, x]) => y === r && x === c)) return;
+        sunk = { id: d.i, name: BS_SHIPS[d.i][0], len: BS_SHIPS[d.i][1], cells };
+      }
+      pending = null; fv.shots[r][c] = d.s === 0 ? 1 : 2;
+      if (sunk) { sunk.cells.forEach(([y, x]) => { fv.shots[y][x] = 2; fv.occ[y][x] = fv.ships.length; }); fv.ships.push(sunk); }
+      const words = ['💦 Miss', '💥 Hit!', `🔥 You sank the ${sunk && sunk.name}!`];
+      m1 = `You fired at ${nm(r, c)}: ${words[d.s]}`; m2 = ''; beep(d.s === 0 ? [200] : [500, 700]);
+      if (fv.ships.length >= BS_SHIPS.length) { phase = 'over'; won = true; m2 = '🏆 You sank the whole enemy fleet!'; render(); return win('You win at Battleship!'); }
+      myTurn = false; m2 = "👫 Your friend's turn…"; render();
+    }
+    function playAgain() {
+      if (phase !== 'over' || ctx.dead) return;
+      if (ctx.host) { start(); KNet.send({ k: 'go' }); } else { m2 = 'Asked your friend to start again…'; render(); KNet.send({ k: 'again' }); }
+    }
+    function onMsg(d) {
+      if (!live() || ctx.dead || !d || typeof d !== 'object') return; const k = d.k;
+      if (k === 'go') { if (!ctx.host && (!me || phase === 'over')) start(); return; }
+      if (!me) return;
+      if (k === 'again') { if (ctx.host && phase === 'over') { start(); KNet.send({ k: 'go' }); } }
+      else if (k === 'rdy') { if ((phase === 'place' || phase === 'ready') && !frRdy) { frRdy = true; if (phase === 'ready') battle(); } }
+      else if (k === 'f') onFire(d);
+      else if (k === 'a') onAnswer(d);
+    }
+    KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
+    KNet.onMessage(onMsg);
+    KNet.onLeft(why => {
+      if (!live()) return; ctx.dead = true;
+      if (me && phase === 'over') { m2 = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; render(); return 'quiet'; }
+    });
+    onlineOpen('battleship', ctx, { onBack: battleship, alive: '#' + ID }, code);
+  }
+  (window.KNetGames = window.KNetGames || {}).mancala = Object.assign(window.KNetGames.mancala || {}, { name: 'Mancala', emoji: '🪨', band: BAND, join: null });
+  (window.KNetGames = window.KNetGames || {}).battleship = Object.assign(window.KNetGames.battleship || {}, { name: 'Battleship', emoji: '⚓', band: BAND, join: null });
 
   // ================= 3) Dots and Boxes =================
   function dotsBoxes() {

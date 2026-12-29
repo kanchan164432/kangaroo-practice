@@ -2,13 +2,13 @@
 // A room is a Durable Object named by a random code. It holds at most two WebSockets and copies each
 // small JSON message from one to the other. It stores nothing, has no chat, and closes after 3 hours.
 const ALLOWED = ['https://kangaroo.kanchankumari.com', 'http://localhost:8123', 'http://127.0.0.1:8123'];
-const CODE = /^[A-HJ-NP-Z2-9]{6}$/; // no 0/O/1/I
+const CODE = /^[A-HJ-NP-Z2-9]{4,6}$/; // no 0/O/1/I
 const MAX_MSG = 400, MAX_AGE_MS = 3 * 3600 * 1000;
 
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{6})$/);
+    const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,6})$/);
     if (!m) return new Response('Kangaroo Corner play relay', { status: 200 });
     const code = m[1].toUpperCase();
     if (!CODE.test(code)) return new Response('bad code', { status: 400 });

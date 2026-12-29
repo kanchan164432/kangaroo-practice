@@ -21,6 +21,8 @@
   .kq-pc{display:block;width:78%;height:78%;border-radius:50%;box-shadow:0 3px 0 #0006,inset 0 0 0 4px #ffffff55;font-style:normal;font-size:.5em;line-height:2.1;color:#ffd43b;text-align:center}
   .kq-pc.h{background:#e03131}.kq-pc.c{background:#343a40}
   .kq-rule{font-size:clamp(12px,3.2vw,14px);color:#495057;margin:6px 8px}
+  .kq-modes{display:flex;flex-direction:column;align-items:center;gap:12px;margin:12px 0}.kq-modes .go{width:100%;max-width:420px;font-size:clamp(20px,5.6vw,30px);padding:14px 20px;min-height:64px}
+  .kq-rm{font-size:clamp(16px,4.5vw,22px);padding:8px 18px;min-height:48px;margin-bottom:6px}
   .kq-gm{display:block;width:var(--w);height:auto;background:#e9c46a;border:3px solid #5c3d1e;border-radius:6px;box-sizing:content-box;cursor:pointer}
   `;
   document.head.appendChild(css);
@@ -28,8 +30,8 @@
   const LV = ['Easy', 'Medium', 'Hard'], lvl = { ch: 1, dk: 1, gm: 1 }, two = { ch: false, dk: false, gm: false };
   let keyFn = null;
   function lvBar(k) { return `<div class="kq-lv">${two[k] ? '' : LV.map((n, i) => `<button class="pill ${i === lvl[k] ? 'on' : ''}" data-l="${i}">${i + 1} ${n}</button>`).join('')}<button class="pill ${two[k] ? 'on' : ''}" data-t="1">👥 2 players</button></div>`; }
-  function frame(id, k, title, rule, restart) {
-    app.innerHTML = `<div class="kq-wrap" id="${id}"><h1>${title}</h1>${lvBar(k)}<div class="kq-st" id="${id}-st"></div><div class="kq-bd" id="${id}-bd"></div><button class="go" id="${id}-again" style="font-size:clamp(16px,4.5vw,22px);padding:8px 18px">New game (N)</button><div class="kq-rule">${rule}</div></div>`;
+  function frame(id, k, title, rule, restart, online) {
+    app.innerHTML = `<div class="kq-wrap" id="${id}"><h1>${title}</h1>${online ? '' : lvBar(k)}<div class="kq-st" id="${id}-st"></div><div class="kq-bd" id="${id}-bd"></div>${online ? `<button class="go kq-rm" id="${id}-rm" type="button" style="display:none">🔁 Play again</button>` : ''}<button class="go" id="${id}-again" type="button" style="font-size:clamp(16px,4.5vw,22px);padding:8px 18px;min-height:48px">${online ? 'Leave game' : 'New game (N)'}</button><div class="kq-rule">${rule}</div></div>`;
     app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lvl[k] = +b.dataset.l; restart(); });
     app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { two[k] = !two[k]; restart(); });
     $('#' + id + '-again').onclick = restart;
@@ -41,6 +43,37 @@
     keyFn = h; addEventListener('keydown', h);
   }
   const mkT = id => (fn, ms) => timers.push(setTimeout(() => { if ($('#' + id)) fn(); }, ms));
+  // ---- Play a friend online (KNet). Both sides hold the same game and check every move with the game's own legality code.
+  // The host plays first (white / red); on a rematch the colours swap. Only small numbers are sent: squares, ply count, promotion piece.
+  function modeScreen(id, title, computer, online) {
+    if (window.KNet) KNet.leave();
+    clearTimers();
+    if (!window.KNet) return computer();
+    app.innerHTML = `<div class="kq-wrap" id="${id}-mode"><h1>${title}</h1><div class="q">How do you want to play?</div><div class="kq-modes"><button class="go" id="${id}-mc" type="button">🤖 Play the computer</button><button class="go" id="${id}-mf" type="button">👫 Play a friend online</button></div><div class="kq-rule">Playing a friend online needs no sign-up and has no chat. You share a short code. You each see your own pieces at the bottom.</div></div>`;
+    $('#' + id + '-mc').onclick = computer; $('#' + id + '-mf').onclick = () => online();
+  }
+  // h: { id, cur(net), back(), begin(), recv(d), over(), draw() }. Returns the net object (me: 1 = white/red, -1 = black).
+  function qOnline(key, code, h) {
+    const net = { me: 1, host: false, gameNo: 0, dead: false, started: false, again: false, peerAgain: false, note: '' };
+    const begin = () => { net.again = net.peerAgain = false; net.note = ''; net.me = ((net.host ? 0 : 1) + net.gameNo) % 2 === 0 ? 1 : -1; h.begin(); };
+    const check = () => { if (net.again && net.peerAgain) { net.gameNo++; begin(); } };
+    net.ask = () => { if (net.dead || !h.over() || net.again) return; if (!KNet.send({ k: 'again' })) { net.note = 'Could not reach your friend.'; return h.draw(); } net.again = true; h.draw(); check(); };
+    KNet.leave();
+    KNet.onPeer(role => { if (!h.cur(net) || net.started) return; net.started = true; net.host = role === 'host'; begin(); });
+    KNet.onMessage(d => {
+      if (!h.cur(net) || net.dead || !net.started || !d || typeof d !== 'object') return;
+      if (d.k === 'again') { if (h.over()) { net.peerAgain = true; h.draw(); check(); } return; }
+      h.recv(d);
+    });
+    KNet.onLeft(why => {
+      if (!h.cur(net)) return;
+      net.dead = true; clearTimers();
+      if (h.over()) { net.note = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; h.draw(); return 'quiet'; }
+    });
+    const o = { onBack: h.back, alive: '#' + h.id };
+    if (code != null) KNet.joinRoom(code, key, o); else KNet.open(key, o);
+    return net;
+  }
   const DIR = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
 
   // ================= CHESS =================
@@ -174,55 +207,84 @@
     return o.length === 0 || (o.length === 1 && (o[0] === N || o[0] === B));
   }
   const chKey = p => Array.prototype.join.call(p.b, ',') + p.side + p.castle + p.ep;
+  const qint = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+  function chNew() { const pos = startPos(); return { pos, hist: [chKey(pos)], last: null, over: false, msg: '', moves: legal(pos, false), chk: false }; }
+  // Play move m and update the bookkeeping. Returns '' or how the game ended: mate, stale, fifty, insuf, rep.
+  function chStep(g, m) {
+    make(g.pos, m); g.last = m; g.hist.push(chKey(g.pos));
+    const ms = legal(g.pos, false), chk = inCheck(g.pos); g.moves = ms; g.chk = chk;
+    let end = '';
+    if (!ms.length) end = chk ? 'mate' : 'stale'; else if (g.pos.half >= 100) end = 'fifty'; else if (insufficient(g.pos.b)) end = 'insuf'; else if (g.hist.filter(k => k === g.hist[g.hist.length - 1]).length >= 3) end = 'rep';
+    if (end) g.over = true; return end;
+  }
+  // A friend's message {k:'mv', n, f, t, p}: the matching legal move, or null. me = the colour (1 or -1) this player has.
+  function chNetMove(g, d, me) {
+    if (!d || d.k !== 'mv' || g.over || g.pos.side === me || !qint(d.n, 0, 1e6) || d.n !== g.hist.length - 1 || !qint(d.f, 0, 63) || !qint(d.t, 0, 63) || !qint(d.p, 0, 5)) return null;
+    return legal(g.pos, true).find(m => m.f === d.f && m.t === d.t && m.pr === d.p) || null;
+  }
   // ==/ENGINE==
   const GL = ['', '♟', '♞', '♝', '♜', '♛', '♚'];
 
   function chess() {
-    clearTimers(); const T = mkT('kq-ch'); let g, sel = -1, targets = [], cur = 52, kb = false, busy = false;
+    clearTimers(); const T = mkT('kq-ch'); let g = null, sel = -1, targets = [], cur = 52, kb = false, busy = false, net = null;
+    const duo = () => !net && two.ch, fl = () => !!net && net.me === -1;
+    function toMode() { net = null; g = null; modeScreen('kq-ch', 'Chess ♟️', () => { net = null; newGame(); }, online); }
     function newGame() {
-      clearTimers(); const pos = startPos(); g = { pos, hist: [chKey(pos)], last: null, over: false, msg: '', moves: legal(pos, false), chk: false }; sel = -1; targets = []; busy = false;
-      frame('kq-ch', 'ch', 'Chess ♟️', (two.ch ? 'Two players share this screen: White (bottom) moves first, then Black. ' : 'You are white (bottom). ') + 'Tap a piece, then a green dot. Keys: arrows move, Enter or Space picks, N = new game, 1 2 3 = level. A pawn reaching the end becomes a queen.', newGame);
+      bindKeys(); clearTimers(); g = chNew(); sel = -1; targets = []; busy = false;
+      const rule = (net ? 'Playing a friend online: you are ' + (net.me > 0 ? 'white' : 'black') + ' and your pieces are at the bottom. White moves first. ' : duo() ? 'Two players share this screen: White (bottom) moves first, then Black. ' : 'You are white (bottom). ') + 'Tap a piece, then a green dot. ' + (net ? 'Keys: arrows move, Enter or Space picks. ' : 'Keys: arrows move, Enter or Space picks, N = new game, 1 2 3 = level. ') + 'A pawn reaching the end becomes a queen.';
+      frame('kq-ch', 'ch', 'Chess ♟️', rule, net ? () => KNet.leaveGame() : newGame, !!net);
       $('#kq-ch-bd').onclick = e => { const c = e.target.closest('.kq-c'); if (c) { kb = false; click(+c.dataset.q); } };
+      if (net) $('#kq-ch-rm').onclick = () => net.ask();
       draw();
     }
+    function status() {
+      if (net) return (g.over ? g.msg : g.pos.side === net.me ? (g.chk ? 'Check! Save your king. ' : '') + 'Your move (' + (net.me > 0 ? 'white' : 'black') + ')' : 'Waiting for your friend…' + (g.chk ? ' (check!)' : '')) + (net.note ? ' ' + net.note : '');
+      return g.over ? g.msg : busy ? '🤖 Computer is thinking…' : duo() ? (g.pos.side > 0 ? 'Player 1 (white)' : 'Player 2 (black)') + (g.chk ? ': Check! Save your king.' : ': your move') : g.chk ? 'Check! Save your king. Your move.' : 'Your move (white)';
+    }
     function draw() {
-      const pos = g.pos, kingSq = g.chk ? pos.ks[pos.side > 0 ? 0 : 1] : -1; let h = '<div class="kq-g8">';
-      for (let i = 0; i < 64; i++) {
-        const v = pos.b[i], cl = ['kq-c', ((i >> 3) + (i & 7)) % 2 ? 'd' : 'l'];
+      const pos = g.pos, kingSq = g.chk ? pos.ks[pos.side > 0 ? 0 : 1] : -1, f = fl(); let h = '<div class="kq-g8">';
+      for (let d = 0; d < 64; d++) {
+        const i = f ? 63 - d : d, v = pos.b[i], cl = ['kq-c', ((i >> 3) + (i & 7)) % 2 ? 'd' : 'l'];
         if (g.last && (g.last.f === i || g.last.t === i)) cl.push('lm'); if (i === kingSq) cl.push('chk'); if (i === sel) cl.push('sel');
         if (targets.some(m => m.t === i)) cl.push(v ? 'x' : 't'); if (kb && i === cur) cl.push('cur');
         h += `<div class="${cl.join(' ')}" data-q="${i}" role="button" aria-label="${FILES[i & 7]}${8 - (i >> 3)}"><span class="${v > 0 ? 'kq-w' : 'kq-k'}">${v ? GL[Math.abs(v)] + '\uFE0E' : ''}</span></div>`;
       }
       $('#kq-ch-bd').innerHTML = h + '</div>';
-      $('#kq-ch-st').textContent = g.over ? g.msg : busy ? '🤖 Computer is thinking…' : two.ch ? (g.pos.side > 0 ? 'Player 1 (white)' : 'Player 2 (black)') + (g.chk ? ': Check! Save your king.' : ': your move') : g.chk ? 'Check! Save your king. Your move.' : 'Your move (white)';
+      $('#kq-ch-st').textContent = status();
+      const rm = net && $('#kq-ch-rm'); if (rm) { rm.style.display = g.over && !net.dead ? '' : 'none'; rm.textContent = net.again ? 'Waiting for your friend…' : '🔁 Play again'; }
     }
     function click(i) {
-      if (g.over || busy || (!two.ch && g.pos.side !== 1)) return;
+      if (g.over || busy || (net ? net.dead || g.pos.side !== net.me : !two.ch && g.pos.side !== 1)) return;
       const m = targets.find(x => x.t === i);
-      if (m) return play(m);
+      if (m) return play(m, false);
       const v = g.pos.b[i]; if (v * g.pos.side > 0 && g.moves.some(x => x.f === i)) { sel = i; targets = g.moves.filter(x => x.f === i); } else { sel = -1; targets = []; }
       draw();
     }
-    function play(m) {
-      const cap = g.pos.b[m.t] || m.fl === 2; make(g.pos, m); g.last = m; sel = -1; targets = []; g.hist.push(chKey(g.pos));
-      const ms = legal(g.pos, false), chk = inCheck(g.pos); g.moves = ms; g.chk = chk; beep([cap ? 300 : 440]);
-      let end = '';
-      if (!ms.length) end = chk ? 'mate' : 'stale'; else if (g.pos.half >= 100) end = 'fifty'; else if (insufficient(g.pos.b)) end = 'insuf'; else if (g.hist.filter(k => k === g.hist[g.hist.length - 1]).length >= 3) end = 'rep';
+    function play(m, remote) {
+      const cap = g.pos.b[m.t] || m.fl === 2;
+      if (net && !remote) { if (!KNet.send({ k: 'mv', n: g.hist.length - 1, f: m.f, t: m.t, p: m.pr })) { net.note = 'Could not reach your friend. Try again.'; sel = -1; targets = []; return draw(); } net.note = ''; }
+      const end = chStep(g, m); sel = -1; targets = []; beep([cap ? 300 : 440]);
       if (end) {
-        g.over = true; busy = false;
-        const human = g.pos.side === -1;
-        g.msg = end === 'mate' ? (two.ch ? '🏆 Checkmate! ' + (human ? 'Player 1 (white)' : 'Player 2 (black)') + ' wins!' : human ? '🏆 Checkmate! You win!' : '🤖 Checkmate. The computer wins this time!') : '🤝 Draw (' + { stale: 'stalemate', fifty: '50 moves', insuf: 'not enough pieces', rep: 'same position 3 times' }[end] + ')';
-        draw(); if (end === 'mate' && (human || two.ch)) win(two.ch ? (human ? 'Player 1' : 'Player 2') + ' wins by checkmate!' : 'Checkmate! You beat the computer!'); return;
+        busy = false;
+        const human = g.pos.side === -1, mine = net && -g.pos.side === net.me;
+        g.msg = end === 'mate' ? (net ? (mine ? '🏆 Checkmate! You win!' : '🏆 Checkmate! Your friend wins this time!') : two.ch ? '🏆 Checkmate! ' + (human ? 'Player 1 (white)' : 'Player 2 (black)') + ' wins!' : human ? '🏆 Checkmate! You win!' : '🤖 Checkmate. The computer wins this time!') : '🤝 Draw (' + { stale: 'stalemate', fifty: '50 moves', insuf: 'not enough pieces', rep: 'same position 3 times' }[end] + ')';
+        draw(); if (end === 'mate' && (net ? mine : (human || two.ch))) win(net ? 'Checkmate! You beat your friend!' : two.ch ? (human ? 'Player 1' : 'Player 2') + ' wins by checkmate!' : 'Checkmate! You beat the computer!'); return;
       }
-      if (g.pos.side === -1 && !two.ch) { busy = true; draw(); T(() => { if (!g.over) play(chPick(g.pos, lvl.ch)); }, 80); } else { busy = false; draw(); }
+      if (g.pos.side === -1 && !two.ch && !net) { busy = true; draw(); T(() => { if (!g.over) play(chPick(g.pos, lvl.ch), false); }, 80); } else { busy = false; draw(); }
     }
-    keys('kq-ch', e => {
+    function remote(d) { if (!g || !net) return; const m = chNetMove(g, d, net.me); if (m) play(m, true); }
+    function online(code) {
+      clearTimers(); g = null; sel = -1; targets = []; busy = false; kb = false;
+      net = qOnline('chess', code, { id: 'kq-ch', cur: n => n === net, back: toMode, begin: newGame, recv: remote, over: () => !!g && g.over, draw: () => { if (g && $('#kq-ch-bd')) draw(); } });
+    }
+    const bindKeys = () => keys('kq-ch', e => {
       const d = DIR[e.key], k = e.key;
-      if (d) { kb = true; cur = Math.max(0, Math.min(7, (cur >> 3) + d[0])) * 8 + Math.max(0, Math.min(7, (cur & 7) + d[1])); draw(); }
-      else if (k === 'Enter' || k === ' ') { kb = true; if (g.over) newGame(); else click(cur); }
-      else if (k === 'n' || k === 'N') newGame(); else if (/^[1-3]$/.test(k)) { lvl.ch = +k - 1; newGame(); }
+      if (d) { kb = true; const f = fl() ? -1 : 1; cur = Math.max(0, Math.min(7, (cur >> 3) + d[0] * f)) * 8 + Math.max(0, Math.min(7, (cur & 7) + d[1] * f)); draw(); }
+      else if (k === 'Enter' || k === ' ') { kb = true; if (g.over) { if (!net) newGame(); } else click(cur); }
+      else if (net) return; else if (k === 'n' || k === 'N') newGame(); else if (/^[1-3]$/.test(k)) { lvl.ch = +k - 1; newGame(); }
     });
-    newGame();
+    (window.KNetGames = window.KNetGames || {}).chess = Object.assign(window.KNetGames.chess || {}, { name: 'Chess', emoji: '♟️', band: BAND, join: code => online(code) });
+    toMode();
   }
 
   // ================= CHECKERS (English draughts, 8x8) =================
@@ -285,50 +347,82 @@
     for (const m of ms) { const v = -dkSearch(dkApply(b, m), -s, depth - 1, -1e9, tol ? 1e9 : -best + 0.5); sc.push(v); if (v > best) best = v; }
     return pick(ms.filter((m, i) => sc[i] >= best - tol));
   }
+  function dkNew() { const b = dkStart(); return { b, side: 1, np: 0, ply: 0, over: false, msg: '', last: [], moves: dkGen(b, 1) }; }
+  // Play move m for the side to move. Returns '' or 'win' (the mover wins: the other side cannot move) or 'draw'.
+  function dkStep(g, m) {
+    const who = g.side, man = Math.abs(g.b[m.path[0]]) === 1;
+    g.b = dkApply(g.b, m); g.last = m.path; g.np = (man || m.caps.length) ? 0 : g.np + 1; g.ply++; g.side = -who; g.moves = dkGen(g.b, g.side);
+    const end = !g.moves.length ? 'win' : g.np >= 80 ? 'draw' : ''; if (end) g.over = true; return end;
+  }
+  // A friend's message {k:'mv', n, p:[squares]}: the matching legal move, or null.
+  function dkNetMove(g, d, me) {
+    if (!d || d.k !== 'mv' || g.over || g.side === me || !qint(d.n, 0, 1e6) || d.n !== g.ply || !Array.isArray(d.p) || d.p.length < 2 || d.p.length > 13 || !d.p.every(x => qint(x, 0, 63))) return null;
+    return g.moves.find(m => m.path.length === d.p.length && m.path.every((x, i) => x === d.p[i])) || null;
+  }
   // ==/ENGINE==
 
   function checkers() {
-    clearTimers(); const T = mkT('kq-dk'); let b, pre, last, over, msg, busy, cur = 45, kb = false, np, moves, turnSide = 1;
+    clearTimers(); const T = mkT('kq-dk'); let g = null, pre = [], busy = false, cur = 45, kb = false, net = null;
+    const duo = () => !net && two.dk, fl = () => !!net && net.me === -1;
+    function toMode() { net = null; g = null; modeScreen('kq-dk', 'Checkers 🔴', () => { net = null; newGame(); }, online); }
     function newGame() {
-      clearTimers(); b = dkStart(); pre = []; last = []; over = false; msg = ''; busy = false; np = 0; turnSide = 1; moves = dkGen(b, 1);
-      frame('kq-dk', 'dk', 'Checkers 🔴', (two.dk ? 'Two players share this screen: Player 1 is red (bottom) and goes first, Player 2 is black. ' : 'You are red (bottom) and go first. ') + 'Jump over dark pieces: you MUST capture when you can, and keep jumping. Reach the far end to get a king (👑 moves both ways). Keys: arrows, Enter or Space, N = new game.', newGame);
+      bindKeys(); clearTimers(); g = dkNew(); pre = []; busy = false;
+      const rule = (net ? 'Playing a friend online: you are ' + (net.me > 0 ? 'red' : 'black') + ' and your pieces are at the bottom. Red goes first. ' : duo() ? 'Two players share this screen: Player 1 is red (bottom) and goes first, Player 2 is black. ' : 'You are red (bottom) and go first. ') + 'Jump over the other pieces: you MUST capture when you can, and keep jumping. Reach the far end to get a king (👑 moves both ways). ' + (net ? 'Keys: arrows, Enter or Space.' : 'Keys: arrows, Enter or Space, N = new game.');
+      frame('kq-dk', 'dk', 'Checkers 🔴', rule, net ? () => KNet.leaveGame() : newGame, !!net);
       $('#kq-dk-bd').onclick = e => { const c = e.target.closest('.kq-c'); if (c) { kb = false; click(+c.dataset.q); } };
+      if (net) $('#kq-dk-rm').onclick = () => net.ask();
       draw();
     }
-    const cands = () => moves.filter(m => pre.every((q, i) => m.path[i] === q));
+    const cands = () => g.moves.filter(m => pre.every((q, i) => m.path[i] === q));
+    const jump = () => g.moves[0] && g.moves[0].caps.length;
+    function status() {
+      if (net) return (g.over ? g.msg : g.side === net.me ? (jump() ? 'You must jump! ' : '') + 'Your move (' + (net.me > 0 ? 'red' : 'black') + ')' : 'Waiting for your friend…') + (net.note ? ' ' + net.note : '');
+      return g.over ? g.msg : busy ? '🤖 Computer is thinking…' : duo() ? (jump() ? 'Must jump! ' : '') + (g.side === 1 ? 'Player 1 (red)' : 'Player 2 (black)') + ': your move' : (jump() ? 'You must jump! Your move.' : 'Your move (red)');
+    }
     function draw() {
-      const nexts = pre.length ? cands().map(m => m.path[pre.length]) : []; let h = '<div class="kq-g8">';
-      for (let i = 0; i < 64; i++) {
-        const v = b[i], dark = ((i >> 3) + (i & 7)) % 2, cl = ['kq-c', dark ? 'd' : 'l'];
-        if (last.includes(i)) cl.push('lm'); if (pre.includes(i)) cl.push('sel'); if (nexts.includes(i)) cl.push('t'); if (kb && i === cur) cl.push('cur');
+      const nexts = pre.length ? cands().map(m => m.path[pre.length]) : [], f = fl(), b = g.b; let h = '<div class="kq-g8">';
+      for (let d = 0; d < 64; d++) {
+        const i = f ? 63 - d : d, v = b[i], dark = ((i >> 3) + (i & 7)) % 2, cl = ['kq-c', dark ? 'd' : 'l'];
+        if (g.last.includes(i)) cl.push('lm'); if (pre.includes(i)) cl.push('sel'); if (nexts.includes(i)) cl.push('t'); if (kb && i === cur) cl.push('cur');
         h += `<div class="${cl.join(' ')}" data-q="${i}">${v ? `<i class="kq-pc ${v > 0 ? 'h' : 'c'}">${Math.abs(v) === 2 ? '♚\uFE0E' : ''}</i>` : ''}</div>`;
       }
       $('#kq-dk-bd').innerHTML = h + '</div>';
-      $('#kq-dk-st').textContent = over ? msg : busy ? '🤖 Computer is thinking…' : two.dk ? (moves[0] && moves[0].caps.length ? 'Must jump! ' : '') + (turnSide === 1 ? 'Player 1 (red)' : 'Player 2 (black)') + ': your move' : (moves[0] && moves[0].caps.length ? 'You must jump! Your move.' : 'Your move (red)');
+      $('#kq-dk-st').textContent = status();
+      const rm = net && $('#kq-dk-rm'); if (rm) { rm.style.display = g.over && !net.dead ? '' : 'none'; rm.textContent = net.again ? 'Waiting for your friend…' : '🔁 Play again'; }
     }
     function click(i) {
-      if (over || busy) return;
-      if (!pre.length) { if (moves.some(m => m.path[0] === i)) pre = [i]; return draw(); }
+      if (g.over || busy || (net && (net.dead || g.side !== net.me))) return;
+      if (!pre.length) { if (g.moves.some(m => m.path[0] === i)) pre = [i]; return draw(); }
       if (cands().some(m => m.path[pre.length] === i)) {
         pre.push(i); const done = cands().find(m => m.path.length === pre.length);
-        if (done) return apply(done, turnSide); return draw();
+        if (done) return apply(done, false); return draw();
       }
-      pre = pre.length === 1 && i !== pre[0] && moves.some(m => m.path[0] === i) ? [i] : []; draw();
+      pre = pre.length === 1 && i !== pre[0] && g.moves.some(m => m.path[0] === i) ? [i] : []; draw();
     }
-    function apply(m, who) { // who = side that moves
-      const man = Math.abs(b[m.path[0]]) === 1; b = dkApply(b, m); last = m.path; pre = []; np = (man || m.caps.length) ? 0 : np + 1; beep([m.caps.length ? 300 : 440]);
-      moves = dkGen(b, -who); turnSide = -who;
-      if (!moves.length) { over = true; msg = two.dk ? '🏆 ' + (who === 1 ? 'Player 1 (red)' : 'Player 2 (black)') + ' wins! No moves left for the other side.' : who === 1 ? '🏆 You win! The computer cannot move!' : '🤖 The computer wins this time!'; draw(); if (who === 1 || two.dk) win(two.dk ? (who === 1 ? 'Player 1' : 'Player 2') + ' wins at checkers!' : 'You win at checkers!'); return; }
-      if (np >= 80) { over = true; msg = '🤝 Draw (no progress for 40 moves each)'; draw(); return; }
-      if (who === 1 && !two.dk) { busy = true; draw(); T(() => { if (!over) apply(dkPick(b, lvl.dk, -1), -1); }, 120); } else { busy = false; draw(); }
+    function apply(m, remote) {
+      if (net && !remote) { if (!KNet.send({ k: 'mv', n: g.ply, p: m.path })) { net.note = 'Could not reach your friend. Try again.'; pre = []; return draw(); } net.note = ''; }
+      const who = g.side, end = dkStep(g, m); pre = []; beep([m.caps.length ? 300 : 440]);
+      if (end === 'win') {
+        const mine = net && who === net.me;
+        g.msg = net ? (mine ? '🏆 You win! Your friend cannot move!' : '🏆 Your friend wins this time! You cannot move.') : two.dk ? '🏆 ' + (who === 1 ? 'Player 1 (red)' : 'Player 2 (black)') + ' wins! No moves left for the other side.' : who === 1 ? '🏆 You win! The computer cannot move!' : '🤖 The computer wins this time!';
+        draw(); if (net ? mine : (who === 1 || two.dk)) win(net ? 'You win at checkers!' : two.dk ? (who === 1 ? 'Player 1' : 'Player 2') + ' wins at checkers!' : 'You win at checkers!'); return;
+      }
+      if (end === 'draw') { g.msg = '🤝 Draw (no progress for 40 moves each)'; draw(); return; }
+      if (who === 1 && !two.dk && !net) { busy = true; draw(); T(() => { if (!g.over) apply(dkPick(g.b, lvl.dk, -1), false); }, 120); } else { busy = false; draw(); }
     }
-    keys('kq-dk', e => {
+    function remote(d) { if (!g || !net) return; const m = dkNetMove(g, d, net.me); if (m) apply(m, true); }
+    function online(code) {
+      clearTimers(); g = null; pre = []; busy = false; kb = false;
+      net = qOnline('checkers', code, { id: 'kq-dk', cur: n => n === net, back: toMode, begin: newGame, recv: remote, over: () => !!g && g.over, draw: () => { if (g && $('#kq-dk-bd')) draw(); } });
+    }
+    const bindKeys = () => keys('kq-dk', e => {
       const d = DIR[e.key], k = e.key;
-      if (d) { kb = true; cur = Math.max(0, Math.min(7, (cur >> 3) + d[0])) * 8 + Math.max(0, Math.min(7, (cur & 7) + d[1])); draw(); }
-      else if (k === 'Enter' || k === ' ') { kb = true; if (over) newGame(); else click(cur); }
-      else if (k === 'n' || k === 'N') newGame(); else if (/^[1-3]$/.test(k)) { lvl.dk = +k - 1; newGame(); }
+      if (d) { kb = true; const f = fl() ? -1 : 1; cur = Math.max(0, Math.min(7, (cur >> 3) + d[0] * f)) * 8 + Math.max(0, Math.min(7, (cur & 7) + d[1] * f)); draw(); }
+      else if (k === 'Enter' || k === ' ') { kb = true; if (g.over) { if (!net) newGame(); } else click(cur); }
+      else if (net) return; else if (k === 'n' || k === 'N') newGame(); else if (/^[1-3]$/.test(k)) { lvl.dk = +k - 1; newGame(); }
     });
-    newGame();
+    (window.KNetGames = window.KNetGames || {}).checkers = Object.assign(window.KNetGames.checkers || {}, { name: 'Checkers', emoji: '🔴', band: BAND, join: code => online(code) });
+    toMode();
   }
 
   // ================= GOMOKU (13 x 13, five in a row) =================
@@ -410,6 +504,9 @@
     });
     newGame();
   }
+
+  (window.KNetGames = window.KNetGames || {}).chess = Object.assign(window.KNetGames.chess || {}, { name: 'Chess', emoji: '♟️', band: BAND, join: null });
+  (window.KNetGames = window.KNetGames || {}).checkers = Object.assign(window.KNetGames.checkers || {}, { name: 'Checkers', emoji: '🔴', band: BAND, join: null });
 
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['♟️', 'Chess', 'You vs computer, 3 levels', '#5c3d1e', chess],

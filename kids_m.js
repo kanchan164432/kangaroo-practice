@@ -22,6 +22,8 @@
     return { path, land: t, end, jump };
   }
   function applyTurn(pos, roll, bonus) { const m = moveFor(pos, roll); m.won = m.end === 100; m.extra = !!bonus && roll === 6 && !m.won; return m; }
+  // Fingerprint for online play: the host sends it with every roll, the friend compares it with its own board.
+  const snHash = (a, b, u) => ((a * 131 + b) * 7 + u + 1) % 1000000007;
   // ENGINE END
 
   const css = document.createElement('style');
@@ -37,6 +39,8 @@
   .km-p.on{border-color:#f59f00;background:#fff3bf}
   .km-roll{font-size:clamp(18px,5vw,26px)!important;padding:8px 18px!important;margin:0!important}
   .km-rule{font-size:clamp(12px,3.2vw,14px);color:#495057;margin:4px 8px}
+  .km-modes{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0}.km-modes .go{width:100%;max-width:420px;font-size:clamp(22px,6vw,34px);padding:14px 20px;min-height:64px}
+  .km-leave{min-height:48px;min-width:48px}
   .km-seat{font-size:clamp(14px,4vw,18px)!important;padding:8px 14px!important;margin:4px;min-width:0!important;width:auto!important}
   `;
   document.head.appendChild(css);
@@ -66,32 +70,48 @@
   }
 
   function snakesAndLadders() {
+    if (window.KNet) KNet.leave();
     clearTimers();
     if (keyFn) removeEventListener('keydown', keyFn);
-    let count = 2, seats = [true, false, true, true], bonus = true, stage = 'setup', st = null, busy = false, myKey;
+    let count = 2, seats = [true, false, true, true], bonus = true, stage = 'mode', st = null, busy = false, myKey, net = null;
+    const mine = i => net ? i === net.me : st.pl[i].human;
+    const bon = () => net ? true : bonus;
     const names = i => i === 0 && seats[0] && typeof kidName === 'string' && kidName ? kidName.slice(0, 10) : (seats[i] ? 'Player ' : 'Robot ') + (i + 1);
     const T = (fn, ms) => timers.push(setTimeout(() => { if ($('#km-root')) fn(); }, ms));
 
+    function modeScreen() {
+      if (window.KNet) KNet.leave();
+      clearTimers(); stage = 'mode'; net = null; busy = false;
+      app.innerHTML = `<div class="km-wrap" id="km-root"><h1>Snakes and Ladders 🐍🪜</h1><div class="q">How do you want to play?</div>
+      <div class="km-modes"><button class="go" id="km-mc" type="button">🤖 Play the computer</button>${window.KNet ? '<button class="go" id="km-mf" type="button">👫 Play a friend online</button>' : ''}</div>
+      <div class="km-rule">Playing a friend online needs no sign-up and has no chat. You share a short code.</div></div>`;
+      $('#km-mc').onclick = setup; if (window.KNet) $('#km-mf').onclick = () => online();
+    }
     function setup() {
-      stage = 'setup';
+      clearTimers(); net = null; stage = 'setup'; busy = false;
       app.innerHTML = `<div class="km-wrap" id="km-root"><h1>Snakes and Ladders 🐍🪜</h1><div class="q">Who plays? Press 1 to 4 for players.</div>
       <div class="km-pl">${[1, 2, 3, 4].map(n => `<button class="pill ${n === count ? 'on' : ''}" data-n="${n}" style="font-size:20px">${n} player${n > 1 ? 's' : ''}</button>`).join('')}</div>
       <div>${Array.from({ length: count }, (_, i) => `<button class="big km-seat" data-s="${i}" style="background:${COL[i]}">${EMO[i]} ${names(i)}: ${seats[i] ? 'Human 🙂' : 'Computer 🤖'}</button>`).join('')}</div>
       <div class="km-pl"><button class="pill ${bonus ? 'on' : ''}" id="km-bonus">6 gives an extra turn: ${bonus ? 'ON' : 'OFF'}</button></div>
-      <button class="go km-roll km-start">Start! (Space)</button><div class="km-rule">Tap a name to switch Human or Computer.</div></div>`;
+      <button class="go km-roll km-start">Start! (Space)</button><div class="km-rule">Tap a name to switch Human or Computer.</div>
+      <div class="km-pl"><button class="pill km-leave" id="km-mode" type="button">⬅ Change how to play</button></div></div>`;
       app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { count = +b.dataset.n; setup(); });
       app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { seats[+b.dataset.s] = !seats[+b.dataset.s]; setup(); });
       $('#km-bonus').onclick = () => { bonus = !bonus; setup(); };
-      $('.km-start').onclick = start;
+      $('.km-start').onclick = () => start(); $('#km-mode').onclick = modeScreen;
     }
-    const ruleText = () => `Land exactly on 100 to win. Roll too big? You stay put. ${bonus ? 'A 6 gives you another turn.' : 'No extra turns.'} 🪜 up, 🐍 down.`;
+    const ruleText = () => `Land exactly on 100 to win. Roll too big? You stay put. ${bon() ? 'A 6 gives you another turn.' : 'No extra turns.'} 🪜 up, 🐍 down.`;
 
-    function start() {
-      st = { pl: Array.from({ length: count }, (_, i) => ({ name: names(i), human: seats[i], pos: 0 })), cur: 0, over: false }; stage = 'play'; busy = false;
+    function start(first) {
+      clearTimers();
+      st = net ? { pl: [0, 1].map(i => ({ name: i === net.me ? 'You' : 'Friend', human: true, pos: 0 })), cur: first ? 1 : 0, over: false }
+        : { pl: Array.from({ length: count }, (_, i) => ({ name: names(i), human: seats[i], pos: 0 })), cur: 0, over: false };
+      stage = 'play'; busy = false; if (net) { net.inbox = []; net.seqIn = 0; net.seqOut = 0; net.waiting = false; }
       app.innerHTML = `<div class="km-wrap" id="km-root">${boardSvg()}<div class="km-status" id="km-st"></div>
       <div><span class="km-dice" id="km-dice">${SQ[5]}</span><button class="go km-roll" id="km-roll">Roll 🎲 (Space)</button></div>
-      <div class="km-pl" id="km-pl"></div><div class="km-rule">${ruleText()}</div><div id="km-end"></div></div>`;
-      $('#km-roll').onclick = () => { if (!busy && !st.over && st.pl[st.cur].human) roll(); };
+      <div class="km-pl" id="km-pl"></div><div class="km-rule">${ruleText()}</div><div id="km-end"></div>${net ? '<div class="km-pl"><button class="pill km-leave" id="km-lv" type="button">🚪 Leave game</button></div>' : ''}</div>`;
+      $('#km-roll').onclick = () => { if (!busy && !st.over && mine(st.cur)) userRoll(); };
+      if (net) $('#km-lv').onclick = () => KNet.leaveGame();
       drawToks(); turn();
     }
     function tokXY(i, pos) { const o = [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]][i]; if (pos === 0) return [8 + i * 9, 105]; const [x, y] = ctr(pos); return [x + o[0] + 0, y + o[1] + 1]; }
@@ -102,17 +122,19 @@
     function place(i, pos, jump) { const [x, y] = tokXY(i, pos), t = $('#km-t' + i); t.classList.toggle('jump', !!jump); t.style.transform = `translate(${x}px,${y}px)`; }
     function list() { $('#km-pl').innerHTML = st.pl.map((p, i) => `<span class="km-p ${i === st.cur && !st.over ? 'on' : ''}" style="color:${COL[i]}">${EMO[i]} ${p.name} ${p.human ? '' : '🤖'} ${p.pos || 'start'}</span>`).join(''); }
     function turn() {
-      if (st.over) return; const p = st.pl[st.cur]; list();
-      $('#km-st').innerHTML = `${EMO[st.cur]} <span style="color:${COL[st.cur]}">${p.name}'s turn</span>${p.human ? ': press Space!' : ' (computer)'}`;
-      $('#km-roll').disabled = !p.human; $('#km-roll').style.opacity = p.human ? 1 : .4;
-      if (!p.human) T(roll, 900);
+      if (st.over || (net && busy)) return; const p = st.pl[st.cur], m = mine(st.cur); list();
+      $('#km-st').innerHTML = net ? `${EMO[st.cur]} <span style="color:${COL[st.cur]}">${m ? 'Your turn' : "Your friend's turn"}</span>${m ? ': press Space!' : ' (waiting…)'}`
+        : `${EMO[st.cur]} <span style="color:${COL[st.cur]}">${p.name}'s turn</span>${p.human ? ': press Space!' : ' (computer)'}`;
+      $('#km-roll').disabled = !m || (net && net.waiting); $('#km-roll').style.opacity = m ? 1 : .4;
+      if (!net && !p.human) T(roll, 900);
+      if (net) kick();
     }
-    function roll() {
-      busy = true; const v = rnd(6) + 1, d = $('#km-dice'); d.classList.add('spin'); $('#km-roll').disabled = true;
+    function roll(forced) {
+      busy = true; const v = forced || rnd(6) + 1, d = $('#km-dice'); d.classList.add('spin'); $('#km-roll').disabled = true;
       let k = 0; const tick = () => { d.textContent = SQ[rnd(6)]; beep([300 + rnd(300)]); if (++k < 8) T(tick, 70); else { d.classList.remove('spin'); d.textContent = SQ[v - 1]; T(() => move(v), 350); } }; tick();
     }
     function move(v) {
-      const i = st.cur, p = st.pl[i], r = applyTurn(p.pos, v, bonus);
+      const i = st.cur, p = st.pl[i], r = applyTurn(p.pos, v, bon());
       $('#km-st').innerHTML = `${EMO[i]} ${p.name} rolled a <b>${v}</b>${r.path.length ? '' : ' (too big, stays)'}`;
       let k = 0; const step = () => {
         if (k < r.path.length) { p.pos = r.path[k++]; place(i, p.pos); list(); T(step, 230); return; }
@@ -121,30 +143,131 @@
       const finish = () => {
         if (r.won) return over(i);
         if (!r.extra) st.cur = (st.cur + 1) % st.pl.length; else $('#km-st').innerHTML = '🎉 A six! Roll again!';
-        busy = false; T(turn, r.extra ? 600 : 200);
+        busy = false; T(turn, r.extra ? 600 : 200); if (net) kick();
       };
       step();
     }
     function over(i) {
-      st.over = true; stage = 'end'; list(); const p = st.pl[i];
+      st.over = true; stage = 'end'; busy = false; list(); const p = st.pl[i];
       $('#km-roll').disabled = true;
+      if (net) {
+        const me = i === net.me; $('#km-st').innerHTML = me ? '🏆 You win!' : '🏆 Your friend wins!';
+        $('#km-end').innerHTML = '<button class="go km-roll km-again" type="button">Play again (Space)</button>'; $('.km-again').onclick = playAgain;
+        if (me) win('You win! Hooray!'); else beep([330, 262, 196]);
+        return;
+      }
       $('#km-st').innerHTML = p.human ? `🏆 ${p.name} wins!` : `🤖 ${p.name} wins this time!`;
       $('#km-end').innerHTML = '<button class="go km-roll km-again">Play again (Space)</button>';
       $('.km-again').onclick = setup;
       if (p.human) win(p.name + ' wins! Hooray!'); else beep([330, 262, 196]);
     }
+
+    // ---------- online play (2 players: host = 🚀, friend = 🐸) ----------
+    // The HOST rolls every dice and sends the number; both screens then run the same rules code, so they always match.
+    // Messages: friend -> host {k:'req'} (please roll), {k:'again'}, {k:'sync'};  host -> friend {k:'go',s}, {k:'roll',n,v,h}, {k:'snap',n,a,b,u}.
+    // n counts rolls and h fingerprints the board before the roll; if either is off the friend asks for a snapshot.
+    const ia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+    const kick = () => { if (net) T(drain, 30); };
+    const hnow = () => snHash(st.pl[0].pos, st.pl[1].pos, st.cur);
+    function hostRoll() { const v = rnd(6) + 1; KNet.send({ k: 'roll', n: ++net.seqOut, v, h: hnow() }); roll(v); }
+    function userRoll() {
+      if (!net) return roll();
+      if (busy || st.over || st.cur !== net.me || net.waiting) return;
+      if (net.host) hostRoll();
+      else { net.waiting = true; $('#km-roll').disabled = true; $('#km-st').textContent = 'Rolling…'; if (!KNet.send({ k: 'req' })) { net.waiting = false; $('#km-st').textContent = 'Could not reach your friend.'; $('#km-roll').disabled = false; } }
+    }
+    function playAgain() {
+      if (!net || net.dead) return;
+      if (net.host) { net.gameNo++; const s = net.gameNo % 2; start(s); KNet.send({ k: 'go', s }); }
+      else { $('#km-st').textContent = 'Asked your friend to start again…'; KNet.send({ k: 'again' }); }
+    }
+    let lastSync = 0;
+    function resync() { net.inbox = net.inbox.filter(x => x.k === 'go'); if (Date.now() - lastSync < 1500) return; lastSync = Date.now(); KNet.send({ k: 'sync' }); }
+    function ready(m) { // 'ok' = apply now, 'wait' = still animating, 'drop' = not valid now
+      if (net.host) {
+        if (!st) return 'drop';
+        if (m.k === 'req') return st.over ? 'drop' : busy ? 'wait' : st.cur === 1 ? 'ok' : 'drop';
+        if (m.k === 'again') return st.over ? 'ok' : 'drop';
+        if (m.k === 'sync') return busy ? 'wait' : 'ok';
+        return 'drop';
+      }
+      if (m.k === 'go' || m.k === 'snap') return 'ok';
+      if (m.k === 'roll') return busy ? 'wait' : 'ok';
+      return 'drop';
+    }
+    function apply(m) {
+      if (net.host) {
+        if (m.k === 'req') hostRoll(); else if (m.k === 'again') playAgain();
+        else if (m.k === 'sync') KNet.send({ k: 'snap', n: net.seqOut, a: st.pl[0].pos, b: st.pl[1].pos, u: st.cur });
+        return;
+      }
+      if (m.k === 'go') { start(m.s); return; }
+      if (m.k === 'snap') {
+        if (st.over) return;
+        clearTimers(); busy = false; net.waiting = false; net.inbox = []; net.seqIn = m.n;
+        st.pl[0].pos = m.a; st.pl[1].pos = m.b; st.cur = m.u; stage = 'play';
+        st.pl.forEach((q, i) => place(i, q.pos));
+        if (m.a === 100 || m.b === 100) return over(m.a === 100 ? 0 : 1);
+        return turn();
+      }
+      if (!st || st.over) return;
+      if (m.n !== net.seqIn + 1 || m.h !== hnow()) return resync();
+      net.seqIn = m.n; net.waiting = false; roll(m.v);
+    }
+    function drain() {
+      if (!net || net.dead) return;
+      while (net.inbox.length) { const r = ready(net.inbox[0]); if (r === 'wait') return; const m = net.inbox.shift(); if (r === 'ok') apply(m); }
+    }
+    // strict checks of what the friend sent, before anything is queued
+    function accept(d) {
+      const k = d.k;
+      if (net.host) return k === 'req' || k === 'again' || k === 'sync' ? { k } : null;
+      if (k === 'go' && ia(d.s, 0, 1)) return { k, s: d.s };
+      if (k === 'roll' && ia(d.v, 1, 6) && ia(d.n, 1, 1e6) && ia(d.h, 0, 1e9 + 7)) return d;
+      if (k === 'snap' && ia(d.n, 0, 1e6) && ia(d.a, 0, 100) && ia(d.b, 0, 100) && ia(d.u, 0, 1) && !(d.a === 100 && d.b === 100)) return d;
+      return null;
+    }
+    function online(code) {
+      if (!window.KNet) return;
+      clearTimers(); stage = 'mode'; busy = false;
+      net = { me: -1, host: false, seqOut: 0, seqIn: 0, inbox: [], gameNo: 0, dead: false, waiting: false };
+      const ctx = net;
+      KNet.leave();
+      KNet.onPeer(role => {
+        if (net !== ctx) return;
+        net.host = role === 'host'; net.me = net.host ? 0 : 1;
+        if (net.host) { net.gameNo = 0; start(0); KNet.send({ k: 'go', s: 0 }); }
+      });
+      KNet.onMessage(d => {
+        if (net !== ctx || net.dead) return;
+        const m = accept(d); if (!m) return;
+        if (net.inbox.length >= 8) net.inbox.shift();
+        net.inbox.push(m); drain();
+      });
+      KNet.onLeft(why => {
+        if (net !== ctx) return;
+        net.dead = true; clearTimers();
+        if (st && st.over) { $('#km-st').textContent = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; const a = $('.km-again'); if (a) a.remove(); return 'quiet'; }
+        stage = 'dead';
+      });
+      const o = { onBack: modeScreen, alive: '#km-root' };
+      if (code != null) KNet.joinRoom(code, 'snakes', o); else KNet.open('snakes', o);
+    }
     myKey = e => {
       if (!$('#km-root')) return removeEventListener('keydown', myKey);
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const go = e.key === ' ' || e.code === 'Space' || e.key === 'Enter';
+      if (stage === 'mode' || stage === 'dead') return;
       if (stage === 'setup') {
         if (/^[1-4]$/.test(e.key)) { count = +e.key; setup(); } else if (go && !document.activeElement.classList.contains('km-seat')) start();
-      } else if (stage === 'play') { if (go && !busy && !st.over && st.pl[st.cur].human) roll(); }
-      else if (stage === 'end' && go) setup();
+      } else if (stage === 'play') { if (go && !busy && !st.over && mine(st.cur)) userRoll(); }
+      else if (stage === 'end' && go) { if (net) playAgain(); else setup(); }
     };
     keyFn = myKey; addEventListener('keydown', myKey);
-    setup();
+    (window.KNetGames = window.KNetGames || {}).snakes = Object.assign(window.KNetGames.snakes || {}, { name: 'Snakes and Ladders', emoji: '🐍', band: BAND, join: code => online(code) });
+    modeScreen();
   }
+  (window.KNetGames = window.KNetGames || {}).snakes = Object.assign(window.KNetGames.snakes || {}, { name: 'Snakes and Ladders', emoji: '🐍', band: BAND, join: null });
 
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🐍', 'Snakes and Ladders', '1 to 4 players, 6 = extra turn', '#2b8a3e', snakesAndLadders],

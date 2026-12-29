@@ -26,6 +26,7 @@
   .kk-oc{background:#37b24d;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
   .kk-oc.cur{outline:3px solid #ffd43b;outline-offset:-3px}.kk-oc.lg:after{content:'';width:22%;height:22%;border-radius:50%;background:rgba(255,255,255,.55)}
   .kk-oc.last{box-shadow:inset 0 0 0 3px #ff8787}
+  .kk-modes{display:flex;flex-direction:column;align-items:center;gap:12px;margin:12px 0}#kk-on .kk-b{min-height:48px;min-width:48px}.kk-modes .go{width:100%;max-width:420px;min-height:64px;font-size:clamp(20px,5.5vw,30px)}
   .kk-d{width:80%;height:80%;border-radius:50%;box-shadow:0 2px 3px rgba(0,0,0,.5)}.kk-d.w{background:#fff}.kk-d.k{background:#212529}
   `;
   document.head.appendChild(css);
@@ -33,7 +34,7 @@
   // one keydown listener per game that removes itself when the game is not on screen
   const keys = (id, fn) => {
     const h = e => { if (!root(id)) return removeEventListener('keydown', h); if (e.ctrlKey || e.metaKey || e.altKey) return; fn(e); };
-    addEventListener('keydown', h);
+    addEventListener('keydown', h); return h;
   };
   const levelBar = (labels, cur, onPick) => {
     const bar = document.createElement('div'); bar.className = 'kk-row';
@@ -369,8 +370,9 @@
     return pick(best);
   }
   let otLv = 1; const two = () => otLv === 3, pn = t => t === 1 ? 'Player 1 ⚫' : 'Player 2 ⚪';
-  function othello() {
-    clearTimers();
+  let otKeyH = null;
+  function othelloLocal() {
+    clearTimers(); if (otKeyH) removeEventListener('keydown', otKeyH);
     app.innerHTML = `<h1>Othello ⚫⚪</h1><div class="q" style="${SM}">You are black and go first (or pick 👥 2 players: Player 1 is black, Player 2 white). Play on a dotted square so you trap white discs in a line; they flip to black. Most discs wins. Keys: arrows move, Enter or Space places.</div><div id="kk-ot"></div>`;
     const host = root('kk-ot'); let b, turn, cur, over, last, note;
     const start = () => { clearTimers(); b = Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1; turn = 1; cur = 19; over = false; last = -1; note = two() ? "Player 1's move" : 'Your move'; step(); };
@@ -381,7 +383,7 @@
       const m = document.createElement('div'); m.className = 'kk-msg'; m.textContent = `⚫ ${k}   ⚪ ${w}  ·  ${note}`; host.appendChild(m);
       const bd = document.createElement('div'); bd.className = 'kk-ob';
       for (let i = 0; i < 64; i++) { const c = document.createElement('div'); c.className = 'kk-oc' + (lg.has(i) ? ' lg' : '') + (i === cur ? ' cur' : '') + (i === last ? ' last' : ''); if (b[i]) c.innerHTML = `<div class="kk-d ${b[i] === 1 ? 'k' : 'w'}"></div>`; c.onclick = () => { cur = i; place(); }; bd.appendChild(c); }
-      host.appendChild(bd); host.appendChild(btns([['🆕 New game', start]]));
+      host.appendChild(bd); host.appendChild(btns([['🆕 New game', start]].concat(window.KNet ? [['⬅ Change how to play', othello]] : [])));
     };
     const place = () => {
       if ((turn !== 1 && !two()) || over) return draw();
@@ -404,7 +406,7 @@
       if (turn === -1 && !am.length) { note = 'Computer has no move. Your turn'; turn = 1; return step(); }
       if (turn === -1) timers.push(setTimeout(() => { const m = oAI(b, otLv); b = oPlay(b, m, -1); last = m; turn = 1; note = 'Your move'; step(); }, 600));
     };
-    keys('kk-ot', e => {
+    otKeyH = keys('kk-ot', e => {
       const k = e.key, r = (cur / 8) | 0, c = cur % 8;
       if (k === 'ArrowRight') cur = r * 8 + (c + 1) % 8; else if (k === 'ArrowLeft') cur = r * 8 + (c + 7) % 8; else if (k === 'ArrowDown') cur = ((r + 1) % 8) * 8 + c; else if (k === 'ArrowUp') cur = ((r + 7) % 8) * 8 + c;
       else if (k === 'Enter' || k === ' ') return place(); else return;
@@ -412,6 +414,107 @@
     });
     start();
   }
+
+  // ---------- Othello online (2 players: the host is black and goes first, the friend is white) ----------
+  // Both screens hold the whole board (it is public) and run the SAME rules, so only moves are sent:
+  //   host -> friend {k:'go'} (start); either way {k:'mv', n, i} (n counts that player's moves, i = square 0-63); friend -> host {k:'again'}.
+  // Passes are worked out by both sides and never sent. Every incoming move is checked (turn, range, legal, game not over, n in order).
+  const oia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  let otNet = null;
+  function othelloOnline(code) {
+    if (!window.KNet) return;
+    clearTimers(); if (otKeyH) removeEventListener('keydown', otKeyH); otKeyH = null; KNet.leave();
+    const ctx = otNet = { me: 0, host: false, dead: false };
+    let b = null, turn = 1, over = false, last = -1, note = '', cur = 19, seqIn = 0, seqOut = 0;
+    const live = () => otNet === ctx;
+    const nm = p => p === ctx.me ? 'You' : 'Your friend';
+    const count = () => [b.filter(v => v === 1).length, b.filter(v => v === -1).length];
+    const draw = () => {
+      const host = root('kk-on'); if (!host) return;
+      const lg = b && turn === ctx.me && !over && !ctx.dead ? new Set(oMoves(b, turn)) : new Set(), [k, w] = b ? count() : [0, 0];
+      host.innerHTML = '';
+      const m = document.createElement('div'); m.className = 'kk-msg'; m.setAttribute('aria-live', 'polite'); m.textContent = `⚫ ${k}   ⚪ ${w}  ·  ${note}`; host.appendChild(m);
+      const bd = document.createElement('div'); bd.className = 'kk-ob';
+      for (let i = 0; i < 64; i++) { const c = document.createElement('div'); c.className = 'kk-oc' + (lg.has(i) ? ' lg' : '') + (i === cur ? ' cur' : '') + (i === last ? ' last' : ''); if (b && b[i]) c.innerHTML = `<div class="kk-d ${b[i] === 1 ? 'k' : 'w'}"></div>`; c.onclick = () => { cur = i; place(); }; bd.appendChild(c); }
+      host.appendChild(bd);
+      const row = [];
+      if (over && !ctx.dead) row.push(['▶ Play again', again]);
+      row.push(['🚪 Leave game', () => KNet.leaveGame()]);
+      host.appendChild(btns(row));
+    };
+    const start = () => {
+      b = Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1; turn = 1; over = false; last = -1; cur = 19; seqIn = seqOut = 0;
+      app.innerHTML = `<h1>Othello ⚫⚪</h1><div class="q" style="${SM}">You are ${ctx.me === 1 ? 'black ⚫ and go first' : 'white ⚪ and go second'}. Play on a dotted square so you trap your friend's discs in a line; they flip to your colour. Most discs wins.</div><div id="kk-on"></div>`;
+      note = turn === ctx.me ? 'Your move' : 'Waiting for your friend…'; draw();
+    };
+    const finish = () => {
+      over = true; const [k, w] = count(), mine = ctx.me === 1 ? k : w, theirs = ctx.me === 1 ? w : k;
+      note = mine > theirs ? 'You win! 🎉' : mine < theirs ? 'Your friend wins. Good game!' : 'A draw!';
+      if (mine > theirs) win('You beat your friend at Othello!');
+    };
+    // play square i for player p, then work out who moves next (a player with no move passes automatically)
+    const doMove = (i, p) => {
+      b = oPlay(b, i, p); last = i; turn = -p; note = turn === ctx.me ? 'Your move' : 'Waiting for your friend…';
+      if (!oMoves(b, turn).length) {
+        if (!oMoves(b, -turn).length) finish();
+        else { note = nm(turn) + (turn === ctx.me ? ' have' : ' has') + ' no move: pass. ' + (-turn === ctx.me ? 'Your move' : 'Waiting for your friend…'); turn = -turn; }
+      }
+      draw();
+    };
+    function place() {
+      if (!b || ctx.dead || over || turn !== ctx.me) return draw();
+      if (!oFlips(b, cur, turn).length) { note = 'Play on a dotted square'; return draw(); }
+      if (!KNet.send({ k: 'mv', n: seqOut + 1, i: cur })) { note = 'Could not reach your friend. Try again.'; return draw(); }
+      seqOut++; doMove(cur, ctx.me);
+    }
+    function again() {
+      if (!b || !over || ctx.dead) return;
+      if (ctx.host) { start(); KNet.send({ k: 'go' }); }
+      else { note = 'Asked your friend to start again…'; draw(); KNet.send({ k: 'again' }); }
+    }
+    // strict checks of what the friend sent; anything odd is ignored
+    function onMsg(d) {
+      if (!live() || ctx.dead || !d || typeof d !== 'object') return;
+      const k = d.k;
+      if (k === 'go') { if (!ctx.host && (!b || over)) start(); return; }
+      if (!b) return;
+      if (k === 'again') { if (ctx.host && over) { start(); KNet.send({ k: 'go' }); } return; }
+      if (k !== 'mv' || over || turn !== -ctx.me || !oia(d.n, 1, 1e6) || d.n !== seqIn + 1 || !oia(d.i, 0, 63) || b[d.i] || !oFlips(b, d.i, -ctx.me).length) return;
+      seqIn++; doMove(d.i, -ctx.me);
+    }
+    KNet.onPeer(role => {
+      if (!live()) return;
+      ctx.host = role === 'host'; ctx.me = ctx.host ? 1 : -1;
+      if (ctx.host) { start(); KNet.send({ k: 'go' }); }
+    });
+    KNet.onMessage(onMsg);
+    KNet.onLeft(why => {
+      if (!live()) return;
+      ctx.dead = true;
+      if (b && over) { note = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; draw(); return 'quiet'; }
+    });
+    const h = e => {
+      if (!live() || !root('kk-on')) return removeEventListener('keydown', h);
+      if (e.ctrlKey || e.metaKey || e.altKey || !b) return;
+      const k = e.key, r = (cur / 8) | 0, c = cur % 8;
+      if (k === 'ArrowRight') cur = r * 8 + (c + 1) % 8; else if (k === 'ArrowLeft') cur = r * 8 + (c + 7) % 8; else if (k === 'ArrowDown') cur = ((r + 1) % 8) * 8 + c; else if (k === 'ArrowUp') cur = ((r + 7) % 8) * 8 + c;
+      else if (k === 'Enter' || k === ' ') return place(); else return;
+      draw();
+    };
+    addEventListener('keydown', h);
+    const o = { onBack: othello, alive: '#kk-on' };
+    if (code != null) KNet.joinRoom(code, 'othello', o); else KNet.open('othello', o);
+  }
+  function othello() {
+    if (!window.KNet) return othelloLocal();
+    clearTimers(); if (otKeyH) removeEventListener('keydown', otKeyH); otKeyH = null; otNet = null; KNet.leave();
+    (window.KNetGames = window.KNetGames || {}).othello = Object.assign(window.KNetGames.othello || {}, { name: 'Othello', emoji: '⚫', band: BAND, join: code => othelloOnline(code) });
+    app.innerHTML = `<h1>Othello ⚫⚪</h1><div class="q">How do you want to play?</div>
+      <div class="kk-modes"><button class="go" id="kk-mc" type="button">🤖 Play the computer</button><button class="go" id="kk-mf" type="button">👫 Play a friend online</button></div>
+      <div class="q" style="${SM}">Playing a friend online needs no sign-up and has no chat. You share a short code.</div>`;
+    root('kk-mc').onclick = othelloLocal; root('kk-mf').onclick = () => othelloOnline();
+  }
+  (window.KNetGames = window.KNetGames || {}).othello = Object.assign(window.KNetGames.othello || {}, { name: 'Othello', emoji: '⚫', band: BAND, join: null });
 
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🔢', 'Futoshiki', 'Latin square with < and >', '#4c6ef5', futoshiki],

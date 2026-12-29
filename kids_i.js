@@ -21,6 +21,7 @@
   const later = (f, ms) => timers.push(setTimeout(f, ms));
 
   // ---------- Connect 4 ----------
+  //ENGINE-START
   const R = 6, C = 7;
   const c4drop = (b, c, p) => { for (let r = R - 1; r >= 0; r--) if (!b[r * C + c]) { b[r * C + c] = p; return r; } return -1; };
   function c4win(b) {
@@ -28,6 +29,33 @@
       for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { const cells = []; for (let k = 0; k < 4; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= R || cc < 0 || cc >= C || b[rr * C + cc] !== p) break; cells.push(rr * C + cc); } if (cells.length === 4) return cells; } }
     return null;
   }
+  // Online play core (no screen code): host = 🔴 (1), friend = 🟡 (2). Messages: host -> {k:'go',s} (s: 0 = host starts, 1 = friend starts),
+  // both -> {k:'mv',c,n} (column 0-6, n = discs on the board after this one), friend -> {k:'again'}. Everything is checked before it is used.
+  const cia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  function c4Core(host, send, ui) {
+    const me = host ? 1 : 2, opp = 3 - me, S = { b: null, turn: 1, over: false, w: null, res: 0, n: 0, id: 0, gameNo: 0, dead: false };
+    const start = s => { S.b = Array(R * C).fill(0); S.turn = s === 1 ? 2 : 1; S.over = false; S.w = null; S.res = 0; S.n = 0; S.id++; ui.render(S, me); };
+    const place = (c, p) => {
+      if (S.dead || !S.b || S.over || S.turn !== p || !cia(c, 0, C - 1) || S.b[c]) return false;
+      c4drop(S.b, c, p); S.n++; const w = c4win(S.b);
+      if (w) { S.over = true; S.w = w; S.res = p; } else if (S.n >= R * C) { S.over = true; S.res = 'draw'; } else S.turn = 3 - p;
+      ui.render(S, me); return true;
+    };
+    const restart = () => { S.gameNo++; start(S.gameNo % 2); send({ k: 'go', s: S.gameNo % 2 }); };
+    return {
+      S, me,
+      begin() { if (host) { S.gameNo = 0; start(0); send({ k: 'go', s: 0 }); } else ui.render(S, me); },
+      move(c) { if (place(c, me)) send({ k: 'mv', c, n: S.n }); },
+      again() { if (S.dead || !S.b || !S.over) return; if (host) restart(); else send({ k: 'again' }); },
+      onMsg(d) {
+        if (S.dead || !d || typeof d !== 'object') return;
+        if (d.k === 'mv') { if (cia(d.c, 0, C - 1) && cia(d.n, 1, R * C) && S.b && d.n === S.n + 1) place(d.c, opp); }
+        else if (d.k === 'go') { if (!host && cia(d.s, 0, 1) && (!S.b || S.over)) start(d.s); }
+        else if (d.k === 'again') { if (host && S.b && S.over) restart(); }
+      },
+    };
+  }
+  //ENGINE-END
   function c4ai(b) {
     const ok = []; for (let c = 0; c < C; c++) if (!b[c]) ok.push(c);
     const tryWin = p => ok.find(c => { const t = b.slice(); c4drop(t, c, p); return c4win(t); });
@@ -38,11 +66,49 @@
     const pool = safe.length ? safe : ok, w = c => 4 - Math.abs(c - 3);
     const best = Math.max(...pool.map(w)); return pick(pool.filter(c => w(c) >= best - (Math.random() < .3 ? 1 : 0)));
   }
-  let c4two = false;
+  let c4two = false, c4Cur = null;
+  function c4Online(code) {
+    if (!window.KNet) return;
+    clearTimers(); KNet.leave();
+    const ctx = { dead: false, core: null, shown: 0 }; c4Cur = ctx;
+    const em = { 1: '🔴', 2: '🟡' }, col = { 0: '#fff', 1: '#e03131', 2: '#fcc419' };
+    const render = (S, me) => {
+      if (c4Cur !== ctx) return; const cells = app.querySelectorAll('.ki-c'), t = $('#ki-s'), ag = $('#ki-ag'); if (!cells.length || !t) return;
+      if (!S.b) { t.textContent = 'Getting ready…'; return; }
+      S.b.forEach((p, i) => { cells[i].style.background = col[p]; cells[i].style.outline = S.w && S.w.includes(i) ? '4px solid #2b8a3e' : ''; });
+      if (!S.over) { ag.style.display = 'none'; t.textContent = S.turn === me ? 'Your turn ' + em[me] : "Your friend's turn " + em[S.turn]; return; }
+      ag.style.display = ctx.dead ? 'none' : '';
+      if (ctx.shown === S.id) return; ctx.shown = S.id;
+      if (S.res === 'draw') { t.textContent = 'A draw!'; beep([300, 250]); }
+      else if (S.res === me) { t.textContent = 'You win! 🎉'; win('You win!'); }
+      else { t.textContent = 'Your friend won. Play again!'; beep([300, 250]); }
+      beep([me === S.turn ? 400 : 300]);
+    };
+    const build = host => {
+      ctx.core = c4Core(host, d => KNet.send(d), { render });
+      const me = ctx.core.me;
+      app.innerHTML = `<div id="ki-cn"><h1>Connect 4 🔴</h1><div class="q">You are ${em[me]}. Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}" style="min-height:48px">${n}</button>`).join('')}</div><div class="ki-b" style="grid-template-columns:repeat(7,1fr)">${Array.from({ length: R * C }, () => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">&nbsp;</div>
+        <div><button class="pill" id="ki-ag" type="button" style="display:none;min-height:48px;min-width:48px">🔁 Play again</button> <button class="pill" id="ki-lv" type="button" style="min-height:48px;min-width:48px">⬅ Leave game</button></div></div>`;
+      app.querySelectorAll('.ki-col').forEach(x => x.onclick = () => ctx.core.move(+x.dataset.c));
+      $('#ki-ag').onclick = () => ctx.core.again(); $('#ki-lv').onclick = () => KNet.leaveGame();
+      onKeys('ki-cn', e => { if (c4Cur === ctx && /^[1-7]$/.test(e.key)) ctx.core.move(+e.key - 1); });
+      ctx.core.begin();
+    };
+    KNet.onPeer(role => { if (ctx.dead || c4Cur !== ctx) return; build(role === 'host'); });
+    KNet.onMessage(d => { if (ctx.dead || c4Cur !== ctx || !ctx.core) return; ctx.core.onMsg(d); });
+    KNet.onLeft(why => {
+      if (c4Cur !== ctx) return; ctx.dead = true; if (ctx.core) ctx.core.S.dead = true;
+      if (ctx.core && ctx.core.S.over) { const t = $('#ki-s'), ag = $('#ki-ag'); if (t) t.textContent = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; if (ag) ag.style.display = 'none'; return 'quiet'; }
+    });
+    const o = { onBack: connect4, alive: '#ki-cn' };
+    if (code != null) KNet.joinRoom(code, 'connect4', o); else KNet.open('connect4', o);
+  }
   function connect4() {
+    if (window.KNet) { KNet.leave(); c4Cur = null; (window.KNetGames = window.KNetGames || {}).connect4 = Object.assign(window.KNetGames.connect4 || {}, { name: 'Connect 4', emoji: '🔴', band: BAND, join: code => c4Online(code) }); }
     clearTimers(); const b = Array(R * C).fill(0); let busy = false, over = false, turn = 1; const two = c4two, nm = ['', two ? 'Player 1 🔴' : 'You 🔴', two ? 'Player 2 🟡' : 'Computer 🟡'];
-    app.innerHTML = `<div id="ki-c4"><h1>Connect 4 🔴</h1><div class="items"><button class="pill ${two ? '' : 'on'}" data-m="0">🤖 vs Computer</button><button class="pill ${two ? 'on' : ''}" data-m="1">👥 2 players</button></div><div class="q">Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}">${n}</button>`).join('')}</div><div class="ki-b" id="ki-bd" style="grid-template-columns:repeat(7,1fr)">${b.map(() => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">${two ? 'Player 1 🔴 turn' : 'Your turn 🔴'}</div></div>`;
+    app.innerHTML = `<div id="ki-c4"><h1>Connect 4 🔴</h1><div class="items"><button class="pill ${two ? '' : 'on'}" data-m="0">🤖 vs Computer</button><button class="pill ${two ? 'on' : ''}" data-m="1">👥 2 players</button>${window.KNet ? ' <button class="pill" id="ki-m3" type="button" style="min-height:48px;min-width:48px">👫 Play a friend online</button>' : ''}</div><div class="q">Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}">${n}</button>`).join('')}</div><div class="ki-b" id="ki-bd" style="grid-template-columns:repeat(7,1fr)">${b.map(() => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">${two ? 'Player 1 🔴 turn' : 'Your turn 🔴'}</div></div>`;
     app.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { c4two = x.dataset.m === '1'; connect4(); });
+    if (window.KNet) $('#ki-m3').onclick = () => c4Online();
     const cells = app.querySelectorAll('.ki-c'), say = t => $('#ki-s').textContent = t;
     const paint = () => b.forEach((p, i) => cells[i].style.background = p === 1 ? '#e03131' : p === 2 ? '#fcc419' : '#fff');
     const finish = () => { const w = c4win(b); if (!w && b.some(x => !x)) return false; over = true; w && w.forEach(i => cells[i].style.outline = '4px solid #2b8a3e');
@@ -120,6 +186,7 @@
       else if (!ws[i].startsWith(v)) { inp.style.borderColor = '#e03131'; } else inp.style.borderColor = '#7048e8'; };
   }
 
+  (window.KNetGames = window.KNetGames || {}).connect4 = Object.assign(window.KNetGames.connect4 || {}, { name: 'Connect 4', emoji: '🔴', band: BAND, join: null });
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🔴', 'Connect 4', 'Beat the computer', '#e03131', connect4],
     ['🔤', 'Hangman', 'Guess the secret word', '#7048e8', hangman],
