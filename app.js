@@ -77,6 +77,9 @@ function dashView(s) {
         h('p', { class: 'muted' }, `${done.length}/${qs.length} answered, ${ok.length} correct`), h('div', { class: 'bar' }, h('div', { style: `width:${100 * done.length / qs.length}%` }))); }));
 }
 
+// Contest-style points: papers use Q1-8 = 3, Q9-16 = 4, Q17-24 = 5. Practice questions L?-01..08: 1-3 = 3, 4-6 = 4, 7-8 = 5.
+const pointsOf = q => q.paper ? (q.n <= 8 ? 3 : q.n <= 16 ? 4 : 5) : (n => n <= 3 ? 3 : n <= 6 ? 4 : 5)(Number((q.parent || q.id).slice(-2)));
+
 function levelView(s, id, paper) {
   const all = paper ? paperQs(id, paper) : BANK.filter(q => q.level === id), p = load(s.id);
   let mode = paper ? 'all' : (localStorage.getItem('mp.mode') || 'all');
@@ -92,7 +95,7 @@ function levelView(s, id, paper) {
       return b; });
     show(h('div', { class: 'row' }, h('a', { href: paper ? `#papers/${id}` : '#' }, paper ? `← Papers` : '← Levels'), h('span', { class: 'muted' }, `${done}/${qs.length} answered, ${score} correct`)),
       paper ? '' : h('div', { class: 'row' }, h('span', { class: 'muted' }, 'Show:'), h('button', { class: mode === 'all' ? 'p' : 's', onclick: () => setMode('all') }, 'All questions'), h('button', { class: mode === 'orig' ? 'p' : 's', onclick: () => setMode('orig') }, 'Originals only')),
-      h('div', { class: 'card' }, h('p', { class: 'muted' }, `${paper ? `Paper ${paper} · ` : ''}Question ${i + 1} of ${qs.length} `, paper ? '' : q.parent ? h('span', { class: 'tag var' }, `Variant ${q.variant} of 10 · numbers changed from original ${q.parent}`) : h('span', { class: 'tag orig' }, `Original question ${q.id}`)), h('h3', {}, q.q), ...opts,
+      h('div', { class: 'card' }, h('p', { class: 'muted' }, `${paper ? `Paper ${paper} · ` : ''}Question ${i + 1} of ${qs.length} `, paper ? '' : q.parent ? h('span', { class: 'tag var' }, `Variant ${q.variant} of 10 · numbers changed from original ${q.parent}`) : h('span', { class: 'tag orig' }, `Original question ${q.id}`), ' ', h('span', { class: 'tag pts' }, `${pointsOf(q)} points`)), h('h3', {}, q.q), ...opts,
         answered ? h('p', { class: p[q.id] === q.answer ? 'ok' : 'err' }, (p[q.id] === q.answer ? 'Correct. ' : 'Not quite. ') + q.explain) : ''),
       h('div', { class: 'row' }, h('button', { class: 's', disabled: i === 0 ? '' : null, onclick: () => { i--; paint(); } }, 'Previous'),
         h('button', { class: 's', onclick: () => { if (confirm('Reset your answers for this level?')) { qs.forEach(x => delete p[x.id]); save(s.id, p); i = 0; paint(); } } }, 'Reset level'),

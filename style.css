@@ -17,3 +17,5 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1p
 .tag{background:#fff1e6;color:var(--c);border-radius:4px;padding:1px 6px;font-size:.8rem}
 
 .tag.orig{background:#e7f5ff;color:#1864ab}.tag.var{background:#fff3bf;color:#7c5e00}
+
+.tag.pts{background:#ebfbee;color:#2b8a3e;font-weight:600}
