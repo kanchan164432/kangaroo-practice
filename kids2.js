@@ -318,4 +318,13 @@ addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && docum
         if (!r.ok) throw 0; $('#fb-r').textContent = '✅ Thank you! We got it.'; $('#fb-m').value = ''; setTimeout(close, 1800);
       } catch (e) { $('#fb-r').textContent = 'Could not send. Please try again later.'; } }; };
 })();
+
+// ---- share button: phone share sheet, or copy the link ----
+(function () {
+  const b = document.createElement('button'); b.id = 'sh'; b.title = 'Share with friends'; b.setAttribute('aria-label', 'Share with friends'); b.textContent = '📤'; $('#nm').before(b);
+  b.onclick = async () => { const url = location.origin + '/kids/?ref=share', data = { title: 'Fun Zone', text: 'Free games for every age, 0 to 99. No login!', url };
+    try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); } catch (e) { prompt('Copy this link:', url); return; }
+    const t = document.createElement('div'); t.textContent = '✅ Link copied! Paste it to your friends.'; t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#333;color:#fff;padding:12px 20px;border-radius:30px;z-index:70;font-size:18px'; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
+})();
 ageMenu();
