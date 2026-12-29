@@ -40,7 +40,7 @@ function lockedView(level = 1) {
     ev.preventDefault(); msg.textContent = ''; const n = normCode(code.value);
     const hs = n.length === 12 ? await deriveCode(n) : null;
     if (!hs || !(hs in window.USERS)) { msg.textContent = 'That code was not recognised, or it has been disabled.'; return; }
-    localStorage.setItem(KEY, JSON.stringify({ id: hs.slice(0, 16), hash: hs })); route();
+    const ses = { id: hs.slice(0, 16), hash: hs }; msg.textContent = 'Checking...'; const a = await syncAuth(n); if (a) { ses.tok = a.token; ses.owner = a.owner; } localStorage.setItem(KEY, JSON.stringify(ses)); route();
   }
   show(
     h('div', { class: 'card' }, h('h2', {}, 'Maths Challenge Club'),
@@ -96,7 +96,7 @@ function papersView(s, lv) {
 
 function dashView(s) {
   const p = load(s.id), nsaved = Object.keys(loadBm(s.id)).length;
-  show(h('div', { class: 'row' }, h('p', { class: 'muted' }, `Signed in as ${nameOf(s.id)}. Progress is saved in this browser.`), h('span', {}, h('a', { href: '#stats/' + s.id }, '📊 My progress'), isOwner(s) ? h('span', {}, '  ', h('a', { href: '#family' }, '👨‍👩‍👧 Family progress')) : '', '  ', h('a', { href: '#saved' }, `★ Saved questions (${nsaved})`))), h('h2', {}, 'Choose a level'),
+  show(h('div', { class: 'row' }, h('p', { class: 'muted' }, `Signed in as ${nameOf(s.id)}. `, s.tok ? '☁ Progress follows this login on any device.' : 'Progress is saved in this browser only. Log out and log in again to sync it across devices.', syncMsg && s.tok ? ' ' + syncMsg : ''), h('span', {}, h('a', { href: '#stats/' + s.id }, '📊 My progress'), isOwner(s) ? h('span', {}, '  ', h('a', { href: '#family' }, '👨‍👩‍👧 Family progress')) : '', '  ', h('a', { href: '#saved' }, `★ Saved questions (${nsaved})`))), h('h2', {}, 'Choose a level'),
     ...window.LEVELS.map(l => { const qs = BANK.filter(q => q.level === l.id), pq = PQ.filter(q => q.level === l.id), all = qs.concat(pq), done = all.filter(q => q.id in p), ok = done.filter(q => p[q.id] === q.answer);
       return h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', {}, h('b', {}, l.name), ' ', h('span', { class: 'tag' }, l.grades)), h('span', {}, pq.length ? h('a', { href: `#papers/${l.id}` }, `Papers (${nPapers(l.id)})`) : '', pq.length && qs.length ? '  ·  ' : '', qs.length ? h('a', { href: `#level/${l.id}` }, 'Practice') : '')),
         h('p', { class: 'muted' }, `${done.length}/${all.length} answered, ${ok.length} correct` + (PR.length ? ` · practice sets: ${PR.filter(q => q.level === l.id && q.id in p).length}/${PR.filter(q => q.level === l.id).length}` : '')), h('div', { class: 'bar' }, h('div', { style: `width:${all.length ? 100 * done.length / all.length : 0}%` }))); }));
@@ -169,7 +169,7 @@ function levelView(s, id, paper, startId, set = 0) {
       h('div', { class: workOpen ? 'split' : '' }, card, workOpen ? workPad(s.id, q.id, tabState) : ''),
       h('div', { class: 'row' }, h('button', { class: 's', disabled: i === 0 ? '' : null, onclick: () => { i--; paint(); } }, 'Previous'),
         h('button', { class: workOpen ? 'p' : 's', onclick: () => { workOpen = !workOpen; paint(); } }, workOpen ? 'Hide rough work' : '✏ Rough work'),
-        h('button', { class: 's', onclick: () => { if (confirm('Reset your answers for these questions?')) { qs.forEach(x => delete p[x.id]); save(s.id, p); i = 0; paint(); } } }, 'Reset answers'),
+        h('button', { class: 's', onclick: () => { if (confirm('Reset your answers for these questions?')) { qs.forEach(x => { if (x.id in p) enqueue(s.id, ['d', x.id]); delete p[x.id]; }); save(s.id, p); i = 0; paint(); } } }, 'Reset answers'),
         h('button', { class: 'p', disabled: i === qs.length - 1 ? '' : null, onclick: () => { i++; paint(); } }, 'Next')));
   }
   paint();
@@ -184,10 +184,29 @@ function savedView(s) {
         h('span', {}, h('a', { href: `#q/${q.id}` }, 'Open'), '  ', h('a', { href: '#saved', onclick: () => { delete bm[q.id]; saveBm(s.id, bm); setTimeout(route, 0); } }, 'Remove'))), h('p', {}, q.q))));
 }
 
+// ---- Sync: answers are also kept on our server under the login, so progress follows the login to any device (and the Owner login can see everyone's). ----
+// The server checks the login code against codes.js and never stores the code. If sync is unreachable, answers queue on this device and are sent later.
+const SYNC = 'https://kangaroo-play.kanchan164432.workers.dev/sync', qKey = e => 'mp.q.' + e, sdKey = e => 'mp.synced.' + e, REMOTE = {}; let syncMsg = '';
+async function syncAuth(code) { try { const r = await fetch(SYNC + '/auth', { method: 'POST', body: JSON.stringify({ code }) }); return r.ok ? await r.json() : null; } catch { return null; } }
+const loadQ = e => { try { return JSON.parse(localStorage.getItem(qKey(e))) || []; } catch { return []; } };
+function enqueue(e, op) { const s = session(); if (!s || !s.tok) return; const q = loadQ(e); q.push(op); try { localStorage.setItem(qKey(e), JSON.stringify(q.slice(-3000))); } catch {} clearTimeout(enqueue.t); enqueue.t = setTimeout(flushSync, 2500); }
+async function syncCall(method, path, body) { const s = session(); if (!s || !s.tok) return null;
+  try { const r = await fetch(SYNC + path, { method, headers: { authorization: 'Bearer ' + s.tok }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) { const c = { ...s }; delete c.tok; localStorage.setItem(KEY, JSON.stringify(c)); syncMsg = 'Sync is off. Log out and log in again to turn it on.'; return null; }
+    return r.ok ? await r.json() : null; } catch { syncMsg = 'Offline: answers will sync later.'; return null; } }
+async function flushSync() { const s = session(); if (!s || !s.tok) return false;
+  if (!localStorage.getItem(sdKey(s.id))) { const r = await syncCall('POST', '/push', { snap: { p: load(s.id), log: loadLog(s.id) } }); if (!r) return false; localStorage.setItem(sdKey(s.id), '1'); }
+  for (let guard = 0; guard < 20; guard++) { const q = loadQ(s.id); if (!q.length) break; const part = q.slice(0, 500), r = await syncCall('POST', '/push', { ops: part }); if (!r) return false; localStorage.setItem(qKey(s.id), JSON.stringify(loadQ(s.id).slice(part.length))); }
+  syncMsg = 'Synced'; return true; }
+async function pullSync() { const s = session(); if (!s || !s.tok || pullSync.done === s.id) return; pullSync.done = s.id;
+  if (!(await flushSync())) return; const d = await syncCall('GET', '/me'); if (!d || loadQ(s.id).length) return;
+  if (JSON.stringify(d.p) !== JSON.stringify(load(s.id))) { save(s.id, d.p); localStorage.setItem(logKey(s.id), JSON.stringify(d.log)); if (['', 'maths', 'stats', 'papers', 'paper', 'level'].includes(location.hash.slice(1).split('/')[0])) route(); } }
+addEventListener('online', () => flushSync());
+
 // ---- Progress and analytics. Answers live in this browser (mp.progress.<id>); a time-stamped log (mp.log.<id>) is kept for the day-by-day view. ----
 const logKey = e => 'mp.log.' + e;
 const loadLog = e => { try { return JSON.parse(localStorage.getItem(logKey(e))) || []; } catch { return []; } };
-function logAns(e, qid, k, secs) { const l = loadLog(e); l.push([Date.now(), qid, k, secs]); try { localStorage.setItem(logKey(e), JSON.stringify(l.slice(-4000))); } catch {} }
+function logAns(e, qid, k, secs) { const l = loadLog(e), ts = Date.now(); enqueue(e, ['a', qid, k, ts, secs]); l.push([ts, qid, k, secs]); try { localStorage.setItem(logKey(e), JSON.stringify(l.slice(-4000))); } catch {} }
 const TOPICS = [['Fractions', /fraction|\bhalf\b|third|quarter|\d+\/\d+/i], ['Percent and ratio', /percent|%|ratio|proportion/i], ['Geometry', /angle|triangle|square|rectangle|perimeter|area|circle|polygon|cube|diagonal|volume|cuboid|degrees/i],
   ['Time and money', /clock|minute|hour|\$|dollar|cents?\b|price|cost|coin|change from|pays/i], ['Patterns and sequences', /pattern|sequence|next number|term\b|number line/i], ['Algebra', /equation|solve|unknown|expression|\bx\b|\bn\b|variable|formula|function/i],
   ['Probability and data', /probab|chance|average|mean|median|graph|data|dice|die\b/i], ['Counting and logic', /how many ways|handshake|pairs? of|arrang|digits|combination|permut|choose|always|never|which statement|truth|liar|knight/i],
@@ -195,7 +214,7 @@ const TOPICS = [['Fractions', /fraction|\bhalf\b|third|quarter|\d+\/\d+/i], ['Pe
 const topicOf = q => { for (const [n, r] of TOPICS) if (r.test(q.q)) return n; return 'Number sense'; };
 const LNAME = id => (window.LEVELS.find(l => l.id === id) || {}).name || 'Level ' + id;
 function statsOf(id) {
-  const p = load(id), log = loadLog(id), rows = Object.keys(p).map(k => { const q = findQ(k); return q ? { q, ok: p[k] === q.answer, pick: p[k] } : null; }).filter(Boolean);
+  const me = session(), src = (id !== (me && me.id) && REMOTE[id]) || { p: load(id), log: loadLog(id) }, p = src.p, log = src.log, rows = Object.keys(p).map(k => { const q = findQ(k); return q ? { q, ok: p[k] === q.answer, pick: p[k] } : null; }).filter(Boolean);
   const grp = f => { const m = new Map(); for (const r of rows) { const k = f(r.q); const g = m.get(k) || { k, n: 0, ok: 0 }; g.n++; if (r.ok) g.ok++; m.set(k, g); } return [...m.values()]; };
   const days = new Map(); for (const [t] of log) { const d = new Date(t).toLocaleDateString('en-CA'); days.set(d, (days.get(d) || 0) + 1); }
   const secs = log.filter(x => x[3] > 0), last = log.length ? log[log.length - 1][0] : 0;
@@ -227,7 +246,8 @@ function statsView(s, id) {
         h('div', { class: 'err' }, `Answered: ${r.q.options[r.pick]}`), h('div', { class: 'ok' }, `Correct: ${r.q.options[r.q.answer]}`), h('div', { class: 'muted' }, r.q.explain), mine ? h('a', { href: '#retry/' + r.q.id }, 'Try this one again ▶') : ''))) : '',
     h('p', { class: 'muted' }, 'Progress is kept in the browser used to answer, on that device only. Nothing is sent to us. Use "Save a copy" to move it to another device.'));
 }
-function familyView(s) {
+async function familyView(s) {
+  if (s.tok) { show(h('p', { class: 'muted' }, 'Loading everyone\'s progress...')); const a = await syncCall('GET', '/all'); if (a) for (const [id, d] of Object.entries(a.users)) REMOTE[id] = d; }
   const ids = Object.keys(localStorage).filter(k => k.startsWith('mp.progress.')).map(k => k.slice(12)), known = Object.keys(window.USERS).map(x => x.slice(0, 16));
   const list = known.map(id => ({ id, T: statsOf(id) })), msg = h('p', { class: 'muted' });
   const imp = h('input', { type: 'file', accept: 'application/json', onchange: async () => { try {
@@ -235,7 +255,7 @@ function familyView(s) {
     const p = load(d.id); let add = 0; for (const [k, v] of Object.entries(d.p)) if (!(k in p) && findQ(k) && Number.isInteger(v)) { p[k] = v; add++; } save(d.id, p);
     const l = loadLog(d.id), seen = new Set(l.map(x => x[0] + x[1])); for (const x of d.log || []) if (Array.isArray(x) && !seen.has(x[0] + x[1])) l.push(x); l.sort((a, b) => a[0] - b[0]); localStorage.setItem(logKey(d.id), JSON.stringify(l.slice(-4000)));
     msg.textContent = `Added ${add} answers for ${nameOf(d.id)}.`; setTimeout(route, 800); } catch { msg.className = 'err'; msg.textContent = 'That is not a progress file from this site.'; } } });
-  show(h('div', { class: 'row' }, h('a', { href: '#maths' }, '← Levels')), h('h2', {}, '👨‍👩‍👧 Family progress'), h('p', { class: 'muted' }, 'Every login that has answered questions in this browser. Progress is saved on the device it was done on.'),
+  show(h('div', { class: 'row' }, h('a', { href: '#maths' }, '← Levels')), h('h2', {}, '👨‍👩‍👧 Family progress'), h('p', { class: 'muted' }, (Object.keys(REMOTE).length ? 'Every login, from any device (kept on our server).' : 'Every login that has answered questions in this browser. Log out and in again to load everyone from the server.')),
     ...list.map(({ id, T }) => h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', {}, nameOf(id)), T.n ? h('a', { href: '#stats/' + id }, 'See details ▶') : h('span', { class: 'muted' }, 'nothing yet')),
       T.n ? h('p', { class: 'muted' }, `${T.n} answered, ${T.ok} correct (${pct(T.ok, T.n)}), ${T.wrong.length} wrong` + (T.last ? ' · last practised ' + new Date(T.last).toLocaleDateString() : '')) : '', T.n ? h('div', { class: 'bar' }, h('div', { style: `width:${100 * T.ok / T.n}%` })) : '')),
     h('div', { class: 'card' }, h('h3', {}, 'Add progress from another device'), h('p', { class: 'muted' }, 'On the other device, open My progress and tap "Save a copy of my progress", send yourself the file, then choose it here.'), imp, msg));
@@ -293,7 +313,7 @@ async function route() {
   if (page === 'saved') return savedView(s);
   if (page === 'family' && isOwner(s)) return familyView(s);
   if (page === 'stats') return statsView(s, arg && (arg === s.id || (isOwner(s) && Object.keys(window.USERS).some(x => x.slice(0, 16) === arg))) ? arg : s.id);
-  if (page === 'retry') { const q = findQ(location.hash.slice(7)); if (q) { const p = load(s.id); delete p[q.id]; save(s.id, p); location.hash = '#q/' + q.id; return; } }
+  if (page === 'retry') { const q = findQ(location.hash.slice(7)); if (q) { const p = load(s.id); delete p[q.id]; save(s.id, p); enqueue(s.id, ['d', q.id]); location.hash = '#q/' + q.id; return; } }
   if (page === 'q') { const q = findQ(location.hash.slice(3)); if (q) return levelView(s, q.level, q.paper || undefined, q.id, q.set || 0); }
   if (page === 'papers' && PQ.some(q => q.level === Number(arg))) return papersView(s, Number(arg));
   if (page === 'paper') { const [, lv, k, st] = location.hash.slice(1).split('/'); if (paperQs(Number(lv), Number(k), Number(st || 0)).length) return levelView(s, Number(lv), Number(k), undefined, Number(st || 0)); }
@@ -302,3 +322,4 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 route();
+pullSync();

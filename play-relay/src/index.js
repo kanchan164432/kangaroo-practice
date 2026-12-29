@@ -9,6 +9,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/board/')) return boardRoute(req, env, url);
+    if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url);
     const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,6})$/);
     if (!m) return new Response('Kangaroo Corner play relay', { status: 200 });
     const code = m[1].toUpperCase();
@@ -122,7 +123,7 @@ export function cleanName(raw) {
 const GAME = /^[\p{L}\p{N} .'\/-]{2,34}$/u, PID = /^[a-f0-9]{24,40}$/;
 function cors(req, extra) {
   const o = req.headers.get('Origin'); const h = { 'content-type': 'application/json', 'cache-control': 'no-store' };
-  if (o && ALLOWED.includes(o)) { h['access-control-allow-origin'] = o; h['vary'] = 'Origin'; h['access-control-allow-headers'] = 'content-type'; h['access-control-allow-methods'] = 'GET,POST,OPTIONS'; }
+  if (o && ALLOWED.includes(o)) { h['access-control-allow-origin'] = o; h['vary'] = 'Origin'; h['access-control-allow-headers'] = 'content-type,authorization'; h['access-control-allow-methods'] = 'GET,POST,OPTIONS'; }
   return Object.assign(h, extra || {});
 }
 async function boardRoute(req, env, url) {
@@ -176,6 +177,93 @@ export class Board {
       this.sql.exec('INSERT INTO wins (pid,game,n) VALUES (?,?,1) ON CONFLICT(pid,game) DO UPDATE SET n=n+1', b.id, b.game);
       this.sql.exec('UPDATE players SET last=? WHERE id=?', now, b.id);
       return this.json({ ok: 1, name: row.name });
+    }
+    return this.json({ err: 'nope' }, 404);
+  }
+}
+
+// ---------------- Maths Club progress sync ----------------
+// A member proves they hold a valid login code (checked against the public hashes in codes.js, so this server never stores a code),
+// and gets a signed 30-day token. Answers are then stored per login. Only the Owner login can read every login's progress.
+const SITE_CODES = 'https://kangaroo.kanchankumari.com/codes.js', QID = /^[A-Za-z0-9-]{3,24}$/, MAX_PUSH = 600, MAX_KEYS = 8000, MAX_LOG = 4000, TOKEN_MS = 30 * 86400000;
+async function syncRoute(req, env, url) {
+  const origin = req.headers.get('Origin');
+  if (origin && !ALLOWED.includes(origin)) return new Response('forbidden', { status: 403 });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+  const body = req.method === 'POST' ? await req.text() : undefined;
+  if (body && body.length > 700000) return new Response('{"err":"big"}', { status: 413, headers: cors(req) });
+  const stub = env.SYNC.get(env.SYNC.idFromName('global'));
+  const r = await stub.fetch(new Request(url.toString(), { method: req.method, body, headers: { 'x-ip': req.headers.get('CF-Connecting-IP') || '', authorization: req.headers.get('Authorization') || '' } }));
+  return new Response(await r.text(), { status: r.status, headers: cors(req) });
+}
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+export class Sync {
+  constructor(state, env) {
+    this.codesUrl = (env && env.CODES_URL) || SITE_CODES; // CODES_URL is only set for local tests
+    this.sql = state.storage.sql; this.hits = new Map(); this.codes = null; this.codesAt = 0; this.key = null;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS prog (id TEXT PRIMARY KEY, p TEXT, log TEXT, upd INTEGER)');
+  }
+  json(o, status) { return new Response(JSON.stringify(o), { status: status || 200 }); }
+  async hmacKey() {
+    if (this.key) return this.key;
+    let row = this.sql.exec("SELECT v FROM kv WHERE k='sign'").toArray()[0];
+    if (!row) { const raw = crypto.getRandomValues(new Uint8Array(32)); row = { v: b64u(raw) }; this.sql.exec("INSERT INTO kv (k,v) VALUES ('sign',?)", row.v); }
+    this.key = await crypto.subtle.importKey('raw', unb64u(row.v), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']); return this.key;
+  }
+  async users() { // public map of code hashes to names, refreshed every minute so removed logins stop working quickly
+    if (this.codes && Date.now() - this.codesAt < 60000) return this.codes;
+    const r = await fetch(this.codesUrl, { cf: { cacheTtl: 30 } }); if (!r.ok) throw new Error('codes');
+    const t = await r.text(); this.codes = JSON.parse(t.replace(/^window\.USERS = /, '').replace(/;\s*$/, '')); this.codesAt = Date.now(); return this.codes;
+  }
+  async who(req) { // verifies the bearer token and returns { id, owner } or null
+    const m = /^Bearer ([\w-]+)\.([\w-]+)$/.exec(req.headers.get('authorization') || ''); if (!m) return null;
+    let ok = false; try { ok = await crypto.subtle.verify('HMAC', await this.hmacKey(), unb64u(m[2]), new TextEncoder().encode(m[1])); } catch (e) { return null; }
+    if (!ok) return null;
+    let pl; try { pl = JSON.parse(new TextDecoder().decode(unb64u(m[1]))); } catch (e) { return null; }
+    if (!pl || pl.e < Date.now() || !/^[a-f0-9]{16}$/.test(pl.h || '')) return null;
+    const u = await this.users(), full = Object.keys(u).find(x => x.startsWith(pl.h)); if (!full) return null; // login removed
+    return { id: pl.h, owner: u[full] === 'Owner demo' };
+  }
+  load(id) { const r = this.sql.exec('SELECT p, log, upd FROM prog WHERE id=?', id).toArray()[0]; return r ? { p: JSON.parse(r.p), log: JSON.parse(r.log), upd: r.upd } : { p: {}, log: [], upd: 0 }; }
+  save(id, d) { this.sql.exec('INSERT INTO prog (id,p,log,upd) VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET p=excluded.p, log=excluded.log, upd=excluded.upd', id, JSON.stringify(d.p), JSON.stringify(d.log.slice(-MAX_LOG)), Date.now()); }
+  async fetch(req) {
+    const url = new URL(req.url), p = url.pathname, now = Date.now(), ip = req.headers.get('x-ip') || '?';
+    if (req.method === 'POST' && p === '/sync/auth') {
+      const h = (this.hits.get(ip) || []).filter(t => now - t < 60000); if (h.length >= 10) return this.json({ err: 'slow' }, 429); h.push(now); this.hits.set(ip, h); if (this.hits.size > 3000) this.hits.clear();
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { return this.json({ err: 'bad' }, 400); }
+      const code = String((b && b.code) || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-Z2-9]{12}$/.test(code)) return this.json({ err: 'code' }, 401);
+      const enc = new TextEncoder(), km = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: enc.encode('kp-code') }, km, 256);
+      const hash = [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join(''), u = await this.users();
+      if (!(hash in u)) return this.json({ err: 'code' }, 401);
+      const pl = b64u(enc.encode(JSON.stringify({ h: hash.slice(0, 16), e: now + TOKEN_MS }))), sig = b64u(await crypto.subtle.sign('HMAC', await this.hmacKey(), enc.encode(pl)));
+      return this.json({ token: pl + '.' + sig, id: hash.slice(0, 16), owner: u[hash] === 'Owner demo' });
+    }
+    let me; try { me = await this.who(req); } catch (e) { return this.json({ err: 'down' }, 503); }
+    if (!me) return this.json({ err: 'auth' }, 401);
+    if (req.method === 'GET' && p === '/sync/me') return this.json(this.load(me.id));
+    if (req.method === 'GET' && p === '/sync/all') {
+      if (!me.owner) return this.json({ err: 'owner' }, 403);
+      const u = await this.users(), out = {}; for (const full of Object.keys(u)) { const id = full.slice(0, 16); out[id] = this.load(id); } return this.json({ users: out });
+    }
+    if (req.method === 'POST' && p === '/sync/push') {
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { return this.json({ err: 'bad' }, 400); }
+      const d = this.load(me.id), seen = new Set(d.log.map(x => x[0] + '|' + x[1]));
+      const addLog = (ts, q, k, sec) => { if (!Number.isFinite(ts) || ts > now + 3600000 || ts < 1.6e12 || seen.has(ts + '|' + q)) return; seen.add(ts + '|' + q); d.log.push([ts, q, k, Math.max(0, Math.min(600, sec | 0))]); };
+      const okPick = k => Number.isInteger(k) && k >= 0 && k <= 4;
+      if (b && b.snap && typeof b.snap.p === 'object' && b.snap.p) { // first upload from a device: add what the server does not have
+        for (const [q, k] of Object.entries(b.snap.p)) if (QID.test(q) && okPick(k) && !(q in d.p) && Object.keys(d.p).length < MAX_KEYS) d.p[q] = k;
+        for (const x of Array.isArray(b.snap.log) ? b.snap.log.slice(-MAX_LOG) : []) if (Array.isArray(x) && QID.test(String(x[1])) && okPick(x[2])) addLog(x[0], x[1], x[2], x[3]);
+      }
+      const ops = Array.isArray(b && b.ops) ? b.ops.slice(0, MAX_PUSH) : [];
+      for (const o of ops) {
+        if (!Array.isArray(o) || !QID.test(String(o[1]))) continue;
+        if (o[0] === 'a' && okPick(o[2])) { if (o[1] in d.p || Object.keys(d.p).length < MAX_KEYS) d.p[o[1]] = o[2]; addLog(o[3], o[1], o[2], o[4]); }
+        else if (o[0] === 'd') delete d.p[o[1]];
+      }
+      d.log.sort((a, c) => a[0] - c[0]); this.save(me.id, d); return this.json({ ok: 1, n: Object.keys(d.p).length });
     }
     return this.json({ err: 'nope' }, 404);
   }
