@@ -25,6 +25,8 @@
   .kl-dieb.ready .kl-die{outline:6px solid #ffd43b}
   @keyframes kl-roll{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(-12deg)}}
   .kl-msg{text-align:center;font-weight:700;min-height:1.5em;font-size:clamp(15px,4vw,20px);margin:4px 0}
+  .kl-modes{flex-direction:column}.kl-modes .go{width:100%;max-width:420px;font-size:clamp(22px,6vw,34px);padding:14px 20px;min-height:64px}
+  .kl-leave{min-height:48px;min-width:48px}
   .kl-small{font-size:clamp(13px,3.4vw,16px);opacity:.8;margin:4px 8px}
   `;
   document.head.appendChild(css);
@@ -67,6 +69,8 @@
     st.roll = 0;
     return { p, t, from, to, caps, extra, won };
   }
+  // Fingerprint of the board for online play: the host sends it before every event, the joiner compares it with its own.
+  const posHash = st => { let h = st.turn + 1; st.pos.forEach(a => a.forEach(x => { h = (h * 61 + x + 2) % 1000000007; })); return h; };
   function passTurn(st) { st.turn = (st.turn + 1) % st.colors.length; st.roll = 0; }
   function danger(st, p, rel) {
     if (rel < 0 || rel > 50) return false;
@@ -121,20 +125,30 @@
   }
 
   function ludo() {
+    if (window.KNet) KNet.leave();
     clearTimers(); let my = ++session;
     const live = () => my === session && root();
-    let st = null, disp = null, phase = 'setup', L = [], sel = 0, tokEls = {}, msgEl, turnEl, dieEl, dieBtn;
-    const isHuman = p => cfg.types[p] === 'H';
-    const label = p => NAMES[st.colors[p]] + (isHuman(p) ? (cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length === 1 ? ' (You)' : ' 🧒') : ' 🤖');
+    let st = null, disp = null, phase = 'setup', L = [], sel = 0, tokEls = {}, msgEl, turnEl, dieEl, dieBtn, net = null;
+    const isHuman = p => net ? true : cfg.types[p] === 'H';
+    const label = p => net ? NAMES[st.colors[p]] + (p === net.me ? ' (You)' : ' (Friend)') : NAMES[st.colors[p]] + (isHuman(p) ? (cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length === 1 ? ' (You)' : ' 🧒') : ' 🤖');
     const later = (f, ms) => timers.push(setTimeout(() => { if (live()) f(); }, ms));
     const say = m => { if (msgEl) msgEl.textContent = m; };
 
+    function modeScreen() {
+      if (window.KNet) KNet.leave();
+      clearTimers(); my = ++session; phase = 'setup'; net = null;
+      app.innerHTML = `<div id="kl-root" class="kl-wrap"><h1>Ludo 🎲</h1><div class="q">How do you want to play?</div>
+        <div class="kl-row kl-modes"><button class="go" id="kl-mc" type="button">🤖 Play the computer</button>${window.KNet ? '<button class="go" id="kl-mf" type="button">👫 Play a friend online</button>' : ''}</div>
+        <div class="kl-small">Playing a friend online needs no sign-up and has no chat. You share a short code.</div></div>`;
+      $('#kl-mc').onclick = setup; if (window.KNet) $('#kl-mf').onclick = () => online();
+    }
     function setup() {
-      clearTimers(); my = ++session; phase = 'setup';
+      clearTimers(); my = ++session; phase = 'setup'; net = null;
       app.innerHTML = `<div id="kl-root" class="kl-wrap"><h1>Ludo 🎲</h1><div class="q">Who is playing?</div>
         <div class="kl-row" id="kl-n"></div><div id="kl-seats"></div>
         <div class="kl-small">Roll a 6 to leave home. Land on another colour to send it home. ★ and coloured start squares are safe. Bring all 4 home first!</div>
-        <div class="kl-row"><button class="go" id="kl-start">▶ Play</button></div></div>`;
+        <div class="kl-row"><button class="go" id="kl-start">▶ Play</button></div>
+        <div class="kl-row"><button class="pill" id="kl-mode" type="button">⬅ Change how to play</button></div></div>`;
       const draw = () => {
         const nb = $('#kl-n'); nb.innerHTML = '';
         [2, 3, 4].forEach(n => { const b = document.createElement('button'); b.className = 'pill' + (cfg.n === n ? ' on' : ''); b.textContent = n + ' players'; b.onclick = () => { cfg.n = n; draw(); }; nb.appendChild(b); });
@@ -146,18 +160,19 @@
           d.innerHTML = `<span>${DOT[c]} ${NAMES[c]}</span>`; d.appendChild(b); box.appendChild(d);
         });
       };
-      draw(); $('#kl-start').onclick = start;
+      draw(); $('#kl-start').onclick = () => start(); $('#kl-mode').onclick = modeScreen;
     }
 
-    function start() {
+    function start(starter) {
       clearTimers(); const my2 = my = ++session;
-      st = newState(seatColors(cfg.n)); disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
+      st = newState(net ? [0, 2] : seatColors(cfg.n)); st.turn = net && starter === 1 ? 1 : 0;
+      if (net) { net.seqOut = 0; net.seqIn = 0; net.inbox = []; } disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
       app.innerHTML = `<div id="kl-root" class="kl-wrap"><div class="kl-turn" id="kl-turn"></div>${boardSvg()}
         <div class="kl-row"><button class="kl-dieb" id="kl-roll" aria-label="Roll the dice"><div class="kl-die" id="kl-die"></div><span id="kl-lbl"></span></button></div>
         <div class="kl-msg" id="kl-msg" aria-live="polite"></div>
-        <div class="kl-small">Space or Enter rolls. Keys 1-4 or Left/Right then Enter pick a token.</div>
+        <div class="kl-small">Space or Enter rolls. Keys 1-4 or Left/Right then Enter pick a token.${net ? ' You are ' + NAMES[st.colors[net.me]] + '.' : ''}</div>
         <div class="kl-row" id="kl-end"></div>
-        <div class="kl-row"><button class="pill" id="kl-new">🔄 New game</button></div></div>`;
+        <div class="kl-row">${net ? '<button class="pill kl-leave" id="kl-new" type="button">🚪 Leave game</button>' : '<button class="pill" id="kl-new">🔄 New game</button>'}</div></div>`;
       msgEl = $('#kl-msg'); turnEl = $('#kl-turn'); dieEl = $('#kl-die'); dieBtn = $('#kl-roll');
       const tk = $('#kl-tk');
       st.pos.forEach((arr, p) => arr.forEach((_, t) => {
@@ -166,18 +181,18 @@
         g.innerHTML = `<g class="kl-in"><circle r=".62" fill="transparent"/><circle class="kl-body" r=".42" fill="${HEX[c]}" stroke="#fff" stroke-width=".1"/><text y=".18">${t + 1}</text></g>`;
         g.onclick = () => tryMove(p, t); tk.appendChild(g); tokEls[p + '_' + t] = g;
       }));
-      showDie(0); renderTokens(); $('#kl-new').onclick = setup; dieBtn.onclick = () => roll(true);
+      showDie(0); renderTokens(); $('#kl-new').onclick = net ? () => KNet.leaveGame() : setup; dieBtn.onclick = () => userRoll(true);
       const h = e => {
         if (!root()) return removeEventListener('keydown', h);
         if (e.ctrlKey || e.metaKey || e.altKey || phase === 'setup' || my2 !== session) return;
         const k = e.key;
         if (k === ' ' || k === 'Enter') {
-          if (phase === 'roll' && isHuman(st.turn)) { e.preventDefault(); roll(false); }
-          else if (phase === 'pick' && k === 'Enter') { e.preventDefault(); move(L[sel]); }
+          if (phase === 'roll' && isHuman(st.turn) && (!net || st.turn === net.me)) { e.preventDefault(); userRoll(false); }
+          else if (phase === 'pick' && k === 'Enter') { e.preventDefault(); choose(L[sel]); }
           else if (phase !== 'over') e.preventDefault();
         } else if (phase === 'pick' && (k === 'ArrowLeft' || k === 'ArrowRight')) {
           e.preventDefault(); sel = (sel + (k === 'ArrowRight' ? 1 : L.length - 1)) % L.length; renderTokens();
-        } else if (phase === 'pick' && /^[1-4]$/.test(k) && L.includes(+k - 1)) { e.preventDefault(); move(+k - 1); }
+        } else if (phase === 'pick' && /^[1-4]$/.test(k) && L.includes(+k - 1)) { e.preventDefault(); choose(+k - 1); }
       };
       addEventListener('keydown', h);
       turnStart();
@@ -191,7 +206,7 @@
       Object.values(groups).forEach(gr => gr.forEach(([p, t, x, y, rel], k) => {
         let dx = 0, dy = 0;
         if (gr.length > 1 && rel !== -1) { const a = 2 * Math.PI * k / gr.length; dx = Math.cos(a) * 0.2; dy = Math.sin(a) * 0.2; }
-        const el = tokEls[p + '_' + t], isLeg = phase === 'pick' && p === st.turn && L.includes(t);
+        const el = tokEls[p + '_' + t], isLeg = phase === 'pick' && p === st.turn && L.includes(t) && (!net || p === net.me);
         el.style.transform = `translate(${x + dx}px,${y + dy}px)`;
         el.setAttribute('class', 'kl-t' + (isLeg ? ' leg' : '') + (isLeg && L[sel] === t ? ' sel' : '') + (rel === 56 ? ' fin' : ''));
         if (isLeg) el.parentNode.appendChild(el);
@@ -201,15 +216,17 @@
       if (st.winner >= 0) return;
       const p = st.turn, c = st.colors[p]; phase = 'roll'; L = []; renderTokens();
       turnEl.style.background = HEX[c]; turnEl.style.color = c === 2 ? '#3a2a00' : '#fff';
-      turnEl.textContent = DOT[c] + ' ' + label(p) + (isHuman(p) ? ': roll the dice!' : ' is playing...');
+      const mine = net ? p === net.me : isHuman(p);
+      turnEl.textContent = DOT[c] + ' ' + label(p) + (net ? (mine ? ': your turn, roll the dice!' : ': waiting for your friend…') : isHuman(p) ? ': roll the dice!' : ' is playing...');
       dieEl.style.borderColor = HEX[c];
-      dieBtn.classList.toggle('ready', isHuman(p)); $('#kl-lbl').textContent = isHuman(p) ? 'Tap the dice' : '';
+      dieBtn.classList.toggle('ready', mine); $('#kl-lbl').textContent = mine ? 'Tap the dice' : '';
       if (!isHuman(p)) later(() => roll(false), 800);
+      kick();
     }
-    function roll(byClick) {
+    function roll(byClick, forced) {
       if (phase !== 'roll' || (byClick && !isHuman(st.turn))) return;
       phase = 'rolling'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say(''); dieEl.classList.add('rolling'); beep([300, 380]);
-      let i = 0; const v = 1 + rnd(6);
+      let i = 0; const v = forced || 1 + rnd(6);
       const step = () => {
         if (i++ < 8) { showDie(1 + rnd(6)); later(step, 70); }
         else { dieEl.classList.remove('rolling'); showDie(v); st.roll = v; afterRoll(); }
@@ -222,9 +239,10 @@
       const same = L.every(t => st.pos[p][t] === st.pos[p][L[0]]);
       if (!isHuman(p)) { later(() => move(aiPick(st, L, st.roll)), 600); return; }
       if (L.length === 1 || same) { say('Moving...'); later(() => move(L[0]), 500); return; }
-      phase = 'pick'; sel = 0; say('Pick a glowing token (click it or press ' + L.map(t => t + 1).join(', ') + ')'); renderTokens();
+      phase = 'pick'; sel = 0; renderTokens();
+      say(net && st.turn !== net.me ? 'Waiting for your friend to pick a token…' : 'Pick a glowing token (click it or press ' + L.map(t => t + 1).join(', ') + ')'); kick();
     }
-    function tryMove(p, t) { if (phase === 'pick' && p === st.turn && L.includes(t)) move(t); }
+    function tryMove(p, t) { if (phase === 'pick' && p === st.turn && L.includes(t)) choose(t); }
     function move(t) {
       if (phase !== 'pick' && phase !== 'rolling') return;
       phase = 'busy'; L = []; renderTokens();
@@ -247,12 +265,132 @@
     function finish(p) {
       phase = 'over'; const nm = NAMES[st.colors[p]];
       turnEl.style.background = HEX[st.colors[p]]; turnEl.style.color = st.colors[p] === 2 ? '#3a2a00' : '#fff'; turnEl.textContent = '🏆 ' + nm + ' wins!';
+      if (net) {
+        const me = p === net.me; turnEl.textContent = '🏆 ' + nm + (me ? ' wins! 🎉' : ' (your friend) wins!');
+        say(me ? '🎉 You brought all 4 home!' : 'Your friend brought all 4 home. Good game!');
+        $('#kl-end').innerHTML = '<button class="go" id="kl-again" type="button">▶ Play again</button>'; $('#kl-again').onclick = playAgain;
+        kick();
+        if (me) win(nm + ' wins! Great job!');
+        return;
+      }
       say(isHuman(p) ? '🎉 You brought all 4 home!' : nm + ' (computer) wins this time. Try again!');
-      $('#kl-end').innerHTML = '<button class="go" id="kl-again">▶ Play again</button>'; $('#kl-again').onclick = start;
+      $('#kl-end').innerHTML = '<button class="go" id="kl-again">▶ Play again</button>'; $('#kl-again').onclick = () => start();
       if (isHuman(p)) win(nm + ' wins! Great job!');
     }
-    setup();
+
+    // ---------- online play (2 players: host = Red, friend = Yellow) ----------
+    // The HOST is the referee: it makes every dice roll and sends it, so both screens always show the same game.
+    // Messages: joiner -> host {k:'req'} (please roll), {k:'pick',t} (token), {k:'again'}, {k:'sync'};
+    //           host -> joiner {k:'go',s} (start, s = who goes first), {k:'roll',n,v,h}, {k:'move',n,t,h}, {k:'snap',...}.
+    // n counts events, h fingerprints the board before the event. Both sides then run the SAME rules code, so a mismatch in n or h
+    // is caught and the host sends a full snapshot. Auto moves (only one possible token) are never sent: both sides do them.
+    const ia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+    const kick = () => { if (net) later(drain, 30); };
+    function hostRoll(v) { KNet.send({ k: 'roll', n: ++net.seqOut, v, h: posHash(st) }); roll(false, v); }
+    function hostMove(t) { KNet.send({ k: 'move', n: ++net.seqOut, t, h: posHash(st) }); move(t); }
+    function userRoll(byClick) {
+      if (!net) return roll(byClick);
+      if (phase !== 'roll' || st.turn !== net.me) return;
+      if (net.host) hostRoll(1 + rnd(6));
+      else { phase = 'waitroll'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say('Rolling…'); if (!KNet.send({ k: 'req' })) say('Could not reach your friend.'); }
+    }
+    function choose(t) {
+      if (!net) return move(t);
+      if (phase !== 'pick' || st.turn !== net.me || !L.includes(t)) return;
+      if (net.host) hostMove(t);
+      else { phase = 'waitmove'; renderTokens(); say('Moving…'); KNet.send({ k: 'pick', t }); }
+    }
+    function playAgain() {
+      if (!net || net.dead) return;
+      if (net.host) { net.gameNo++; const s = net.gameNo % 2; start(s); KNet.send({ k: 'go', s }); }
+      else { say('Asked your friend to start again…'); KNet.send({ k: 'again' }); }
+    }
+    let lastSync = 0;
+    function resync() { net.inbox = []; if (Date.now() - lastSync < 1500) return; lastSync = Date.now(); KNet.send({ k: 'sync' }); }
+    function ready(m) { // 'ok' = apply now, 'wait' = state still animating, 'drop' = not valid now
+      const busy = phase === 'rolling' || phase === 'busy';
+      if (net.host) {
+        if (m.k === 'req') return phase === 'roll' ? (st.turn === 1 ? 'ok' : 'drop') : busy ? 'wait' : 'drop';
+        if (m.k === 'pick') return phase === 'pick' && st.turn === 1 && L.includes(m.t) ? 'ok' : busy ? 'wait' : 'drop';
+        if (m.k === 'again') return phase === 'over' ? 'ok' : 'drop';
+        if (m.k === 'sync') return busy ? 'wait' : phase === 'setup' ? 'drop' : 'ok';
+        return 'drop';
+      }
+      if (m.k === 'go' || m.k === 'snap') return 'ok';
+      if (m.k === 'roll' || m.k === 'move') return busy ? 'wait' : 'ok';
+      return 'drop';
+    }
+    function apply(m) {
+      if (net.host) {
+        if (m.k === 'req') hostRoll(1 + rnd(6));
+        else if (m.k === 'pick') hostMove(m.t);
+        else if (m.k === 'again') playAgain();
+        else if (m.k === 'sync') KNet.send({ k: 'snap', n: net.seqOut, p: st.pos, u: st.turn, r: st.roll, w: st.winner });
+        return;
+      }
+      if (m.k === 'go') { net.inbox = []; net.seqIn = 0; start(m.s); return; }
+      if (m.k === 'snap') {
+        clearTimers(); net.seqIn = m.n; st.pos = m.p.map(a => a.slice()); st.turn = m.u; st.roll = m.r; st.winner = m.w; disp = st.pos.map(a => a.slice());
+        dieEl.classList.remove('rolling'); L = []; say(''); renderTokens();
+        if (st.winner >= 0) return finish(st.winner);
+        if (st.roll > 0) { showDie(st.roll); phase = 'rolling'; afterRoll(); } else turnStart();
+        return;
+      }
+      if (!st || m.n !== net.seqIn + 1 || m.h !== posHash(st)) return resync();
+      if (m.k === 'roll') {
+        if (phase !== 'roll' && phase !== 'waitroll') return resync();
+        net.seqIn = m.n; phase = 'roll'; roll(false, m.v);
+      } else if (m.k === 'move') {
+        if ((phase !== 'pick' && phase !== 'waitmove') || !L.includes(m.t)) return resync();
+        net.seqIn = m.n; phase = 'pick'; move(m.t);
+      }
+    }
+    function drain() {
+      if (!net || net.dead || my !== session) return;
+      while (net.inbox.length) { const r = ready(net.inbox[0]); if (r === 'wait') return; const m = net.inbox.shift(); if (r === 'ok') apply(m); }
+    }
+    // strict checks of what the friend sent, before anything is queued
+    function accept(d) {
+      const k = d.k;
+      if (net.host) {
+        if (k === 'req' || k === 'again' || k === 'sync') return { k };
+        if (k === 'pick' && ia(d.t, 0, 3)) return { k, t: d.t };
+        return null;
+      }
+      if (k === 'go' && ia(d.s, 0, 1)) return { k, s: d.s };
+      if ((k === 'roll' && ia(d.v, 1, 6) && ia(d.n, 1, 1e6) && ia(d.h, 0, 1e9 + 7)) || (k === 'move' && ia(d.t, 0, 3) && ia(d.n, 1, 1e6) && ia(d.h, 0, 1e9 + 7))) return d;
+      if (k === 'snap' && ia(d.n, 0, 1e6) && ia(d.u, 0, 1) && ia(d.r, 0, 6) && ia(d.w, -1, 1) && Array.isArray(d.p) && d.p.length === 2 && d.p.every(a => Array.isArray(a) && a.length === 4 && a.every(x => ia(x, -1, 56)))) return d;
+      return null;
+    }
+    function online(code) {
+      if (!window.KNet) return;
+      clearTimers(); my = ++session; phase = 'setup'; net = { me: -1, host: false, seqOut: 0, seqIn: 0, inbox: [], gameNo: 0, dead: false };
+      const ctx = net;
+      KNet.leave();
+      KNet.onPeer(role => {
+        if (net !== ctx) return;
+        net.host = role === 'host'; net.me = net.host ? 0 : 1;
+        if (net.host) { net.gameNo = 0; start(0); KNet.send({ k: 'go', s: 0 }); }
+      });
+      KNet.onMessage(d => {
+        if (net !== ctx || net.dead) return;
+        const m = accept(d); if (!m) return;
+        if (net.inbox.length >= 8) net.inbox.shift();
+        net.inbox.push(m); drain();
+      });
+      KNet.onLeft(why => {
+        if (net !== ctx) return;
+        net.dead = true; clearTimers();
+        if (phase === 'over') { say(why === 'left' ? 'Your friend left.' : 'The connection was lost.'); const a = $('#kl-again'); if (a) a.remove(); return 'quiet'; }
+        phase = 'dead';
+      });
+      const o = { onBack: modeScreen, alive: '#kl-root' };
+      if (code != null) KNet.joinRoom(code, 'ludo', o); else KNet.open('ludo', o);
+    }
+    (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: code => online(code) });
+    modeScreen();
   }
+  (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: null });
 
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🎲', 'Ludo', '2 to 4 players, vs computer', '#e03131', ludo],

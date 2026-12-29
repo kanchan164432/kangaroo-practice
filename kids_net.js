@@ -1,0 +1,352 @@
+/* KNet: "Play with a friend" for two children, no sign-up, no accounts, no chat.
+ * It joins two browsers in a tiny room on the relay (play-relay/) and passes small JSON messages between them.
+ * Nothing personal is sent: no names, no free text. Every incoming message is cleaned and checked before a game sees it.
+ *
+ * HOW A BOARD GAME ADOPTS IT (about 10 lines)
+ *   1. Register the game so the explainer lists it and the invite link can open it (order of script files does not matter):
+ *        (window.KNetGames = window.KNetGames || {}).connect4 = { name: 'Connect Four', emoji: '🔴', band: 6, join: null };
+ *      The name must equal the game's name on its menu button. Inside the game function set
+ *        window.KNetGames.connect4.join = code => online(code);   // called by invite links (#join=CODE&g=connect4)
+ *   2. In the game's start screen add a "Play a friend online" button that calls
+ *        KNet.leave();                                   // clears old handlers and any old room
+ *        KNet.onPeer(role => { ... });                   // friend arrived (role is 'host' or 'join'); host usually starts the game
+ *        KNet.onMessage(d => { ... });                   // d is a cleaned object, never trust it further: check ranges
+ *        KNet.onLeft(why => { ... });                    // 'left' | 'lost'; return 'quiet' to hide the built-in "friend left" box
+ *        KNet.open('connect4', { onBack: menuFn });      // shows "Make a room / I have a code" (or KNet.createRoom / KNet.joinRoom)
+ *   3. Send moves with KNet.send({ k: 'move', c: 3 }). Keep it small (under 380 characters), numbers and short words only.
+ *      Make ONE side (the host, KNet.role === 'host') the referee for anything random, and send the result, never ask both to roll.
+ *   4. Add a "Leave game" button that calls KNet.leaveGame() (leaves the room and calls onBack).
+ *
+ * API
+ *   KNet.open(game, opts)            start panel: Make a room / I have a code / How does this work?
+ *   KNet.createRoom(game, opts)      host: makes a code, connects, shows the code, Copy code, Copy link, Share
+ *   KNet.joinRoom(code, game, opts)  join with a typed or linked code (checks it gently, accepts dashes and spaces)
+ *   opts: { container: element (default #app), onBack: function called by every "Back" button }
+ *   KNet.onPeer(fn) KNet.onMessage(fn) KNet.onLeft(fn)   one handler each, replaced on every call, cleared by leave()
+ *   KNet.send(obj) -> true/false     KNet.leave()     KNet.leaveGame()
+ *   KNet.role ('host'|'join'|'')     KNet.connected (both players are in)
+ *   KNet.explain()                   the "Play with a friend" help pop-up (also on the 👫 header button)
+ *   KNet.games()                     list of registered games [{key,name,emoji}]
+ *   KNet.handleHash(openByName)      called by kids_z.js: opens #join=CODE&g=KEY links
+ *   KNet.fmt(code), KNet.normalise(text), KNet.clean(obj)   small helpers (also used by tests)
+ * Messages are only relayed to the other player: the relay never stores them. Codes are never logged or stored.
+ */
+(function () {
+  'use strict';
+  const RELAY = 'wss://kangaroo-play.kanchan164432.workers.dev/room/';
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const PUBLIC = 'https://kangaroo.kanchankumari.com/kids.html';
+  const CONNECT_MS = 12000, HOST_WAIT_MS = 20 * 60 * 1000, PING_MS = 25000, MAX_MSG = 380;
+
+  let ws = null, role = '', code = '', game = '', O = {}, H = {}, hello = false, peer = false, ended = false, tries = 0;
+  let tConn = 0, tWait = 0, tPing = 0, tWatch = 0, modalEl = null;
+  const games = () => Object.keys(window.KNetGames || {}).map(k => ({ key: k, name: window.KNetGames[k].name, emoji: window.KNetGames[k].emoji }));
+  const esc = s => String(s).replace(/[<>&"']/g, '');
+  const box = () => O.container || document.getElementById('app');
+
+  // ---------- codes ----------
+  const genCode = () => { const a = new Uint8Array(6); crypto.getRandomValues(a); return Array.from(a, x => ALPHA[x & 31]).join(''); }; // 256 is a multiple of 32: no bias
+  const fmt = c => c.slice(0, 3) + '-' + c.slice(3);
+  function normalise(raw) {
+    const s = String(raw == null ? '' : raw).toUpperCase().replace(/[\s\-_.]/g, '');
+    if (!s) return { ok: false, msg: 'Type the code your friend sent you.' };
+    if (/[^A-Z0-9]/.test(s)) return { ok: false, msg: 'Codes only have letters and numbers. Check it with your friend.' };
+    if (/[01OI]/.test(s)) return { ok: false, msg: 'Codes never use the letters O or I, or the numbers 0 or 1. Look again, or ask your friend.' };
+    if (s.length < 6) return { ok: false, msg: 'That code is too short. It has 6 letters and numbers, like KRT-482.' };
+    if (s.length > 6) return { ok: false, msg: 'That code is too long. It has 6 letters and numbers, like KRT-482.' };
+    return { ok: true, code: s };
+  }
+  const link = () => (location.hostname === 'kangaroo.kanchankumari.com' ? PUBLIC : location.origin + location.pathname) + '#join=' + code + '&g=' + encodeURIComponent(game);
+
+  // ---------- strict cleaning of incoming data: numbers, booleans, short safe words, small arrays and objects only ----------
+  const BAD_KEY = /^(__proto__|constructor|prototype)$/;
+  function clean(v, depth) {
+    depth = depth || 0;
+    if (typeof v === 'number') return isFinite(v) && Math.abs(v) < 1e9 ? v : undefined;
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'string') return v.length <= 16 && /^[A-Za-z0-9_-]*$/.test(v) ? v : undefined;
+    if (depth >= 3 || v === null || typeof v !== 'object') return undefined;
+    if (Array.isArray(v)) {
+      if (v.length > 16) return undefined;
+      const out = []; for (const x of v) { const c = clean(x, depth + 1); if (c === undefined) return undefined; out.push(c); } return out;
+    }
+    const keys = Object.keys(v); if (keys.length > 8) return undefined;
+    const out = {}; for (const k of keys) {
+      if (BAD_KEY.test(k) || !/^[A-Za-z0-9_]{1,8}$/.test(k)) return undefined;
+      const c = clean(v[k], depth + 1); if (c === undefined) return undefined; out[k] = c;
+    }
+    return out;
+  }
+
+  // ---------- styles ----------
+  const css = document.createElement('style');
+  css.textContent = `
+  .kn-wrap{max-width:520px;margin:0 auto;padding:6px 10px;text-align:center}
+  .kn-wrap h2{font-size:clamp(22px,6vw,32px);margin:8px 0;outline:none}
+  .kn-code{font-weight:900;letter-spacing:.12em;font-size:clamp(40px,13vw,72px);background:#fff;border:4px dashed #5f7dff;border-radius:22px;padding:10px 6px;margin:10px auto;color:#33316b;user-select:all;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .kn-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}
+  .kn-btn{font:inherit;font-weight:800;font-size:clamp(16px,4.4vw,20px);min-height:48px;min-width:48px;padding:10px 18px;border:0;border-radius:16px;background:#5f7dff;color:#fff;box-shadow:0 4px 0 #0003;cursor:pointer}
+  .kn-btn.big{font-size:clamp(20px,5.5vw,28px);min-height:64px;padding:12px 24px;width:100%;max-width:380px}
+  .kn-btn.alt{background:#fff;color:#33316b;border:3px solid #cfd8ff}
+  .kn-btn.good{background:#1dd1a1}
+  .kn-btn:focus-visible,.kn-in:focus-visible,.kn-link:focus-visible{outline:4px solid #ffd43b;outline-offset:2px}
+  .kn-link{font:inherit;background:none;border:0;color:#3b5bdb;text-decoration:underline;cursor:pointer;min-height:44px;min-width:44px;padding:8px 12px;font-size:clamp(15px,4vw,18px)}
+  .kn-in{font:inherit;font-weight:800;font-size:clamp(28px,9vw,44px);letter-spacing:.12em;text-align:center;text-transform:uppercase;width:100%;max-width:380px;box-sizing:border-box;min-height:64px;border:4px solid #cfd8ff;border-radius:18px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .kn-wait{font-weight:800;font-size:clamp(18px,5vw,24px);margin:12px 0;animation:kn-p 1.6s ease-in-out infinite}
+  @keyframes kn-p{50%{opacity:.5}}
+  .kn-msg{min-height:1.5em;font-weight:700;font-size:clamp(15px,4vw,19px);margin:6px 0}
+  .kn-msg.bad{color:#c92a2a}
+  .kn-small{font-size:clamp(13px,3.6vw,16px);opacity:.85;margin:6px 8px}
+  .kn-ov{position:fixed;inset:0;background:#0008;z-index:200;display:flex;align-items:center;justify-content:center;padding:10px}
+  .kn-dlg{background:#fff;color:#222;border-radius:22px;max-width:520px;width:100%;max-height:92vh;overflow-y:auto;padding:16px 18px;box-sizing:border-box;text-align:left;font-size:clamp(16px,4.2vw,19px);line-height:1.4;position:relative}
+  .kn-dlg h2{margin:0 52px 8px 0;font-size:clamp(20px,5.5vw,26px)}
+  .kn-dlg ol,.kn-dlg ul{margin:6px 0;padding-left:1.3em}.kn-dlg li{margin:5px 0}
+  .kn-x{position:absolute;top:8px;right:8px;width:48px;height:48px;border-radius:50%;border:0;background:#e9ecef;font-size:24px;cursor:pointer;color:#222}
+  .kn-dlg .kn-row{justify-content:flex-end}
+  `;
+  document.head.appendChild(css);
+
+  // ---------- modal helper: focus trap, Esc closes, Tab stays inside, focus returns ----------
+  function modal(html, label, onClose, opt) {
+    closeModal();
+    const prev = document.activeElement, ov = document.createElement('div'); ov.className = 'kn-ov';
+    ov.innerHTML = `<div class="kn-dlg" role="dialog" aria-modal="true" aria-label="${esc(label)}">${opt && opt.noX ? '' : '<button class="kn-x" type="button" aria-label="Close">✕</button>'}${html}</div>`;
+    document.body.appendChild(ov);
+    const dlg = ov.firstChild;
+    const done = () => { if (modalEl !== ov) return; modalEl = null; ov.remove(); if (prev && prev.focus && document.contains(prev)) try { prev.focus(); } catch (e) {} if (onClose) onClose(); };
+    ov._close = done; ov._kill = () => { if (modalEl === ov) modalEl = null; ov.remove(); }; modalEl = ov;
+    const foc = () => Array.from(dlg.querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')).filter(x => !x.disabled && x.offsetParent !== null);
+    ov.addEventListener('keydown', e => {
+      e.stopPropagation(); // keep game key handlers (Space/Enter) away from the pop-up
+      if (e.key === 'Escape') { e.preventDefault(); done(); }
+      else if (e.key === 'Tab') { const f = foc(); if (!f.length) return; const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); } }
+    }, true);
+    ov.addEventListener('mousedown', e => { if (e.target === ov && !(opt && opt.noBackdrop)) done(); });
+    const x = dlg.querySelector('.kn-x'); if (x) x.onclick = done;
+    const f = foc(); (f.find(b => b.dataset.first) || f[0] || dlg).focus();
+    return { close: done, el: dlg };
+  }
+  function closeModal() { if (modalEl && modalEl._kill) modalEl._kill(); modalEl = null; }
+
+  // ---------- explainer ----------
+  function explain() {
+    const g = games(), list = g.length ? g.map(x => `<li>${esc(x.emoji || '🎲')} ${esc(x.name)}</li>`).join('') : '<li>More games soon</li>';
+    const m = modal(`<h2>👫 Play with a friend</h2>
+      <ol>
+        <li>🎲 One of you picks the game and taps <b>“Play a friend online”</b>.</li>
+        <li>🔑 You get a code (and a link). Send it to your friend on WhatsApp, text or email.</li>
+        <li>🔗 Your friend opens the link, or taps <b>“I have a code”</b> and types it.</li>
+        <li>🎉 Play! Take turns. Leave any time.</li>
+      </ol>
+      <b>Good to know</b>
+      <ul>
+        <li>No sign-up, no chat, and no names are shared.</li>
+        <li>The code stops working after about 3 hours.</li>
+        <li>Ask a grown-up before you share links.</li>
+        <li>Works on phones and computers.</li>
+        <li>Only some games have this. Right now:<ul>${list}</ul></li>
+      </ul>
+      <div class="kn-row"><button class="kn-btn" type="button" data-first="1" id="kn-got">Got it!</button></div>`, 'Play with a friend');
+    m.el.querySelector('#kn-got').onclick = m.close;
+  }
+
+  // ---------- panel views ----------
+  function view(html, focusSel) {
+    const c = box(); if (!c) return;
+    c.innerHTML = `<div id="kn-root" class="kn-wrap" role="region" aria-label="Play with a friend">${html}</div>`;
+    const el = c.querySelector(focusSel || '#kn-h'); if (el) try { el.focus({ preventScroll: true }); } catch (e) {}
+    const how = c.querySelector('#kn-how'); if (how) how.onclick = explain;
+    const back = c.querySelector('#kn-back'); if (back) back.onclick = () => { leave(); if (O.onBack) O.onBack(); };
+    return c;
+  }
+  function viewStart(g) {
+    game = g; const c = view(`<h2 id="kn-h" tabindex="-1">👫 Play a friend online</h2>
+      <p class="kn-small">No sign-up. No chat. You share a short code with your friend.</p>
+      <div class="kn-row"><button class="kn-btn big good" id="kn-mk" type="button">🆕 Make a room</button></div>
+      <div class="kn-row"><button class="kn-btn big" id="kn-hv" type="button">🔑 I have a code</button></div>
+      <div class="kn-row"><button class="kn-link" id="kn-how" type="button">How does this work?</button><button class="kn-btn alt" id="kn-back" type="button">⬅ Back</button></div>`);
+    if (!c) return;
+    c.querySelector('#kn-mk').onclick = () => createRoom(g, O);
+    c.querySelector('#kn-hv').onclick = () => viewJoin('');
+  }
+  function viewJoin(msg, val) {
+    const c = view(`<h2 id="kn-h" tabindex="-1">🔑 Type your friend’s code</h2>
+      <p class="kn-small">It has 6 letters and numbers, like KRT-482. Dashes and spaces are fine.</p>
+      <div class="kn-row"><input class="kn-in" id="kn-in" aria-label="Game code" aria-describedby="kn-m" maxlength="14" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" value="${esc(val || '')}"></div>
+      <div class="kn-msg bad" id="kn-m" role="alert"></div>
+      <div class="kn-row"><button class="kn-btn big good" id="kn-go" type="button">▶ Join</button></div>
+      <div class="kn-row"><button class="kn-link" id="kn-how" type="button">How does this work?</button><button class="kn-btn alt" id="kn-back" type="button">⬅ Back</button></div>`, '#kn-in');
+    if (!c) return;
+    const inp = c.querySelector('#kn-in'), m = c.querySelector('#kn-m'); m.textContent = msg || '';
+    inp.addEventListener('keydown', e => e.stopPropagation());
+    inp.addEventListener('input', () => { const u = inp.value.toUpperCase(); if (u !== inp.value) inp.value = u; m.textContent = ''; });
+    const go = () => { const n = normalise(inp.value); if (!n.ok) { m.textContent = n.msg; inp.focus(); return; } joinRoom(n.code, game, O); };
+    c.querySelector('#kn-go').onclick = go;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  }
+  const spell = c => c.split('').join(' ');
+  function viewHost() {
+    const share = navigator.share ? '<button class="kn-btn" id="kn-sh" type="button">📤 Share</button>' : '';
+    const c = view(`<h2 id="kn-h" tabindex="-1">Your game code</h2>
+      <div class="kn-code" aria-label="Your game code is ${spell(code)}">${fmt(code)}</div>
+      <div class="kn-row"><button class="kn-btn" id="kn-cc" type="button">📋 Copy code</button><button class="kn-btn" id="kn-cl" type="button">🔗 Copy link</button>${share}</div>
+      <div class="kn-msg" id="kn-cm" role="status" aria-live="polite"></div>
+      <div class="kn-wait" role="status">⏳ Waiting for your friend…</div>
+      <p class="kn-small">Send the code or the link to your friend. Ask a grown-up before you share links. The code stops working after about 3 hours.</p>
+      <div class="kn-row"><button class="kn-link" id="kn-how" type="button">How does this work?</button><button class="kn-btn alt" id="kn-back" type="button">⬅ Cancel</button></div>`);
+    if (!c) return;
+    const note = t => { const e = c.querySelector('#kn-cm'); if (e) e.textContent = t; };
+    c.querySelector('#kn-cc').onclick = () => copy(fmt(code)).then(ok => note(ok ? 'Code copied!' : 'Could not copy. Please type it out.'));
+    c.querySelector('#kn-cl').onclick = () => copy(link()).then(ok => note(ok ? 'Link copied!' : 'Could not copy the link. Share the code instead.'));
+    const sh = c.querySelector('#kn-sh');
+    if (sh) sh.onclick = () => { try { navigator.share({ title: 'Play with me!', text: 'Come and play a game with me! Open the link, or use the code ' + fmt(code) + '.', url: link() }).catch(() => {}); } catch (e) {} };
+  }
+  function viewWaitStart() { view(`<h2 id="kn-h" tabindex="-1">✅ You are in!</h2><div class="kn-wait" role="status">⏳ Getting the game ready…</div>
+    <div class="kn-row"><button class="kn-btn alt" id="kn-back" type="button">⬅ Leave</button></div>`); }
+  function viewConnecting() { view(`<h2 id="kn-h" tabindex="-1">Connecting…</h2><div class="kn-wait" role="status">⏳ One moment</div>
+    <div class="kn-row"><button class="kn-btn alt" id="kn-back" type="button">⬅ Cancel</button></div>`); }
+  function viewError(msg, again) {
+    view(`<h2 id="kn-h" tabindex="-1">Oh no</h2><div class="kn-msg bad" role="alert" style="font-size:clamp(17px,4.6vw,22px)">${esc(msg)}</div>
+      <div class="kn-row">${again ? '<button class="kn-btn good" id="kn-again" type="button">🔁 Try again</button>' : ''}<button class="kn-btn alt" id="kn-back" type="button">⬅ Back</button></div>`);
+    const a = box() && box().querySelector('#kn-again'); if (a) a.onclick = again;
+  }
+  function copy(t) {
+    const fb = () => { try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-999px;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; } };
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(() => true, () => fb());
+    return Promise.resolve(fb());
+  }
+
+  // ---------- connection ----------
+  function stopTimers() { clearTimeout(tConn); clearTimeout(tWait); clearInterval(tPing); clearInterval(tWatch); tConn = tWait = tPing = tWatch = 0; }
+  function teardown() {
+    stopTimers();
+    if (ws) { const s = ws; ws = null; s.onopen = s.onmessage = s.onclose = s.onerror = null; try { s.close(1000, 'bye'); } catch (e) {} }
+    peer = hello = ended = false;
+  }
+  function leave() { teardown(); H = {}; role = ''; code = ''; closeModal(); }
+  function leaveGame() { const b = O.onBack; leave(); if (b) b(); }
+
+  function connect(r, c) {
+    teardown(); role = r; code = c;
+    let s; try { s = new WebSocket(RELAY + c + '?role=' + (r === 'host' ? 'host' : 'join')); } catch (e) { return fail('connect'); }
+    ws = s;
+    tConn = setTimeout(() => { if (ws === s && !hello) fail('timeout'); }, CONNECT_MS);
+    s.onmessage = ev => { if (ws === s) fromRelay(ev.data); };
+    s.onclose = () => { if (ws === s) closed(); };
+    s.onerror = () => {};
+    // if the game screen is gone (Home button, another game) leave quietly so the friend is told
+    tWatch = setInterval(() => { if (!document.querySelector('#kn-root,' + (O.alive || '#__none'))) leave(); }, 1000);
+  }
+  function fromRelay(raw) {
+    if (typeof raw !== 'string' || raw.length > 600) return;
+    let o; try { o = JSON.parse(raw); } catch (e) { return; }
+    if (!o || typeof o !== 'object') return;
+    if (o.t === 'hello') {
+      hello = true; clearTimeout(tConn); tConn = 0;
+      tPing = setInterval(() => { try { if (ws && ws.readyState === 1) ws.send('{"t":"ping"}'); } catch (e) {} }, PING_MS);
+      if (role === 'host') { viewHost(); tWait = setTimeout(() => { if (!peer) { teardown(); viewError('Nobody joined for a while, so this code was closed. Make a new one.', () => createRoom(game, O)); } }, HOST_WAIT_MS); }
+      else viewWaitStart();
+    } else if (o.t === 'peer') {
+      peer = true; clearTimeout(tWait); tWait = 0;
+      if (role === 'join') viewWaitStart();
+      if (H.peer) try { H.peer(role); } catch (e) {}
+    } else if (o.t === 'left') {
+      lostFriend('left');
+    } else if (o.t === 'err') {
+      const why = o.reason; ended = true;
+      if (why === 'code-in-use' && role === 'host' && tries < 3) { tries++; return connect('host', genCode()); }
+      teardown();
+      viewError(why === 'no-such-room' ? 'That code did not work. Check it with your friend. They need to make the room first, and codes stop working after about 3 hours.'
+        : why === 'room-full' ? 'That room already has two players. Ask your friend to make a new code.'
+        : 'Something went wrong. Please try again.', role === 'host' ? () => createRoom(game, O) : null);
+    } else if (o.t === 'm') {
+      if (!peer) return; const d = clean(o.d); if (d === undefined || d === null || typeof d !== 'object' || Array.isArray(d)) return;
+      if (H.msg) try { H.msg(d); } catch (e) {}
+    }
+  }
+  function closed() {
+    ws = null; stopTimers();
+    if (ended) return;
+    if (peer) return lostFriend('lost');
+    if (hello && role === 'host') return viewError('The connection was lost, so this code stopped working. Make a new one.', () => createRoom(game, O));
+    viewError(role === 'join' ? 'Could not connect. Check your internet, then check the code with your friend.' : 'Could not connect. Check your internet and try again.', role === 'host' ? () => createRoom(game, O) : null);
+  }
+  function lostFriend(why) {
+    teardown(); ended = true;
+    const r = H.left ? (function () { try { return H.left(why); } catch (e) { return undefined; } })() : undefined;
+    if (r === 'quiet') return;
+    const m = modal(`<h2>${why === 'left' ? '👋 Your friend left' : '📶 The connection was lost'}</h2>
+      <p>${why === 'left' ? 'The game has ended.' : 'Your game could not carry on. This can happen if the internet drops.'}</p>
+      <div class="kn-row"><button class="kn-btn good" type="button" data-first="1" id="kn-bk">Back to the menu</button></div>`, 'Game ended', () => { leave(); if (O.onBack) O.onBack(); }, { noBackdrop: true });
+    m.el.querySelector('#kn-bk').onclick = m.close;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !ws) return;
+    if (hello && ws.readyState !== 1) closed(); // phone slept: find out now, not later
+  });
+
+  function createRoom(g, opts) {
+    if (opts) O = opts; game = g || game; tries = 0; closeModal();
+    viewConnecting(); connect('host', genCode());
+  }
+  function joinRoom(raw, g, opts) {
+    if (opts) O = opts; game = g || game; closeModal();
+    const n = normalise(raw);
+    if (!n.ok) return viewJoin(n.msg, String(raw || '').slice(0, 14));
+    viewConnecting(); connect('join', n.code);
+  }
+  function open(g, opts) { if (opts) O = opts; closeModal(); viewStart(g); }
+  function send(obj) {
+    if (!ws || ws.readyState !== 1 || !peer) return false;
+    const d = clean(obj); if (d === undefined) return false;
+    const s = JSON.stringify({ t: 'm', d }); if (s.length > MAX_MSG) return false;
+    try { ws.send(s); return true; } catch (e) { return false; }
+  }
+
+  // ---------- invite links: kids.html#join=CODE&g=ludo ----------
+  let suppressAuto = false;
+  function handleHash(openByName) {
+    try {
+      const h = location.hash; if (!/^#join=/.test(h)) return false;
+      const p = new URLSearchParams(h.slice(1)), c = (p.get('join') || '').slice(0, 20), key = (p.get('g') || 'ludo').toLowerCase();
+      const reg = (window.KNetGames || {})[key];
+      history.replaceState(null, '', location.pathname + location.search); // the code does not stay in the address bar or history
+      if (!reg) return false;
+      suppressAuto = true; setTimeout(() => { suppressAuto = false; }, 3000);
+      openByName(reg.band == null ? 6 : reg.band, reg.name);
+      if (typeof reg.join === 'function') reg.join(c);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // ---------- header button + first-time pop-up ----------
+  const SEEN = 'kids.friendhelpseen';
+  const nm = document.getElementById('nm');
+  if (nm) {
+    const b = document.createElement('button'); b.id = 'kn-help'; b.type = 'button'; b.title = 'Play with a friend'; b.setAttribute('aria-label', 'Play with a friend: how it works'); b.textContent = '👫';
+    b.onclick = () => { if (!modalEl) explain(); }; nm.before(b);
+  }
+  const cleanName = t => (t || '').replace(/[^\p{L}\p{N} .'-]/gu, ' ').trim().replace(/\s+/g, ' ');
+  const appEl = document.getElementById('app');
+  if (appEl) appEl.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.big'); if (!b || suppressAuto) return;
+    const n = cleanName(b.firstChild && b.firstChild.textContent);
+    if (!games().some(g => g.name === n)) return;
+    let seen = false; try { seen = !!localStorage.getItem(SEEN); } catch (x) {}
+    if (seen) return;
+    let n2 = 0; const tm = setInterval(() => { // wait until the normal how-to-play box (if any) is closed
+      n2++;
+      if (n2 > 120 || suppressAuto || modalEl || cleanName(window.curGame) !== n) { clearInterval(tm); return; }
+      if (document.getElementById('hp-box')) return;
+      clearInterval(tm); try { localStorage.setItem(SEEN, '1'); } catch (x) {}
+      explain();
+    }, 500);
+  });
+
+  window.KNet = {
+    open, createRoom, joinRoom, send, leave, leaveGame, explain, handleHash, games, fmt, normalise, clean,
+    onPeer: f => { H.peer = f; }, onMessage: f => { H.msg = f; }, onLeft: f => { H.left = f; },
+    get role() { return role; }, get connected() { return !!(ws && peer); }
+  };
+})();

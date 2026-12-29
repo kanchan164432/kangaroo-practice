@@ -181,4 +181,6 @@
   };
   deepLink();
   addEventListener('hashchange', deepLink);
+  // Friend-play invite links: kids.html#join=<CODE>&g=<game key> (kids_net.js). Opens the game and joins that room.
+  if (window.KNet) { const kj = () => KNet.handleHash((b, n) => { const g = byKey[key(b, n)]; if (g) open(g); }); kj(); addEventListener('hashchange', kj); }
 })();
