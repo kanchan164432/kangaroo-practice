@@ -12,3 +12,5 @@
     if (window.goatcounter && window.goatcounter.count) send(); else setTimeout(send, 1500);
   };
 })();
+// Site-wide feedback link in the menu (feedback.js sits next to this file).
+(function () { const s = document.currentScript; if (!s || !s.src) return; const f = document.createElement('script'); f.defer = true; f.src = s.src.replace(/stats\.js(\?.*)?$/, 'feedback.js'); document.head.appendChild(f); })();
