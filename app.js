@@ -44,10 +44,10 @@ function lockedView(level = 1) {
   }
   show(
     h('div', { class: 'card' }, h('h2', {}, 'Maths Challenge Club'),
-      h('p', {}, 'This practice area is private. It is open only to the site owner right now.'),
+      h('p', {}, 'This practice area is private. It is open to members with a login code.'),
       h('p', { class: 'muted' }, 'Looking for something to do? Try the free games and tools on the home page.'), h('a', { href: '#' }, '← Back to home')),
     requestCard(),
-    h('div', { class: 'card' }, h('h3', {}, 'Owner login'), h('form', { onsubmit: login }, code, msg, h('button', { class: 'p' }, 'Log in'))));
+    h('div', { class: 'card' }, h('h3', {}, 'Member login'), h('form', { onsubmit: login }, code, msg, h('button', { class: 'p' }, 'Log in'))));
 }
 
 // Request access: the visitor sends name + email; it arrives in the owner's inbox through Web3Forms (config.js feedbackKey).
@@ -72,10 +72,8 @@ function requestCard() {
 }
 
 const isOwner = s => !!s && window.USERS[s.hash] === 'Owner demo';
-function closedView() {
-  show(h('div', { class: 'card' }, h('h2', {}, 'Maths Challenge Club'), h('p', {}, 'The practice area is closed to this login. It is not open to the public.'),
-    h('a', { href: '#' }, '← Back to home')));
-}
+const isMember = s => !!s && s.hash in window.USERS; // the owner and all 5 friends-and-family logins get the full practice area
+const nameOf = id => { const e = Object.entries(window.USERS).find(([x]) => x.slice(0, 16) === id); return e ? e[1] : id; };
 
 const prepQ = q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; };
 const PQ = (window.PAPERS || []).map(prepQ), PR = (window.PRACTICE || []).map(prepQ);
@@ -98,7 +96,7 @@ function papersView(s, lv) {
 
 function dashView(s) {
   const p = load(s.id), nsaved = Object.keys(loadBm(s.id)).length;
-  show(h('div', { class: 'row' }, h('p', { class: 'muted' }, `Signed in as ${s.id}. Progress is saved in this browser.`), h('a', { href: '#saved' }, `★ Saved questions (${nsaved})`)), h('h2', {}, 'Choose a level'),
+  show(h('div', { class: 'row' }, h('p', { class: 'muted' }, `Signed in as ${nameOf(s.id)}. Progress is saved in this browser.`), h('span', {}, h('a', { href: '#stats/' + s.id }, '📊 My progress'), isOwner(s) ? h('span', {}, '  ', h('a', { href: '#family' }, '👨‍👩‍👧 Family progress')) : '', '  ', h('a', { href: '#saved' }, `★ Saved questions (${nsaved})`))), h('h2', {}, 'Choose a level'),
     ...window.LEVELS.map(l => { const qs = BANK.filter(q => q.level === l.id), pq = PQ.filter(q => q.level === l.id), all = qs.concat(pq), done = all.filter(q => q.id in p), ok = done.filter(q => p[q.id] === q.answer);
       return h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', {}, h('b', {}, l.name), ' ', h('span', { class: 'tag' }, l.grades)), h('span', {}, pq.length ? h('a', { href: `#papers/${l.id}` }, `Papers (${nPapers(l.id)})`) : '', pq.length && qs.length ? '  ·  ' : '', qs.length ? h('a', { href: `#level/${l.id}` }, 'Practice') : '')),
         h('p', { class: 'muted' }, `${done.length}/${all.length} answered, ${ok.length} correct` + (PR.length ? ` · practice sets: ${PR.filter(q => q.level === l.id && q.id in p).length}/${PR.filter(q => q.level === l.id).length}` : '')), h('div', { class: 'bar' }, h('div', { style: `width:${all.length ? 100 * done.length / all.length : 0}%` }))); }));
@@ -155,8 +153,9 @@ function levelView(s, id, paper, startId, set = 0) {
   function paint() {
     const q = qs[i], done = qs.filter(x => x.id in p).length, score = qs.filter(x => p[x.id] === x.answer).length, answered = q.id in p;
     app.classList.toggle('wide', workOpen);
+    const shownAt = Date.now();
     const opts = q.options.map((o, k) => {
-      const b = h('button', { class: 'opt', onclick: () => { p[q.id] = k; save(s.id, p); paint(); } }, `${'ABCDE'[k]}. ${o}`);
+      const b = h('button', { class: 'opt', onclick: () => { p[q.id] = k; save(s.id, p); logAns(s.id, q.id, k, Math.min(600, Math.round((Date.now() - shownAt) / 1000))); paint(); } }, `${'ABCDE'[k]}. ${o}`);
       if (answered) { b.disabled = true; if (k === q.answer) b.classList.add('right'); else if (k === p[q.id]) b.classList.add('wrong'); }
       return b; });
     const strip = h('div', { class: 'strip' }, ...qs.map((x, k) => h('button', { class: 'n' + (k === i ? ' cur' : '') + (x.id in p ? (p[x.id] === x.answer ? ' good' : ' bad') : '') + (bm[x.id] ? ' flag' : ''), title: bm[x.id] ? 'Saved' : '', onclick: () => { i = k; paint(); } }, String(k + 1))));
@@ -185,6 +184,63 @@ function savedView(s) {
         h('span', {}, h('a', { href: `#q/${q.id}` }, 'Open'), '  ', h('a', { href: '#saved', onclick: () => { delete bm[q.id]; saveBm(s.id, bm); setTimeout(route, 0); } }, 'Remove'))), h('p', {}, q.q))));
 }
 
+// ---- Progress and analytics. Answers live in this browser (mp.progress.<id>); a time-stamped log (mp.log.<id>) is kept for the day-by-day view. ----
+const logKey = e => 'mp.log.' + e;
+const loadLog = e => { try { return JSON.parse(localStorage.getItem(logKey(e))) || []; } catch { return []; } };
+function logAns(e, qid, k, secs) { const l = loadLog(e); l.push([Date.now(), qid, k, secs]); try { localStorage.setItem(logKey(e), JSON.stringify(l.slice(-4000))); } catch {} }
+const TOPICS = [['Fractions', /fraction|\bhalf\b|third|quarter|\d+\/\d+/i], ['Percent and ratio', /percent|%|ratio|proportion/i], ['Geometry', /angle|triangle|square|rectangle|perimeter|area|circle|polygon|cube|diagonal|volume|cuboid|degrees/i],
+  ['Time and money', /clock|minute|hour|\$|dollar|cents?\b|price|cost|coin|change from|pays/i], ['Patterns and sequences', /pattern|sequence|next number|term\b|number line/i], ['Algebra', /equation|solve|unknown|expression|\bx\b|\bn\b|variable|formula|function/i],
+  ['Probability and data', /probab|chance|average|mean|median|graph|data|dice|die\b/i], ['Counting and logic', /how many ways|handshake|pairs? of|arrang|digits|combination|permut|choose|always|never|which statement|truth|liar|knight/i],
+  ['Multiplication and division', /times|multipl|divid|shared equally|each|rows|groups|product|per /i], ['Addition and subtraction', /total|altogether|more than|fewer|left|remain|sum|difference|add|subtract|in all/i]];
+const topicOf = q => { for (const [n, r] of TOPICS) if (r.test(q.q)) return n; return 'Number sense'; };
+const LNAME = id => (window.LEVELS.find(l => l.id === id) || {}).name || 'Level ' + id;
+function statsOf(id) {
+  const p = load(id), log = loadLog(id), rows = Object.keys(p).map(k => { const q = findQ(k); return q ? { q, ok: p[k] === q.answer, pick: p[k] } : null; }).filter(Boolean);
+  const grp = f => { const m = new Map(); for (const r of rows) { const k = f(r.q); const g = m.get(k) || { k, n: 0, ok: 0 }; g.n++; if (r.ok) g.ok++; m.set(k, g); } return [...m.values()]; };
+  const days = new Map(); for (const [t] of log) { const d = new Date(t).toLocaleDateString('en-CA'); days.set(d, (days.get(d) || 0) + 1); }
+  const secs = log.filter(x => x[3] > 0), last = log.length ? log[log.length - 1][0] : 0;
+  return { rows, n: rows.length, ok: rows.filter(r => r.ok).length, pts: rows.filter(r => r.ok).reduce((a, r) => a + pointsOf(r.q), 0), wrong: rows.filter(r => !r.ok), days, last, avgSecs: secs.length ? Math.round(secs.reduce((a, x) => a + x[3], 0) / secs.length) : 0,
+    byLevel: grp(q => q.level).sort((a, b) => a.k - b.k), byTier: grp(q => pointsOf(q)).sort((a, b) => a.k - b.k), byTopic: grp(topicOf).sort((a, b) => b.n - a.n) };
+}
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '-';
+const barRow = (label, g, extra) => h('div', { style: 'margin:8px 0' }, h('div', { class: 'row' }, h('span', {}, h('b', {}, label), extra || ''), h('span', { class: 'muted' }, `${g.ok}/${g.n} correct (${pct(g.ok, g.n)})`)),
+  h('div', { class: 'bar' }, h('div', { style: `width:${g.n ? 100 * g.ok / g.n : 0}%` })));
+function statsView(s, id) {
+  const T = statsOf(id), who = nameOf(id), mine = id === s.id;
+  const need = [...T.byTopic, ...T.byTier.map(g => ({ k: `${g.k}-point questions`, n: g.n, ok: g.ok }))].filter(g => g.n >= 3 && g.ok / g.n < .7).sort((a, b) => a.ok / a.n - b.ok / b.n).slice(0, 4);
+  const wd = [...T.days.entries()].sort().slice(-14), maxd = Math.max(1, ...wd.map(x => x[1]));
+  const wrongBy = new Map(); for (const r of T.wrong) { const k = LNAME(r.q.level) + (r.q.paper ? ` · Paper ${r.q.paper}` : ' · Practice'); wrongBy.set(k, (wrongBy.get(k) || 0) + 1); }
+  const exp = () => { const blob = new Blob([JSON.stringify({ v: 1, id, name: who, p: load(id), log: loadLog(id) })], { type: 'application/json' }), a = h('a', { href: URL.createObjectURL(blob), download: `progress-${who.replace(/\W+/g, '-')}.json` }); document.body.append(a); a.click(); a.remove(); };
+  show(h('div', { class: 'row' }, h('a', { href: mine ? '#maths' : '#family' }, mine ? '← Levels' : '← Family progress'), mine ? h('button', { class: 's', onclick: exp }, '⬇ Save a copy of my progress') : ''),
+    h('h2', {}, `📊 ${mine ? 'My progress' : 'Progress: ' + who}`),
+    !T.n ? h('div', { class: 'card' }, h('p', {}, mine ? 'No answers yet. Answer some questions and your progress will show up here.' : 'No answers from this login in this browser yet. Progress is saved on the device it was done on.')) : '',
+    T.n ? h('div', { class: 'card' }, h('div', { class: 'row' }, h('div', {}, h('b', { style: 'font-size:1.6em' }, String(T.n)), h('div', { class: 'muted' }, 'questions answered')), h('div', {}, h('b', { style: 'font-size:1.6em' }, pct(T.ok, T.n)), h('div', { class: 'muted' }, 'correct')),
+      h('div', {}, h('b', { style: 'font-size:1.6em' }, String(T.pts)), h('div', { class: 'muted' }, 'contest points')), h('div', {}, h('b', { style: 'font-size:1.6em' }, T.avgSecs ? T.avgSecs + 's' : '-'), h('div', { class: 'muted' }, 'average per question'))),
+      h('p', { class: 'muted' }, `${T.wrong.length} not right yet. ` + (T.last ? 'Last practised ' + new Date(T.last).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' }) + '.' : 'Time tracking starts from the next question answered.'))) : '',
+    need.length ? h('div', { class: 'card' }, h('h3', {}, '🎯 Needs more practice'), ...need.map(g => barRow(g.k, g))) : '',
+    T.n ? h('div', { class: 'card' }, h('h3', {}, 'By level'), ...T.byLevel.map(g => barRow(LNAME(g.k), g))) : '',
+    T.n ? h('div', { class: 'card' }, h('h3', {}, 'By difficulty'), h('p', { class: 'muted' }, 'Contest questions are worth 3, 4 or 5 points: harder ones are worth more.'), ...T.byTier.map(g => barRow(`${g.k}-point questions`, g))) : '',
+    T.n ? h('div', { class: 'card' }, h('h3', {}, 'By topic'), h('p', { class: 'muted' }, 'The topic is guessed from the words in each question, so it is a guide only.'), ...T.byTopic.map(g => barRow(g.k, g))) : '',
+    wd.length ? h('div', { class: 'card' }, h('h3', {}, 'Days practised'), ...wd.map(([d, n]) => h('div', { class: 'row', style: 'margin:3px 0' }, h('span', { class: 'muted', style: 'min-width:6.5em' }, d), h('div', { class: 'bar', style: 'flex:1;margin:0 8px' }, h('div', { style: `width:${100 * n / maxd}%` })), h('span', {}, String(n))))) : '',
+    T.wrong.length ? h('div', { class: 'card' }, h('h3', {}, `Where it went wrong (${T.wrong.length})`), h('p', { class: 'muted' }, [...wrongBy.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k}: ${n}`).join(' · ')),
+      ...T.wrong.slice(-25).reverse().map(r => h('div', { style: 'margin:10px 0;padding-top:8px;border-top:1px solid #0001' }, h('div', { class: 'muted' }, `${LNAME(r.q.level)}${r.q.paper ? ` · Paper ${r.q.paper}${r.q.set ? `, practice ${r.q.set}` : ''}, Q${r.q.n}` : ' · Practice'} · ${topicOf(r.q)}`), h('div', {}, r.q.q),
+        h('div', { class: 'err' }, `Answered: ${r.q.options[r.pick]}`), h('div', { class: 'ok' }, `Correct: ${r.q.options[r.q.answer]}`), h('div', { class: 'muted' }, r.q.explain), mine ? h('a', { href: '#retry/' + r.q.id }, 'Try this one again ▶') : ''))) : '',
+    h('p', { class: 'muted' }, 'Progress is kept in the browser used to answer, on that device only. Nothing is sent to us. Use "Save a copy" to move it to another device.'));
+}
+function familyView(s) {
+  const ids = Object.keys(localStorage).filter(k => k.startsWith('mp.progress.')).map(k => k.slice(12)), known = Object.keys(window.USERS).map(x => x.slice(0, 16));
+  const list = known.map(id => ({ id, T: statsOf(id) })), msg = h('p', { class: 'muted' });
+  const imp = h('input', { type: 'file', accept: 'application/json', onchange: async () => { try {
+    const d = JSON.parse(await imp.files[0].text()); if (!d || d.v !== 1 || !known.includes(d.id) || typeof d.p !== 'object') throw 0;
+    const p = load(d.id); let add = 0; for (const [k, v] of Object.entries(d.p)) if (!(k in p) && findQ(k) && Number.isInteger(v)) { p[k] = v; add++; } save(d.id, p);
+    const l = loadLog(d.id), seen = new Set(l.map(x => x[0] + x[1])); for (const x of d.log || []) if (Array.isArray(x) && !seen.has(x[0] + x[1])) l.push(x); l.sort((a, b) => a[0] - b[0]); localStorage.setItem(logKey(d.id), JSON.stringify(l.slice(-4000)));
+    msg.textContent = `Added ${add} answers for ${nameOf(d.id)}.`; setTimeout(route, 800); } catch { msg.className = 'err'; msg.textContent = 'That is not a progress file from this site.'; } } });
+  show(h('div', { class: 'row' }, h('a', { href: '#maths' }, '← Levels')), h('h2', {}, '👨‍👩‍👧 Family progress'), h('p', { class: 'muted' }, 'Every login that has answered questions in this browser. Progress is saved on the device it was done on.'),
+    ...list.map(({ id, T }) => h('div', { class: 'card' }, h('div', { class: 'row' }, h('b', {}, nameOf(id)), T.n ? h('a', { href: '#stats/' + id }, 'See details ▶') : h('span', { class: 'muted' }, 'nothing yet')),
+      T.n ? h('p', { class: 'muted' }, `${T.n} answered, ${T.ok} correct (${pct(T.ok, T.n)}), ${T.wrong.length} wrong` + (T.last ? ' · last practised ' + new Date(T.last).toLocaleDateString() : '')) : '', T.n ? h('div', { class: 'bar' }, h('div', { style: `width:${100 * T.ok / T.n}%` })) : '')),
+    h('div', { class: 'card' }, h('h3', {}, 'Add progress from another device'), h('p', { class: 'muted' }, 'On the other device, open My progress and tap "Save a copy of my progress", send yourself the file, then choose it here.'), imp, msg));
+}
+
 // ---- Site hub: the home page. Add a section by adding one line to SECTIONS. ----
 const SECTIONS = [
   { icon: '🎮', title: 'Fun Zone', text: 'Over 100 free games for every age, 0 to 99: puzzles, rockets, Ludo, Chess, Tetris and more. No login.', href: 'kids.html', cta: 'Play now', bg: 'linear-gradient(135deg,#ff6b6b,#ff9f43 50%,#e8590c)' },
@@ -203,7 +259,7 @@ function hubView(s) {
   show(h('div', { style: 'text-align:center;margin:6px 0 18px' }, h('h1', { style: 'margin:0;font-size:clamp(28px,7vw,44px)' }, 'Learn, play and have fun 🦘'),
       h('p', { class: 'muted', style: 'font-size:clamp(16px,4vw,20px);margin:6px 0' }, 'Maths challenges, study help and free games for every age.')),
     h('p', { style: 'text-align:center;margin:0 0 14px' }, h('a', { href: 'daily-puzzle.html', style: 'display:inline-block;background:#fff;color:#5f3dc4;font-weight:800;border-radius:30px;padding:10px 22px;text-decoration:none;box-shadow:0 3px 0 #0002' }, '🧩 Today\'s puzzles: Word Guess, Target Number and Number Grid ▶')),
-    isOwner(s) ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
+    isMember(s) ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
     h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px' }, ...SECTIONS.map(card)),
     todayBox());
 }
@@ -233,9 +289,11 @@ async function route() {
   const [page, arg] = location.hash.slice(1).split('/');
   if (!page) { app.classList.remove('wide'); return hubView(s); }
   if (!s) return lockedView();
-  if (!isOwner(s)) return closedView();
   app.classList.remove('wide');
   if (page === 'saved') return savedView(s);
+  if (page === 'family' && isOwner(s)) return familyView(s);
+  if (page === 'stats') return statsView(s, arg && (arg === s.id || (isOwner(s) && Object.keys(window.USERS).some(x => x.slice(0, 16) === arg))) ? arg : s.id);
+  if (page === 'retry') { const q = findQ(location.hash.slice(7)); if (q) { const p = load(s.id); delete p[q.id]; save(s.id, p); location.hash = '#q/' + q.id; return; } }
   if (page === 'q') { const q = findQ(location.hash.slice(3)); if (q) return levelView(s, q.level, q.paper || undefined, q.id, q.set || 0); }
   if (page === 'papers' && PQ.some(q => q.level === Number(arg))) return papersView(s, Number(arg));
   if (page === 'paper') { const [, lv, k, st] = location.hash.slice(1).split('/'); if (paperQs(Number(lv), Number(k), Number(st || 0)).length) return levelView(s, Number(lv), Number(k), undefined, Number(st || 0)); }
