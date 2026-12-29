@@ -50,6 +50,7 @@ h1{margin:6px 12px;text-align:center;font-size:clamp(28px,6vw,48px)}
 .train{position:absolute;bottom:6px;left:2%;white-space:nowrap;font-size:clamp(44px,12vw,72px);transition:left 3s ease-in-out}
 .train span{display:inline-block;position:relative;transform:scaleX(-1)}
 .train b{position:absolute;left:50%;top:-6px;transform:translateX(-50%) scaleX(-1);font-size:.5em}
+button:focus-visible{outline:6px solid #333;outline-offset:4px}
 @keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
@@ -71,7 +72,14 @@ const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).
 function speak(t, queue) {
   if (!sound || !('speechSynthesis' in window)) return;
   if (!queue) speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.25; speechSynthesis.speak(u);
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.65; u.pitch = 1.25; speechSynthesis.speak(u);
+}
+// Slow, in pieces with a pause between them: "D" ... "D is for" ... "Dog".
+function speakSeq(parts, gap = 500) {
+  if (!sound || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); let i = 0;
+  const next = () => { const u = new SpeechSynthesisUtterance(parts[i]); u.lang = 'en-US'; u.rate = 0.5; u.pitch = 1.25;
+    u.onend = () => { i++; if (i < parts.length) timers.push(setTimeout(next, gap)); }; speechSynthesis.speak(u); };
+  next();
 }
 let ac;
 function beep(freqs) {
@@ -120,7 +128,7 @@ function letter(i) {
   app.innerHTML = `<div class="card" id="c" style="border:8px solid ${COLORS[i % 8]}"><div class="huge" style="color:${COLORS[i % 8]}">${L}${L.toLowerCase()}</div><div class="pic">${e}</div><div class="word">${L} is for ${w}!</div></div>
   <div class="nav"><button id="pv">◀</button><button id="ab">🔤</button><button id="nx">▶</button></div>`;
   $('#pv').onclick = () => letter(i - 1); $('#nx').onclick = () => letter(i + 1); $('#ab').onclick = abc;
-  const say = () => { speak(`${L}. ${L} is for ${w}!`); beep([400 + i * 20]); }; $('#c').onclick = say; say();
+  const say = () => { speakSeq([L, `${L} is for`, w]); beep([400 + i * 20]); }; $('#c').onclick = say; say();
 }
 function nums() {
   clearTimers();
@@ -207,22 +215,27 @@ function train() {
     timers.push(setTimeout(() => { tr.style.transition = 'none'; tr.style.left = '-80%'; void tr.offsetWidth; tr.style.transition = 'left 1.6s ease-out'; tr.style.left = '2%'; win('Hooray! Choo choo!'); }, 3400)); };
   speak('Press the space bar to add carriages!');
 }
-// Keyboard: kids love the space bar. SPACE drives, adds carriages, repeats the question; letters and digits open cards.
-let lastGo = 0;
+// Keyboard: kids love the space bar and arrow keys.
+// SPACE / arrows drive the car, add carriages, flip cards; arrows move between buttons; ENTER or SPACE presses the highlighted one.
 addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = e.key, q = s => document.querySelector(s);
-  if (k === ' ' || e.code === 'Space') {
-    e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const k = e.key, q = s => document.querySelector(s), A = document.activeElement;
+  const focusables = [...app.querySelectorAll('.tile,.ani,.bal')], onItem = focusables.includes(A);
+  const isSpace = k === ' ' || e.code === 'Space', arrow = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(k), fwd = k === 'ArrowRight' || k === 'ArrowDown';
+  if (isSpace || arrow || k === 'Enter') e.preventDefault();
+  const trainFull = () => document.querySelectorAll('#tr span').length - 1 >= 6;
+  if ((isSpace || k === 'Enter') && onItem) return A.click();
+  if (isSpace || (arrow && (q('#go') || q('#add')))) {
+    if (A && A.blur) A.blur();
     if (q('#go')) return q('#go').click();
-    if (q('#add')) { const full = document.querySelectorAll('#tr span').length - 1 >= 6; return (full ? q('#drive') : q('#add')).click(); }
+    if (q('#add')) return (trainFull() ? q('#drive') : q('#add')).click();
     if (q('#c')) return q('#c').click();
     return;
   }
-  if (k === 'Enter' && q('#drive')) { e.preventDefault(); return q('#drive').click(); }
-  if (k === 'ArrowRight' && q('#nx')) return q('#nx').click();
-  if (k === 'ArrowLeft' && q('#pv')) return q('#pv').click();
+  if (k === 'Enter' && q('#drive')) return q('#drive').click();
+  if (arrow && q('#nx')) return (fwd ? q('#nx') : q('#pv')).click();
+  if (arrow && focusables.length) { const i = onItem ? focusables.indexOf(A) : (fwd ? -1 : 0); focusables[(i + (fwd ? 1 : -1) + focusables.length) % focusables.length].focus(); return; }
   if (k === 'Escape' && q('#home')) return q('#home').click();
   if (/^[a-z]$/i.test(k) && (q('.tile[data-i]') || (q('.pic') && q('#pv')))) return letter(k.toUpperCase().charCodeAt(0) - 65);
   if (/^[0-9]$/.test(k) && (q('.tile[data-n]') || (q('#it') && q('#pv')))) return number(k === '0' ? 10 : +k);
