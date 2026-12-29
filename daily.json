@@ -2,19 +2,19 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1911,
-   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
-   "url": "https://en.wikipedia.org/wiki/Mongolia"
+   "year": 1913,
+   "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
+   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
+  },
+  {
+   "year": 1934,
+   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
+   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   },
   {
    "year": 1835,
    "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
    "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
-  },
-  {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
   },
   {
    "year": 1989,
@@ -24,47 +24,29 @@
  ],
  "births": [
   {
-   "year": 1972,
-   "text": "Andreas Dackell, Swedish ice hockey player",
-   "url": "https://en.wikipedia.org/wiki/Andreas_Dackell"
+   "year": 1973,
+   "text": "Theo Epstein, American businessman",
+   "url": "https://en.wikipedia.org/wiki/Theo_Epstein"
   },
   {
-   "year": 1998,
-   "text": "Seamus Davey-Fitzpatrick, American actor",
-   "url": "https://en.wikipedia.org/wiki/Seamus_Davey-Fitzpatrick"
+   "year": 1967,
+   "text": "Ashleigh Banfield, Canadian-American journalist",
+   "url": "https://en.wikipedia.org/wiki/Ashleigh_Banfield"
   },
   {
-   "year": 1966,
-   "text": "Jeff Luhnow, American businessman",
-   "url": "https://en.wikipedia.org/wiki/Jeff_Luhnow"
+   "year": 1963,
+   "text": "Sean Payton, American football player and coach",
+   "url": "https://en.wikipedia.org/wiki/Sean_Payton"
   }
  ],
  "trivia": [
   {
-   "q": "Which of the following is not the host of a program on NPR?",
-   "a": "Ben Shapiro",
+   "q": "What style of beer will typically have a higher than average hop content?",
+   "a": "India Pale Ale",
    "w": [
-    "Terry Gross",
-    "Ira Glass",
-    "Peter Sagal"
-   ]
-  },
-  {
-   "q": "The Flag of the European Union has how many stars on it?",
-   "a": "12",
-   "w": [
-    "10",
-    "14",
-    "16"
-   ]
-  },
-  {
-   "q": "Who is considered the \"Father of Modern Philosophy\"?",
-   "a": "Ren  Descartes",
-   "w": [
-    "Plato",
-    "Albert Einstein",
-    "Antoine Lavoiser"
+    "Stout",
+    "Extra Special Bitter",
+    "Scotch Ale"
    ]
   },
   {
@@ -77,21 +59,21 @@
    ]
   },
   {
-   "q": "How many moons does the Earth have?",
-   "a": "1",
+   "q": "In which cardinal direction does the Sun rise from?",
+   "a": "East",
    "w": [
-    "0",
-    "2",
-    "3"
+    "West",
+    "North",
+    "South"
    ]
   },
   {
-   "q": "How many chromosomes are in your body cells?",
-   "a": "23",
+   "q": "The Flag of the European Union has how many stars on it?",
+   "a": "12",
    "w": [
-    "21",
-    "22",
-    "24"
+    "10",
+    "14",
+    "16"
    ]
   },
   {
@@ -104,48 +86,66 @@
    ]
   },
   {
-   "q": "Who discovered the Law of Gravity?",
-   "a": "Sir Isaac Newton",
+   "q": "What lies at the center of our galaxy?",
+   "a": "A black hole",
    "w": [
-    "Galileo Galilei",
-    "Charles Darwin",
-    "Albert Einstein"
+    "A wormhole",
+    "A supernova",
+    "A quasar"
    ]
   },
   {
-   "q": "On which continent does the Andes mountain range lie?",
-   "a": "South America",
+   "q": "What is the speed of light in a vacuum?",
+   "a": "299,792,458 m/s",
    "w": [
-    "Europe",
-    "Asia",
-    "Africa"
+    "50,461 m/s",
+    "308,215,043 m/s",
+    "751,665,014,151 m/s"
    ]
   },
   {
-   "q": "About how many countries are there in the world?",
-   "a": "200",
+   "q": "What is the elemental symbol for mercury?",
+   "a": "Hg",
    "w": [
-    "100",
-    "300",
-    "500"
+    "Me",
+    "Mc",
+    "Hy"
    ]
   },
   {
-   "q": "What is the capital of India?",
-   "a": "New Delhi",
+   "q": "What is the Capital of the United States?",
+   "a": "Washington, D.C.",
    "w": [
-    "Beijing",
-    "Montreal",
-    "Tithi"
+    "Los Angelas, CA",
+    "New York City, NY",
+    "Houston, TX"
    ]
   },
   {
-   "q": "How many stars are featured on New Zealand's flag?",
-   "a": "4",
+   "q": "How many countries does Mexico border?",
+   "a": "3",
    "w": [
-    "5",
     "2",
-    "0"
+    "4",
+    "1"
+   ]
+  },
+  {
+   "q": "Which of the following Japanese islands is the biggest?",
+   "a": "Honshu",
+   "w": [
+    "Hokkaido",
+    "Shikoku",
+    "Kyushu"
+   ]
+  },
+  {
+   "q": "Where was the ancient city of Pompeii?",
+   "a": "Italy",
+   "w": [
+    "East Africa",
+    "South America",
+    "Pompilanus"
    ]
   }
  ],
