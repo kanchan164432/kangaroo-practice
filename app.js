@@ -46,7 +46,29 @@ function lockedView(level = 1) {
     h('div', { class: 'card' }, h('h2', {}, 'Maths Challenge Club'),
       h('p', {}, 'This practice area is private. It is open only to the site owner right now.'),
       h('p', { class: 'muted' }, 'Looking for something to do? Try the free games and tools on the home page.'), h('a', { href: '#' }, '← Back to home')),
+    requestCard(),
     h('div', { class: 'card' }, h('h3', {}, 'Owner login'), h('form', { onsubmit: login }, code, msg, h('button', { class: 'p' }, 'Log in'))));
+}
+
+// Request access: the visitor sends name + email; it arrives in the owner's inbox through Web3Forms (config.js feedbackKey).
+function requestCard() {
+  const F = (window.CONFIG || {}).feedbackKey, st = h('p', { class: 'muted' });
+  const name = h('input', { placeholder: 'Your name', maxlength: 80 }), mail = h('input', { type: 'email', placeholder: 'Your email address', maxlength: 120 });
+  const note = h('input', { placeholder: 'Anything to tell us? (optional)', maxlength: 300 });
+  async function send(ev) {
+    ev.preventDefault(); st.className = 'muted';
+    if (!name.value.trim() || !/^\S+@\S+\.\S+$/.test(mail.value.trim())) { st.className = 'err'; st.textContent = 'Please enter your name and a valid email address.'; return; }
+    if (!F) { st.className = 'err'; st.textContent = 'Requests are not switched on yet. Please text ' + (window.CONFIG || {}).textNumber + ' instead.'; return; }
+    st.textContent = 'Sending...';
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ access_key: F, subject: 'Maths Challenge Club: login request', from_name: 'Maths Challenge Club', replyto: mail.value.trim(), message: `Login request\nName: ${name.value.trim()}\nEmail: ${mail.value.trim()}\nNote: ${note.value.trim()}` }) });
+      const j = await r.json(); if (!j.success) throw 0;
+      st.textContent = 'Thank you! We have your request and will get back to you by email.'; name.value = mail.value = note.value = '';
+    } catch { st.className = 'err'; st.textContent = 'Sorry, that did not send. Please try again later.'; }
+  }
+  return h('div', { class: 'card' }, h('h3', {}, 'Request a login'), h('p', { class: 'muted' }, 'Members get a personal login code. Send a request and we will email you.'),
+    h('form', { onsubmit: send }, name, mail, note, st, h('button', { class: 'p' }, 'Request login')));
 }
 
 const isOwner = s => !!s && window.USERS[s.hash] === 'Owner demo';
