@@ -21,7 +21,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html kids.html kdf.js app.js style.css config.js questions.js variants.js papers.js practice.js codes.js admin.html admin.js _site/
+          cp index.html kids.html kids2.js kdf.js app.js style.css config.js questions.js variants.js papers.js practice.js codes.js admin.html admin.js _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

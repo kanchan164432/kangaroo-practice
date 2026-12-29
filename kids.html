@@ -100,7 +100,7 @@ $('#home').onclick = () => menu();
 $('#snd').onclick = () => { sound = !sound; $('#snd').textContent = sound ? '🔊' : '🔇'; if (!sound) speechSynthesis.cancel(); };
 
 function menu() {
-  clearTimers();
+  clearTimers(); band = 1;
   app.innerHTML = `<h1>Hi Praket! 👋</h1><div class="q">Let's play and learn!</div>
   <div class="menu">
    <button class="big" style="background:#ff6b6b" data-go="abc">🔤 ABC<small>Learn the letters</small></button>
@@ -112,10 +112,11 @@ function menu() {
    <button class="big" style="background:#ff6fb5" data-go="pop">🎈 Pop it!<small>Pop the number</small></button>
    <button class="big" style="background:#e03131" data-go="car">🏎️ Car race<small>Tap GO to win!</small></button>
    <button class="big" style="background:#1971c2" data-go="train">🚂 Train<small>Build and drive it</small></button>
+   <button class="big" style="background:#868e96" data-go="age">🎂 Change age<small>Older games</small></button>
    <button class="big" style="background:#12b886" data-go="start">🐻 Which animal?<small>Starts with a letter</small></button>
   </div>`;
-  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ abc, nums, count, find, animals, who, pop, start, car, train })[b.dataset.go]());
-  speak("Hi Praket! Let's play and learn!");
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ abc, nums, count, find, animals, who, pop, start, car, train, age: ageMenu })[b.dataset.go]());
+  speak("Let's play and learn!");
 }
 function abc() {
   clearTimers();
@@ -221,7 +222,7 @@ addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); });
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key, q = s => document.querySelector(s), A = document.activeElement;
-  const focusables = [...app.querySelectorAll('.tile,.ani,.bal')], onItem = focusables.includes(A);
+  const focusables = [...app.querySelectorAll('.tile,.ani,.bal,.big')], onItem = focusables.includes(A);
   const isSpace = k === ' ' || e.code === 'Space', arrow = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(k), fwd = k === 'ArrowRight' || k === 'ArrowDown';
   if (isSpace || arrow || k === 'Enter') e.preventDefault();
   const trainFull = () => document.querySelectorAll('#tr span').length - 1 >= 6;
@@ -241,6 +242,6 @@ addEventListener('keydown', e => {
   if (/^[0-9]$/.test(k) && (q('.tile[data-n]') || (q('#it') && q('#pv')))) return number(k === '0' ? 10 : +k);
   if (q('.bal') && /^[0-9]$/.test(k)) { const b = [...document.querySelectorAll('.bal')].find(x => +x.textContent === (k === '0' ? 10 : +k)); if (b) b.click(); }
 });
-menu();
 </script>
+<script src="kids2.js"></script>
 </body></html>
