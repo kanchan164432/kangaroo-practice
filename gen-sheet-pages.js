@@ -7,6 +7,9 @@
 var fs = require('fs'), path = require('path');
 var WS = require('./worksheets.js');
 var TOPICS = require('./gen-sheet-content.js').TOPICS;
+var EXTRA = require('./gen-sheet-extra.js'), WORKED = require('./gen-sheet-worked.js');
+var TBYID = {}; TOPICS.forEach(function (t) { TBYID[t.id] = t; });
+var workErrors = [];
 
 var ROOT = __dirname, OUT = path.join(ROOT, 'sheets');
 var BASE = 'https://kangaroo.kanchankumari.com/';
@@ -160,7 +163,8 @@ function sample(tp, g, n, seed) {
 }
 
 /* ---------- shared page pieces ---------- */
-var CSS = '.cr{font-size:.92em;color:#555;margin:6px 0}.cr a{color:#364fc7;display:inline-block;padding:10px 2px;min-height:44px}.cr span{margin:0 4px}' +
+var CSS = '.wx{background:#fff;border-radius:12px;padding:4px 16px 10px;margin:10px 0;box-shadow:0 2px 8px #0002;overflow-wrap:anywhere}.wx h3{margin:.7em 0 .3em;font-size:1.05em}.wx ol{padding-left:22px;margin:.3em 0}.wx li{margin:5px 0}.wx p.ans{margin:.4em 0 0;font-weight:700;color:#2b8a3e}.nx{padding-left:20px}.nx li{margin:8px 0}' +
+  '.cr{font-size:.92em;color:#555;margin:6px 0}.cr a{color:#364fc7;display:inline-block;padding:10px 2px;min-height:44px}.cr span{margin:0 4px}' +
   '.btn,.pill,a.pill{min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}' +
   '.cta{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px #0002;margin:14px 0}.cta .btn{font-size:1.1em}' +
   '.pills{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;padding:0;list-style:none}.pills li{margin:0}.pills a{padding:8px 16px}' +
@@ -230,6 +234,57 @@ function printNote(tp, g) {
   return 'The worksheet page prints Name, Date and Score lines, and the answer key goes on its own second page, which you can leave out with one tick box. ' + band + ' ' + PRINT_TOPIC[tp.id];
 }
 
+
+/* ---------- extra sections (learning goals, worked examples, mistakes, tips, next steps) ---------- */
+function cleanQ(q) {
+  var m;
+  if ((m = /^(\d+\/\d+) ___ (\d+\/\d+)$/.exec(q))) return 'Which sign goes between ' + m[1] + ' and ' + m[2] + '? Choose <, > or =.';
+  return q.replace(/ ?___( %)?$/, '').replace(/ = $/, '');
+}
+function lowerFirst(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
+function goalSection(tp, g, c) {
+  var x = EXTRA[tp.id], prev = g > 1 ? tp.cells[g - 2][1] : null, next = g < 6 ? tp.cells[g][1] : null;
+  var h = '<h2>What children learn at grade ' + g + '</h2>\n<p>By the end of grade ' + g + ', a child working on ' + esc(lc(tp.name)) + ' should be able to ' + esc(x.goals[g - 1]) + '.</p>\n';
+  h += '<p>' + (prev ? 'This builds on grade ' + (g - 1) + ', where the sheet covers: ' + esc(lowerFirst(prev)) + '. ' : 'This is the starting point for ' + esc(lc(tp.name)) + ' in this set, so there is nothing to catch up on first. ') +
+    (next ? 'The next step, grade ' + (g + 1) + ', covers: ' + esc(lowerFirst(next)) + '.' : 'It is the last grade in this set, so children who finish it comfortably have covered the whole range from grade 1 to grade 6.') + '</p>\n';
+  return h;
+}
+function workedSection(tp, g) {
+  var r = WORKED.pick(WS, tp, g, 'worked-' + tp.id + '-' + g, 3);
+  r.errors.forEach(function (e) { workErrors.push(tp.id + ' g' + g + ': ' + e); });
+  if (r.examples.length < 2) workErrors.push('too few worked examples for ' + tp.id + ' g' + g);
+  var h = '<h2>Worked examples</h2>\n<p>These ' + r.examples.length + ' questions are the kind a grade ' + g + ' ' + esc(lc(tp.name)) + ' sheet gives. The working is shown one step at a time, so you can talk it through with your child and then try a fresh sheet.</p>\n';
+  r.examples.forEach(function (ex, i) {
+    h += '<div class="wx"><h3>Example ' + (i + 1) + ': ' + frac(cleanQ(ex.q)) + '</h3><ol>' + ex.steps.map(function (st) { return '<li>' + frac(st) + '</li>'; }).join('') + '</ol><p class="ans">Answer: ' + frac(ex.a) + '</p></div>\n';
+  });
+  return { html: h, examples: r.examples };
+}
+function mistakeSection(tp, g) {
+  var x = EXTRA[tp.id], app = x.mist.filter(function (m) { return g >= m[0] && g <= m[1]; });
+  var n = Math.min(3, app.length), start = app.length > 3 ? (g * 2) % app.length : 0, out = [], i;
+  for (i = 0; i < n; i++) out.push(app[(start + i) % app.length][2]);
+  var h = '<h2>Common mistakes to watch for</h2>\n<p>When you mark a grade ' + g + ' sheet, these are the slips most worth looking for.</p>\n<ul class="plain">';
+  out.forEach(function (t) { h += '<li>' + esc(t) + '</li>'; });
+  return h + '</ul>\n';
+}
+function tipSection(tp, g, c) {
+  var x = EXTRA[tp.id], band = g <= 3 ? 0 : 1;
+  var tips = [c[2], x.tipsA[band], x.tipsB[band]];
+  var h = '<h2>Three practice tips for parents and teachers</h2>\n<ol class="plain">';
+  tips.forEach(function (t) { h += '<li>' + esc(t) + '</li>'; });
+  return h + '</ol>\n';
+}
+function nextSection(tp, g) {
+  var x = EXTRA[tp.id];
+  var h = '<h2>What to do next</h2>\n<p>' + (g < 6 ? 'When your child can do most of a sheet without help, move up to <a href="' + gradeFile(tp, g + 1) + '">grade ' + (g + 1) + ' ' + esc(lc(tp.name)) + '</a>. ' : 'Grade 6 is the top of this set, so once it feels comfortable, use mixed practice to keep the skills fresh. ') +
+    (g > 1 ? 'If it feels too hard, step back to <a href="' + gradeFile(tp, g - 1) + '">grade ' + (g - 1) + '</a> and come back in a week or two.' : 'If a sheet feels too hard, use counters or drawings for a few days and try it again.') + '</p>\n<ul class="nx">';
+  x.next.forEach(function (n) {
+    var o = TBYID[n[0]];
+    h += '<li><a href="' + gradeFile(o, g) + '">Grade ' + g + ' ' + esc(lc(o.name)) + '</a>: ' + esc(n[1]) + '</li>';
+  });
+  return h + '</ul>\n';
+}
+
 /* ---------- build ---------- */
 var pages = [];
 function addPage(p, html) { pages.push({ path: p, html: html }); }
@@ -258,7 +313,11 @@ TOPICS.forEach(function (tp, ti) {
         '<p class="muted" style="margin-bottom:0">Or choose the length: <a class="pill" href="' + hashFor(tp, g, 10) + '">10 problems</a> <a class="pill" href="' + hashFor(tp, g, 30) + '">30 problems</a></p></section>\n';
       h += '<h2>What a grade ' + g + ' sheet contains</h2>\n<p>' + esc(c[1]) + '. The questions are made on your device each time you press the button, so every sheet is different, and the same sheet can be made again with its code.</p>\n';
       h += '<h2>Five sample problems with answers</h2>\n' + sampleTable(items, 'A sample of what grade ' + g + ' ' + lc(tp.name) + ' questions look like. Your own sheet will have different ones.');
-      h += '<h2>A tip for parents and teachers</h2>\n<div class="tipbox"><p style="margin:0">' + esc(c[2]) + '</p></div>\n';
+      h += goalSection(tp, g, c);
+      h += workedSection(tp, g).html;
+      h += mistakeSection(tp, g);
+      h += tipSection(tp, g, c);
+      h += nextSection(tp, g);
       h += '<h2>Print-friendly</h2>\n<div class="pn"><p style="margin:0">' + esc(printNote(tp, g)) + '</p></div>\n';
       h += '<h2>More worksheets</h2>\n<p>Other grades in ' + esc(lc(tp.name)) + ':</p>\n<ul class="pills">';
       for (var k = 1; k <= 6; k++) h += '<li>' + (k === g ? '<span class="pill on" aria-current="page">Grade ' + k + '</span>' : '<a class="pill" href="' + gradeFile(tp, k) + '">Grade ' + k + '</a>') + '</li>';
@@ -293,7 +352,13 @@ TOPICS.forEach(function (tp, ti) {
     h += '</ul></section>\n<h2>How ' + esc(lc(tp.name)) + ' grows from grade 1 to grade 6</h2>\n<p>' + esc(tp.progress) + '</p>\n';
     h += '<div class="tw"><table class="st gl"><thead><tr><th scope="col">Grade</th><th scope="col">What the sheet covers</th></tr></thead><tbody>';
     for (g = 1; g <= 6; g++) h += '<tr><th scope="row"><a href="' + gradeFile(tp, g) + '">Grade ' + g + '</a></th><td>' + esc(tp.cells[g - 1][1]) + '</td></tr>';
-    h += '</tbody></table></div>\n<h2>One problem from each grade</h2>\n<div class="tw"><table class="st"><caption class="muted" style="text-align:left;padding:6px 0">A single sample per grade. Answers are in the right-hand column.</caption><thead><tr><th scope="col">Grade</th><th scope="col">Problem</th><th scope="col">Answer</th></tr></thead><tbody>';
+    h += '</tbody></table></div>\n<h2>What children should be able to do, grade by grade</h2>\n<ul class="plain">';
+    for (g = 1; g <= 6; g++) h += '<li><strong>Grade ' + g + ':</strong> ' + esc(EXTRA[tp.id].goals[g - 1].charAt(0).toUpperCase() + EXTRA[tp.id].goals[g - 1].slice(1)) + '.</li>';
+    h += '</ul>\n<h2>Mistakes to watch for with ' + esc(lc(tp.name)) + '</h2>\n<ul class="plain">';
+    EXTRA[tp.id].mist.slice(0, 4).forEach(function (m) { h += '<li>' + esc(m[2]) + '</li>'; });
+    h += '</ul>\n<h2>Pairs well with</h2>\n<ul class="plain">';
+    EXTRA[tp.id].next.forEach(function (n) { h += '<li><a href="' + TBYID[n[0]].slug + '.html">' + esc(TBYID[n[0]].name) + '</a>: ' + esc(n[1]) + '</li>'; });
+    h += '</ul>\n<h2>One problem from each grade</h2>\n<div class="tw"><table class="st"><caption class="muted" style="text-align:left;padding:6px 0">A single sample per grade. Answers are in the right-hand column.</caption><thead><tr><th scope="col">Grade</th><th scope="col">Problem</th><th scope="col">Answer</th></tr></thead><tbody>';
     for (g = 1; g <= 6; g++) { var one = sample(tp, g, 1, 'range-' + tp.id + '-' + g)[0]; h += '<tr><td class="n">' + g + '</td><td>' + frac(one.q).replace('___', '&nbsp;_____') + '</td><td class="a">' + frac(one.a) + '</td></tr>'; }
     h += '</tbody></table></div>\n<h2>For teachers and parents</h2>\n<div class="tipbox"><p style="margin:0">' + esc(tp.teacher) + '</p></div>\n';
     h += '<h2>More worksheets</h2>\n<ul class="pills">';
@@ -342,5 +407,6 @@ fs.readdirSync(OUT).forEach(function (f) { if (/\.html$/.test(f)) fs.unlinkSync(
 pages.forEach(function (pg) { fs.writeFileSync(path.join(ROOT, pg.path), pg.html); });
 fs.writeFileSync(MANIFEST, pages.map(function (p) { return p.path; }).join('\n') + '\n');
 console.log('pages written: ' + pages.length);
+if (workErrors.length) { console.log('WORKED EXAMPLE PROBLEMS: ' + workErrors.length); workErrors.forEach(function (e) { console.log(e); }); process.exitCode = 1; }
 console.log('sample answers verified by independent parser: ' + stats.verified + ', no checker: ' + stats.unverified + ', mismatches: ' + stats.wrong.filter(function (s) { return s.indexOf('WRONG') === 0; }).length);
 stats.wrong.forEach(function (s) { console.log(s); });

@@ -75,9 +75,9 @@ const BAND_INTRO = [
   'Classic two-player and versus-the-computer games that work for any age, from Ludo and Snakes and Ladders to Chess.'];
 
 function build(write) {
-  const list = loadGames(), C = require('./gen-game-content.js'), R = loadRules();
+  const list = loadGames(), C = require('./gen-game-content.js'), R = loadRules(), XG = require('./gen-game-extra.js');
   const count = {}; list.forEach(g => count[g.name] = (count[g.name] || 0) + 1);
-  const used = new Set();
+  const used = new Set(), qCount = {};
   list.forEach(g => {
     const c = C[g.name + '@' + g.band] || C[g.name]; if (!c) throw new Error('no content for ' + g.name);
     g.type = c[0]; g.intro = c[1]; g.how = c[2] || rulesFor(R, g.name); g.tips = c[3];
@@ -88,6 +88,8 @@ function build(write) {
       g.intro += ` This page covers the ${AGE_LONG[g.band]} entry, which the Fun Zone menu describes as "${g.sub.replace(/[.!\s]+$/, '')}".`;
       g.how += ` Stars and stickers for the ${AGE_LONG[g.band]} entry are counted on their own, separate from the other age lists.`;
     }
+    g.x = XG.get(g.name, g.band); if (!g.x) throw new Error('no extra content for ' + g.name + '@' + g.band);
+    g.x.f.forEach(q => qCount[q[0]] = (qCount[q[0]] || 0) + 1);
     g.path = 'games/' + g.slug + '.html'; g.url = SITE + g.path;
     g.link = '../kids.html#play=' + encodeURIComponent(g.band + '|' + clean(g.name));
     g.sub = g.sub.replace(/[.!\s]+$/, '');
@@ -110,6 +112,7 @@ function build(write) {
 .links a{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 12px;background:#fff;border-radius:14px;box-shadow:0 2px 6px #0002;color:#1f2a6b;text-decoration:none;font-weight:600}
 .links a:hover,.links a:focus{box-shadow:0 3px 10px #0004}
 .links small{display:block;font-weight:400;color:#555;font-size:.82em}.links .em{font-size:26px;line-height:1}
+.ladder li,.dl li{margin:.4em 0}.faq h3{font-size:1.05em;margin:.9em 0 .2em}.faq p{margin:.2em 0}.parent{background:#f4f6ff;border-left:5px solid #5f7dff;padding:8px 12px;border-radius:8px}
 .nav2 a{display:inline-flex;align-items:center;min-height:48px;margin-right:14px}
 </style>
 <script type="application/ld+json">${JSON.stringify(o.ld)}</script></head>
@@ -145,10 +148,13 @@ function build(write) {
     const game = { '@type': 'VideoGame', '@id': g.url + '#game', name: nm, description: g.intro, url: g.url, image: SITE + 'og-image.png?v=2', inLanguage: 'en', isAccessibleForFree: true, gamePlatform: 'Web browser',
       publisher: { '@type': 'Organization', name: 'Kangaroo Corner', url: SITE }, potentialAction: { '@type': 'PlayAction', target: SITE + 'kids.html#play=' + encodeURIComponent(g.band + '|' + clean(g.name)) } };
     if (age[0] !== null) game.audience = Object.assign({ '@type': 'PeopleAudience', suggestedMinAge: age[0] }, age[1] !== null ? { suggestedMaxAge: age[1] } : {});
-    const ld = { '@context': 'https://schema.org', '@graph': [game, crumbLd([['Kangaroo Corner', SITE], ['Fun Zone', SITE + 'kids.html'], ['All games', SITE + 'games/index.html'], [nm, g.url]])] };
+    const xs = g.x, faq = xs.f.map(q => [qCount[q[0]] > 1 ? q[0].replace(/\?$/, '') + (q[0].includes(nm) ? '' : ' in ' + nm) + (count[nm] > 1 ? ' (' + ageS + ')' : '') + '?' : q[0], q[1]]); // questions must be unique across pages
+    if (others.length) { const mine = (XG.BANDINFO[nm] || {})[g.band]; if (!mine) throw new Error('no band info for ' + nm + '@' + g.band); faq.push([`How is the ${ageL} version of ${nm} different from the other ages?`, mine + ' ' + others.map(o => 'The ' + AGE_LONG[o.band] + ' page is at ' + o.slug + '.html.').join(' ')]); }
+    const faqLd = { '@type': 'FAQPage', mainEntity: faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) };
+    const ld = { '@context': 'https://schema.org', '@graph': [game, faqLd, crumbLd([['Kangaroo Corner', SITE], ['Fun Zone', SITE + 'kids.html'], ['All games', SITE + 'games/index.html'], [nm, g.url]])] };
     const tips = g.tips.map(t => `<li>${esc(t)}</li>`).join('');
     const otherHtml = others.length ? `<h2>${esc(nm)} for other ages</h2>
-<p>The Fun Zone has more than one ${esc(nm)} game. This page is for ${ageL}, where it sits ${near}. You can also open ${others.map(o => `<a href="${o.slug}.html">${esc(nm)} for ${AGE_LONG[o.band]}</a>`).join(', ')}.</p>
+<p>The Fun Zone has more than one ${esc(nm)} game. This page is for ${ageL}, where it sits ${near}. ${esc((XG.BANDINFO[nm] || {})[g.band] || '')} You can also open ${others.map(o => `<a href="${o.slug}.html">${esc(nm)} for ${AGE_LONG[o.band]}</a>`).join(', ')}.</p>
 ` : '';
     const body = `<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../kids.html">Fun Zone</a> › <a href="index.html">All games</a> › <span aria-current="page">${esc(nm)}</span></nav>
 <h1>${g.emoji} ${esc(nm)}</h1>
@@ -160,8 +166,21 @@ function build(write) {
 <h2>How to play ${esc(nm)}</h2>
 <p>${esc(g.how)}</p>
 
+<h2>What ${esc(nm)} builds</h2>
+<ul class="tips">${xs.s.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+<p class="parent"><strong>Parents:</strong> ${esc(xs.p)}</p>
+
 <h2>Tips</h2>
 <ul class="tips">${tips}</ul>
+
+<h2>Strategy guide</h2>
+<ul class="tips">${xs.t.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+
+<h2>Ways to play it better each time</h2>
+<ol class="ladder">${xs.l.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+
+<h2>Questions about ${esc(nm)}</h2>
+<div class="faq">${faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}</div>
 
 ${otherHtml}<h2>Similar games</h2>
 <ul class="links">${sim.map(x => `<li><a href="${x.slug}.html"><span class="em" aria-hidden="true">${x.emoji}</span><span>${esc(x.name)}<small>${AGE_SHORT[x.band]}: ${esc(x.sub)}</small></span></a></li>`).join('')}</ul>
