@@ -68,7 +68,7 @@
   const st = document.createElement('style');
   st.textContent = `
   header{flex-wrap:wrap;justify-content:center}
-  @media(max-width:700px){header{padding:6px 8px;gap:6px}header button{width:46px!important;height:46px!important;font-size:22px!important}#stars{font-size:18px!important;min-width:52px}}
+  @media(max-width:700px){header{padding:6px 8px;gap:6px}header button{width:46px!important;height:46px!important;font-size:22px!important}header #site{height:46px!important;font-size:15px!important;padding:0 11px!important}#stars{font-size:18px!important;min-width:52px}}
   .kz{max-width:760px;margin:14px auto;text-align:left}
   .kz h3{margin:16px 4px 6px;font-size:clamp(17px,4.5vw,22px)}
   .kz-search{width:100%;box-sizing:border-box;font:inherit;font-size:clamp(17px,4.5vw,22px);padding:12px 16px;border:3px solid #cfd8ff;border-radius:16px;outline:none}

@@ -2,151 +2,158 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1913,
-   "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
-   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
+   "year": 1992,
+   "text": "Fernando Collor de Mello, president of Brazil, tries to resign amidst corruption charges, but is then impeached.",
+   "url": "https://en.wikipedia.org/wiki/Fernando_Collor_de_Mello"
   },
   {
-   "year": 1860,
-   "text": "To counter the French Navy's Gloire, the world's first ironclad warship, the Royal Navy launched HMS Warrior, the world's first iron-hulled armoured warship.",
-   "url": "https://en.wikipedia.org/wiki/French_Navy"
+   "year": 1959,
+   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
+   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
   },
   {
-   "year": 1845,
-   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
-   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
+   "year": 1934,
+   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
+   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   },
   {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+   "year": 2006,
+   "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
+   "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
   }
  ],
  "births": [
   {
-   "year": 1976,
-   "text": "Filip Kuba, Czech ice hockey player",
-   "url": "https://en.wikipedia.org/wiki/Filip_Kuba"
+   "year": 1947,
+   "text": "Ted Danson, American actor and producer",
+   "url": "https://en.wikipedia.org/wiki/Ted_Danson"
   },
   {
-   "year": 1949,
-   "text": "Syed Kirmani, Indian cricketer and actor",
-   "url": "https://en.wikipedia.org/wiki/Syed_Kirmani"
+   "year": 1955,
+   "text": "Chris Goodall, English businessman and author",
+   "url": "https://en.wikipedia.org/wiki/Chris_Goodall"
   },
   {
    "year": 1978,
-   "text": "LaToya London, American singer and actress",
-   "url": "https://en.wikipedia.org/wiki/LaToya_London"
+   "text": "Matthew Carr, Australian footballer",
+   "url": "https://en.wikipedia.org/wiki/Matthew_Carr"
   }
  ],
  "trivia": [
   {
-   "q": "What is Tasmania?",
-   "a": "An Australian State",
+   "q": "What was the name of the WWF professional wrestling tag team made up of the wrestlers Ax and Smash?",
+   "a": "Demolition",
    "w": [
-    "A flavor of Ben and Jerry's ice-cream",
-    "A Psychological Disorder",
-    "The Name of a Warner Brothers Cartoon Character"
+    "The Dream Team",
+    "The Bushwhackers",
+    "The British Bulldogs"
    ]
   },
   {
-   "q": "In which fast food chain can you order a Jamocha Shake?",
-   "a": "Arby's",
+   "q": "What planet is not named after a Greek or Roman god?",
+   "a": "Earth",
    "w": [
-    "McDonald's",
-    "Burger King",
-    "Wendy's"
-   ]
-  },
-  {
-   "q": "Which of these is NOT considered to be a colour that makes up the rainbow?",
-   "a": "Pink",
-   "w": [
-    "Blue",
-    "Violet",
-    "Orange"
-   ]
-  },
-  {
-   "q": "Red Vines is a brand of what type of candy?",
-   "a": "Licorice",
-   "w": [
-    "Lollipop",
-    "Chocolate",
-    "Bubblegum"
-   ]
-  },
-  {
-   "q": "What is the powerhouse of the cell?",
-   "a": "Mitochondria",
-   "w": [
-    "Ribosome",
-    "Redbull",
-    "Nucleus"
-   ]
-  },
-  {
-   "q": "Dry ice is the solid form of what substance?",
-   "a": "Carbon dioxide",
-   "w": [
-    "Nitrogen",
-    "Ammonia",
-    "Oxygen"
-   ]
-  },
-  {
-   "q": "What did Gregory Mendel use to test genetic crossovers?",
-   "a": "Peas",
-   "w": [
-    "Cats",
-    "Flowers",
-    "Parrots"
-   ]
-  },
-  {
-   "q": "What is the hottest planet in the Solar System?",
-   "a": "Venus",
-   "w": [
+    "Jupiter",
     "Mars",
-    "Mercury",
-    "Jupiter"
+    "Mercury"
    ]
   },
   {
-   "q": "What is the 15th letter of the Greek alphabet?",
-   "a": "Omicron (&Omicron;)",
+   "q": "What style of beer will typically have a higher than average hop content?",
+   "a": "India Pale Ale",
    "w": [
-    "Sigma (&Sigma;)",
-    "Pi (&Pi;)",
-    "Nu (&Nu;)"
+    "Stout",
+    "Extra Special Bitter",
+    "Scotch Ale"
    ]
   },
   {
-   "q": "How many countries does the United States share a land border with?",
-   "a": "2",
+   "q": "What company owns Outlook?",
+   "a": "Microsoft",
    "w": [
-    "1",
-    "3",
-    "4"
+    "Google",
+    "Apple",
+    "Yahoo"
    ]
   },
   {
-   "q": "If soccer is called football in England, what is American football called in England?",
-   "a": "American football",
+   "q": "The human heart has how many chambers?",
+   "a": "4",
    "w": [
-    "Combball",
-    "Handball",
-    "Touchdown"
+    "2",
+    "6",
+    "3"
    ]
   },
   {
-   "q": "What is the only state in the United States that does not have a flag in a shape with 4 edges?",
-   "a": "Ohio",
+   "q": "Which noble gas has the lowest atomic number?",
+   "a": "Helium",
    "w": [
-    "Florida",
-    "Idaho",
-    "New Mexico"
+    "Neon",
+    "Argon",
+    "Krypton"
+   ]
+  },
+  {
+   "q": "Which of these bones is hardest to break?",
+   "a": "Femur",
+   "w": [
+    "Cranium",
+    "Humerus",
+    "Tibia"
+   ]
+  },
+  {
+   "q": "What is the standard SI unit for mass?",
+   "a": "Kilogram",
+   "w": [
+    "Tonne",
+    "Pound",
+    "Gram"
+   ]
+  },
+  {
+   "q": "What is Canada's smallest province?",
+   "a": "Prince Edward Island",
+   "w": [
+    "New Brunswick",
+    "Nova Scotia",
+    "Yukon"
+   ]
+  },
+  {
+   "q": "In which ocean is the R union island?",
+   "a": "Indian Ocean",
+   "w": [
+    "Atlantic Ocean",
+    "South Pacific Ocean",
+    "North Pacific Ocean"
+   ]
+  },
+  {
+   "q": "What is the official language in Liechtenstein?",
+   "a": "German",
+   "w": [
+    "French",
+    "English",
+    "Italian"
+   ]
+  },
+  {
+   "q": "Harvard University is located in which city?",
+   "a": "Cambridge",
+   "w": [
+    "Providence",
+    "New York",
+    "Washington D.C."
    ]
   }
- ]
+ ],
+ "art": {
+  "title": "Young Girl Bathing",
+  "artist": "Auguste Renoir",
+  "date": "1892",
+  "img": "https://images.metmuseum.org/CRDImages/rl/web-large/DP-17279-001.jpg",
+  "url": "https://www.metmuseum.org/art/collection/search/459110"
+ }
 }
