@@ -2,150 +2,132 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1911,
-   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
-   "url": "https://en.wikipedia.org/wiki/Mongolia"
+   "year": 2006,
+   "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
+   "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
   },
   {
-   "year": 2013,
-   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
-   "url": "https://en.wikipedia.org/wiki/Formula_One"
+   "year": 1835,
+   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
+   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
   },
   {
    "year": 1845,
-   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
-   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
+   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
+   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
   },
   {
-   "year": 1913,
-   "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
-   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
+   "year": 1959,
+   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
+   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
   }
  ],
  "births": [
   {
-   "year": 1986,
-   "text": "Joe Anyon, former English footballer",
-   "url": "https://en.wikipedia.org/wiki/Joe_Anyon"
+   "year": 1956,
+   "text": "Zaki Chehab, Lebanese-British journalist",
+   "url": "https://en.wikipedia.org/wiki/Zaki_Chehab"
   },
   {
-   "year": 1955,
-   "text": "Chris Goodall, English businessman and author",
-   "url": "https://en.wikipedia.org/wiki/Chris_Goodall"
+   "year": 1938,
+   "text": "Harvey Smith, English horse rider and sportscaster",
+   "url": "https://en.wikipedia.org/wiki/Harvey_Smith_(equestrian)"
   },
   {
-   "year": 1966,
-   "text": "Danilo Pérez, Panamanian pianist and composer",
-   "url": "https://en.wikipedia.org/wiki/Danilo_P%C3%A9rez"
+   "year": 1970,
+   "text": "Hidetoshi Mitsusada, Japanese race car driver",
+   "url": "https://en.wikipedia.org/wiki/Hidetoshi_Mitsusada"
   }
  ],
  "trivia": [
   {
-   "q": "The word \"dozen\" usually refers to a group of how many objects?",
-   "a": "12",
+   "q": "What fruit is a traditional ingredient of a Black Forest Gateau?",
+   "a": "Cherries",
    "w": [
-    "6",
-    "20",
+    "Apricots",
+    "Raisins",
+    "Apples"
+   ]
+  },
+  {
+   "q": "According to the nursery rhyme, what fruit did Little Jack Horner pull out of his Christmas pie?",
+   "a": "Plum",
+   "w": [
+    "Apple",
+    "Peach",
+    "Pear"
+   ]
+  },
+  {
+   "q": "How many planets are there in the Solar System?",
+   "a": "8",
+   "w": [
+    "9",
+    "11",
     "10"
    ]
   },
   {
-   "q": "What style of beer will typically have a higher than average hop content?",
-   "a": "India Pale Ale",
+   "q": "How many planets are in our Solar System?",
+   "a": "Eight",
    "w": [
-    "Stout",
-    "Extra Special Bitter",
-    "Scotch Ale"
+    "Nine",
+    "Seven",
+    "Ten"
    ]
   },
   {
-   "q": "What is the most frequently used letter in the english alphabet?",
-   "a": "E",
+   "q": "Stars consist mainly of hydrogen and which other gas?",
+   "a": "Helium",
    "w": [
-    "A",
-    "I",
-    "O"
+    "Oxygen",
+    "Argon",
+    "Nitrogen"
    ]
   },
   {
-   "q": "What kind of aircraft was developed by Igor Sikorsky in the United States in 1942?",
-   "a": "Helicopter",
+   "q": "Which noble gas has the lowest atomic number?",
+   "a": "Helium",
    "w": [
-    "Stealth Blimp",
-    "Jet",
-    "Space Capsule"
+    "Neon",
+    "Argon",
+    "Krypton"
    ]
   },
   {
-   "q": "What is the official name of the star located closest to the North Celestial Pole?",
-   "a": "Polaris",
+   "q": "What is the capital of Bangladesh?",
+   "a": "Dhaka",
    "w": [
-    "Eridanus",
-    "Gamma Cephei",
-    "Iota Cephei"
+    "Khulna",
+    "London",
+    "Lahore"
    ]
   },
   {
-   "q": "What is the powerhouse of the cell?",
-   "a": "Mitochondria",
+   "q": "Which country was NOT part of the Soviet Union?",
+   "a": "Romania",
    "w": [
-    "Ribosome",
-    "Redbull",
-    "Nucleus"
+    "Turkmenistan",
+    "Belarus",
+    "Tajikistan"
    ]
   },
   {
-   "q": "The element involved in making human blood red is which of the following?",
-   "a": "Iron",
+   "q": "What is the 15th letter of the Greek alphabet?",
+   "a": "Omicron (&Omicron;)",
    "w": [
-    "Copper",
-    "Iridium",
-    "Cobalt"
+    "Sigma (&Sigma;)",
+    "Pi (&Pi;)",
+    "Nu (&Nu;)"
    ]
   },
   {
-   "q": "71% of the Earth's surface is made up of",
-   "a": "Water",
+   "q": "What state is the largest state of the United States of America?",
+   "a": "Alaska",
    "w": [
-    "Deserts",
-    "Continents",
-    "Forests"
-   ]
-  },
-  {
-   "q": "What is the Polish city known to Germans as Danzig?",
-   "a": "Gdańsk",
-   "w": [
-    "Warsaw",
-    "Zakopane",
-    "Poznań"
-   ]
-  },
-  {
-   "q": "What is the name of New Zealand's indigenous people?",
-   "a": "Maori",
-   "w": [
-    "Vikings",
-    "Polynesians",
-    "Samoans"
-   ]
-  },
-  {
-   "q": "Which US state is nicknamed \"The Golden State\"?",
-   "a": "California",
-   "w": [
-    "Florida",
-    "New Mexico",
-    "Alaska"
-   ]
-  },
-  {
-   "q": "What is the official language of Costa Rica?",
-   "a": "Spanish",
-   "w": [
-    "English",
-    "Portuguese",
-    "Creole"
+    "California",
+    "Texas",
+    "Washington"
    ]
   }
  ],
