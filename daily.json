@@ -2,123 +2,132 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1835,
-   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
-   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
+   "year": 1934,
+   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
+   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   },
   {
-   "year": 1845,
-   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
-   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
+   "year": 1913,
+   "text": "Cecil B. DeMille started filming Hollywood's first feature film, The Squaw Man.",
+   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   },
   {
-   "year": 1989,
-   "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
-   "url": "https://en.wikipedia.org/wiki/Nikkei_225"
+   "year": 2006,
+   "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
+   "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
   },
   {
-   "year": 1989,
-   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
-   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
+   "year": 1930,
+   "text": "Sir Muhammad Iqbal's presidential address in Allahabad introduces the two-nation theory and outlines a vision for the creation of Pakistan.",
+   "url": "https://en.wikipedia.org/wiki/Muhammad_Iqbal"
   }
  ],
  "births": [
   {
-   "year": 1979,
-   "text": "Ariel Schrag, American cartoonist and screenwriter",
-   "url": "https://en.wikipedia.org/wiki/Ariel_Schrag"
+   "year": 1949,
+   "text": "Syed Kirmani, Indian cricketer and actor",
+   "url": "https://en.wikipedia.org/wiki/Syed_Kirmani"
   },
   {
-   "year": 1959,
-   "text": "Paula Poundstone, American comedian and author",
-   "url": "https://en.wikipedia.org/wiki/Paula_Poundstone"
+   "year": 1948,
+   "text": "Peter Robinson, Northern Irish politician, 3rd First Minister of Northern Ireland",
+   "url": "https://en.wikipedia.org/wiki/Peter_Robinson_(Northern_Ireland_politician)"
   },
   {
-   "year": 1953,
-   "text": "Charlayne Woodard, American actress and playwright",
-   "url": "https://en.wikipedia.org/wiki/Charlayne_Woodard"
+   "year": 1982,
+   "text": "Alison Brie, American actress",
+   "url": "https://en.wikipedia.org/wiki/Alison_Brie"
   }
  ],
  "trivia": [
   {
-   "q": "Which of these holidays is NOT usually celebrated in the month of December?",
-   "a": "Thanksgiving",
+   "q": "What machine element is located in the center of fidget spinners?",
+   "a": "Bearings",
    "w": [
-    "Christmas",
-    "Kwanzaa",
-    "Hanukkah"
+    "Axles",
+    "Gears",
+    "Belts"
    ]
   },
   {
-   "q": "Which of these fast-food chains is NOT mainly known to sell pizza?",
-   "a": "Wendy's",
+   "q": "Which chemical element, number 11 in the Periodic table, has the symbol Na?",
+   "a": "Sodium",
    "w": [
-    "Domino's",
-    "Little Caesars",
-    "Papa John's"
+    "Carbon",
+    "Lead",
+    "Nitrogen"
    ]
   },
   {
-   "q": "According to the nursery rhyme, what fruit did Little Jack Horner pull out of his Christmas pie?",
-   "a": "Plum",
+   "q": "What is \"dabbing\"?",
+   "a": "A dance",
    "w": [
-    "Apple",
-    "Peach",
-    "Pear"
+    "A medical procedure",
+    "A sport",
+    "A language"
    ]
   },
   {
-   "q": "What element has the chemical symbol Kr?",
-   "a": "Krypton",
+   "q": "What is the closest planet to our solar system's sun?",
+   "a": "Mercury",
    "w": [
-    "Kerosine",
-    "Kineticium",
-    "Curium"
+    "Mars",
+    "Jupiter",
+    "Earth"
    ]
   },
   {
-   "q": "How many chromosomes are in your body cells?",
-   "a": "23",
+   "q": "How many bones are in the human body?",
+   "a": "206",
    "w": [
-    "21",
-    "22",
-    "24"
+    "203",
+    "209",
+    "200"
    ]
   },
   {
-   "q": "What is the common name of the chemical compound \"dihydrogen monoxide\"?",
-   "a": "Water",
+   "q": "This element, when overcome with extreme heat and pressure, creates diamonds.",
+   "a": "Carbon",
    "w": [
-    "Methane",
-    "Ammonia",
-    "Laughing Gas"
+    "Nitrogen",
+    "Oxygen",
+    "Hydrogen"
    ]
   },
   {
-   "q": "The biggest distinction between a eukaryotic cell and a prokaryotic cell is:",
-   "a": "The presence or absence of a nucleus",
+   "q": "Rhinoplasty is a surgical procedure on what part of the human body?",
+   "a": "Nose",
    "w": [
-    "The overall size",
-    "The presence or absence of certain organelles",
-    "The mode of reproduction"
+    "Ears",
+    "Chin",
+    "Neck"
    ]
   },
   {
-   "q": "Which of these bones is hardest to break?",
-   "a": "Femur",
+   "q": "Alzheimer's disease primarily affects which part of the human body?",
+   "a": "Brain",
    "w": [
-    "Cranium",
-    "Humerus",
-    "Tibia"
+    "Lungs",
+    "Skin",
+    "Heart"
    ]
   },
   {
-   "q": "The derisive acronym \"PIIGS\" refers to which of the following European countries and their economic statuses?",
-   "a": "Portugal, Ireland, Italy, Greece, Spain",
+   "q": "What is the largest hot desert in the world?",
+   "a": "Sahara",
    "w": [
-    "Poland, Iceland, Italy, Greece, Serbia",
-    "Poland, Iceland, Italy, Greenland, Spain",
-    "Portugal, Iceland, Ireland, Greece, Serbia"
+    "Gobi",
+    "Mojave",
+    "Kalahari"
+   ]
+  },
+  {
+   "q": "How many countries does the United States share a land border with?",
+   "a": "2",
+   "w": [
+    "1",
+    "3",
+    "4"
    ]
   },
   {
@@ -131,21 +140,12 @@
    ]
   },
   {
-   "q": "Which Russian oblast forms a border with Poland?",
-   "a": "Kaliningrad",
+   "q": "What colour is the circle on the Japanese flag?",
+   "a": "Red",
    "w": [
-    "Samara",
-    "Nizhny Novgorod",
-    "Omsk"
-   ]
-  },
-  {
-   "q": "The country of Belize borders which country?",
-   "a": "Guatemala",
-   "w": [
-    "Laos",
-    "Per",
-    "Kenya"
+    "White",
+    "Yellow",
+    "Black"
    ]
   }
  ],
