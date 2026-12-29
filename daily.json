@@ -2,87 +2,87 @@
  "date": "2026-12-29",
  "history": [
   {
+   "year": 1937,
+   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
+   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+  },
+  {
    "year": 2006,
    "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
    "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
   },
   {
-   "year": 1835,
-   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
-   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
+   "year": 1934,
+   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
+   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   },
   {
-   "year": 1845,
-   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
-   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
-  },
-  {
-   "year": 1959,
-   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
-   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
+   "year": 1913,
+   "text": "Cecil B. DeMille started filming Hollywood's first feature film, The Squaw Man.",
+   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   }
  ],
  "births": [
   {
-   "year": 1956,
-   "text": "Zaki Chehab, Lebanese-British journalist",
-   "url": "https://en.wikipedia.org/wiki/Zaki_Chehab"
+   "year": 1962,
+   "text": "Wynton Rufer, New Zealand footballer",
+   "url": "https://en.wikipedia.org/wiki/Wynton_Rufer"
   },
   {
-   "year": 1938,
-   "text": "Harvey Smith, English horse rider and sportscaster",
-   "url": "https://en.wikipedia.org/wiki/Harvey_Smith_(equestrian)"
+   "year": 1965,
+   "text": "Martin Offiah, English rugby league player and sportscaster",
+   "url": "https://en.wikipedia.org/wiki/Martin_Offiah"
   },
   {
-   "year": 1970,
-   "text": "Hidetoshi Mitsusada, Japanese race car driver",
-   "url": "https://en.wikipedia.org/wiki/Hidetoshi_Mitsusada"
+   "year": 1966,
+   "text": "Laurent Boudouani, French boxer",
+   "url": "https://en.wikipedia.org/wiki/Laurent_Boudouani"
   }
  ],
  "trivia": [
   {
-   "q": "What fruit is a traditional ingredient of a Black Forest Gateau?",
-   "a": "Cherries",
+   "q": "Waluigi's first appearance was in what game?",
+   "a": "Mario Tennis 64 (N64)",
    "w": [
-    "Apricots",
-    "Raisins",
-    "Apples"
+    "Wario Land: Super Mario Land 3",
+    "Mario Party (N64)",
+    "Super Smash Bros. Ultimate"
    ]
   },
   {
-   "q": "According to the nursery rhyme, what fruit did Little Jack Horner pull out of his Christmas pie?",
-   "a": "Plum",
+   "q": "What is the name of the Jewish New Year?",
+   "a": "Rosh Hashanah",
    "w": [
-    "Apple",
-    "Peach",
-    "Pear"
+    "Elul",
+    "New Year",
+    "Succoss"
    ]
   },
   {
-   "q": "How many planets are there in the Solar System?",
-   "a": "8",
+   "q": "When someone is cowardly, they are said to have what color belly?",
+   "a": "Yellow",
    "w": [
-    "9",
-    "11",
-    "10"
+    "Green",
+    "Red",
+    "Blue"
    ]
   },
   {
-   "q": "How many planets are in our Solar System?",
-   "a": "Eight",
+   "q": "Which chemical element, number 11 in the Periodic table, has the symbol Na?",
+   "a": "Sodium",
    "w": [
-    "Nine",
-    "Seven",
-    "Ten"
-   ]
-  },
-  {
-   "q": "Stars consist mainly of hydrogen and which other gas?",
-   "a": "Helium",
-   "w": [
-    "Oxygen",
-    "Argon",
+    "Carbon",
+    "Lead",
     "Nitrogen"
+   ]
+  },
+  {
+   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
+   "a": "Cat",
+   "w": [
+    "Dog",
+    "Bat",
+    "Butterfly"
    ]
   },
   {
@@ -95,39 +95,57 @@
    ]
   },
   {
-   "q": "What is the capital of Bangladesh?",
-   "a": "Dhaka",
+   "q": "The asteroid belt is located between which two planets?",
+   "a": "Mars and Jupiter",
    "w": [
-    "Khulna",
-    "London",
-    "Lahore"
+    "Jupiter and Saturn",
+    "Mercury and Venus",
+    "Earth and Mars"
    ]
   },
   {
-   "q": "Which country was NOT part of the Soviet Union?",
-   "a": "Romania",
+   "q": "What is the unit of electrical resistance?",
+   "a": "Ohm",
    "w": [
-    "Turkmenistan",
-    "Belarus",
-    "Tajikistan"
+    "Mho",
+    "Tesla",
+    "Joule"
    ]
   },
   {
-   "q": "What is the 15th letter of the Greek alphabet?",
-   "a": "Omicron (&Omicron;)",
+   "q": "If soccer is called football in England, what is American football called in England?",
+   "a": "American football",
    "w": [
-    "Sigma (&Sigma;)",
-    "Pi (&Pi;)",
-    "Nu (&Nu;)"
+    "Combball",
+    "Handball",
+    "Touchdown"
    ]
   },
   {
-   "q": "What state is the largest state of the United States of America?",
-   "a": "Alaska",
+   "q": "Which of the following countries has a flag featuring a yellow lion wielding a sword on a dark red background?",
+   "a": "Sri Lanka",
    "w": [
-    "California",
-    "Texas",
-    "Washington"
+    "Kiribati",
+    "Scotland",
+    "Bhutan"
+   ]
+  },
+  {
+   "q": "The body of the Egyptian Sphinx was based on which animal?",
+   "a": "Lion",
+   "w": [
+    "Bull",
+    "Horse",
+    "Dog"
+   ]
+  },
+  {
+   "q": "What is the capital of Jamaica?",
+   "a": "Kingston",
+   "w": [
+    "San Juan",
+    "Port-au-Prince",
+    "Bridgetown"
    ]
   }
  ],
