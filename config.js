@@ -4,5 +4,6 @@ window.CONFIG = {
   zelle: '9495086207',
   venmo: '9495086207',
   textNumber: '9495086207',
-  goatcounter: '' // your GoatCounter code, e.g. 'kangaroo' (leave empty to switch counting off)
+  feedbackKey: '', // access key from web3forms.com, see FEEDBACK.md (leave empty to hide the feedback button)
+  goatcounter: 'kanchan' // your GoatCounter code, e.g. 'kangaroo' (leave empty to switch counting off)
 };

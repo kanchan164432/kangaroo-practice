@@ -282,7 +282,7 @@ addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && docum
 (function () {
   const KEY = 'kids.board'; let cur = null;
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  app.addEventListener('click', e => { const b = e.target.closest('.big'); if (b && band !== null) cur = ((b.firstChild && b.firstChild.textContent) || '').replace(/[^\p{L}\p{N} .'-]/gu, ' ').trim().replace(/\s+/g, ' ').slice(0, 30); });
+  app.addEventListener('click', e => { const b = e.target.closest('.big'); if (b && band !== null) cur = window.curGame = ((b.firstChild && b.firstChild.textContent) || '').replace(/[^\p{L}\p{N} .'-]/gu, ' ').trim().replace(/\s+/g, ' ').slice(0, 30); });
   const w0 = win; win = function (m) { w0(m); if (!cur) return; const B = load(), g = B[cur] = B[cur] || {}; g[kidName] = (g[kidName] || 0) + 1; localStorage.setItem(KEY, JSON.stringify(B)); };
   const hb = document.createElement('button'); hb.id = 'bd'; hb.setAttribute('aria-label', 'Score boards'); hb.title = 'Score boards'; hb.textContent = '🏆'; $('#nm').before(hb);
   hb.onclick = () => { clearTimers(); const B = load(), names = Object.keys(B);
@@ -297,5 +297,25 @@ addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && docum
     if (band === null || band < 2 || band > 5 || Date.now() - last < 1000 || stars <= 0) continue; last = Date.now(); stars--; sessionStorage.setItem('kids.stars', stars);
     const s = $('#stars'); s.textContent = '⭐ ' + stars; s.style.transition = 'none'; s.style.background = '#ffc9c9'; setTimeout(() => { s.style.transition = 'background .6s'; s.style.background = ''; }, 60); beep([220]); } })
     .observe(app, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+})();
+
+// ---- feedback: goes to the owner's inbox via a form service (config.js feedbackKey). Button hidden until that is set; ?feedback previews it. ----
+(function () {
+  const F = (window.CONFIG || {}).feedbackKey, preview = /[?&]feedback/.test(location.search);
+  if (!F && !preview) return;
+  const fb = document.createElement('button'); fb.id = 'fb'; fb.title = 'Send feedback'; fb.setAttribute('aria-label', 'Send feedback'); fb.textContent = '💬'; $('#nm').before(fb);
+  const st = document.createElement('style'); st.textContent = '#fb-box{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}#fb-box>div{background:#fff;border-radius:20px;padding:18px;max-width:440px;width:100%;font-size:18px}#fb-box textarea,#fb-box select{width:100%;font:inherit;font-size:18px;margin:6px 0;padding:8px;border-radius:10px;border:2px solid #ccc;box-sizing:border-box}#fb-box button{font:inherit;font-size:18px;border:0;border-radius:14px;padding:10px 18px;margin:4px 6px 0 0;cursor:pointer;background:#5f7dff;color:#fff}#fb-box button.x{background:#868e96}'; document.head.appendChild(st);
+  fb.onclick = () => { if ($('#fb-box')) return; const game = window.curGame || 'No game open'; const bx = document.createElement('div'); bx.id = 'fb-box';
+    bx.innerHTML = `<div role="dialog" aria-label="Feedback"><b>💬 Tell us what you think</b><div style="color:#555;font-size:15px">About: ${game.replace(/[<>&]/g, '')}</div>
+      <textarea id="fb-m" rows="4" maxlength="500" placeholder="Write anything: a problem, an idea, or what you love. Please do not share personal information (names, emails, phone numbers)."></textarea>
+      <button id="fb-s">Send</button><button class="x" id="fb-c">Close</button><div id="fb-r" style="margin-top:8px"></div></div>`;
+    document.body.appendChild(bx); const close = () => bx.remove(); $('#fb-c').onclick = close; bx.onclick = e => { if (e.target === bx) close(); }; $('#fb-m').focus();
+    bx.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); }, true);
+    $('#fb-s').onclick = async () => { const m = $('#fb-m').value.trim(); if (!m) { $('#fb-r').textContent = 'Please write a few words first.'; return; }
+      const info = `${game} | section ${band === null ? '-' : band} | ${innerWidth}x${innerHeight} | ${(navigator.userAgent.match(/(Chrome|Firefox|Safari)\/[\d.]+/) || [''])[0]}`;
+      if (!F) { $('#fb-r').textContent = 'Preview only: nothing was sent (feedback is not switched on yet).'; return; }
+      try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: F, subject: 'Fun Zone feedback: ' + game + '', from_name: 'Fun Zone', message: m + '\n\n' + info }) });
+        if (!r.ok) throw 0; $('#fb-r').textContent = '✅ Thank you! We got it.'; $('#fb-m').value = ''; setTimeout(close, 1800);
+      } catch (e) { $('#fb-r').textContent = 'Could not send. Please try again later.'; } }; };
 })();
 ageMenu();

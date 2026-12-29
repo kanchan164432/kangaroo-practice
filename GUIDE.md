@@ -2,8 +2,8 @@
 
 This guide explains how the portal works and how to run it day to day: where the GitHub token goes and how to create login codes after students pay.
 
-- Public site: http://kangaroo.kanchankumari.com (use HTTPS once GitHub has issued the certificate; see section 9)
-- Admin page: http://kangaroo.kanchankumari.com/admin.html
+- Public site: https://kangaroo.kanchankumari.com (use HTTPS once GitHub has issued the certificate; see section 9)
+- Admin page: https://kangaroo.kanchankumari.com/admin.html
 - GitHub repo: https://github.com/kanchan164432/kangaroo-practice
 - Project folder on your Mac: `/Users/prashantkumarshahi/Documents/Claude_Projects/kangaroo-practice`
 
