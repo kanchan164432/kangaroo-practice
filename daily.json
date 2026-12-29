@@ -2,151 +2,164 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1992,
-   "text": "Fernando Collor de Mello, president of Brazil, tries to resign amidst corruption charges, but is then impeached.",
-   "url": "https://en.wikipedia.org/wiki/Fernando_Collor_de_Mello"
+   "year": 1937,
+   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
+   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
   },
   {
-   "year": 1959,
-   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
-   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
+   "year": 1930,
+   "text": "Sir Muhammad Iqbal's presidential address in Allahabad introduces the two-nation theory and outlines a vision for the creation of Pakistan.",
+   "url": "https://en.wikipedia.org/wiki/Muhammad_Iqbal"
   },
   {
-   "year": 1934,
-   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
-   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
+   "year": 1989,
+   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
+   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
   },
   {
-   "year": 2006,
-   "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
-   "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
+   "year": 1913,
+   "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
+   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   }
  ],
  "births": [
   {
-   "year": 1947,
-   "text": "Ted Danson, American actor and producer",
-   "url": "https://en.wikipedia.org/wiki/Ted_Danson"
+   "year": 1949,
+   "text": "Ian Livingstone, English fantasy author and entrepreneur",
+   "url": "https://en.wikipedia.org/wiki/Ian_Livingstone"
   },
   {
-   "year": 1955,
-   "text": "Chris Goodall, English businessman and author",
-   "url": "https://en.wikipedia.org/wiki/Chris_Goodall"
+   "year": 1943,
+   "text": "Molly Bang, American author and illustrator",
+   "url": "https://en.wikipedia.org/wiki/Molly_Bang"
   },
   {
-   "year": 1978,
-   "text": "Matthew Carr, Australian footballer",
-   "url": "https://en.wikipedia.org/wiki/Matthew_Carr"
+   "year": 1959,
+   "text": "Martin Moran, American actor and author",
+   "url": "https://en.wikipedia.org/wiki/Martin_Moran_(actor)"
   }
  ],
  "trivia": [
   {
-   "q": "What was the name of the WWF professional wrestling tag team made up of the wrestlers Ax and Smash?",
-   "a": "Demolition",
+   "q": "In the English language, what is the name of the \"&\" character?",
+   "a": "Ampersand",
    "w": [
-    "The Dream Team",
-    "The Bushwhackers",
-    "The British Bulldogs"
+    "Eightslash",
+    "And Sign",
+    "Obelus"
    ]
   },
   {
-   "q": "What planet is not named after a Greek or Roman god?",
-   "a": "Earth",
+   "q": "Which of the following is not the host of a program on NPR?",
+   "a": "Ben Shapiro",
    "w": [
-    "Jupiter",
-    "Mars",
-    "Mercury"
+    "Terry Gross",
+    "Ira Glass",
+    "Peter Sagal"
    ]
   },
   {
-   "q": "What style of beer will typically have a higher than average hop content?",
-   "a": "India Pale Ale",
-   "w": [
-    "Stout",
-    "Extra Special Bitter",
-    "Scotch Ale"
-   ]
-  },
-  {
-   "q": "What company owns Outlook?",
-   "a": "Microsoft",
-   "w": [
-    "Google",
-    "Apple",
-    "Yahoo"
-   ]
-  },
-  {
-   "q": "The human heart has how many chambers?",
-   "a": "4",
-   "w": [
-    "2",
-    "6",
-    "3"
-   ]
-  },
-  {
-   "q": "Which noble gas has the lowest atomic number?",
-   "a": "Helium",
-   "w": [
-    "Neon",
-    "Argon",
-    "Krypton"
-   ]
-  },
-  {
-   "q": "Which of these bones is hardest to break?",
-   "a": "Femur",
-   "w": [
-    "Cranium",
-    "Humerus",
-    "Tibia"
-   ]
-  },
-  {
-   "q": "What is the standard SI unit for mass?",
-   "a": "Kilogram",
-   "w": [
-    "Tonne",
-    "Pound",
-    "Gram"
-   ]
-  },
-  {
-   "q": "What is Canada's smallest province?",
-   "a": "Prince Edward Island",
-   "w": [
-    "New Brunswick",
-    "Nova Scotia",
-    "Yukon"
-   ]
-  },
-  {
-   "q": "In which ocean is the R union island?",
-   "a": "Indian Ocean",
-   "w": [
-    "Atlantic Ocean",
-    "South Pacific Ocean",
-    "North Pacific Ocean"
-   ]
-  },
-  {
-   "q": "What is the official language in Liechtenstein?",
+   "q": "Which language is most widely spoken in Switzerland?",
    "a": "German",
    "w": [
     "French",
-    "English",
-    "Italian"
+    "Italian",
+    "Swiss"
    ]
   },
   {
-   "q": "Harvard University is located in which city?",
-   "a": "Cambridge",
+   "q": "Which sign of the zodiac is represented by the Crab?",
+   "a": "Cancer",
    "w": [
-    "Providence",
-    "New York",
-    "Washington D.C."
+    "Libra",
+    "Virgo",
+    "Sagittarius"
+   ]
+  },
+  {
+   "q": "The element involved in making human blood red is which of the following?",
+   "a": "Iron",
+   "w": [
+    "Copper",
+    "Iridium",
+    "Cobalt"
+   ]
+  },
+  {
+   "q": "Which type of rock is created by intense heat AND pressure?",
+   "a": "Metamorphic",
+   "w": [
+    "Sedimentary",
+    "Igneous",
+    "Diamond"
+   ]
+  },
+  {
+   "q": "Alzheimer's disease primarily affects which part of the human body?",
+   "a": "Brain",
+   "w": [
+    "Lungs",
+    "Skin",
+    "Heart"
+   ]
+  },
+  {
+   "q": "The asteroid belt is located between which two planets?",
+   "a": "Mars and Jupiter",
+   "w": [
+    "Jupiter and Saturn",
+    "Mercury and Venus",
+    "Earth and Mars"
+   ]
+  },
+  {
+   "q": "The longest shared border in the world can be found between which two nations?",
+   "a": "Canada and the United States",
+   "w": [
+    "Chile and Argentina",
+    "Russia and China",
+    "India and Pakistan"
+   ]
+  },
+  {
+   "q": "Which of these African countries list \"Spanish\" as an official language?",
+   "a": "Equatorial Guinea",
+   "w": [
+    "Guinea",
+    "Cameroon",
+    "Angola"
+   ]
+  },
+  {
+   "q": "What is the capital of Denmark?",
+   "a": "Copenhagen",
+   "w": [
+    "Aarhus",
+    "Odense",
+    "Aalborg"
+   ]
+  },
+  {
+   "q": "How many time zones does China have?",
+   "a": "1",
+   "w": [
+    "3",
+    "4",
+    "2"
    ]
   }
- ]
+ ],
+ "apod": {
+  "title": "The Rings and Moons of Uranus",
+  "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/uranus.jpg",
+  "text": "“O, swear not by the moon, the inconstant moon,” Juliet pleads with Romeo, wishing for his unwavering love. Although we see our Moon change phase as it orbits the Earth, moons are more consistent than Juliet realizes. Today’s image, taken by the James Webb Space Telescope, shows Uranus surrounded by its vertical rings and nine of its twenty-nine moons in infrared light. Most of Uranus’s moons are named for characters",
+  "credit": "NASA, ESA, CSA, STScI"
+ },
+ "art": {
+  "title": "Night-Shining White",
+  "artist": "Han Gan",
+  "date": "ca. 750",
+  "img": "https://images.metmuseum.org/CRDImages/as/web-large/DP153705.jpg",
+  "url": "https://www.metmuseum.org/art/collection/search/39901"
+ }
 }

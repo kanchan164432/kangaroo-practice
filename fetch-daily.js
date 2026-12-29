@@ -16,9 +16,10 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
     const bi = shuffle((j.births || []).filter(ok)).slice(0, 3).map(x => ({ year: x.year, text: strip(x.text), url: x.pages && x.pages[0] && x.pages[0].content_urls ? x.pages[0].content_urls.desktop.page : '' }));
     if (ev.length) out.history = ev; if (bi.length) out.births = bi;
   } catch (e) { console.log('history skipped:', e.message); }
-  try { // NASA picture of the day (set NASA_KEY secret for a higher limit; DEMO_KEY is shared)
-    const j = await get(`https://api.nasa.gov/planetary/apod?api_key=${process.env.NASA_KEY || 'DEMO_KEY'}`);
-    if (j.media_type === 'image' && j.url && j.title && !BAD.test(j.title)) out.apod = { title: strip(j.title), url: j.url, text: strip(j.explanation).slice(0, 420), credit: strip(j.copyright || 'NASA') };
+  try { // NASA picture of the day (new public endpoint, no key needed; the old api.nasa.gov one is retired)
+    const j = (await get('https://science.nasa.gov/wp-json/wp/v2/apod-basic?per_page=1'))[0];
+    const img = j.hdurl || '';
+    if (j.media_type === 'image' && /^https:\/\/(assets\.)?science\.nasa\.gov\//.test(img) && j.title && !BAD.test(j.title)) out.apod = { title: strip(j.title), url: img, text: strip(j.explanation).replace(/^Explanation:\s*/, '').slice(0, 420), credit: strip(j.copyright || 'NASA') };
   } catch (e) { console.log('NASA skipped:', e.message); }
   try { // Art of the day: ONLY from a hand-checked list of kid-friendly Met Museum public-domain paintings (each one viewed by a person). Never a random pick.
     const SAFE = [436535, 435809, 827660, 436121, 436528, 435882, 437053, 435702, 39901, 436323, 438820, 471061];
