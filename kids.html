@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prakrit's Fun Zone</title>
+<title>Praket's Fun Zone</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",system-ui,sans-serif;background:linear-gradient(#bfe9ff,#fff6c9);min-height:100vh;color:#33316b;overflow-x:hidden}
@@ -93,7 +93,7 @@ $('#snd').onclick = () => { sound = !sound; $('#snd').textContent = sound ? '�
 
 function menu() {
   clearTimers();
-  app.innerHTML = `<h1>Hi Prakrit! 👋</h1><div class="q">Let's play and learn!</div>
+  app.innerHTML = `<h1>Hi Praket! 👋</h1><div class="q">Let's play and learn!</div>
   <div class="menu">
    <button class="big" style="background:#ff6b6b" data-go="abc">🔤 ABC<small>Learn the letters</small></button>
    <button class="big" style="background:#1dd1a1" data-go="nums">🔢 123<small>Learn the numbers</small></button>
@@ -107,7 +107,7 @@ function menu() {
    <button class="big" style="background:#12b886" data-go="start">🐻 Which animal?<small>Starts with a letter</small></button>
   </div>`;
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ abc, nums, count, find, animals, who, pop, start, car, train })[b.dataset.go]());
-  speak("Hi Prakrit! Let's play and learn!");
+  speak("Hi Praket! Let's play and learn!");
 }
 function abc() {
   clearTimers();
