@@ -2,9 +2,14 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+   "year": 2006,
+   "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
+   "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
+  },
+  {
+   "year": 1845,
+   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
+   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
   },
   {
    "year": 1913,
@@ -13,139 +18,134 @@
   },
   {
    "year": 1989,
-   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
-   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
-  },
-  {
-   "year": 1934,
-   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
-   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
+   "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
+   "url": "https://en.wikipedia.org/wiki/Nikkei_225"
   }
  ],
  "births": [
   {
-   "year": 1946,
-   "text": "Laffit Pincay, Jr., Panamanian jockey",
-   "url": "https://en.wikipedia.org/wiki/Laffit_Pincay_Jr."
+   "year": 1986,
+   "text": "Joe Anyon, former English footballer",
+   "url": "https://en.wikipedia.org/wiki/Joe_Anyon"
   },
   {
-   "year": 1970,
-   "text": "Enrico Chiesa, Italian footballer and manager",
-   "url": "https://en.wikipedia.org/wiki/Enrico_Chiesa"
+   "year": 1954,
+   "text": "Albrecht Böttcher, German mathematician",
+   "url": "https://en.wikipedia.org/wiki/Albrecht_B%C3%B6ttcher"
   },
   {
-   "year": 1960,
-   "text": "Michael James Pappas, American politician",
-   "url": "https://en.wikipedia.org/wiki/Mike_Pappas"
+   "year": 1957,
+   "text": "Oliver Hirschbiegel, German actor, director, and producer",
+   "url": "https://en.wikipedia.org/wiki/Oliver_Hirschbiegel"
   }
  ],
  "trivia": [
   {
-   "q": "Red Vines is a brand of what type of candy?",
-   "a": "Licorice",
+   "q": "What is the name of the alcoholic beverage made from potatoes or grains that originates from Poland and Russia?",
+   "a": "Vodka",
    "w": [
-    "Lollipop",
-    "Chocolate",
-    "Bubblegum"
+    "Absinthe",
+    "Rum",
+    "Sake"
    ]
   },
   {
-   "q": "Of the following months, which has the most amount of days?",
-   "a": "December",
+   "q": "What are Panama hats made out of?",
+   "a": "Straw",
    "w": [
-    "April",
-    "September",
-    "November"
+    "Silk",
+    "Hemp",
+    "Flax"
    ]
   },
   {
-   "q": "What is Cynophobia the fear of?",
-   "a": "Dogs",
+   "q": "What kind of aircraft was developed by Igor Sikorsky in the United States in 1942?",
+   "a": "Helicopter",
    "w": [
-    "Birds",
-    "Flying",
-    "Germs"
+    "Stealth Blimp",
+    "Jet",
+    "Space Capsule"
    ]
   },
   {
-   "q": "What is the profession of Elon Musk's mom, Maye Musk?",
-   "a": "Model",
+   "q": "Which sign of the zodiac comes between Virgo and Scorpio?",
+   "a": "Libra",
    "w": [
-    "Professor",
-    "Biologist",
-    "Musician"
+    "Gemini",
+    "Taurus",
+    "Capricorn"
    ]
   },
   {
-   "q": "Human cells typically have how many copies of each gene?",
-   "a": "2",
+   "q": "What produces the green colour of most plant leaves?",
+   "a": "Chlorophyll",
    "w": [
-    "1",
-    "4",
-    "3"
+    "Light refraction",
+    "Natural pigments",
+    "UV radiation"
    ]
   },
   {
-   "q": "Which type of rock is created by intense heat AND pressure?",
-   "a": "Metamorphic",
+   "q": "The medical term for the belly button is which of the following?",
+   "a": "Umbilicus",
    "w": [
-    "Sedimentary",
-    "Igneous",
-    "Diamond"
+    "Nevus",
+    "Nares",
+    "Paxillus"
    ]
   },
   {
-   "q": "What is the speed of light in a vacuum?",
-   "a": "299,792,458 m/s",
+   "q": "How many planets are there in the Solar System?",
+   "a": "8",
    "w": [
-    "50,461 m/s",
-    "308,215,043 m/s",
-    "751,665,014,151 m/s"
+    "9",
+    "11",
+    "10"
    ]
   },
   {
-   "q": "What did Gregory Mendel use to test genetic crossovers?",
-   "a": "Peas",
+   "q": "What does DNA stand for?",
+   "a": "Deoxyribonucleic Acid",
    "w": [
-    "Cats",
-    "Flowers",
-    "Parrots"
+    "Deoxyribogenetic Acid",
+    "Deoxyribogenetic Atoms",
+    "Detoxic Acid"
    ]
   },
   {
-   "q": "Which country is the home of the largest Japanese population outside of Japan?",
-   "a": "Brazil",
+   "q": "Which US state is also known as the \"Lone Star State\"?",
+   "a": "Texas",
    "w": [
-    "China",
+    "Alabama",
+    "Tennessee",
+    "Kentucky"
+   ]
+  },
+  {
+   "q": "What country is the second largest in the world by area?",
+   "a": "Canada",
+   "w": [
     "Russia",
-    "The United States"
+    "China",
+    "United States of America"
    ]
   },
   {
-   "q": "Which Russian oblast forms a border with Poland?",
-   "a": "Kaliningrad",
+   "q": "Which continent is considered the largest and most populous continent in the world?",
+   "a": "Asia",
    "w": [
-    "Samara",
-    "Nizhny Novgorod",
-    "Omsk"
+    "Africa",
+    "Europe",
+    "North America"
    ]
   },
   {
-   "q": "Which of the following European languages is classified as a \"language isolate?\"",
-   "a": "Basque",
+   "q": "Where was the ancient city of Pompeii?",
+   "a": "Italy",
    "w": [
-    "Galician",
-    "Maltese",
-    "Hungarian"
-   ]
-  },
-  {
-   "q": "Which area of Eastern Europe is famous for its association with vampires?",
-   "a": "Transylvania",
-   "w": [
-    "Silesia",
-    "Macedonia",
-    "Slovakia"
+    "East Africa",
+    "South America",
+    "Pompilanus"
    ]
   }
  ],
