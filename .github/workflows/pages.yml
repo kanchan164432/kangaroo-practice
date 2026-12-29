@@ -6,7 +6,7 @@ on:
   schedule:
     - cron: '15 6 * * *'
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
@@ -24,10 +24,22 @@ jobs:
         run: node fetch-daily.js
         env:
           NASA_KEY: ${{ secrets.NASA_KEY }}
+      - name: Save today's data to the archive
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add archive daily.json
+          git diff --cached --quiet || (git commit -m "Daily data $(date -u +%F)" && git pull --rebase -q origin main && git push -q origin HEAD:main) || echo "archive push skipped"
+      - name: Build Today archive pages
+        run: node gen-today-pages.js today_manifest.txt
       - name: Assemble site
         run: |
           mkdir _site
+          cp -r today _site/
           cp -r kids calc games sheets _site/ && cp index.html about.html privacy.html contact.html kids.html kids2.js kids_a.js kids_b.js kids_c.js kids_d.js kids_e.js kids_f.js kids_g.js kids_h.js kids_i.js kids_j.js kids_k.js kids_l.js kids_m.js kids_n.js kids_o.js kids_p.js kids_q.js kids_r.js kids_s.js kids_t.js kids_u.js kids_v.js kids_w.js kids_x.js kids_rules.js kids_z.js manifest.webmanifest robots.txt og-image.png sitemap.xml sw.js icon-192.png icon-512.png kdf.js stats.js app.js style.css config.js questions.js variants.js papers.js practice.js codes.js admin.html admin.js site.css study.html study.js study_data.js tools.html tools.js worksheets.html worksheets.js typing.html typing.js coding.html coding.js coding_data.js create.html create.js daily-puzzle.html daily-puzzle.js puzzle_words.js sky.html sky.js translate-widget.js daily.json _site/
+      - name: Add Today pages to the sitemap
+        run: |
+          node -e "const fs=require('fs');let s=fs.readFileSync('_site/sitemap.xml','utf8');const u=fs.readFileSync('today_manifest.txt','utf8').trim().split('\n').map(p=>'<url><loc>https://kangaroo.kanchankumari.com/'+p+'</loc></url>').join('\n');fs.writeFileSync('_site/sitemap.xml',s.replace('</urlset>',u+'\n</urlset>'))"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

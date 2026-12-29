@@ -41,5 +41,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
     if (qs.length >= 6) out.trivia = qs;
   } catch (e) { console.log('trivia skipped:', e.message); }
   fs.writeFileSync('daily.json', JSON.stringify(out, null, 1) + '\n');
+  fs.mkdirSync('archive', { recursive: true }); // one file per day, kept for the Today archive pages
+  fs.writeFileSync(`archive/${out.date}.json`, JSON.stringify(out) + '\n');
   console.log('daily.json:', Object.keys(out).join(', '));
 })();

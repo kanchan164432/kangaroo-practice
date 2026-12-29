@@ -219,7 +219,7 @@ function todayBox() {
     if (d.art) parts.push(card(h('h3', {}, '🖼️ Art of the day'), h('img', { src: d.art.img, alt: d.art.title, loading: 'lazy', style: 'width:100%;border-radius:12px' }), h('p', {}, h('b', {}, link(d.art.url, d.art.title)), ' by ' + d.art.artist + (d.art.date ? ', ' + d.art.date : '')), h('p', { class: 'muted' }, 'The Metropolitan Museum of Art, Open Access (public domain).')));
     if (d.trivia && d.trivia.length) { const q = d.trivia[(new Date().getDate()) % d.trivia.length]; const opts = [q.a, ...q.w].map((a, i) => ({ a, k: (i * 7 + q.q.length) % 5 })).sort((x, y) => x.k - y.k || x.a.localeCompare(y.a)); const fb = h('p', {});
       parts.push(card(h('h3', {}, '❓ Question of the day'), h('p', {}, q.q), ...opts.map(o => h('button', { class: 's', style: 'display:block;width:100%;margin:6px 0;text-align:left', onclick: () => { fb.textContent = o.a === q.a ? '✅ Correct!' : '❌ Not quite. The answer is ' + q.a + '.'; } }, o.a)), fb)); }
-    if (parts.length > 1) { parts.push(h('p', { class: 'muted', style: 'text-align:center;font-size:13px' }, 'Updated daily from free sources: Wikipedia (CC BY-SA), NASA, Open Trivia Database (CC BY-SA).')); box.append(...parts); }
+    if (parts.length > 1) { parts.push(h('p', { style: 'text-align:center' }, h('a', { href: 'today/index.html' }, 'See past days ▶'))); parts.push(h('p', { class: 'muted', style: 'text-align:center;font-size:13px' }, 'Updated daily from free sources: Wikipedia (CC BY-SA), NASA, Open Trivia Database (CC BY-SA).')); box.append(...parts); }
   }).catch(() => {});
   return box;
 }
