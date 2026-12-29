@@ -39,3 +39,8 @@ main.wide{max-width:1180px}
 .chip.fin{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}.chip small{opacity:.75}
 .row.tabs{flex-wrap:wrap}
 @media(max-width:600px){.row.tabs button{flex:1 1 30%}}
+
+/* Wider on desktop, fluid on tablet and phone */
+@media(min-width:900px){main{max-width:1000px}main.wide{max-width:1320px}}
+@media(min-width:1300px){main{max-width:1180px}main.wide{max-width:1500px}}
+@media(max-width:600px){main{padding:.6rem}header{flex-wrap:wrap;gap:.3rem}table{font-size:.8rem}}
