@@ -31,7 +31,7 @@ function markSide() { document.querySelectorAll('#side .age').forEach(b => b.cla
 function showBand(id) { clearTimers(); if (id === 1) return menu(); const b = BANDS[id]; bandMenu(id, b.title, b.hint, (BASE[id] || []).concat((window.KG || {})[id] || [])); }
 function ageMenu() {
   clearTimers(); band = null; markSide();
-  app.innerHTML = `<h1>Hi ${kidName}! 👋</h1><div class="q">How old are you? Pick on the left, or here:</div><div class="menu">${BANDS.map(b => `<button class="big" style="background:${b.color}" data-a="${b.id}">${b.emoji} ${b.label} years<small>${b.sub}</small></button>`).join('')}</div>`;
+  app.innerHTML = `<h1>Hi ${kidName}! 👋</h1><div class="q">How old are you? Pick on the left, or here:</div><div class="menu">${BANDS.map(b => `<button class="big" style="background:${b.color}" data-a="${b.id}">${b.emoji} ${b.label}${b.id === 6 ? '' : ' years'}<small>${b.sub}</small></button>`).join('')}</div>`;
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => showBand(+b.dataset.a));
   speak('Hi ' + kidName + '! How old are you?');
 }

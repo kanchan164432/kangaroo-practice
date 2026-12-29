@@ -43,7 +43,7 @@ function lockedView(level = 1) {
     localStorage.setItem(KEY, JSON.stringify({ id: hs.slice(0, 16), hash: hs })); route();
   }
   const demo = [4, 12, 20, 23].map(n => paperQs(level, 1).find(q => q.n === n)).filter(Boolean);
-  show(h('a', { href: 'kids.html', target: '_blank', rel: 'noopener', style: 'display:block;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff6b6b,#ff9f43 45%,#5f7dff);border-radius:24px;padding:28px 20px;margin:0 0 22px;text-align:center;box-shadow:0 8px 0 #0003' }, h('div', { style: 'font-size:clamp(44px,12vw,72px);line-height:1' }, '🎮🚀🎲'), h('div', { style: 'font-size:clamp(28px,7vw,44px);font-weight:800;margin:8px 0' }, 'Fun Zone'), h('div', { style: 'font-size:clamp(16px,4vw,22px);margin-bottom:14px' }, 'Over 100 free games for every age, 0 to 99: ABC, math, puzzles, rockets, Ludo, Chess and more. No login!'), h('span', { style: 'display:inline-block;background:#fff;color:#e8590c;font-weight:800;font-size:clamp(20px,5vw,28px);border-radius:40px;padding:12px 32px' }, 'PLAY NOW ▶')),
+  show(
     h('div', { class: 'card' }, h('h2', {}, 'Kangaroo-style maths practice'),
       h('p', {}, 'Contest-style papers for school grades 1 to 12: 17 papers per level, with 24 questions each, and 4 practice sets for every paper so each idea is practised again with new numbers. Try a few questions free below.')),
     h('div', { class: 'card' }, h('h3', {}, 'Try some questions free'),
@@ -67,7 +67,7 @@ const nPapers = lv => lv === 0 ? 12 : 17, NSETS = 4;
 function papersView(s, lv) {
   const p = load(s.id), L = window.LEVELS.find(l => l.id === lv);
   const stat = qs => { const done = qs.filter(q => q.id in p), ok = done.filter(q => p[q.id] === q.answer); return { n: qs.length, done: done.length, ok: ok.length }; };
-  show(h('div', { class: 'row' }, h('a', { href: '#' }, '← Levels')), h('h2', {}, `${L.name} · Grades ${L.grades.replace('Grades ', '')} · Papers`),
+  show(h('div', { class: 'row' }, h('a', { href: '#maths' }, '← Levels')), h('h2', {}, `${L.name} · Grades ${L.grades.replace('Grades ', '')} · Papers`),
     h('p', { class: 'muted' }, `Each paper has 24 original questions in the style of a maths contest: easy at the start, harder at the end. After the paper, ${NSETS} practice sets repeat the same questions with changed numbers, so each idea is practised ${NSETS} more times.`),
     ...Array.from({ length: nPapers(lv) }, (_, i) => i + 1).map(k => { const o = stat(paperQs(lv, k));
       const sets = Array.from({ length: NSETS }, (_, j) => j + 1).map(j => { const t = stat(paperQs(lv, k, j)); return h('a', { href: `#paper/${lv}/${k}/${j}`, class: 'chip' + (t.done === t.n && t.n ? ' fin' : '') }, `Practice ${j}`, h('small', {}, ` ${t.done}/${t.n}`)); });
@@ -159,18 +159,37 @@ function levelView(s, id, paper, startId, set = 0) {
 function savedView(s) {
   const bm = loadBm(s.id), p = load(s.id), qs = Object.keys(bm).map(findQ).filter(Boolean);
   const L = id => (window.LEVELS.find(l => l.id === id) || {}).name;
-  show(h('div', { class: 'row' }, h('a', { href: '#' }, '← Levels')), h('h2', {}, `Saved questions (${qs.length})`),
+  show(h('div', { class: 'row' }, h('a', { href: '#maths' }, '← Levels')), h('h2', {}, `Saved questions (${qs.length})`),
     qs.length ? '' : h('p', { class: 'muted' }, 'Nothing saved yet. Tap "☆ Save for later" on any question to find it here.'),
     ...qs.map(q => h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'muted' }, `${L(q.level)} · ${q.paper ? `Paper ${q.paper}${q.set ? `, practice ${q.set}` : ''}, Q${q.n}` : `Practice ${q.parent ? `variant of ${q.parent}` : q.id}`} · `, q.id in p ? (p[q.id] === q.answer ? 'answered correctly' : 'answered wrongly') : 'not answered'),
         h('span', {}, h('a', { href: `#q/${q.id}` }, 'Open'), '  ', h('a', { href: '#saved', onclick: () => { delete bm[q.id]; saveBm(s.id, bm); setTimeout(route, 0); } }, 'Remove'))), h('p', {}, q.q))));
+}
+
+// ---- Site hub: the home page. Add a section by adding one line to SECTIONS. ----
+const SECTIONS = [
+  { icon: '🦘', title: 'Kangaroo Maths Challenge', text: 'Contest-style maths practice for grades 1 to 12: 17 papers per level, practice sets, rough-work pad. Try free questions.', href: '#maths', cta: 'Start practising', bg: 'linear-gradient(135deg,#1c7ed6,#5f3dc4)' },
+  { icon: '🎮', title: 'Fun Zone', text: 'Over 100 free games for every age, 0 to 99: puzzles, rockets, Ludo, Chess, Tetris and more. No login.', href: 'kids.html', cta: 'Play now', bg: 'linear-gradient(135deg,#ff6b6b,#ff9f43 50%,#e8590c)' },
+  { icon: '📚', title: 'Study corner', text: 'Quick lessons, flash cards and quizzes to learn something new each day.', soon: true, bg: 'linear-gradient(135deg,#12b886,#0b7285)' },
+  { icon: '🧩', title: 'Brain challenges', text: 'A new puzzle every day to test your thinking.', soon: true, bg: 'linear-gradient(135deg,#f08c00,#c2255c)' },
+];
+function hubView(s) {
+  const card = x => h(x.soon ? 'div' : 'a', { href: x.soon ? null : x.href, style: `display:block;text-decoration:none;color:#fff;background:${x.bg};border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 #0003;${x.soon ? 'opacity:.8' : ''}` },
+    h('div', { style: 'font-size:clamp(40px,10vw,60px);line-height:1' }, x.icon), h('div', { style: 'font-size:clamp(22px,5.5vw,30px);font-weight:800;margin:6px 0' }, x.title),
+    h('div', { style: 'font-size:clamp(15px,3.8vw,18px);margin-bottom:12px' }, x.text),
+    h('span', { style: 'display:inline-block;background:#fff;color:#333;font-weight:800;border-radius:30px;padding:9px 24px' }, x.soon ? 'Coming soon' : x.cta + ' ▶'));
+  show(h('div', { style: 'text-align:center;margin:6px 0 18px' }, h('h1', { style: 'margin:0;font-size:clamp(28px,7vw,44px)' }, 'Learn, play and have fun 🦘'),
+      h('p', { class: 'muted', style: 'font-size:clamp(16px,4vw,20px);margin:6px 0' }, 'Maths challenges, study help and free games for every age.')),
+    s ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
+    h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px' }, ...SECTIONS.map(card)));
 }
 
 async function route() {
   let s = session();
   if (s && !(s.hash in window.USERS)) { localStorage.removeItem(KEY); s = null; } // revoked or removed
   setNav(s);
-  if (!s) return lockedView();
   const [page, arg] = location.hash.slice(1).split('/');
+  if (!page) { app.classList.remove('wide'); return hubView(s); }
+  if (!s) return lockedView();
   app.classList.remove('wide');
   if (page === 'saved') return savedView(s);
   if (page === 'q') { const q = findQ(location.hash.slice(3)); if (q) return levelView(s, q.level, q.paper || undefined, q.id, q.set || 0); }

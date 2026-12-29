@@ -21,7 +21,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r kids _site/ && cp index.html about.html privacy.html contact.html kids.html kids2.js kids_a.js kids_b.js kids_c.js kids_d.js kids_e.js kids_f.js kids_g.js kids_h.js kids_i.js kids_j.js kids_k.js kids_l.js kids_m.js kids_n.js kids_o.js kids_p.js kids_q.js kids_r.js kids_s.js kids_t.js kids_u.js kids_v.js kids_w.js kids_x.js kids_rules.js kdf.js stats.js app.js style.css config.js questions.js variants.js papers.js practice.js codes.js admin.html admin.js _site/
+          cp -r kids _site/ && cp index.html about.html privacy.html contact.html kids.html kids2.js kids_a.js kids_b.js kids_c.js kids_d.js kids_e.js kids_f.js kids_g.js kids_h.js kids_i.js kids_j.js kids_k.js kids_l.js kids_m.js kids_n.js kids_o.js kids_p.js kids_q.js kids_r.js kids_s.js kids_t.js kids_u.js kids_v.js kids_w.js kids_x.js kids_rules.js kids_z.js manifest.webmanifest robots.txt sitemap.xml sw.js icon-192.png icon-512.png kdf.js stats.js app.js style.css config.js questions.js variants.js papers.js practice.js codes.js admin.html admin.js _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

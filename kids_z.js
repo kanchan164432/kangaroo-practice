@@ -1,0 +1,171 @@
+// Fun Zone extras: game registry, search, popular/new/recent, daily challenge + streak, sticker book + badges,
+// music, install button. Runs after every game file and kids2.js / kids_rules.js. Adds no globals.
+(function () {
+  const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const SS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const clean = t => (t || '').replace(/[^\p{L}\p{N} .'-]/gu, ' ').trim().replace(/\s+/g, ' ').slice(0, 30);
+  const esc = s => String(s).replace(/[<>&"]/g, '');
+  const key = (b, n) => b + '|' + n;
+
+  // ---------- registry of every game ----------
+  const REG = [];
+  for (let b = 0; b <= 6; b++) {
+    showBand(b);
+    app.querySelectorAll('.big').forEach(el => {
+      const first = (el.firstChild && el.firstChild.textContent) || '', sm = el.querySelector('small');
+      const em = (first.match(/^\s*(\p{Extended_Pictographic}\uFE0F?|\S)/u) || [, '🎮'])[1];
+      REG.push({ b, name: clean(first), em, sub: sm ? sm.textContent : '', color: el.style.background || '#5f7dff', k: key(b, clean(first)) });
+    });
+  }
+  const byKey = {}; REG.forEach(g => byKey[g.k] = g);
+  function open(g) {
+    showBand(g.b);
+    const el = [...app.querySelectorAll('.big')].find(x => clean(x.firstChild && x.firstChild.textContent) === g.name);
+    if (el) el.click();
+  }
+
+  // ---------- curated lists ----------
+  const POPULAR = ['5|Sudoku', '6|Chess', '6|Ludo', '3|Tetris', '2|Match 3', '5|Match 3', '6|Carrom', '2|Cricket', '3|Flappy', '4|2048', '2|Snake', '6|Connect Four', '3|Maze chase', '1|Car race', '1|Roller coaster', '6|Snakes and Ladders'];
+  const NEW = ['Tetris', 'Flappy', 'Breakout', 'Pong', 'Dino runner', 'Match 3', 'Solitaire', 'Jigsaw', 'Spot the difference', 'Colouring', 'Flags quiz', 'Rock paper scissors', 'Maze chase', 'Carrom', 'Cricket'];
+
+  // ---------- stats / stickers / streak ----------
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
+  const daily = () => { let h = 0; const s = today(); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    const pool = REG.filter(g => g.b >= 1 && g.b <= 5); return pool[h % pool.length]; };
+  const streakNow = () => { const s = LS('kids.streak', { last: '', n: 0, best: 0 }); return s.last && dayDiff(s.last, today()) <= 1 ? s.n : 0; };
+
+  function toast(html) {
+    const t = document.createElement('div'); t.className = 'kz-toast'; t.innerHTML = html; document.body.appendChild(t);
+    setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3200);
+  }
+  const w0 = win;
+  win = function (m) {
+    w0(m);
+    const g = byKey[key(band, window.curGame || '')]; if (!g) return;
+    const st = LS('kids.stickers', {}); const first = !st[g.k]; st[g.k] = (st[g.k] || 0) + 1; SS('kids.stickers', st);
+    SS('kids.wins', LS('kids.wins', 0) + 1);
+    let msg = first ? `${g.em} New sticker: ${esc(g.name)}!` : '';
+    const d = LS('kids.daily', { date: '', done: false }), dg = daily();
+    if (g === dg && !(d.date === today() && d.done)) {
+      SS('kids.daily', { date: today(), done: true });
+      const s = LS('kids.streak', { last: '', n: 0, best: 0 });
+      s.n = s.last && dayDiff(s.last, today()) === 1 ? s.n + 1 : 1; s.last = today(); s.best = Math.max(s.best || 0, s.n); SS('kids.streak', s);
+      msg += (msg ? '<br>' : '') + `🔥 Daily challenge done! ${s.n} day streak`;
+    }
+    if (msg) toast(msg);
+  };
+
+  // ---------- recent / played tracking ----------
+  app.addEventListener('click', e => {
+    const b = e.target.closest('.big'); if (!b || band === null) return;
+    const k = key(band, clean(b.firstChild && b.firstChild.textContent)); if (!byKey[k]) return;
+    const r = LS('kids.recent', []).filter(x => x !== k); r.unshift(k); SS('kids.recent', r.slice(0, 12));
+    const p = LS('kids.played', {}); p[k] = (p[k] || 0) + 1; SS('kids.played', p);
+  });
+
+  // ---------- styles ----------
+  const st = document.createElement('style');
+  st.textContent = `
+  header{flex-wrap:wrap;justify-content:center}
+  @media(max-width:700px){header{padding:6px 8px;gap:6px}header button{width:46px!important;height:46px!important;font-size:22px!important}#stars{font-size:18px!important;min-width:52px}}
+  .kz{max-width:760px;margin:14px auto;text-align:left}
+  .kz h3{margin:16px 4px 6px;font-size:clamp(17px,4.5vw,22px)}
+  .kz-search{width:100%;box-sizing:border-box;font:inherit;font-size:clamp(17px,4.5vw,22px);padding:12px 16px;border:3px solid #cfd8ff;border-radius:16px;outline:none}
+  .kz-search:focus{border-color:#5f7dff}
+  .kz-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch}
+  .kz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  .kz-chip{flex:0 0 auto;min-width:128px;max-width:170px;border:0;border-radius:16px;color:#fff;font:inherit;font-weight:700;font-size:15px;padding:10px 12px;cursor:pointer;text-align:center;line-height:1.2}
+  .kz-grid .kz-chip{max-width:none}
+  .kz-chip b{display:block;font-size:26px;margin-bottom:2px}
+  .kz-chip small{display:block;font-weight:400;opacity:.9;font-size:12px}
+  .kz-daily{display:flex;align-items:center;gap:12px;border-radius:20px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#ff8a00,#e52e71);cursor:pointer;border:0;font:inherit;width:100%;text-align:left}
+  .kz-daily .e{font-size:42px}.kz-daily div{flex:1}.kz-daily small{display:block;opacity:.95}
+  .kz-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 18px;border-radius:16px;z-index:80;text-align:center;font-size:clamp(15px,4vw,19px);transition:opacity .5s;box-shadow:0 6px 20px #0005}
+  .kz-toast.out{opacity:0}
+  #kz-book{position:fixed;inset:0;background:#0007;z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}
+  #kz-book>div{background:#fff;border-radius:20px;padding:16px;max-width:620px;width:100%;max-height:90vh;overflow:auto}
+  .kz-st{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:8px}
+  .kz-st span{text-align:center;font-size:12px;line-height:1.1}.kz-st i{display:block;font-style:normal;font-size:30px}
+  .kz-st .no{filter:grayscale(1);opacity:.25}
+  .kz-bd{display:inline-block;margin:3px 4px;padding:6px 10px;border-radius:14px;background:#fff3bf;font-size:14px}
+  .kz-bd.no{background:#eee;color:#999;filter:grayscale(1)}
+  #kz-book button.kz-x{font:inherit;border:0;border-radius:14px;padding:10px 24px;background:#5f7dff;color:#fff;cursor:pointer;margin-top:12px}`;
+  document.head.appendChild(st);
+
+  // ---------- home page ----------
+  const chip = (g, age) => `<button class="kz-chip" style="background:${g.color}" data-g="${esc(g.k)}"><b>${g.em}</b>${esc(g.name)}<small>${esc(g.sub)}${age ? ' · ' + esc(BANDS[g.b].label) : ''}</small></button>`;
+  function wire(root) { root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => open(byKey[b.dataset.g])); }
+  function decorate() {
+    if (band !== null || !app.querySelector('.menu') || app.querySelector('.kz')) return;
+    const dg = daily(), dd = LS('kids.daily', { date: '', done: false }), done = dd.date === today() && dd.done, sk = streakNow();
+    const recent = LS('kids.recent', []).map(k => byKey[k]).filter(Boolean).slice(0, 8);
+    const pop = POPULAR.map(k => byKey[k]).filter(Boolean);
+    const nw = REG.filter(g => NEW.includes(g.name) && g.b >= 1);
+    const seen = new Set(), news = nw.filter(g => !seen.has(g.name) && seen.add(g.name));
+    const box = document.createElement('div'); box.className = 'kz';
+    box.innerHTML = `<input class="kz-search" id="kz-q" type="search" placeholder="🔍 Search ${REG.length} games..." aria-label="Search games" autocomplete="off">
+      <div id="kz-res"></div>
+      <div id="kz-main">
+      <button class="kz-daily" data-g="${esc(dg.k)}" style="margin-top:12px"><span class="e">${done ? '✅' : '🎯'}</span><div><b>Daily challenge: ${dg.em} ${esc(dg.name)}</b><small>${done ? 'Done today! Come back tomorrow.' : 'Win it today to grow your streak.'} ${sk ? '🔥 ' + sk + ' day streak' : ''}</small></div></button>
+      ${recent.length ? `<h3>▶ Play again</h3><div class="kz-row">${recent.map(g => chip(g)).join('')}</div>` : ''}
+      <h3>⭐ Popular</h3><div class="kz-row">${pop.map(g => chip(g)).join('')}</div>
+      <h3>🆕 New games</h3><div class="kz-row">${news.map(g => chip(g)).join('')}</div>
+      </div>`;
+    app.querySelector('.menu').after(box); wire(box);
+    const q = box.querySelector('#kz-q'), res = box.querySelector('#kz-res'), main = box.querySelector('#kz-main');
+    q.oninput = () => { const v = q.value.trim().toLowerCase();
+      if (!v) { res.innerHTML = ''; main.style.display = ''; return; }
+      const hits = REG.filter(g => (g.name + ' ' + g.sub).toLowerCase().includes(v)); main.style.display = 'none';
+      res.innerHTML = hits.length ? `<h3>${hits.length} found</h3><div class="kz-grid">${hits.map(g => chip(g, true)).join('')}</div>` : '<h3>No games found. Try another word.</h3>'; wire(res); };
+  }
+  const age0 = ageMenu; ageMenu = function () { age0(); decorate(); };
+
+  // ---------- sticker book ----------
+  function book() {
+    if (document.getElementById('kz-book')) return;
+    const stk = LS('kids.stickers', {}), wins = LS('kids.wins', 0), played = Object.keys(LS('kids.played', {})).length, s = LS('kids.streak', { best: 0 });
+    const LV = [[0, 'Rookie 🐣'], [5, 'Player 🎮'], [15, 'Champion 🏅'], [30, 'Star 🌟'], [60, 'Hero 🦸'], [100, 'Legend 👑'], [200, 'Super legend 🚀']];
+    let lv = LV[0], next = null; LV.forEach((x, i) => { if (wins >= x[0]) { lv = x; next = LV[i + 1] || null; } });
+    const n = Object.keys(stk).length;
+    const BD = [['🔥 3-day streak', (s.best || 0) >= 3], ['🔥 7-day streak', (s.best || 0) >= 7], ['🔥 30-day streak', (s.best || 0) >= 30], ['🎮 Played 10 games', played >= 10], ['🎮 Played 25 games', played >= 25], ['🎮 Played 50 games', played >= 50], ['🏆 25 stickers', n >= 25], ['🏆 50 stickers', n >= 50], ['🏆 100 stickers', n >= 100]];
+    const bx = document.createElement('div'); bx.id = 'kz-book';
+    bx.innerHTML = `<div><h2 style="margin:0">🏅 Sticker book</h2><p style="margin:6px 0"><b>${lv[1]}</b> · ${wins} wins${next ? ' · ' + (next[0] - wins) + ' more for ' + next[1] : ''}<br>${n} of ${REG.length} stickers · best streak ${s.best || 0} days</p>
+      <div>${BD.map(b => `<span class="kz-bd ${b[1] ? '' : 'no'}">${b[0]}</span>`).join('')}</div>
+      <div class="kz-st">${REG.map(g => `<span class="${stk[g.k] ? '' : 'no'}" title="${esc(g.name)}"><i>${g.em}</i>${esc(g.name)}</span>`).join('')}</div>
+      <p class="muted" style="font-size:13px;margin:10px 0 0">Win a game to earn its sticker. Saved on this device.</p>
+      <button class="kz-x">Close</button></div>`;
+    document.body.appendChild(bx); bx.onclick = e => { if (e.target === bx || e.target.classList.contains('kz-x')) bx.remove(); };
+  }
+
+  // ---------- header buttons: sticker book, music, install ----------
+  const hdr = document.querySelector('header'), snd = document.getElementById('snd');
+  const mk = (id, txt, label, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; snd.before(b); return b; };
+  mk('kz-bk', '🏅', 'Sticker book', book);
+  // music: gentle looping pentatonic tune made with WebAudio, off by default
+  let ac = null, mt = null, mi = 0, on = false;
+  const SC = [262, 294, 330, 392, 440, 523, 440, 392, 330, 294], BAS = [131, 196, 165, 196];
+  function note() { if (!ac) return; const t = ac.currentTime, f = SC[mi % SC.length]; mi++;
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + .03); g.gain.exponentialRampToValueAtTime(0.0001, t + .5);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55);
+    if (mi % 4 === 1) { const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'sine'; o2.frequency.value = BAS[(mi >> 2) % 4]; g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.04, t + .05); g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); o2.connect(g2); g2.connect(ac.destination); o2.start(t); o2.stop(t + 1.6); } }
+  const mu = mk('kz-mu', '🎵', 'Music on or off', () => { on = !on; mu.style.opacity = on ? 1 : .45;
+    if (on) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { on = false; return; } mt = setInterval(note, 420); }
+    else { clearInterval(mt); mt = null; } });
+  mu.style.opacity = .45;
+  document.addEventListener('visibilitychange', () => { if (document.hidden && on) { clearInterval(mt); mt = null; } else if (on && !mt) mt = setInterval(note, 420); });
+
+  // install as an app
+  let dp = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; });
+  const standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (!standalone) mk('kz-in', '📲', 'Install as an app', () => {
+    if (dp) { dp.prompt(); dp = null; } else toast('To install: on iPhone tap Share, then Add to Home Screen.<br>On Android open the browser menu, then Install app.'); });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  // Home button: from a game it goes to that age's menu (as before); from an age menu it goes to the main home page (search, daily challenge).
+  { const hm = document.getElementById('home'); let was = false;
+    hm.addEventListener('click', () => { was = band !== null && !!app.querySelector('.menu .big') && !app.querySelector('.kz'); }, true);
+    hm.addEventListener('click', () => { if (was) { was = false; ageMenu(); } }); }
+
+  ageMenu();
+})();
