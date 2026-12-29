@@ -2,150 +2,141 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+   "year": 1911,
+   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
+   "url": "https://en.wikipedia.org/wiki/Mongolia"
+  },
+  {
+   "year": 1989,
+   "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
+   "url": "https://en.wikipedia.org/wiki/Nikkei_225"
+  },
+  {
+   "year": 1835,
+   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
+   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
   },
   {
    "year": 2006,
    "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
    "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
-  },
-  {
-   "year": 1934,
-   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
-   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
-  },
-  {
-   "year": 1913,
-   "text": "Cecil B. DeMille started filming Hollywood's first feature film, The Squaw Man.",
-   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   }
  ],
  "births": [
-  {
-   "year": 1962,
-   "text": "Wynton Rufer, New Zealand footballer",
-   "url": "https://en.wikipedia.org/wiki/Wynton_Rufer"
-  },
   {
    "year": 1965,
    "text": "Martin Offiah, English rugby league player and sportscaster",
    "url": "https://en.wikipedia.org/wiki/Martin_Offiah"
   },
   {
-   "year": 1966,
-   "text": "Laurent Boudouani, French boxer",
-   "url": "https://en.wikipedia.org/wiki/Laurent_Boudouani"
+   "year": 1959,
+   "text": "Ann Demeulemeester, Belgian fashion designer",
+   "url": "https://en.wikipedia.org/wiki/Ann_Demeulemeester"
+  },
+  {
+   "year": 1959,
+   "text": "Paula Poundstone, American comedian and author",
+   "url": "https://en.wikipedia.org/wiki/Paula_Poundstone"
   }
  ],
  "trivia": [
   {
-   "q": "Waluigi's first appearance was in what game?",
-   "a": "Mario Tennis 64 (N64)",
+   "q": "The tale of Robin Hood originates from which country?",
+   "a": "England",
    "w": [
-    "Wario Land: Super Mario Land 3",
-    "Mario Party (N64)",
-    "Super Smash Bros. Ultimate"
+    "France",
+    "Portugal",
+    "Scotland"
    ]
   },
   {
-   "q": "What is the name of the Jewish New Year?",
-   "a": "Rosh Hashanah",
+   "q": "Which one of these is not a typical European sword design?",
+   "a": "Scimitar",
    "w": [
-    "Elul",
-    "New Year",
-    "Succoss"
+    "Falchion",
+    "Ulfberht",
+    "Flamberge"
    ]
   },
   {
-   "q": "When someone is cowardly, they are said to have what color belly?",
-   "a": "Yellow",
+   "q": "In past times, what would a gentleman keep in his fob pocket?",
+   "a": "Watch",
    "w": [
-    "Green",
-    "Red",
-    "Blue"
+    "Money",
+    "Keys",
+    "Notebook"
    ]
   },
   {
-   "q": "Which chemical element, number 11 in the Periodic table, has the symbol Na?",
-   "a": "Sodium",
+   "q": "Which Apollo mission was the first one to land on the Moon?",
+   "a": "Apollo 11",
    "w": [
-    "Carbon",
-    "Lead",
-    "Nitrogen"
+    "Apollo 10",
+    "Apollo 9",
+    "Apollo 13"
    ]
   },
   {
-   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
-   "a": "Cat",
+   "q": "The medical term for the belly button is which of the following?",
+   "a": "Umbilicus",
    "w": [
-    "Dog",
-    "Bat",
-    "Butterfly"
+    "Nevus",
+    "Nares",
+    "Paxillus"
    ]
   },
   {
-   "q": "Which noble gas has the lowest atomic number?",
-   "a": "Helium",
+   "q": "The element involved in making human blood red is which of the following?",
+   "a": "Iron",
    "w": [
-    "Neon",
-    "Argon",
-    "Krypton"
+    "Copper",
+    "Iridium",
+    "Cobalt"
    ]
   },
   {
-   "q": "The asteroid belt is located between which two planets?",
-   "a": "Mars and Jupiter",
+   "q": "What is the \"powerhouse\" of the Eukaryotic animal cell?",
+   "a": "Mitochondria",
    "w": [
-    "Jupiter and Saturn",
-    "Mercury and Venus",
-    "Earth and Mars"
+    "Nucleus",
+    "Chloroplast",
+    "Endoplasmic Reticulum"
    ]
   },
   {
-   "q": "What is the unit of electrical resistance?",
-   "a": "Ohm",
+   "q": "Which of the following former Yugoslavian states is landlocked?",
+   "a": "Serbia",
    "w": [
-    "Mho",
-    "Tesla",
-    "Joule"
+    "Bosnia and Herzegovina",
+    "Montenegro",
+    "Croatia"
    ]
   },
   {
-   "q": "If soccer is called football in England, what is American football called in England?",
-   "a": "American football",
+   "q": "How many stars are featured on New Zealand's flag?",
+   "a": "4",
    "w": [
-    "Combball",
-    "Handball",
-    "Touchdown"
+    "5",
+    "2",
+    "0"
    ]
   },
   {
-   "q": "Which of the following countries has a flag featuring a yellow lion wielding a sword on a dark red background?",
-   "a": "Sri Lanka",
+   "q": "What is the name of the peninsula containing Spain and Portugal?",
+   "a": "Iberian Peninsula",
    "w": [
-    "Kiribati",
-    "Scotland",
-    "Bhutan"
+    "European Peninsula",
+    "Peloponnesian Peninsula",
+    "Scandinavian Peninsula"
    ]
   },
   {
-   "q": "The body of the Egyptian Sphinx was based on which animal?",
-   "a": "Lion",
+   "q": "What is Russia's second-largest city?",
+   "a": "Saint Petersburg",
    "w": [
-    "Bull",
-    "Horse",
-    "Dog"
-   ]
-  },
-  {
-   "q": "What is the capital of Jamaica?",
-   "a": "Kingston",
-   "w": [
-    "San Juan",
-    "Port-au-Prince",
-    "Bridgetown"
+    "Minsk",
+    "Nizhny Novgorod",
+    "Vladivostok"
    ]
   }
  ],
