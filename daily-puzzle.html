@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Puzzles: Word Guess and Target Number, a New Puzzle Every Day | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Daily Puzzles: Word Guess and Target Number, a New Puzzle Every Day | Kangaroo Corner"><meta property="og:description" content="Two free puzzles every day for kids and grown-ups: guess the 5-letter word in six tries, then make the target number with maths. Same puzzle for everyone, streaks, sharing and no sign-up."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/daily-puzzle.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png">
+<meta name="description" content="Two free puzzles every day for kids and grown-ups: guess the 5-letter word in six tries, then make the target number with maths. Same puzzle for everyone, streaks, sharing and no sign-up.">
+<link rel="stylesheet" href="site.css">
+<style>
+.dp-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.dp-ctl label{font-weight:700}
+.dp-ctl select{min-height:48px;max-width:100%}
+.dp-cd{font-variant-numeric:tabular-nums;font-weight:700;color:#364fc7}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tabs button{min-height:52px;font:inherit;font-weight:700;border:2px solid #cfd8ff;background:#fff;color:#364fc7;border-radius:12px;cursor:pointer}
+.tabs button[aria-selected=true]{background:#5f7dff;border-color:#5f7dff;color:#fff}
+.dp-card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px #0002;margin:10px 0}
+.dp-msg{min-height:1.6em;font-weight:700;text-align:center;margin:6px 0}
+#board{display:grid;gap:6px;max-width:330px;margin:8px auto}
+.wrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{position:relative;aspect-ratio:1;border:2px solid #b8c2ee;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,8vw,34px);font-weight:800;color:#222;text-transform:uppercase}
+.tile.fill{border-color:#5f7dff}
+.tile .mk,.key::after{position:absolute;top:2px;right:4px;font-size:12px;line-height:1;font-weight:800}
+.tile.g,.key[data-s=g]{background:#2f9e44;border-color:#2f9e44;color:#fff}
+.tile.y,.key[data-s=y]{background:#f2c200;border-color:#f2c200;color:#222}
+.tile.x,.key[data-s=x]{background:#6b7280;border-color:#6b7280;color:#fff}
+body.hc .tile.g,body.hc .key[data-s=g]{background:#f5793a;border-color:#f5793a;color:#000}
+body.hc .tile.y,body.hc .key[data-s=y]{background:#85c0f9;border-color:#85c0f9;color:#000}
+body.hc .tile.x,body.hc .key[data-s=x]{background:#222;border-color:#222;color:#fff}
+.wrow.shake{animation:dpshake .4s}
+@keyframes dpshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.tile.fill{animation:dppop .12s}
+@keyframes dppop{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.wrow.shake,.tile.fill{animation:none}}
+#kb{max-width:500px;margin:10px auto}
+.krow{display:flex;gap:4px;margin:6px 0;justify-content:center}
+.key{position:relative;flex:1 1 0;min-width:0;height:52px;padding:0;border:0;border-radius:8px;background:#dfe4ff;color:#222;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-transform:uppercase}
+.key.wide{flex:1.6 1 0;font-size:13px}
+.key[data-s]::after{content:attr(data-m)}
+.key[data-s=g]::after{content:'\2713'}.key[data-s=y]::after{content:'?'}.key[data-s=x]::after{content:'\2717'}
+.key:focus-visible,.nbtn:focus-visible,.tabs button:focus-visible,.btn:focus-visible,.dpop:focus-visible{outline:3px solid #222;outline-offset:2px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px;text-align:center}
+.sb{background:#f4f6ff;border-radius:10px;padding:8px 4px}
+.sb b{display:block;font-size:1.6em;color:#364fc7}.sb span{font-size:.85em;color:#555}
+.dist{margin-top:10px}.drow{display:flex;gap:6px;align-items:center;margin:3px 0}
+.dn{width:1.2em;font-weight:700}.dbar{background:#5f7dff;color:#fff;font-weight:700;padding:2px 6px;border-radius:4px;text-align:right;min-width:1.8em}
+textarea.sbox{width:100%;min-height:96px;font-size:15px;margin-top:8px}
+#tgt{font-size:clamp(48px,16vw,76px);font-weight:800;color:#364fc7;text-align:center;line-height:1.1}
+#nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.nbtn{min-height:56px;font:inherit;font-weight:800;font-size:1.3em;border:2px solid #5f7dff;background:#fff;color:#364fc7;border-radius:12px;cursor:pointer}
+.nbtn.used,.nbtn:disabled{background:#e5e7eb;border-color:#d1d5db;color:#888;text-decoration:line-through;cursor:default}
+#ops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+#ops button{min-height:52px;font:inherit;font-weight:800;font-size:1.3em;border:0;border-radius:12px;background:#e9ecff;color:#364fc7;cursor:pointer}
+#expr{width:100%;font-size:22px;min-height:52px;text-align:center}
+.tlive{min-height:2.6em;margin:8px 0;font-weight:700;text-align:center}
+.tlive.err{color:#c92a2a}.tlive.good{color:#2b8a3e}
+.dp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.dp-btns .btn{min-height:52px}
+.faq h3{margin:.8em 0 .2em;font-size:1.05em}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🏆 Maths Club</a></header>
+<main class="sm" id="main">
+
+<h1>🧩 Daily Puzzles: Word Guess and Target Number</h1>
+<p class="lead">Two free brain games, a fresh pair every day, the same for everyone. Guess the secret word, then hit the target number. No sign-up.</p>
+
+<div class="dp-ctl">
+<label for="dpick">Play an earlier day:</label>
+<select id="dpick" aria-describedby="dnote"></select>
+<button class="btn alt" id="hc" type="button" aria-pressed="false">◑ High contrast: off</button>
+</div>
+<p class="muted" id="dnote"></p>
+<p class="muted">Next new puzzle in <span class="dp-cd" id="cd" role="timer" aria-label="Time until the next puzzle"></span><span id="cdnew" hidden>: a new puzzle is ready! <a href="daily-puzzle.html">Play it now</a></span></p>
+<noscript><p><strong>These puzzles need JavaScript. Please turn it on in your browser to play.</strong></p></noscript>
+
+<div class="tabs" role="tablist" aria-label="Choose a puzzle">
+<button type="button" role="tab" id="tabw" aria-selected="true" aria-controls="pw">🔤 Word Guess</button>
+<button type="button" role="tab" id="tabt" aria-selected="false" aria-controls="pt" tabindex="-1">🎯 Target Number</button>
+</div>
+
+<section id="pw" role="tabpanel" aria-labelledby="tabw">
+<h2>Word Guess</h2>
+<p class="muted">Guess the five-letter word. Each guess must be a real word. After each guess every tile shows a mark as well as a colour: ✓ is the right letter in the right spot, ? is in the word but in a different spot, ✗ is not in the word.</p>
+<div class="dp-msg" id="wmsg" role="status" aria-live="polite"></div>
+<div id="board" aria-label="Your guesses"></div>
+<div id="kb" aria-label="On-screen keyboard"></div>
+<div class="dp-card" id="wres" hidden>
+<h3 id="wresmsg" style="margin-top:0"></h3>
+<button class="btn" id="wshare" type="button">📤 Share my result</button>
+<span class="muted" id="wsharemsg" role="status" aria-live="polite"></span>
+<textarea class="sbox" id="wsharebox" readonly aria-label="Your result text, ready to copy"></textarea>
+<p class="muted">Done for today? Try the <a href="#target" onclick="document.getElementById('tabt').click();return false">Target Number puzzle</a> next.</p>
+</div>
+<div class="dp-card"><h3 style="margin-top:0">Your Word Guess stats</h3><p class="muted" id="wstreakline"></p><div id="wstats"></div></div>
+</section>
+
+<section id="pt" role="tabpanel" aria-labelledby="tabt" hidden>
+<h2>Target Number</h2>
+<p class="muted">Use the five numbers, each at most once, with + − × ÷ and brackets to get as close as you can to the target. You do not have to use every number. Every step must give a whole number above zero.</p>
+<div class="dp-card">
+<div class="muted" style="text-align:center">Today's target</div>
+<div id="tgt" aria-live="polite"></div>
+<div id="nums" role="group" aria-label="Your numbers"></div>
+<label for="expr" class="muted">Your expression (tap buttons or type, for example 25 × 5 + 10 + 7)</label>
+<input id="expr" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" aria-describedby="tlive">
+<div id="ops" role="group" aria-label="Signs and brackets">
+<button type="button" data-o="+" aria-label="plus">+</button>
+<button type="button" data-o="−" aria-label="minus">−</button>
+<button type="button" data-o="×" aria-label="times">×</button>
+<button type="button" data-o="÷" aria-label="divided by">÷</button>
+<button type="button" data-o="(" aria-label="open bracket">(</button>
+<button type="button" data-o=")" aria-label="close bracket">)</button>
+<button type="button" data-o="back" aria-label="delete last item">⌫</button>
+<button type="button" data-o="clear" aria-label="clear everything">Clear</button>
+</div>
+<div class="tlive" id="tlive" role="status" aria-live="polite"></div>
+<div class="dp-btns">
+<button class="btn ok" id="tlock" type="button" disabled>✓ Lock in my answer</button>
+<button class="btn alt" id="tgive" type="button">I give up</button>
+</div>
+<button class="btn alt" id="tsolbtn" type="button" hidden>💡 Show a solution</button>
+<p class="dp-msg" id="tsol" hidden></p>
+</div>
+<div class="dp-card" id="tres" hidden>
+<h3 id="tresmsg" style="margin-top:0"></h3>
+<button class="btn" id="tshare" type="button">📤 Share my result</button>
+<span class="muted" id="tsharemsg" role="status" aria-live="polite"></span>
+<textarea class="sbox" id="tsharebox" readonly aria-label="Your result text, ready to copy"></textarea>
+<p class="muted">Score: exact is 100. Each step away costs 6 points. Your streak counts days you finish within 5 of the target.</p>
+</div>
+<div class="dp-card"><h3 style="margin-top:0">Your Target Number stats</h3><p class="muted" id="tstreakline"></p><div id="tstats"></div></div>
+</section>
+
+<h2>How to play</h2>
+<h3>Word Guess</h3>
+<ol>
+<li>Type any real five-letter word and press Enter. You have six tries.</li>
+<li>Look at the marks on each tile. ✓ (green, or orange in high contrast) means the right letter in the right place. ? (yellow, or blue) means the letter is in the word but somewhere else. ✗ (grey or black) means it is not in the word at all.</li>
+<li>If a letter appears twice in your guess but only once in the secret word, only one of them gets a ✓ or ?. The other shows ✗.</li>
+<li>Use the colours on the on-screen keyboard to remember which letters you have already tried. You can also use your computer keyboard.</li>
+</ol>
+<h3>Target Number</h3>
+<ol>
+<li>You get five small numbers and a target. Build a sum with + − × ÷ and brackets to reach the target.</li>
+<li>Each number can be used once at most, and you can leave some out. Every step has to give a whole number above zero, so no fractions and no negatives.</li>
+<li>Press Lock in my answer when you are happy. Exactly right scores 100. Each step away costs 6 points.</li>
+<li>Stuck? Press I give up and then Show a solution to see one way to reach the target.</li>
+</ol>
+
+<h2>A new puzzle every day</h2>
+<p>Daily Puzzles is a pair of free brain games for kids and grown-ups: guess the secret five-letter word in six tries, then use your maths to hit the target number. It works on phones, tablets and computers, and everyone in the world gets the same puzzles on the same date, so you can compare with friends and family.</p>
+<p>Both puzzles change at midnight in your own time zone. The puzzle for a date is the same for every player, which makes it fun to compare results at breakfast or in the family chat. The Share button copies a short result made of coloured squares, with no spoilers, so nobody sees the answer by mistake. You can also replay any of the last 14 days from the picker at the top of the page. Replays are saved but do not change your streak.</p>
+<p>Word Guess is a good way to build spelling and vocabulary, and Target Number is a friendly workout for mental arithmetic and for planning ahead. Parents and teachers can use them as a five-minute warm-up. Looking for more? Try the <a href="study.html">flash cards and quizzes</a> or the <a href="kids.html">Fun Zone games</a>.</p>
+
+<div class="faq">
+<h2>Questions and answers</h2>
+<h3>Is it free?</h3><p>Yes. There is no account, no sign-up and nothing to download.</p>
+<h3>Where are my streak and stats saved?</h3><p>In your own browser on this device only, using local storage. Nothing about your guesses is sent anywhere. Clearing your browser data, or using another device, starts you from zero.</p>
+<h3>When does the next puzzle appear?</h3><p>At midnight where you are. The countdown near the top of the page shows how long is left.</p>
+<h3>Why does the puzzle say my word is not in the list?</h3><p>Guesses must be real five-letter English words from our word list, which has several thousand common words. Names, abbreviations and very rare words may be missing. Try another word.</p>
+<h3>Is the Target Number puzzle always possible?</h3><p>Yes. Every day's target is made from a real sum using your numbers, so an exact answer always exists. If you give up, the Show a solution button shows one way.</p>
+<h3>Can I use the puzzles with my class or family?</h3><p>Of course. Everyone gets the same puzzle on the same date, so you can race to solve it, compare results, or pick an earlier date for a group activity.</p>
+<h3>Is it colour-blind friendly?</h3><p>Yes. Every coloured tile and key also shows a mark (✓, ? or ✗), and the High contrast button switches to orange, blue and black. The result squares you share use matching colours.</p>
+</div>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script src="puzzle_words.js"></script><script src="daily-puzzle.js"></script>
+<script src="config.js"></script><script src="stats.js"></script>
+<script src="translate-widget.js"></script></body></html>
