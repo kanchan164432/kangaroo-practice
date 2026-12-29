@@ -2,150 +2,150 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1934,
-   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
-   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
-  },
-  {
    "year": 1937,
    "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
    "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
   },
   {
-   "year": 1911,
-   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
-   "url": "https://en.wikipedia.org/wiki/Mongolia"
+   "year": 1913,
+   "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
+   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   },
   {
    "year": 1989,
    "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
    "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
+  },
+  {
+   "year": 1934,
+   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
+   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   }
  ],
  "births": [
   {
-   "year": 1971,
-   "text": "Um Sang-hyun, South Korean voice actor",
-   "url": "https://en.wikipedia.org/wiki/Um_Sang-hyun"
+   "year": 1946,
+   "text": "Laffit Pincay, Jr., Panamanian jockey",
+   "url": "https://en.wikipedia.org/wiki/Laffit_Pincay_Jr."
   },
   {
-   "year": 1998,
-   "text": "Victor Osimhen, Nigerian footballer",
-   "url": "https://en.wikipedia.org/wiki/Victor_Osimhen"
+   "year": 1970,
+   "text": "Enrico Chiesa, Italian footballer and manager",
+   "url": "https://en.wikipedia.org/wiki/Enrico_Chiesa"
   },
   {
-   "year": 1978,
-   "text": "Angelo Taylor, American hurdler and sprinter",
-   "url": "https://en.wikipedia.org/wiki/Angelo_Taylor"
+   "year": 1960,
+   "text": "Michael James Pappas, American politician",
+   "url": "https://en.wikipedia.org/wiki/Mike_Pappas"
   }
  ],
  "trivia": [
   {
-   "q": "In a standard Gregorian calendar, how many months begin with the letter 'J'?",
-   "a": "Three",
+   "q": "Red Vines is a brand of what type of candy?",
+   "a": "Licorice",
    "w": [
-    "Four",
-    "Five",
-    "Two"
+    "Lollipop",
+    "Chocolate",
+    "Bubblegum"
    ]
   },
   {
-   "q": "What do sailors call the front of a boat?",
-   "a": "Bow",
+   "q": "Of the following months, which has the most amount of days?",
+   "a": "December",
    "w": [
-    "Stern",
-    "Port",
-    "Starboard"
+    "April",
+    "September",
+    "November"
    ]
   },
   {
-   "q": "How many letters are in the English alphabet?",
-   "a": "26",
+   "q": "What is Cynophobia the fear of?",
+   "a": "Dogs",
    "w": [
-    "30",
-    "17",
-    "5"
+    "Birds",
+    "Flying",
+    "Germs"
    ]
   },
   {
-   "q": "Which restaurant's mascot is a clown?",
-   "a": "McDonald's",
+   "q": "What is the profession of Elon Musk's mom, Maye Musk?",
+   "a": "Model",
    "w": [
-    "Whataburger",
-    "Burger King",
-    "Sonic"
+    "Professor",
+    "Biologist",
+    "Musician"
    ]
   },
   {
-   "q": "Rhinoplasty is a surgical procedure on what part of the human body?",
-   "a": "Nose",
+   "q": "Human cells typically have how many copies of each gene?",
+   "a": "2",
    "w": [
-    "Ears",
-    "Chin",
-    "Neck"
-   ]
-  },
-  {
-   "q": "The element involved in making human blood red is which of the following?",
-   "a": "Iron",
-   "w": [
-    "Copper",
-    "Iridium",
-    "Cobalt"
-   ]
-  },
-  {
-   "q": "How many moons does the Earth have?",
-   "a": "1",
-   "w": [
-    "0",
-    "2",
+    "1",
+    "4",
     "3"
    ]
   },
   {
-   "q": "What does DNA stand for?",
-   "a": "Deoxyribonucleic Acid",
+   "q": "Which type of rock is created by intense heat AND pressure?",
+   "a": "Metamorphic",
    "w": [
-    "Deoxyribogenetic Acid",
-    "Deoxyribogenetic Atoms",
-    "Detoxic Acid"
+    "Sedimentary",
+    "Igneous",
+    "Diamond"
    ]
   },
   {
-   "q": "Which Borough is the farthest in the north of New York City?",
-   "a": "Bronx",
+   "q": "What is the speed of light in a vacuum?",
+   "a": "299,792,458 m/s",
    "w": [
-    "Queens",
-    "Brooklyn",
-    "Manhattan"
+    "50,461 m/s",
+    "308,215,043 m/s",
+    "751,665,014,151 m/s"
    ]
   },
   {
-   "q": "In which country is the city of Rio de Janeiro?",
+   "q": "What did Gregory Mendel use to test genetic crossovers?",
+   "a": "Peas",
+   "w": [
+    "Cats",
+    "Flowers",
+    "Parrots"
+   ]
+  },
+  {
+   "q": "Which country is the home of the largest Japanese population outside of Japan?",
    "a": "Brazil",
    "w": [
-    "Peru",
-    "Chile",
-    "Venezuela"
+    "China",
+    "Russia",
+    "The United States"
    ]
   },
   {
-   "q": "How many countries does Mexico border?",
-   "a": "3",
+   "q": "Which Russian oblast forms a border with Poland?",
+   "a": "Kaliningrad",
    "w": [
-    "2",
-    "4",
-    "1"
+    "Samara",
+    "Nizhny Novgorod",
+    "Omsk"
    ]
   },
   {
-   "q": "What is the capital of the US State of New York?",
-   "a": "Albany",
+   "q": "Which of the following European languages is classified as a \"language isolate?\"",
+   "a": "Basque",
    "w": [
-    "Buffalo",
-    "New York",
-    "Rochester"
+    "Galician",
+    "Maltese",
+    "Hungarian"
+   ]
+  },
+  {
+   "q": "Which area of Eastern Europe is famous for its association with vampires?",
+   "a": "Transylvania",
+   "w": [
+    "Silesia",
+    "Macedonia",
+    "Slovakia"
    ]
   }
  ],
