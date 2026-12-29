@@ -2,150 +2,150 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+   "year": 1992,
+   "text": "Fernando Collor de Mello, president of Brazil, tries to resign amidst corruption charges, but is then impeached.",
+   "url": "https://en.wikipedia.org/wiki/Fernando_Collor_de_Mello"
   },
   {
-   "year": 1930,
-   "text": "Sir Muhammad Iqbal's presidential address in Allahabad introduces the two-nation theory and outlines a vision for the creation of Pakistan.",
-   "url": "https://en.wikipedia.org/wiki/Muhammad_Iqbal"
-  },
-  {
-   "year": 1989,
-   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
-   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
+   "year": 2013,
+   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
+   "url": "https://en.wikipedia.org/wiki/Formula_One"
   },
   {
    "year": 1913,
    "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
    "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
+  },
+  {
+   "year": 1937,
+   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
+   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
   }
  ],
  "births": [
   {
-   "year": 1949,
-   "text": "Ian Livingstone, English fantasy author and entrepreneur",
-   "url": "https://en.wikipedia.org/wiki/Ian_Livingstone"
+   "year": 1954,
+   "text": "Albrecht Böttcher, German mathematician",
+   "url": "https://en.wikipedia.org/wiki/Albrecht_B%C3%B6ttcher"
   },
   {
-   "year": 1943,
-   "text": "Molly Bang, American author and illustrator",
-   "url": "https://en.wikipedia.org/wiki/Molly_Bang"
+   "year": 1960,
+   "text": "Brian A. Hopkins, American author",
+   "url": "https://en.wikipedia.org/wiki/Brian_A._Hopkins"
   },
   {
-   "year": 1959,
-   "text": "Martin Moran, American actor and author",
-   "url": "https://en.wikipedia.org/wiki/Martin_Moran_(actor)"
+   "year": 1963,
+   "text": "Des Foy, English rugby player",
+   "url": "https://en.wikipedia.org/wiki/Des_Foy"
   }
  ],
  "trivia": [
   {
-   "q": "In the English language, what is the name of the \"&\" character?",
-   "a": "Ampersand",
+   "q": "Of the following months, which has the most amount of days?",
+   "a": "December",
    "w": [
-    "Eightslash",
-    "And Sign",
-    "Obelus"
+    "April",
+    "September",
+    "November"
    ]
   },
   {
-   "q": "Which of the following is not the host of a program on NPR?",
-   "a": "Ben Shapiro",
+   "q": "When was the website reddit founded ?",
+   "a": "2005",
    "w": [
-    "Terry Gross",
-    "Ira Glass",
-    "Peter Sagal"
+    "2008",
+    "2004",
+    "2006"
    ]
   },
   {
-   "q": "Which language is most widely spoken in Switzerland?",
-   "a": "German",
+   "q": "What fruit is a traditional ingredient of a Black Forest Gateau?",
+   "a": "Cherries",
    "w": [
-    "French",
-    "Italian",
-    "Swiss"
+    "Apricots",
+    "Raisins",
+    "Apples"
    ]
   },
   {
-   "q": "Which sign of the zodiac is represented by the Crab?",
-   "a": "Cancer",
+   "q": "What is the largest living species of penguin?",
+   "a": "Emperor",
    "w": [
-    "Libra",
-    "Virgo",
-    "Sagittarius"
+    "King",
+    "Gentoo",
+    "Adele"
    ]
   },
   {
-   "q": "The element involved in making human blood red is which of the following?",
-   "a": "Iron",
+   "q": "Dry ice is the solid form of what substance?",
+   "a": "Carbon dioxide",
    "w": [
-    "Copper",
-    "Iridium",
-    "Cobalt"
+    "Nitrogen",
+    "Ammonia",
+    "Oxygen"
    ]
   },
   {
-   "q": "Which type of rock is created by intense heat AND pressure?",
-   "a": "Metamorphic",
+   "q": "What is the speed of light in a vacuum?",
+   "a": "299,792,458 m/s",
    "w": [
-    "Sedimentary",
-    "Igneous",
-    "Diamond"
+    "50,461 m/s",
+    "308,215,043 m/s",
+    "751,665,014,151 m/s"
    ]
   },
   {
-   "q": "Alzheimer's disease primarily affects which part of the human body?",
-   "a": "Brain",
+   "q": "What is the atomic mass of Carbon?",
+   "a": "12",
    "w": [
-    "Lungs",
-    "Skin",
-    "Heart"
+    "14",
+    "16",
+    "10"
    ]
   },
   {
-   "q": "The asteroid belt is located between which two planets?",
-   "a": "Mars and Jupiter",
+   "q": "How many planets make up our Solar System?",
+   "a": "8",
    "w": [
-    "Jupiter and Saturn",
-    "Mercury and Venus",
-    "Earth and Mars"
+    "7",
+    "9",
+    "6"
    ]
   },
   {
-   "q": "The longest shared border in the world can be found between which two nations?",
-   "a": "Canada and the United States",
+   "q": "What is the largest hot desert in the world?",
+   "a": "Sahara",
    "w": [
-    "Chile and Argentina",
-    "Russia and China",
-    "India and Pakistan"
+    "Gobi",
+    "Mojave",
+    "Kalahari"
    ]
   },
   {
-   "q": "Which of these African countries list \"Spanish\" as an official language?",
-   "a": "Equatorial Guinea",
+   "q": "What is Russia's second-largest city?",
+   "a": "Saint Petersburg",
    "w": [
-    "Guinea",
-    "Cameroon",
-    "Angola"
+    "Minsk",
+    "Nizhny Novgorod",
+    "Vladivostok"
    ]
   },
   {
-   "q": "What is the capital of Denmark?",
-   "a": "Copenhagen",
+   "q": "What is the name of New Zealand's indigenous people?",
+   "a": "Maori",
    "w": [
-    "Aarhus",
-    "Odense",
-    "Aalborg"
+    "Vikings",
+    "Polynesians",
+    "Samoans"
    ]
   },
   {
-   "q": "How many time zones does China have?",
-   "a": "1",
+   "q": "Which US state is furthest north east?",
+   "a": "Maine",
    "w": [
-    "3",
-    "4",
-    "2"
+    "New York",
+    "Georgia",
+    "Florida"
    ]
   }
  ],
