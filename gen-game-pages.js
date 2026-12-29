@@ -128,6 +128,15 @@ function build(write) {
 `;
   const crumbLd = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) });
   const files = {};
+  const MORE = require('./gen-game-more.js');
+  const moreHtml = nm => { const m = MORE[nm]; if (!m) return '';
+    return `<h2>${esc(nm)} rules in detail</h2>
+<ol class="ladder">${m.r.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
+<h2>A little history</h2>
+<p>${esc(m.h)}</p>
+` + (m.o ? `<h2>Play ${esc(nm)} with a friend online</h2>
+<p>You can play ${esc(nm)} against a friend on another phone, tablet or computer. One player taps the online button in the game and shares a short 4-letter code, and the other types it in on the <a href="../friends.html">Play with Friends</a> page. There is no sign-up, no chat and no names, only the moves are shared, and the code stops working after about three hours.</p>
+` : ''); };
 
   list.forEach((g, gi) => {
     const nm = g.name, ageS = AGE_SHORT[g.band], ageL = AGE_LONG[g.band];
@@ -176,7 +185,7 @@ function build(write) {
 <h2>Strategy guide</h2>
 <ul class="tips">${xs.t.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
 
-<h2>Ways to play it better each time</h2>
+${moreHtml(nm)}<h2>Ways to play it better each time</h2>
 <ol class="ladder">${xs.l.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
 
 <h2>Questions about ${esc(nm)}</h2>
