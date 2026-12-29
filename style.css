@@ -37,3 +37,5 @@ main.wide{max-width:1180px}
 .sets{margin-top:.6rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .chip{border:1px solid #d9480f;border-radius:14px;padding:2px 10px;text-decoration:none;color:#d9480f;font-size:.85rem}
 .chip.fin{background:#ebfbee;border-color:#2b8a3e;color:#2b8a3e}.chip small{opacity:.75}
+.row.tabs{flex-wrap:wrap}
+@media(max-width:600px){.row.tabs button{flex:1 1 30%}}
