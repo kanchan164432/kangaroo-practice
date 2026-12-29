@@ -267,7 +267,8 @@ const SECTIONS = [
   { icon: '👫', title: 'Play with Friends', text: 'Play board games with a friend on another device. Share a short code. No sign-up, no chat.', href: 'friends.html', cta: 'Play together', bg: 'linear-gradient(135deg,#fab005,#f76707 60%,#d9480f)' },
   { icon: '🕹️', title: 'Brain Arcade', text: 'Cricket, basketball, catch, dice race, spelling, memory, timed maths and Hindi letters.', href: 'arcade.html', cta: 'Play arcade', bg: 'linear-gradient(135deg,#9c27b0,#e040fb 60%,#7b1fa2)' },
   { icon: '📚', title: 'Study & Science', text: 'Flash cards, quizzes, fractions, the periodic table, planets, animals and more.', href: 'study.html', cta: 'Start learning', bg: 'linear-gradient(135deg,#12b886,#0b7285 60%,#1864ab)' },
-  { icon: '🛠️', title: 'Tools, Create & Code', text: 'Calculators, worksheets, drawing, music, coding lessons and daily puzzles.', href: 'make.html', cta: 'Open', bg: 'linear-gradient(135deg,#228be6,#7048e8 60%,#c2255c)' },
+  { icon: '🛠️', title: 'Tools & Create', text: 'Calculators, worksheets, typing practice, drawing, music and daily puzzles.', href: 'make.html', cta: 'Open', bg: 'linear-gradient(135deg,#228be6,#1864ab 60%,#c2255c)' },
+  { icon: '🤖', title: 'AI & Coding', text: 'Learn to code and build with AI. Short lessons you can run right here.', href: 'coding.html', cta: 'Start coding', bg: 'linear-gradient(135deg,#7048e8,#3b5bdb 60%,#0b7285)' },
 ];
 function hubView(s) {
   const card = x => h(x.soon ? 'div' : 'a', { class: 'hub', href: x.soon ? null : x.href, style: `display:block;text-decoration:none;color:#fff;background:${x.bg};border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 #0003;${x.soon ? 'opacity:.8' : ''}` },
