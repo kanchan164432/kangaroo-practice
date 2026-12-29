@@ -2,150 +2,150 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1989,
-   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
-   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
+   "year": 2013,
+   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
+   "url": "https://en.wikipedia.org/wiki/Formula_One"
+  },
+  {
+   "year": 1845,
+   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
+   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
+  },
+  {
+   "year": 1845,
+   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
+   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
   },
   {
    "year": 1989,
    "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
    "url": "https://en.wikipedia.org/wiki/Nikkei_225"
-  },
-  {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
-  },
-  {
-   "year": 2013,
-   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
-   "url": "https://en.wikipedia.org/wiki/Formula_One"
   }
  ],
  "births": [
   {
-   "year": 1982,
-   "text": "Brian Hill, Canadian swimmer",
-   "url": "https://en.wikipedia.org/wiki/Brian_Hill_(swimmer)"
+   "year": 1979,
+   "text": "George Parros, American ice hockey player",
+   "url": "https://en.wikipedia.org/wiki/George_Parros"
   },
   {
-   "year": 1945,
-   "text": "Keith Milow, British artist",
-   "url": "https://en.wikipedia.org/wiki/Keith_Milow"
+   "year": 1944,
+   "text": "Gerard Windsor, Australian author and literary critic",
+   "url": "https://en.wikipedia.org/wiki/Gerard_Windsor"
   },
   {
    "year": 1960,
-   "text": "Thomas Lubanga Dyilo, Congolese militia leader, founded the Union of Congolese Patriots",
-   "url": "https://en.wikipedia.org/wiki/Thomas_Lubanga_Dyilo"
+   "text": "David Gilbert, Australian cricketer",
+   "url": "https://en.wikipedia.org/wiki/Dave_Gilbert_(Australian_cricketer)"
   }
  ],
  "trivia": [
   {
-   "q": "What is on display in the Madame Tussaud's museum in London?",
-   "a": "Wax sculptures",
+   "q": "What is H2O?",
+   "a": "Water",
    "w": [
-    "Designer clothing",
-    "Unreleased film reels",
-    "Vintage cars"
+    "Oxygen",
+    "Hydrogen",
+    "None"
    ]
   },
   {
-   "q": "Which of the following is not the host of a program on NPR?",
-   "a": "Ben Shapiro",
+   "q": "According to the Book of Genesis in the Old Testament, how many days did it take God to create the world?",
+   "a": "Six",
    "w": [
-    "Terry Gross",
-    "Ira Glass",
-    "Peter Sagal"
+    "Seven",
+    "One",
+    "Twelve"
    ]
   },
   {
-   "q": "Which of the following is the IATA code for Manchester Airport?",
-   "a": "MAN",
+   "q": "Gouda cheese is from which European country?",
+   "a": "The Netherlands",
    "w": [
-    "EGLL",
-    "LHR",
-    "EGCC"
+    "Belgium",
+    "Germany",
+    "France"
    ]
   },
   {
-   "q": "The New York Times slogan is,  All the News That s Fit to",
-   "a": "Print",
+   "q": "Which country, not including Japan, has the most people of Japanese descent?",
+   "a": "Brazil",
    "w": [
-    "Digest",
-    "Look",
-    "Read"
+    "China",
+    "South Korea",
+    "United States of America"
    ]
   },
   {
-   "q": "Naturally occuring uranium primarily consists of which isotope?",
-   "a": "238",
+   "q": "71% of the Earth's surface is made up of",
+   "a": "Water",
    "w": [
-    "235",
-    "239",
-    "233"
+    "Deserts",
+    "Continents",
+    "Forests"
    ]
   },
   {
-   "q": "Who discovered the Law of Gravity?",
-   "a": "Sir Isaac Newton",
+   "q": "How many bones are in the human body?",
+   "a": "206",
    "w": [
-    "Galileo Galilei",
-    "Charles Darwin",
-    "Albert Einstein"
+    "203",
+    "209",
+    "200"
    ]
   },
   {
-   "q": "What is the chemical symbol for Helium?",
-   "a": "He",
+   "q": "What is the standard SI unit for time?",
+   "a": "Second",
    "w": [
-    "H",
-    "Hg",
-    "Hs"
+    "Minute",
+    "Hour",
+    "Day"
    ]
   },
   {
-   "q": "What is the unit of electrical resistance?",
-   "a": "Ohm",
+   "q": "Which of the following is not one of the groups on the periodic table?",
+   "a": "Fluorines",
    "w": [
-    "Mho",
-    "Tesla",
-    "Joule"
+    "Alkali Metals",
+    "Halogens",
+    "Noble Gases"
    ]
   },
   {
-   "q": "Which area of Eastern Europe is famous for its association with vampires?",
-   "a": "Transylvania",
+   "q": "What country has a horizontal bicolor red and white flag?",
+   "a": "Monaco",
    "w": [
-    "Silesia",
-    "Macedonia",
-    "Slovakia"
+    "Bahrain",
+    "Malta",
+    "Liechenstein"
    ]
   },
   {
-   "q": "Which Russian oblast forms a border with Poland?",
-   "a": "Kaliningrad",
+   "q": "Which of these is NOT an Australian state or territory?",
+   "a": "Alberta",
    "w": [
-    "Samara",
-    "Nizhny Novgorod",
-    "Omsk"
+    "New South Wales",
+    "Victoria",
+    "Queensland"
    ]
   },
   {
-   "q": "Vatican City, the smallest country in the world, is fully enclosed by which country?",
-   "a": "Italy",
+   "q": "Which continent is considered the largest and most populous continent in the world?",
+   "a": "Asia",
    "w": [
-    "France",
-    "Spain",
-    "Germany"
+    "Africa",
+    "Europe",
+    "North America"
    ]
   },
   {
-   "q": "Which US state is nicknamed \"The Golden State\"?",
-   "a": "California",
+   "q": "What is the capital of India?",
+   "a": "New Delhi",
    "w": [
-    "Florida",
-    "New Mexico",
-    "Alaska"
+    "Beijing",
+    "Montreal",
+    "Tithi"
    ]
   }
  ],
