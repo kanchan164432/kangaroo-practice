@@ -20,14 +20,6 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
     const j = await get(`https://api.nasa.gov/planetary/apod?api_key=${process.env.NASA_KEY || 'DEMO_KEY'}`);
     if (j.media_type === 'image' && j.url && j.title && !BAD.test(j.title)) out.apod = { title: strip(j.title), url: j.url, text: strip(j.explanation).slice(0, 420), credit: strip(j.copyright || 'NASA') };
   } catch (e) { console.log('NASA skipped:', e.message); }
-  try { // Met Museum open access: one public-domain highlight painting per day (changes by date)
-    const s = await get('https://collectionapi.metmuseum.org/public/collection/v1.1/search?isPublicDomain=true&hasImages=true&isHighlight=true&q=painting');
-    const ids = (s.objectIDs || []).slice(0, 400), day = Math.floor(Date.now() / 864e5);
-    for (let k = 0; k < 8 && ids.length; k++) {
-      const o = await get('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + ids[(day + k * 37) % ids.length]);
-      if (o.isPublicDomain && o.primaryImageSmall && o.title && !BAD.test(o.title)) { out.art = { title: strip(o.title), artist: strip(o.artistDisplayName || 'Unknown artist'), date: strip(o.objectDate || ''), img: o.primaryImageSmall, url: o.objectURL || '' }; break; }
-    }
-  } catch (e) { console.log('Met art skipped:', e.message); }
   try { // Open Trivia Database: easy general knowledge, science, geography
     const qs = [];
     for (const cat of [9, 17, 22]) { // general, science & nature, geography
