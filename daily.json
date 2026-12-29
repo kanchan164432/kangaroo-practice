@@ -7,9 +7,9 @@
    "url": "https://en.wikipedia.org/wiki/Mongolia"
   },
   {
-   "year": 1934,
-   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
-   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
+   "year": 1835,
+   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
+   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
   },
   {
    "year": 1913,
@@ -17,135 +17,135 @@
    "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   },
   {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+   "year": 2013,
+   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
+   "url": "https://en.wikipedia.org/wiki/Formula_One"
   }
  ],
  "births": [
   {
-   "year": 1944,
-   "text": "Andrew Foster, British public servant",
-   "url": "https://en.wikipedia.org/wiki/Andrew_Foster_(British_public_servant)"
+   "year": 1972,
+   "text": "Andreas Dackell, Swedish ice hockey player",
+   "url": "https://en.wikipedia.org/wiki/Andreas_Dackell"
   },
   {
-   "year": 1974,
-   "text": "Richie Sexson, American baseball player and coach",
-   "url": "https://en.wikipedia.org/wiki/Richie_Sexson"
+   "year": 1998,
+   "text": "Victor Osimhen, Nigerian footballer",
+   "url": "https://en.wikipedia.org/wiki/Victor_Osimhen"
   },
   {
-   "year": 1979,
-   "text": "George Parros, American ice hockey player",
-   "url": "https://en.wikipedia.org/wiki/George_Parros"
+   "year": 1988,
+   "text": "Christen Press, American footballer",
+   "url": "https://en.wikipedia.org/wiki/Christen_Press"
   }
  ],
  "trivia": [
   {
-   "q": "What do sailors call the right side of a boat?",
-   "a": "Starboard",
+   "q": "What alcoholic drink is made from molasses?",
+   "a": "Rum",
    "w": [
-    "Port",
-    "Stern",
-    "Bow"
+    "Gin",
+    "Vodka",
+    "Whisky"
    ]
   },
   {
-   "q": "In aerodynamics, which force pushes an object upwards?",
-   "a": "Lift",
+   "q": "Which of these words refers to something made, distributed, or sold illegally?",
+   "a": "Bootleg",
    "w": [
-    "Drag",
-    "Weight",
-    "Thrust"
+    "Bootblack",
+    "Bootlace",
+    "Bootstrap"
    ]
   },
   {
-   "q": "The tale of Robin Hood originates from which country?",
-   "a": "England",
+   "q": "What is the nickname of the US state of California?",
+   "a": "Golden State",
    "w": [
-    "France",
-    "Portugal",
-    "Scotland"
+    "Sunshine State",
+    "Bay State",
+    "Treasure State"
    ]
   },
   {
-   "q": "According to Sherlock Holmes, \"If you eliminate the impossible, whatever remains, however improbable, must be the...\"",
-   "a": "Truth",
+   "q": "What was the first ever London Underground line to be built?",
+   "a": "Metropolitan Line",
    "w": [
-    "Answer",
-    "Cause",
-    "Source"
+    "Circle Line",
+    "Bakerloo Line",
+    "Victoria Line"
    ]
   },
   {
-   "q": "Which element has the chemical symbol 'Fe'?",
-   "a": "Iron",
+   "q": "Which is the most abundant element in the universe?",
+   "a": "Hydrogen",
    "w": [
-    "Gold",
-    "Silver",
-    "Tin"
+    "Helium",
+    "Lithium",
+    "Oxygen"
    ]
   },
   {
-   "q": "How many laws of thermodynamics are there?",
-   "a": "Four",
+   "q": "Which of the following bones is not in the leg?",
+   "a": "Radius",
    "w": [
-    "Three",
-    "Two",
-    "Five"
+    "Patella",
+    "Tibia",
+    "Fibula"
    ]
   },
   {
-   "q": "What was the name of the first artificial Earth satellite, launched by the Soviet Union in 1957?",
-   "a": "Sputnik 1",
+   "q": "What is the hottest planet in the solar system",
+   "a": "Venus",
    "w": [
-    "Soyuz 7K-OK",
-    "Zenit-2",
-    "Voskhod 3KV"
+    "Jupiter",
+    "Mercury",
+    "Mars"
    ]
   },
   {
-   "q": "How many bones are in the human body?",
-   "a": "206",
+   "q": "What is the largest planet in the Solar System?",
+   "a": "Jupiter",
    "w": [
-    "203",
-    "209",
-    "200"
+    "Saturn",
+    "Earth",
+    "Mars"
    ]
   },
   {
-   "q": "What is the capital of Jamaica?",
-   "a": "Kingston",
+   "q": "What is the capital of Bangladesh?",
+   "a": "Dhaka",
    "w": [
-    "San Juan",
-    "Port-au-Prince",
-    "Bridgetown"
+    "Khulna",
+    "London",
+    "Lahore"
    ]
   },
   {
-   "q": "What is the Polish city known to Germans as Danzig?",
-   "a": "Gdańsk",
+   "q": "Which of these places is a location in Cornwall?",
+   "a": "Barcelona",
    "w": [
-    "Warsaw",
-    "Zakopane",
-    "Poznań"
+    "Madrid",
+    "Alicante",
+    "Lisbon"
    ]
   },
   {
-   "q": "What is the capital of the American state of Arizona?",
-   "a": "Phoenix",
+   "q": "What is the largest country in the world ?",
+   "a": "Russian Federation",
    "w": [
-    "Montgomery",
-    "Tallahassee",
-    "Raleigh"
+    "China",
+    "Canada",
+    "Brazil"
    ]
   },
   {
-   "q": "Where would you find the \"Spanish Steps\"?",
-   "a": "Rome, Italy",
+   "q": "If soccer is called football in England, what is American football called in England?",
+   "a": "American football",
    "w": [
-    "Barcelona, Spain",
-    "Berlin, Germany",
-    "London, England"
+    "Combball",
+    "Handball",
+    "Touchdown"
    ]
   }
  ],
