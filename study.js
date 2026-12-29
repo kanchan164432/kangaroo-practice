@@ -112,6 +112,31 @@
 
   /* ---------- quiz ---------- */
   var qs, qi, score, qsubj, qgrade;
+  /* No-repeat memory: short hashes of questions already shown are kept per subject and grade (kc.study.seen.<subj>.<grade>).
+     Unseen questions come first. When fewer than 10 unseen remain, the memory restarts from this quiz. Capped in size. */
+  var SEEN_CAP = 600;
+  function hq(t) { var h = 5381, i; for (i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function pickFresh(subj, g) {
+    var pool = D.quiz[subj][g] || [], key = 'seen.' + subj + '.' + g, mem = LS.get(key), seen = {}, i;
+    if (!Array.isArray(mem)) mem = [];
+    mem.forEach(function (h) { seen[h] = 1; });
+    var fresh = [], old = [];
+    shuf(pool).forEach(function (q) { (seen[hq(q.q)] ? old : fresh).push(q); });
+    var reset = fresh.length < 10, order = fresh.concat(old), out = [], used = {}, ans = {};
+    /* pass 0 skips repeated correct answers; pass 1 only skips repeated question text (used when a pool has too few distinct answers) */
+    for (var pass = 0; pass < 2 && out.length < 10; pass++) {
+      for (i = 0; i < order.length && out.length < 10; i++) {
+        var q = order[i], ak = String(q.a).toLowerCase();
+        if (used[q.q] || (pass === 0 && ans[ak])) continue;
+        used[q.q] = 1; ans[ak] = 1; out.push(q);
+      }
+    }
+    var add = out.map(function (q) { return hq(q.q); });
+    mem = reset ? add : mem.concat(add);
+    if (mem.length > SEEN_CAP) mem = mem.slice(mem.length - SEEN_CAP);
+    LS.set(key, mem);
+    return shuf(out);
+  }
   function buildQuiz(subj, g) {
     var out = [], i;
     if (subj === 'maths') {
@@ -120,7 +145,7 @@
         var f = gens[tries % gens.length]; tries++;
         var q = f(); if (seen[q.q]) continue; seen[q.q] = 1; out.push(q);
       }
-    } else out = shuf(D.quiz[subj][g]).slice(0, 10);
+    } else out = pickFresh(subj, g);
     return out.map(function (q) { return { q: q.q, e: q.e, a: q.a, o: shuf([q.a].concat(q.w)) }; });
   }
   function openQuiz(subj, g) {
