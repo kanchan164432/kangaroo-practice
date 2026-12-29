@@ -27,13 +27,16 @@
 #hi .circ{color:#bf360c}
 canvas{max-width:100%;border-radius:14px;border:3px solid #7b1fa2;background:#e8f5e9;touch-action:manipulation}#cac{background:#e3f2fd}
 .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:8px auto}.mg button{aspect-ratio:1;font-size:clamp(26px,9vw,40px);border:3px solid #9c27b0;border-radius:12px;background:#f3e5f5;cursor:pointer}.mg button.up{background:#fff}.mg button.done{background:#c8f7d4;border-color:#2db36b}
+.sl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0;min-height:56px}.sl button,.sl span{min-width:52px;min-height:52px;font:inherit;font-weight:800;font-size:26px;text-transform:uppercase;border-radius:12px;border:3px solid #9c27b0;background:#f3e5f5;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.sl span{background:#fff;border-style:dashed}.sl button:disabled{opacity:.25}
+.dt{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:8px 0}.dt div{aspect-ratio:1;border:2px solid #cfd8ff;border-radius:6px;font-size:clamp(11px,3vw,18px);display:flex;align-items:center;justify-content:center;background:#f4f6ff;position:relative}.dt div.fin{background:#fff3bf}
+.bbc{position:relative;height:34px;background:#e0e0e0;border-radius:17px;border:3px solid #7b1fa2;overflow:hidden;margin:10px 0}.bbz{position:absolute;top:0;bottom:0;background:#69db7c}.bbp{position:absolute;top:0;bottom:0;width:10px;background:#9c27b0;border-radius:5px}
 </style></head>
 <body>
 <header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="friends.html">👫 Friends</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🏆 Maths Club</a></header>
 <main class="sm" id="main">
 <h1>🕹️ Brain Arcade</h1>
 <p class="lead">Quick games to train your brain. Every right answer earns a star, a clap and a "Good job!". Pick a game.</p>
-<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" type="button">🔢 Maths Mastery</button><button role="tab" id="t2" aria-selected="false" type="button">🪔 Hindi Letters</button><button role="tab" id="t3" aria-selected="false" type="button">🏏 Cricket</button><button role="tab" id="t4" aria-selected="false" type="button">🧺 Catch</button><button role="tab" id="t5" aria-selected="false" type="button">🃏 Memory</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" type="button">🔢 Maths Mastery</button><button role="tab" id="t2" aria-selected="false" type="button">🪔 Hindi Letters</button><button role="tab" id="t3" aria-selected="false" type="button">🏏 Cricket</button><button role="tab" id="t4" aria-selected="false" type="button">🧺 Catch</button><button role="tab" id="t5" aria-selected="false" type="button">🃏 Memory</button><button role="tab" id="t6" aria-selected="false" type="button">🔤 Spelling</button><button role="tab" id="t7" aria-selected="false" type="button">🎲 Dice Race</button><button role="tab" id="t8" aria-selected="false" type="button">🏀 Basketball</button></div>
 
 <section class="gp" id="ma">
 <div class="ops" role="group" aria-label="Choose a kind of sum"><button type="button" data-op="x" aria-pressed="true">× Times</button><button type="button" data-op="+" aria-pressed="false">+ Add</button><button type="button" data-op="-" aria-pressed="false">− Take away</button></div>
@@ -75,6 +78,29 @@ canvas{max-width:100%;border-radius:14px;border:3px solid #7b1fa2;background:#e8
 <div class="mg" id="mg"></div><p class="msg" id="mem3" aria-live="polite">Flip two cards. Find all the pairs in the fewest moves.</p>
 <button class="go" id="mnew" type="button">New game</button>
 </section>
+
+<section class="gp" id="sp" hidden>
+<div class="sc"><span>⭐ Score: <b id="sps">0</b></span><span>🔥 Streak: <b id="spk">0</b></span><span>🏆 Best: <b id="spb">0</b></span></div>
+<div style="font-size:clamp(70px,22vw,100px)" id="spe" aria-hidden="true">🐘</div>
+<p>Tap the letters in the right order to spell the word.</p>
+<div class="sl" id="spw" aria-live="polite"></div><div class="sl" id="spt"></div>
+<p class="msg" id="spm" aria-live="polite"></p>
+<button class="go alt" id="spl" type="button">🔊 Say it</button><button class="go alt" id="spc" type="button">Clear</button><button class="go alt" id="spn" type="button">Skip</button>
+</section>
+<section class="gp" id="dr" hidden>
+<p class="msg" id="drm" aria-live="polite">Race to square 40! Roll a 6 to roll again. Land on the computer and it goes back to the start.</p>
+<div class="dt" id="drb" aria-label="Race track"></div>
+<div style="font-size:60px" id="drd" aria-live="polite">🎲</div>
+<button class="go" id="drr" type="button">🎲 Roll</button><button class="go alt" id="drn" type="button">New race</button>
+<p class="muted">🧒 You and 🤖 the computer. Wins: you <b id="drw">0</b>, computer <b id="drc">0</b></p>
+</section>
+<section class="gp" id="bb" hidden>
+<div class="sc"><span>🏀 Baskets: <b id="bbs">0</b></span><span>Shot: <b id="bbn">0</b>/10</span><span>🏆 Best: <b id="bbbest">0</b></span></div>
+<div class="bbc" id="bbc"><div class="bbz" id="bbz"></div><div class="bbp" id="bbp"></div></div>
+<div style="font-size:64px;height:84px" id="bba" aria-hidden="true">🏀</div>
+<p class="msg" id="bbm" aria-live="polite">Tap SHOOT when the moving bar is inside the green zone.</p>
+<button class="go" id="bbg" type="button">🏀 SHOOT</button><button class="go alt" id="bbnew" type="button">New game</button>
+</section>
 <p class="muted" style="text-align:center">Progress and stars are saved on this device only. The 🔊 button needs a Hindi voice on your device; if you hear nothing, the letter and its sound are still shown.</p>
 <h2>Keep learning</h2>
 <p class="nav2"><a href="study.html">📚 Study</a> <a href="fractions.html">🍕 Fractions</a> <a href="periodic-table.html">🧪 Periodic table</a> <a href="kids.html">🎮 Fun Zone</a></p>
@@ -95,9 +121,9 @@ function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function circle(el,pct,col){el.style.background='radial-gradient(closest-side,#fff 79%,transparent 80% 100%),conic-gradient('+col+' '+pct+'%,#e0e0e0 0)'}
 
 /* tabs */
-var IDS=['ma','hi','cr','ca','me'];window.ARC={stops:[]};
+var IDS=['ma','hi','cr','ca','me','sp','dr','bb'];window.ARC={stops:[]};
 function tab(n){IDS.forEach(function(id,i){$(id).hidden=i+1!==n;$('t'+(i+1)).setAttribute('aria-selected',i+1===n)});if(n!==1)stopM();window.ARC.stops.forEach(function(f){f()})}
-for(var ti=1;ti<=5;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
+for(var ti=1;ti<=8;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
 window.ARC.reward=reward;window.ARC.rnd=rnd;window.ARC.shuf=shuf;window.ARC.ls=ls;window.ARC.sv=sv;
 /* ---- maths ---- *//* ---- maths ---- */
 var op='x',mem=ls('arc.math',{}),score=0,streak=0,best=ls('arc.mbest',0),run=false,cur,tm,left;
@@ -134,6 +160,6 @@ $('hre').onclick=function(){if(confirm('Clear your Hindi mastery on this device?
 hmast();hnext();
 })();
 </script>
-<script src="arcade2.js"></script>
+<script src="arcade2.js"></script><script src="arcade3.js"></script>
 <script src="config.js"></script><script src="stats.js"></script>
 <script src="translate-widget.js"></script></body></html>
