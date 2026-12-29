@@ -7,9 +7,9 @@
    "url": "https://en.wikipedia.org/wiki/Mongolia"
   },
   {
-   "year": 1845,
-   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
-   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
+   "year": 1835,
+   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
+   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
   },
   {
    "year": 1937,
@@ -17,126 +17,135 @@
    "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
   },
   {
-   "year": 2013,
-   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
-   "url": "https://en.wikipedia.org/wiki/Formula_One"
+   "year": 1989,
+   "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
+   "url": "https://en.wikipedia.org/wiki/Nikkei_225"
   }
  ],
  "births": [
   {
-   "year": 1976,
-   "text": "Filip Kuba, Czech ice hockey player",
-   "url": "https://en.wikipedia.org/wiki/Filip_Kuba"
+   "year": 1972,
+   "text": "Andreas Dackell, Swedish ice hockey player",
+   "url": "https://en.wikipedia.org/wiki/Andreas_Dackell"
   },
   {
-   "year": 1971,
-   "text": "Um Sang-hyun, South Korean voice actor",
-   "url": "https://en.wikipedia.org/wiki/Um_Sang-hyun"
+   "year": 1998,
+   "text": "Seamus Davey-Fitzpatrick, American actor",
+   "url": "https://en.wikipedia.org/wiki/Seamus_Davey-Fitzpatrick"
   },
   {
-   "year": 1944,
-   "text": "Andrew Foster, British public servant",
-   "url": "https://en.wikipedia.org/wiki/Andrew_Foster_(British_public_servant)"
+   "year": 1966,
+   "text": "Jeff Luhnow, American businessman",
+   "url": "https://en.wikipedia.org/wiki/Jeff_Luhnow"
   }
  ],
  "trivia": [
   {
-   "q": "How would one say goodbye in Spanish?",
-   "a": "Adi s",
+   "q": "Which of the following is not the host of a program on NPR?",
+   "a": "Ben Shapiro",
    "w": [
-    "Hola",
-    "Au Revoir",
-    "Salir"
+    "Terry Gross",
+    "Ira Glass",
+    "Peter Sagal"
    ]
   },
   {
-   "q": "Which of the following is not an Ivy League University?",
-   "a": "Stanford",
+   "q": "The Flag of the European Union has how many stars on it?",
+   "a": "12",
    "w": [
-    "University of Pennsylvania",
-    "Harvard",
-    "Princeton"
+    "10",
+    "14",
+    "16"
    ]
   },
   {
-   "q": "What machine element is located in the center of fidget spinners?",
-   "a": "Bearings",
+   "q": "Who is considered the \"Father of Modern Philosophy\"?",
+   "a": "Ren  Descartes",
    "w": [
-    "Axles",
-    "Gears",
-    "Belts"
+    "Plato",
+    "Albert Einstein",
+    "Antoine Lavoiser"
    ]
   },
   {
-   "q": "71% of the Earth's surface is made up of",
-   "a": "Water",
+   "q": "What are Panama hats made out of?",
+   "a": "Straw",
    "w": [
-    "Deserts",
-    "Continents",
-    "Forests"
+    "Silk",
+    "Hemp",
+    "Flax"
    ]
   },
   {
-   "q": "What is the thin, outermost layer of the Earth?",
-   "a": "Crust",
-   "w": [
-    "Exosphere",
-    "Mantle",
-    "Outer Core"
-   ]
-  },
-  {
-   "q": "What is the first element on the periodic table?",
-   "a": "Hydrogen",
-   "w": [
-    "Helium",
-    "Oxygen",
-    "Lithium"
-   ]
-  },
-  {
-   "q": "What does the letter 'S' stand for in 'NASA'?",
-   "a": "Space",
-   "w": [
-    "Science",
-    "Society",
-    "Star"
-   ]
-  },
-  {
-   "q": "What is the largest hot desert in the world?",
-   "a": "Sahara",
-   "w": [
-    "Gobi",
-    "Mojave",
-    "Kalahari"
-   ]
-  },
-  {
-   "q": "How many time zones does China have?",
+   "q": "How many moons does the Earth have?",
    "a": "1",
    "w": [
-    "3",
-    "4",
-    "2"
+    "0",
+    "2",
+    "3"
    ]
   },
   {
-   "q": "Which of the following countries has a flag featuring a yellow lion wielding a sword on a dark red background?",
-   "a": "Sri Lanka",
+   "q": "How many chromosomes are in your body cells?",
+   "a": "23",
    "w": [
-    "Kiribati",
-    "Scotland",
-    "Bhutan"
+    "21",
+    "22",
+    "24"
    ]
   },
   {
-   "q": "The Space Needle is located in which city?",
-   "a": "Seattle",
+   "q": "How many planets are there in the Solar System?",
+   "a": "8",
    "w": [
-    "Los Angles",
-    "Toronto",
-    "Vancouver"
+    "9",
+    "11",
+    "10"
+   ]
+  },
+  {
+   "q": "Who discovered the Law of Gravity?",
+   "a": "Sir Isaac Newton",
+   "w": [
+    "Galileo Galilei",
+    "Charles Darwin",
+    "Albert Einstein"
+   ]
+  },
+  {
+   "q": "On which continent does the Andes mountain range lie?",
+   "a": "South America",
+   "w": [
+    "Europe",
+    "Asia",
+    "Africa"
+   ]
+  },
+  {
+   "q": "About how many countries are there in the world?",
+   "a": "200",
+   "w": [
+    "100",
+    "300",
+    "500"
+   ]
+  },
+  {
+   "q": "What is the capital of India?",
+   "a": "New Delhi",
+   "w": [
+    "Beijing",
+    "Montreal",
+    "Tithi"
+   ]
+  },
+  {
+   "q": "How many stars are featured on New Zealand's flag?",
+   "a": "4",
+   "w": [
+    "5",
+    "2",
+    "0"
    ]
   }
  ],
