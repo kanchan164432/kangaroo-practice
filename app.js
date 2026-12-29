@@ -269,10 +269,11 @@ const SECTIONS = [
   { icon: '📚', title: 'Study & Learning', text: 'Flash cards, quizzes for grades 1 to 8 and printable certificates.', href: 'study.html', cta: 'Start learning', bg: 'linear-gradient(135deg,#12b886,#0b7285)' },
   { icon: '💻', title: 'Coding Corner', text: 'Learn basic coding and AI with short lessons you can run right here.', href: 'coding.html', cta: 'Start coding', bg: 'linear-gradient(135deg,#7048e8,#3b5bdb)' },
   { icon: '🎨', title: 'Create', text: 'Draw, make music and build pixel art. Save your creations.', href: 'create.html', cta: 'Start creating', bg: 'linear-gradient(135deg,#f06595,#c2255c)' },
+  { icon: '🧪', title: 'Periodic Table & Science', text: 'Tap all 118 elements, then take a quiz. Colourful and free.', href: 'periodic-table.html', cta: 'Explore', bg: 'linear-gradient(135deg,#20c997,#1098ad 60%,#364fc7)' },
   { icon: '🏆', title: 'Maths Challenge Club', text: 'Private maths practice area. Members only.', href: '#maths', cta: 'Member login', bg: 'linear-gradient(135deg,#1c7ed6,#5f3dc4)' },
 ];
 function hubView(s) {
-  const card = x => h(x.soon ? 'div' : 'a', { href: x.soon ? null : x.href, style: `display:block;text-decoration:none;color:#fff;background:${x.bg};border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 #0003;${x.soon ? 'opacity:.8' : ''}` },
+  const card = x => h(x.soon ? 'div' : 'a', { class: 'hub', href: x.soon ? null : x.href, style: `display:block;text-decoration:none;color:#fff;background:${x.bg};border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 #0003;${x.soon ? 'opacity:.8' : ''}` },
     h('div', { style: 'font-size:clamp(40px,10vw,60px);line-height:1' }, x.icon), h('div', { style: 'font-size:clamp(22px,5.5vw,30px);font-weight:800;margin:6px 0' }, x.title),
     h('div', { style: 'font-size:clamp(15px,3.8vw,18px);margin-bottom:12px' }, x.text),
     h('span', { style: 'display:inline-block;background:#fff;color:#333;font-weight:800;border-radius:30px;padding:9px 24px' }, x.soon ? 'Coming soon' : x.cta + ' ▶'));

@@ -1,0 +1,9 @@
+/* Site-wide "pop up" on hover and keyboard focus for cards and tiles, with brighter colour. Loaded by stats.js on every page. */
+.big,.hub,.links a,.fg a,.pe,.lg,.pill,.btn,a.play,.qopts button,.sets a,.chip,#side .age,.nav2 a,.card.pop{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+@media (hover:hover){
+  .big:hover,.hub:hover,.links a:hover,.fg a:hover,.pe:hover,.lg:hover,.pill:hover,.btn:hover,a.play:hover,.qopts button:not(:disabled):hover,#side .age:hover,.card.pop:hover{transform:translateY(-5px) scale(1.05);filter:saturate(1.35) brightness(1.07);box-shadow:0 12px 26px #0004,0 0 0 3px #fff8;position:relative;z-index:5}
+  .pe:hover{transform:scale(1.35);z-index:9;box-shadow:0 8px 20px #0005}
+}
+.big:focus-visible,.hub:focus-visible,.links a:focus-visible,.fg a:focus-visible,.pe:focus-visible,.lg:focus-visible,.pill:focus-visible,.btn:focus-visible,a.play:focus-visible,.qopts button:focus-visible,#side .age:focus-visible,.card.pop:focus-visible{transform:translateY(-5px) scale(1.05);filter:saturate(1.35) brightness(1.07);outline:5px solid #ffd43b;outline-offset:2px;box-shadow:0 0 0 8px #5f3dc4,0 12px 26px #0004;position:relative;z-index:9}
+.pe:focus-visible{transform:scale(1.35)}
+@media (prefers-reduced-motion:reduce){.big:hover,.hub:hover,.links a:hover,.fg a:hover,.pe:hover,.lg:hover,.pill:hover,.btn:hover,a.play:hover,.qopts button:hover,#side .age:hover,.big:focus-visible,.hub:focus-visible,.links a:focus-visible,.fg a:focus-visible,.pe:focus-visible,.lg:focus-visible,.pill:focus-visible,.btn:focus-visible,a.play:focus-visible{transform:none}}

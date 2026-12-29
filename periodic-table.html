@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/periodic-table.html"><title>Periodic Table for Kids: Tap Every Element and Take a Quiz | Kangaroo Corner</title>
+<meta property="og:title" content="Periodic table for kids: tap every element, then take a quiz"><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/periodic-table.html">
+<meta name="description" content="A free, colourful periodic table for kids. Tap any of the 118 elements to see its symbol, atomic number, type and a fun fact, then test yourself with quizzes. No ads, no sign-up.">
+<link rel="stylesheet" href="site.css">
+<style>
+.pwrap{overflow-x:auto;padding-bottom:8px}
+#ptable{display:grid;grid-template-columns:repeat(18,minmax(42px,1fr));grid-auto-rows:minmax(46px,auto);gap:3px;min-width:800px}
+.pe{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #0002;border-radius:6px;padding:1px;cursor:pointer;color:#222;font:inherit;line-height:1.05;min-height:46px}
+.pe small{font-size:10px}.pe b{font-size:16px}
+.pe.sel{outline:3px solid #1c4fd8;outline-offset:1px}.pe.dim{opacity:.18}.pe.right{outline:4px solid #2b8a3e}.pe.wrong{outline:4px solid #c92a2a}
+#plegend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lg{border:2px solid #0003;border-radius:20px;padding:0 12px;min-height:44px;font:inherit;font-size:14px;cursor:pointer;color:#222}.lg[aria-pressed=true]{outline:3px solid #1c4fd8}
+#pcard{display:flex;gap:16px;align-items:center;background:#fff;border-radius:16px;box-shadow:0 2px 8px #0002;padding:14px;margin:12px 0}
+#pcard .big{width:112px;height:112px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;border:2px solid #0002;color:#222}
+#pcard .big small{font-size:16px}#pcard .big b{font-size:48px;line-height:1}
+#pcard h3{margin:0 0 4px;font-size:1.5em}#pcard ul{margin:0;padding-left:18px}#pcard .fact{background:#fff9db;border-radius:10px;padding:8px 10px;margin:8px 0 0}
+.quiz{background:#f4f6ff;border-radius:16px;padding:14px 16px;margin:14px 0}
+.quiz select,.quiz button{font:inherit;min-height:48px;border-radius:12px}.quiz select{padding:0 8px;margin:4px 6px 4px 0}
+.quiz .go{background:#2b8a3e;color:#fff;border:0;font-weight:800;padding:0 22px;cursor:pointer}
+.qask{font-size:1.3em;margin:10px 0}.qopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.qopts button{background:#fff;border:2px solid #a5b4fc;font-size:1.15em;font-weight:700;cursor:pointer}.qopts .right{background:#b2f2bb;border-color:#2b8a3e}.qopts .wrong{background:#ffc9c9;border-color:#c92a2a}
+#qfb{min-height:1.5em;margin-top:8px;font-weight:700}#qfb.ok{color:#2b8a3e}#qfb.bad{color:#c92a2a}#qres button{font:inherit;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#1c7ed6;color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:520px){#pcard{flex-direction:column;align-items:flex-start}}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="friends.html">👫 Friends</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🏆 Maths Club</a></header>
+<main class="sm" id="main">
+<h1>🧪 Periodic Table for Kids</h1>
+<p class="lead">Everything around you is made of elements: tiny building blocks called atoms. There are 118 known elements. Tap any square to meet it, then take a quiz.</p>
+
+<h2>Tap an element</h2>
+<p class="muted">Tap a colour to highlight one family of elements. On a phone, swipe the table sideways.</p>
+<div id="plegend" role="group" aria-label="Element families"></div>
+<div id="pcard" aria-live="polite"></div>
+<div class="pwrap"><div id="ptable" role="group" aria-label="The periodic table"></div></div>
+<p class="muted">The two rows underneath are the lanthanides and actinides. They really belong inside the table after elements 56 and 88, but then the table would be too wide to fit.</p>
+
+<h2>Take a quiz</h2>
+<div class="quiz">
+<label for="qrange">Elements</label> <select id="qrange"></select>
+<label for="qtype">Question</label> <select id="qtype"></select>
+<button type="button" class="go" id="qstart">▶ Start (10 questions)</button>
+<div id="qbox" hidden><p id="qprog" class="muted"></p><div id="qbody"></div><div id="qfb" role="status"></div><div id="qres"></div></div>
+</div>
+
+<h2>How the table works</h2>
+<ul>
+<li><b>Atomic number.</b> The number in each square is how many protons the atom has. It goes up by one from left to right, row by row, starting with hydrogen (1).</li>
+<li><b>Symbol.</b> The one or two letters are a short name. Some come from old Latin names, such as Au for gold (aurum) and Fe for iron (ferrum).</li>
+<li><b>Columns are families.</b> Elements in the same column behave in similar ways. The far right column holds the noble gases, which hardly react with anything.</li>
+<li><b>Rows are periods.</b> Each new row starts a new layer of electrons around the atom.</li>
+<li><b>Colours.</b> Metals are on the left and in the middle. Nonmetals are on the right. Scientists sometimes sort a few elements into different groups, so charts can differ slightly.</li>
+</ul>
+<h2>Keep learning</h2>
+<p class="nav2"><a href="study.html">📚 Flash cards and quizzes in Study</a> <a href="sky.html">🔭 Sky tonight</a> <a href="kids.html">🎮 Fun Zone</a></p>
+<p class="muted">Atomic masses are rounded. For elements made in laboratories, the mass shown is the whole number for the longest-lasting form. Best quiz scores are saved on this device only.</p>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="parents.html">Parents &amp; teachers</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script src="periodic_data.js"></script><script src="periodic.js"></script>
+<script src="config.js"></script><script src="stats.js"></script>
+<script src="translate-widget.js"></script></body></html>

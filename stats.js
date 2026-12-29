@@ -14,3 +14,5 @@
 })();
 // Site-wide feedback link in the menu (feedback.js sits next to this file).
 (function () { const s = document.currentScript; if (!s || !s.src) return; const f = document.createElement('script'); f.defer = true; f.src = s.src.replace(/stats\.js(\?.*)?$/, 'feedback.js'); document.head.appendChild(f); })();
+// Hover/focus pop-up styles for cards and tiles (pop.css sits next to this file).
+(function () { const s = document.currentScript; if (!s || !s.src) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = s.src.replace(/stats\.js(\?.*)?$/, 'pop.css'); document.head.appendChild(l); })();
