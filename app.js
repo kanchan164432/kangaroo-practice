@@ -265,10 +265,9 @@ async function familyView(s) {
 const SECTIONS = [
   { icon: '🎮', title: 'Fun Zone', text: 'Over 100 free games for every age, 0 to 99: puzzles, rockets, Ludo, Chess, Tetris and more. No login.', href: 'kids.html', cta: 'Play now', bg: 'linear-gradient(135deg,#ff6b6b,#ff9f43 50%,#e8590c)' },
   { icon: '👫', title: 'Play with Friends', text: 'Play board games with a friend on another device. Share a short code. No sign-up, no chat.', href: 'friends.html', cta: 'Play together', bg: 'linear-gradient(135deg,#fab005,#f76707 60%,#d9480f)' },
-  { icon: '🕹️', title: 'Brain Arcade', text: 'Cricket, catch, memory, timed maths and Hindi letters. Earn stars and claps.', href: 'arcade.html', cta: 'Play arcade', bg: 'linear-gradient(135deg,#9c27b0,#e040fb 60%,#7b1fa2)' },
-  { icon: '📚', title: 'Learn, Tools & Create', text: 'Study cards and quizzes, fractions, periodic table, calculators, worksheets, drawing and music.', href: 'learn.html', cta: 'Open', bg: 'linear-gradient(135deg,#12b886,#0b7285 60%,#1864ab)' },
-  { icon: '💻', title: 'Coding Corner', text: 'Learn basic coding and AI with short lessons you can run right here.', href: 'coding.html', cta: 'Start coding', bg: 'linear-gradient(135deg,#7048e8,#3b5bdb)' },
-  { icon: '🏆', title: 'Maths Challenge Club', text: 'Private maths practice area. Members only.', href: '#maths', cta: 'Member login', bg: 'linear-gradient(135deg,#1c7ed6,#5f3dc4)' },
+  { icon: '🕹️', title: 'Brain Arcade', text: 'Cricket, basketball, catch, dice race, spelling, memory, timed maths and Hindi letters.', href: 'arcade.html', cta: 'Play arcade', bg: 'linear-gradient(135deg,#9c27b0,#e040fb 60%,#7b1fa2)' },
+  { icon: '📚', title: 'Study & Science', text: 'Flash cards, quizzes, fractions, the periodic table, planets, animals and more.', href: 'study.html', cta: 'Start learning', bg: 'linear-gradient(135deg,#12b886,#0b7285 60%,#1864ab)' },
+  { icon: '🛠️', title: 'Tools, Create & Code', text: 'Calculators, worksheets, drawing, music, coding lessons and daily puzzles.', href: 'make.html', cta: 'Open', bg: 'linear-gradient(135deg,#228be6,#7048e8 60%,#c2255c)' },
 ];
 function hubView(s) {
   const card = x => h(x.soon ? 'div' : 'a', { class: 'hub', href: x.soon ? null : x.href, style: `display:block;text-decoration:none;color:#fff;background:${x.bg};border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 #0003;${x.soon ? 'opacity:.8' : ''}` },
@@ -280,6 +279,7 @@ function hubView(s) {
     h('p', { style: 'text-align:center;margin:0 0 14px' }, h('a', { href: 'daily-puzzle.html', style: 'display:inline-block;background:#fff;color:#5f3dc4;font-weight:800;border-radius:30px;padding:10px 22px;text-decoration:none;box-shadow:0 3px 0 #0002' }, '🧩 Today\'s puzzles: Word Guess, Target Number and Number Grid ▶')),
     isMember(s) ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
     h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px' }, ...SECTIONS.map(card)),
+    h('p', { style: 'text-align:center;margin:16px 0 0' }, h('a', { href: '#maths', style: 'display:inline-block;background:#fff;color:#5f3dc4;font-weight:800;border-radius:30px;padding:10px 22px;text-decoration:none;box-shadow:0 3px 0 #0002' }, '🏆 Maths Challenge Club (members only) ▶')),
     todayBox());
 }
 
