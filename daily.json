@@ -2,150 +2,150 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1911,
-   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
-   "url": "https://en.wikipedia.org/wiki/Mongolia"
+   "year": 1959,
+   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
+   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
   },
   {
-   "year": 1934,
-   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
-   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
+   "year": 1930,
+   "text": "Sir Muhammad Iqbal's presidential address in Allahabad introduces the two-nation theory and outlines a vision for the creation of Pakistan.",
+   "url": "https://en.wikipedia.org/wiki/Muhammad_Iqbal"
   },
   {
    "year": 1989,
-   "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
-   "url": "https://en.wikipedia.org/wiki/Nikkei_225"
+   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
+   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
   },
   {
-   "year": 1845,
-   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
-   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
+   "year": 1835,
+   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
+   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
   }
  ],
  "births": [
   {
-   "year": 1981,
-   "text": "Shaun Suisham, American football player",
-   "url": "https://en.wikipedia.org/wiki/Shaun_Suisham"
+   "year": 1947,
+   "text": "Ted Danson, American actor and producer",
+   "url": "https://en.wikipedia.org/wiki/Ted_Danson"
   },
   {
-   "year": 1962,
-   "text": "Wynton Rufer, New Zealand footballer",
-   "url": "https://en.wikipedia.org/wiki/Wynton_Rufer"
+   "year": 1953,
+   "text": "Alan Rusbridger, Zambian-English journalist and academic",
+   "url": "https://en.wikipedia.org/wiki/Alan_Rusbridger"
   },
   {
-   "year": 1992,
-   "text": "Katsuhiro Suzuki, Japanese actor and model",
-   "url": "https://en.wikipedia.org/wiki/Katsuhiro_Suzuki_(actor)"
+   "year": 1970,
+   "text": "Enrico Chiesa, Italian footballer and manager",
+   "url": "https://en.wikipedia.org/wiki/Enrico_Chiesa"
   }
  ],
  "trivia": [
   {
-   "q": "What organ of the body produces bile?",
+   "q": "What element has the chemical symbol Kr?",
+   "a": "Krypton",
+   "w": [
+    "Kerosine",
+    "Kineticium",
+    "Curium"
+   ]
+  },
+  {
+   "q": "In aerodynamics, which force pushes an object upwards?",
+   "a": "Lift",
+   "w": [
+    "Drag",
+    "Weight",
+    "Thrust"
+   ]
+  },
+  {
+   "q": "Which sign of the zodiac comes between Virgo and Scorpio?",
+   "a": "Libra",
+   "w": [
+    "Gemini",
+    "Taurus",
+    "Capricorn"
+   ]
+  },
+  {
+   "q": "Foie gras is a French delicacy typically made from what part of a duck or goose?",
    "a": "Liver",
    "w": [
-    "Gallbladder",
-    "Pancreas",
-    "Stomach"
+    "Heart",
+    "Stomach",
+    "Intestines"
    ]
   },
   {
-   "q": "Antibiotics are generally taken to combat what?",
-   "a": "Bacterial infections",
+   "q": "Rhinoplasty is a surgical procedure on what part of the human body?",
+   "a": "Nose",
    "w": [
-    "Viruses",
-    "Migraines",
-    "Muscular pains"
+    "Ears",
+    "Chin",
+    "Neck"
    ]
   },
   {
-   "q": "How many colors are there in a rainbow?",
-   "a": "7",
+   "q": "What is the chemical symbol for Helium?",
+   "a": "He",
    "w": [
-    "8",
+    "H",
+    "Hg",
+    "Hs"
+   ]
+  },
+  {
+   "q": "How many planets make up our Solar System?",
+   "a": "8",
+   "w": [
+    "7",
     "9",
-    "10"
+    "6"
    ]
   },
   {
-   "q": "What kind of aircraft was developed by Igor Sikorsky in the United States in 1942?",
-   "a": "Helicopter",
+   "q": "How many planets are in our Solar System?",
+   "a": "Eight",
    "w": [
-    "Stealth Blimp",
-    "Jet",
-    "Space Capsule"
+    "Nine",
+    "Seven",
+    "Ten"
    ]
   },
   {
-   "q": "Which type of rock is created by intense heat AND pressure?",
-   "a": "Metamorphic",
+   "q": "Which US state is nicknamed \"The Golden State\"?",
+   "a": "California",
    "w": [
-    "Sedimentary",
-    "Igneous",
-    "Diamond"
+    "Florida",
+    "New Mexico",
+    "Alaska"
    ]
   },
   {
-   "q": "What does the letter 'S' stand for in 'NASA'?",
-   "a": "Space",
+   "q": "What is the capital of the US State of New York?",
+   "a": "Albany",
    "w": [
-    "Science",
-    "Society",
-    "Star"
+    "Buffalo",
+    "New York",
+    "Rochester"
    ]
   },
   {
-   "q": "What is the \"powerhouse\" of the Eukaryotic animal cell?",
-   "a": "Mitochondria",
+   "q": "What is Canada's smallest province?",
+   "a": "Prince Edward Island",
    "w": [
-    "Nucleus",
-    "Chloroplast",
-    "Endoplasmic Reticulum"
+    "New Brunswick",
+    "Nova Scotia",
+    "Yukon"
    ]
   },
   {
-   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
-   "a": "Cat",
+   "q": "The longest shared border in the world can be found between which two nations?",
+   "a": "Canada and the United States",
    "w": [
-    "Dog",
-    "Bat",
-    "Butterfly"
-   ]
-  },
-  {
-   "q": "What country has a horizontal bicolor red and white flag?",
-   "a": "Monaco",
-   "w": [
-    "Bahrain",
-    "Malta",
-    "Liechenstein"
-   ]
-  },
-  {
-   "q": "What name was historically used for the Turkish city currently known as Istanbul?",
-   "a": "Constantinople",
-   "w": [
-    "H davendigar",
-    "S ğ t",
-    "Adrianople"
-   ]
-  },
-  {
-   "q": "Where was the ancient city of Pompeii?",
-   "a": "Italy",
-   "w": [
-    "East Africa",
-    "South America",
-    "Pompilanus"
-   ]
-  },
-  {
-   "q": "What is the capital of Finland?",
-   "a": "Helsinki",
-   "w": [
-    "Jabraltar",
-    "Macedonia",
-    "Oslo"
+    "Chile and Argentina",
+    "Russia and China",
+    "India and Pakistan"
    ]
   }
  ],
