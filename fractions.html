@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/fractions.html"><title>Fractions You Can See: Shade, Compare and Practise | Kangaroo Corner</title>
+<meta name="description" content="Free visual fractions for kids. Shade pies and bars, compare fractions side by side, and practise what fraction is shaded. No ads, no sign-up.">
+<link rel="stylesheet" href="site.css">
+<style>
+.fbox{background:#fff;border-radius:16px;box-shadow:0 2px 8px #0002;padding:14px;margin:12px 0}
+.fbox select,.fbox button{font:inherit;min-height:48px;border-radius:12px;margin:3px}
+.fbox select{padding:0 8px}
+.vis{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;margin:10px 0}
+.vis svg{max-width:100%}.slice{cursor:pointer;transition:fill .15s}.slice:hover{filter:brightness(1.1)}
+.bar{display:flex;border:3px solid #333;border-radius:8px;overflow:hidden;width:min(360px,90vw);height:46px}
+.bar i{flex:1;border-right:2px solid #333;cursor:pointer;background:#fff;transition:background .15s}.bar i:last-child{border-right:0}.bar i.on{background:#7c4dff}
+.bar.b2 i.on{background:#ff8a3d}
+.big{font-size:2rem;font-weight:800;text-align:center}.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;margin:0 8px;font-weight:800}.frac u{display:block;border-top:3px solid currentColor;text-decoration:none;padding-top:2px;min-width:1.4em;text-align:center}
+.cmp{font-size:2.4rem;font-weight:800;text-align:center;margin:6px}
+.qo{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:8px}
+.qo button{background:#fff;border:2px solid #a5b4fc;font-weight:800;font-size:1.3em;cursor:pointer}.qo .right{background:#b2f2bb;border-color:#2b8a3e}.qo .wrong{background:#ffc9c9;border-color:#c92a2a}
+#qfb{min-height:1.5em;font-weight:700}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="friends.html">👫 Friends</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🏆 Maths Club</a></header>
+<main class="sm" id="main">
+<h1>🍕 Fractions You Can See</h1>
+<p class="lead">A fraction is a part of a whole. The bottom number says how many equal parts the whole is cut into. The top number says how many parts are shaded.</p>
+
+<h2>1. Shade a fraction</h2>
+<div class="fbox"><label>Cut the whole into <select id="d1"></select> parts</label> <button type="button" id="rst" class="btn alt">Clear</button>
+<p class="muted">Tap the slices to shade them.</p>
+<div class="vis"><svg id="pie1" width="240" height="240" viewBox="-120 -120 240 240" role="img" aria-label="Pie"></svg><div><div class="bar" id="bar1"></div><p class="big" id="f1"></p><p class="muted" id="dec1" style="text-align:center"></p></div></div></div>
+
+<h2>2. Compare two fractions</h2>
+<div class="fbox"><div>
+<span class="frac"><select id="n2a"></select><u><select id="d2a"></select></u></span>
+<span class="cmp" id="cmp">?</span>
+<span class="frac"><select id="n2b"></select><u><select id="d2b"></select></u></span></div>
+<div class="vis"><div><div class="bar" id="bar2a"></div><br><div class="bar b2" id="bar2b"></div></div></div>
+<p class="big" id="cmptxt"></p></div>
+
+<h2>3. What fraction is shaded?</h2>
+<div class="fbox"><div class="vis"><svg id="pie3" width="200" height="200" viewBox="-120 -120 240 240" role="img" aria-label="Shaded pie"></svg><div class="bar" id="bar3"></div></div>
+<div class="qo" id="qo"></div><p id="qfb" aria-live="polite"></p><p>Score: <b id="sc">0</b> of <b id="tot">0</b></p></div>
+
+<h2>Keep learning</h2>
+<p class="nav2"><a href="study.html">📚 Study</a> <a href="periodic-table.html">🧪 Periodic table</a> <a href="tools.html">🧮 Tools</a> <a href="kids.html">🎮 Fun Zone</a></p>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="parents.html">Parents &amp; teachers</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg',COL=['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#9775fa','#f783ac'];
+function $(i){return document.getElementById(i)}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function pie(svg,d,on,click){svg.textContent='';
+ for(var i=0;i<d;i++){var a0=i/d*2*Math.PI-Math.PI/2,a1=(i+1)/d*2*Math.PI-Math.PI/2,R=110;
+  var p=document.createElementNS(NS,'path');
+  var s=d===1?'M0 -110 A110 110 0 1 1 -0.01 -110 Z':'M0 0 L'+(R*Math.cos(a0)).toFixed(2)+' '+(R*Math.sin(a0)).toFixed(2)+' A'+R+' '+R+' 0 '+(d===2?1:0)+' 1 '+(R*Math.cos(a1)).toFixed(2)+' '+(R*Math.sin(a1)).toFixed(2)+' Z';
+  p.setAttribute('d',s);p.setAttribute('class','slice');p.setAttribute('fill',on[i]?COL[d%COL.length]:'#fff');p.setAttribute('stroke','#333');p.setAttribute('stroke-width','3');
+  if(click){(function(k){p.addEventListener('click',function(){click(k)})})(i)}
+  svg.appendChild(p);}}
+function bar(el,d,on,click){el.textContent='';for(var i=0;i<d;i++){var c=document.createElement('i');if(on[i])c.className='on';if(click)(function(k){c.addEventListener('click',function(){click(k)})})(i);el.appendChild(c)}}
+function fr(n,d){return '<span class="frac">'+n+'<u>'+d+'</u></span>'}
+function opt(sel,from,to,v){sel.textContent='';for(var i=from;i<=to;i++){var o=document.createElement('option');o.value=o.textContent=i;sel.appendChild(o)}sel.value=v}
+
+/* 1 */
+var d1=$('d1'),on1=[];opt(d1,2,12,4);
+function draw1(){var d=+d1.value,n=0,i;while(on1.length<d)on1.push(false);on1.length=d;for(i=0;i<d;i++)if(on1[i])n++;
+ function t(k){on1[k]=!on1[k];draw1()}
+ pie($('pie1'),d,on1,t);bar($('bar1'),d,on1,t);
+ var g=n?gcd(n,d):1;$('f1').innerHTML=fr(n,d)+(n&&g>1?' = '+fr(n/g,d/g):'');
+ $('dec1').textContent=(n/d).toFixed(2)+' as a decimal, '+Math.round(100*n/d)+'%'}
+d1.onchange=function(){on1=[];draw1()};$('rst').onclick=function(){on1=[];draw1()};draw1();
+
+/* 2 */
+var A=['n2a','d2a','n2b','d2b'].map($);opt(A[0],0,12,1);opt(A[1],1,12,2);opt(A[2],0,12,1);opt(A[3],1,12,3);
+function draw2(){var na=Math.min(+A[0].value,+A[1].value),da=+A[1].value,nb=Math.min(+A[2].value,+A[3].value),db=+A[3].value,i,x=[],y=[];
+ for(i=0;i<da;i++)x.push(i<na);for(i=0;i<db;i++)y.push(i<nb);bar($('bar2a'),da,x);bar($('bar2b'),db,y);
+ var l=na*db,r=nb*da;$('cmp').textContent=l>r?'>':l<r?'<':'=';
+ $('cmptxt').innerHTML=l===r?fr(na,da)+' and '+fr(nb,db)+' are the same amount':(l>r?fr(na,da)+' is bigger':fr(nb,db)+' is bigger')}
+A.forEach(function(s){s.onchange=draw2});draw2();
+
+/* 3 */
+var cur,score=0,tot=0,lock=false;
+function ask(){lock=false;$('qfb').textContent='';var d=2+Math.floor(Math.random()*9),n=1+Math.floor(Math.random()*(d-1)),i,on=[];
+ for(i=0;i<d;i++)on.push(i<n);for(i=on.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=on[i];on[i]=on[j];on[j]=t}
+ cur=n+'/'+d;pie($('pie3'),d,on);bar($('bar3'),d,on);
+ var set={};set[cur]=1;var o=[cur];while(o.length<4){var dd=Math.random()<.5?d:2+Math.floor(Math.random()*9),nn=1+Math.floor(Math.random()*(dd-1)),k=nn+'/'+dd;if(!set[k]){set[k]=1;o.push(k)}}
+ o.sort(function(){return Math.random()-.5});var box=$('qo');box.textContent='';
+ o.forEach(function(k){var b=document.createElement('button');b.type='button';var p=k.split('/');b.innerHTML=fr(p[0],p[1]);
+  b.onclick=function(){if(lock)return;lock=true;tot++;var ok=k===cur;if(ok)score++;b.className=ok?'right':'wrong';
+   if(!ok)[].forEach.call(box.children,function(x,q){if(o[q]===cur)x.className='right'});
+   $('qfb').textContent=ok?'Yes! Well done.':'Not quite. The shaded part is '+cur+'.';$('sc').textContent=score;$('tot').textContent=tot;setTimeout(ask,ok?900:1800)};
+  box.appendChild(b)})}
+ask();
+})();
+</script>
+<script src="config.js"></script><script src="stats.js"></script>
+<script src="translate-widget.js"></script></body></html>

@@ -66,7 +66,30 @@
     next();
     document.title = deck.name + ' flash cards | Kangaroo Corner';
   }
-  var seq = -1;
+  var seq = -1, optMode = LS.get('opts');
+  function useOpts() { return deck && deck.group !== 'Times tables' && deck.cards.length >= 4 && optMode !== false; }
+  function drawOpts() {
+    var box = $('opts'), on = useOpts(), c = deck.cards[cur];
+    box.textContent = ''; box.classList.toggle('hid', !on); $('fcb').classList.toggle('hid', on);
+    $('bmode').textContent = on ? '✋ Switch to flip cards' : '🔘 Switch to choosing answers';
+    $('bmode').classList.toggle('hid', deck.group === 'Times tables' || deck.cards.length < 4);
+    if (!on) return;
+    var pool = [], seen = {}, i; seen[c[1]] = 1;
+    var idx = deck.cards.map(function (x, k) { return k; }).sort(function () { return Math.random() - 0.5; });
+    for (i = 0; i < idx.length && pool.length < 3; i++) { var a = deck.cards[idx[i]][1]; if (!seen[a]) { seen[a] = 1; pool.push(a); } }
+    pool.push(c[1]); pool.sort(function () { return Math.random() - 0.5; });
+    var done = false;
+    pool.forEach(function (t) {
+      var b = el('button', null, t); b.type = 'button';
+      b.addEventListener('click', function () {
+        if (done) return; done = true;
+        var ok = t === c[1]; b.className = ok ? 'right' : 'wrong';
+        if (!ok) [].forEach.call(box.children, function (x) { if (x.textContent === c[1]) x.className = 'right'; });
+        setTimeout(function () { answer(ok); }, ok ? 700 : 1500);
+      });
+      box.appendChild(b);
+    });
+  }
   function pickNext() {
     var n = deck.cards.length, i;
     if (!shuffleOn) { seq = (seq + 1) % n; return seq; }
@@ -78,7 +101,7 @@
   }
   function next() {
     cur = pickNext();
-    flipped = false; draw(); stats();
+    flipped = false; draw(); drawOpts(); stats();
   }
   function draw() {
     var c = deck.cards[cur], b = $('card');
@@ -228,6 +251,7 @@
   $('byes').onclick = function () { answer(true); };
   $('bno').onclick = function () { answer(false); };
   $('bspeak').onclick = speak;
+  $('bmode').onclick = function () { optMode = !useOpts(); LS.set('opts', optMode); drawOpts(); };
   $('bshuf').onclick = function () { shuffleOn = !shuffleOn; LS.set('shuffle', shuffleOn); last = -1; seq = -1; next(); };
   $('breset').onclick = function () { if (confirm('Reset your progress on this deck?')) { LS.set('leitner.' + deck.id, null); state = loadState(deck); last = -1; next(); } };
   document.addEventListener('keydown', function (e) {

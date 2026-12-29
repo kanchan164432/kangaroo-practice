@@ -26,6 +26,7 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 .hid{display:none!important}
 .faq h3{margin:.8em 0 .2em;font-size:1.05em}
 @media print{body.pc .sm>*:not(#cert){display:none!important}body.pc #cert{display:block!important;margin:0}body.pc .cert{border-color:#364fc7}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.8rem 0}.opts button{font:inherit;font-weight:700;padding:.9rem .6rem;border:3px solid #c7b8f5;border-radius:14px;background:#fff;cursor:pointer;min-height:56px}.opts button:hover,.opts button:focus-visible{border-color:#6c3df0;background:#f3edff}.opts button.right{background:#2db36b;border-color:#1e8f52;color:#fff}.opts button.wrong{background:#e5484d;border-color:#b4282d;color:#fff}@media(max-width:520px){.opts{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🏆 Maths Club</a></header>
@@ -34,7 +35,7 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 <section id="home">
 <h1>📚 Study &amp; Learning: Flash Cards and Quizzes</h1>
 <p class="lead">Free, no sign-up. Learn with flash cards that remember what you know, then test yourself with quizzes for grades 1 to 8. Your progress stays on this device only.</p>
-<p><a class="btn" href="periodic-table.html">🧪 Periodic table: tap every element and take a quiz</a> <a class="btn" href="sky.html">🔭 Sky tonight: which planets and the ISS can I see?</a></p>
+<p><a class="btn" href="periodic-table.html">🧪 Periodic table: tap every element and take a quiz</a> <a class="btn" href="fractions.html">🍕 Fractions you can see: shade, compare, practise</a> <a class="btn" href="sky.html">🔭 Sky tonight: which planets and the ISS can I see?</a></p>
 
 <h2>Flash cards</h2>
 <p class="muted">Tap a card to flip it. Say whether you knew it. Cards you miss come back more often.</p>
@@ -77,11 +78,13 @@ a.pill{text-decoration:none;display:inline-flex;align-items:center}
 <div class="deckbar" id="dbar" role="img" aria-label="Progress"></div>
 <p class="muted" id="dstats"></p>
 <button class="fc" id="card" type="button" aria-live="polite"></button>
-<div class="fcbtns">
+<div id="opts" class="opts hid"></div>
+<div class="fcbtns" id="fcb">
 <button class="btn bad" id="bno" type="button">✗ Not yet <small>(←)</small></button>
 <button class="btn ok" id="byes" type="button">✓ I knew it <small>(→)</small></button>
 </div>
 <div class="row">
+<button class="btn alt" id="bmode" type="button">Mode</button>
 <button class="btn alt" id="bspeak" type="button">🔊 Listen</button>
 <button class="btn alt" id="bshuf" type="button">🔀 Shuffle: on</button>
 <button class="btn alt" id="breset" type="button">Reset progress</button>
