@@ -58,6 +58,21 @@
     ['memory', 'Flip two cards at a time to find matching pairs. Match them all to win.'],
     ['roller coaster', 'Pick the riders, then press GO and enjoy the ride. Fill the cars to win.'],
     ['rocket', 'Tap or press Space to blast the rocket up. Collect stars and reach the Moon.'],
+    ['match 3', 'Swap two touching gems to make 3 or more in a row and score points. Tap one gem then its neighbour, or swipe it. Keys: arrows to move, Enter to pick, then an arrow to swap.'],
+    ['solitaire', 'Move cards onto a card one higher in the other colour, and build each suit from Ace up to King on the top piles. Tap a card then where it goes, tap it again to send it up, press the stock to draw. Keys: arrows + Enter, D draw, U undo.'],
+    ['jigsaw', 'Swap the pieces until the picture is whole again. Tap two pieces to swap them, or drag one onto another. Keys: arrows + Enter.'],
+    ['tetris', 'Clear 10 lines to win. Tap the board to turn the block, swipe sideways to move and swipe down to drop it. On a keyboard use the arrows, Up to turn and Space to drop.'],
+    ['flappy', 'Tap the screen to flap and fly through the gaps in the pipes. Do not touch them or the ground. On a keyboard press Space or Up. Reach 10 to win.'],
+    ['breakout', 'Slide the bat with your finger or mouse (or Left and Right keys) to bounce the ball and smash every brick. Tap or press Space to launch. You have 3 lives.'],
+    ['pong', 'Drag your finger or mouse (or use Left and Right keys) to move your bat and bounce the ball past the computer. First to 5 points wins.'],
+    ['dino', 'Tap the screen or the Jump button (or press Space or Up) to jump over the cacti. Hold Duck (or press Down) to slip under birds. Pass 15 obstacles to win.'],
+    ['spot the difference', 'Find the things that are different between the two pictures and tap them. Tap a picture, or press Tab and Enter.'],
+    ['colouring', 'Tap a colour, then tap a part of the picture to paint it. Keys 1 to 9 and 0 pick colours, N is the next picture, C clears.'],
+    ['flags quiz', 'Read the question and tap the right answer. You can also press the keys 1 to 4.'],
+    ['rock paper', 'Tap rock, paper or scissors, or press R, P or S, and be first to win 3 rounds. Rock beats scissors, scissors beat paper, paper beats rock.'],
+    ['maze chase', 'Eat every dot and keep away from the ghosts. You have 3 lives. Swipe on the maze or tap the arrow buttons, or use the arrow keys or W A S D.'],
+    ['carrom', 'Slide the striker along your line, then drag back from it like a slingshot and let go. Or use the arrow keys to aim and press Space twice for power and shoot. Pocket all 9 white coins before the computer, cover the queen with your next pocket, and do not pocket the striker.'],
+    ['cricket', 'Tap the pitch or the HIT button (or press Space) when the ball is inside the glowing ring. Perfect timing scores 6. You have 12 balls to chase the target.'],
     ['sprint', 'Answer as many sums as you can in 60 seconds.']
   ];
   const seen = JSON.parse(localStorage.getItem('kids.helpseen') || '{}');

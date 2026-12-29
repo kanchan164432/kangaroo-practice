@@ -44,7 +44,7 @@ async function panel(token, note, shownCode) {
 async function route() {
   const token = localStorage.getItem(TK); nav.replaceChildren();
   if (!token) return loginView();
-  nav.append(h('button', { onclick: () => { localStorage.removeItem(TK); route(); } }, 'Log out'));
+  nav.append(h('a', { href: 'https://kanchan.goatcounter.com', target: '_blank', rel: 'noopener', style: 'margin-right:12px' }, '📊 Visitors (GoatCounter)'), h('button', { onclick: () => { localStorage.removeItem(TK); route(); } }, 'Log out'));
   try { await panel(token); } catch (e) { localStorage.removeItem(TK); nav.replaceChildren(); loginView('Session expired or token rejected: ' + e.message); }
 }
 route();
