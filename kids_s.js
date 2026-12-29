@@ -443,6 +443,11 @@
       net.host = role === 'host'; net.me = net.host ? 0 : 1;
       if (net.host) { net.started = true; dominoesPlay(net); }
     });
+    const o = { onBack: dominoes, alive: '#ks-dmr' };
+    netHandlers(net);
+    if (code != null) KNet.joinRoom(code, 'dominoes', o); else KNet.open('dominoes', o);
+  }
+  function netHandlers(net) {
     KNet.onMessage(d => {
       if (net.dead) return;
       const m = dAccept(d, net.host); if (!m) return;
@@ -453,8 +458,34 @@
       net.dead = true; clearTimers();
       if (net.onLeft) return net.onLeft(why);
     });
-    const o = { onBack: dominoes, alive: '#ks-dmr' };
-    if (code != null) KNet.joinRoom(code, 'dominoes', o); else KNet.open('dominoes', o);
+    KNet.onFriendBack(() => { if (!net.dead && net.back) net.back(); });
+  }
+  // after a page refresh: rebuild the online game from the saved state (own hand, counts, chain, and for the host the boneyard)
+  function dominoesResume() {
+    const s = KNet.takeState(), st = dRestore(s); if (!st) return;
+    clearTimers(); S.d++;
+    const net = { me: s.me, host: s.me === 0, seqOut: s.so, seqIn: s.si, q: s.q, dead: false, onMsg: null, started: true };
+    netHandlers(net); dominoesPlay(net, null, { st, aw: s.aw });
+    KNet.onResume(() => { if (!net.dead && net.back) net.back(true); });
+    KNet.rejoin({ onBack: dominoes, alive: '#ks-dmr' });
+    if (net.save) net.save(); // rejoin() cleared the stored copy; put it back
+  }
+  // checks a saved game from sessionStorage; returns a clean copy of the game state or null
+  function dRestore(s) {
+    try {
+      if (!s || typeof s !== 'object' || !dia(s.me, 0, 1) || !dia(s.so, 0, 1e6) || !dia(s.si, 0, 1e6) || !dia(s.q, 0, 168) || !dia(s.aw, 0, 1)) return null;
+      const x = s.st; if (!x || !Array.isArray(x.hands) || x.hands.length !== 2 || !Array.isArray(x.yard) || !Array.isArray(x.chain)) return null;
+      if (!dia(x.turn, 0, 1) || !dia(x.passes, 0, 2) || typeof x.over !== 'boolean' || !dia(x.winner, -1, 2) || x.over !== (x.winner >= 0)) return null;
+      const tl = t => Array.isArray(t) && t.length === 2 && dia(t[0], 0, 6) && dia(t[1], 0, 6), me = s.me;
+      const lists = [x.hands[0], x.hands[1], x.yard, x.chain]; if (!lists.every(l => Array.isArray(l) && l.length <= 28)) return null;
+      const known = [x.chain, x.hands[me]].concat(me === 0 ? [x.hands[1], x.yard] : []), hidden = me === 0 ? [] : [x.hands[1 - me], x.yard];
+      if (!known.every(l => l.every(tl)) || !hidden.every(l => l.every(t => t === null))) return null;
+      if (lists.reduce((n, l) => n + l.length, 0) !== 28 || x.chain.length < 1) return null;
+      const seen = new Set(); for (const l of known) for (const t of l) { const k = Math.min(t[0], t[1]) * 7 + Math.max(t[0], t[1]); if (seen.has(k)) return null; seen.add(k); }
+      for (let i = 1; i < x.chain.length; i++) if (x.chain[i][0] !== x.chain[i - 1][1]) return null;
+      const cp = l => l.map(t => t && [t[0], t[1]]);
+      return { hands: x.hands.map(cp), yard: cp(x.yard), chain: cp(x.chain), turn: x.turn, passes: x.passes, over: x.over, winner: x.winner };
+    } catch (e) { return null; }
   }
   const dia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
   // strict checks of everything the other side sends, before it is used
@@ -470,11 +501,11 @@
     if (k === 'pl' && ev && dia(d.t, 0, 27) && dia(d.s, 0, 1)) return d;
     if (k === 'dr' && ev && (d.t === undefined || dia(d.t, 0, 27))) return d;
     if (k === 'ps' && ev) return d;
-    if (k === 'snap' && dia(d.n, 0, 1e6) && dia(d.m, 0, 268435455) && dia(d.u, 0, 5) && dia(d.y, 0, 14) && dia(d.o, 0, 28) && Array.isArray(d.c) && d.c.length <= 16 && d.c.every(x => dia(x, 0, 48)) && (d.d === undefined || (Array.isArray(d.d) && d.d.length <= 16 && d.d.every(x => dia(x, 0, 48))))) return d;
+    if (k === 'snap' && dia(d.n, 0, 1e6) && dia(d.m, 0, 268435455) && dia(d.u, 0, 3047) && dia(d.y, 0, 14) && dia(d.o, 0, 28) && Array.isArray(d.c) && d.c.length <= 16 && d.c.every(x => dia(x, 0, 48)) && (d.d === undefined || (Array.isArray(d.d) && d.d.length <= 16 && d.d.every(x => dia(x, 0, 48))))) return d;
     return null;
   }
   const LABELS = '123456789abcefghijkmnopstu';
-  function dominoesPlay(net, go) {
+  function dominoesPlay(net, go, rs) {
     clearTimers(); const my = ++S.d;
     const alive = () => my === S.d && document.getElementById('ks-dmr');
     app.innerHTML = `<div id="ks-dmr" class="ks-wrap"><h1>Dominoes 🎴</h1><div class="ks-opts"></div>
@@ -488,12 +519,15 @@
     const joiner = !!net && !net.host;
     let st, curtain, pend, busy, awarded, lastSync = 0;
     const lvl = cfg.lvl, tstr = t => '[' + t[0] + '|' + t[1] + ']';
-    const canAct = () => !!st && !st.over && !busy && !curtain && !(net && net.dead) && (net ? st.turn === net.me : two || st.turn === 0);
+    const canAct = () => !!st && !st.over && !busy && !curtain && !(net && (net.dead || net.sync || !KNet.connected)) && (net ? st.turn === net.me : two || st.turn === 0);
     const msg = m => { $('#ks-dm').textContent = m; };
     const owner = () => net ? net.me : two ? st.turn : 0;
     const sumJ = () => joiner ? dSum(st.hands[net.me]) : dSum(st.hands[1]);
     const sum = i => joiner ? (i === net.me ? dSum(st.hands[i]) : net.q || 0) : dSum(st.hands[i]);
+    // keep the game safe across a page refresh (private hand included); draw() runs after every change
+    const save = () => { if (net && st && net.me >= 0) KNet.saveState({ me: net.me, so: net.seqOut, si: net.seqIn, q: net.q || 0, aw: awarded ? 1 : 0, st }); };
     function draw() {
+      save();
       const p = owner(), e = dEnds(st), t = $('#ks-dt');
       t.style.background = st.over ? '#495057' : st.turn === 0 ? '#2f9e44' : '#1971c2';
       t.textContent = st.over ? (st.winner === 2 ? '🤝 Blocked game: a draw!' : net ? (st.winner === net.me ? '🏆 You win!' : '🏆 Your friend wins!') : '🏆 ' + nm[st.winner] + ' wins!')
@@ -530,7 +564,7 @@
         : 'Match the pips on the open ends. Empty your hand first to win!';
     }
     function fresh() {
-      if (joiner) return;
+      if (joiner || (net && !KNet.connected)) return;
       st = dNew(); curtain = false; pend = null; busy = false; awarded = false;
       const s = dStart(st);
       if (net) { net.seqOut = 0; KNet.send({ k: 'go', s, c: dId(st.chain[0]), m: dMask(st.hands[1]) }); }
@@ -600,19 +634,21 @@
       if ((two || net || st.winner === 0) && st.winner !== 2 && !awarded) {
         awarded = true;
         if (!net || st.winner === net.me) win(two ? nm[st.winner] + ' wins!' : 'You win!');
+        save();
       }
     }
     // ----- online: host side -----
     function hostSend(m, h) { m.n = ++net.seqOut; m.h = h; if (st.over) m.q = dSum(st.hands[0]); KNet.send(m); }
     function hostPass() {
       if (!st || st.over || (net && net.dead)) return;
+      if (!KNet.connected) { busy = true; later(alive, hostPass, 1000); return; } // friend is away: wait, a pass must reach them
+      busy = false;
       const p = st.turn, h = dHash(st, sumJ()); dPass(st, p);
       hostSend({ k: 'ps', p }, h); msg((p === 0 ? 'You' : 'Your friend') + ' passed.'); turnStart();
     }
     function sendSnap() {
       if (Date.now() - lastSync < 1500) return; lastSync = Date.now();
-      if (st.over) return;
-      const cs = st.chain.map(t => t[0] * 7 + t[1]), m = { k: 'snap', n: net.seqOut, m: dMask(st.hands[1]), c: cs.slice(0, 16), u: st.turn + 2 * st.passes, y: st.yard.length, o: st.hands[0].length };
+      const cs = st.chain.map(t => t[0] * 7 + t[1]), m = { k: 'snap', n: net.seqOut, m: dMask(st.hands[1]), c: cs.slice(0, 16), u: st.turn + 2 * st.passes + (st.over ? 6 * (1 + st.winner + 3 * dSum(st.hands[0])) : 0), y: st.yard.length, o: st.hands[0].length };
       if (cs.length > 16) m.d = cs.slice(16);
       KNet.send(m);
     }
@@ -635,17 +671,20 @@
     // ----- online: friend side -----
     function loadGo(m) {
       const v = dViewNew(net.me, m.m, m.s, m.c); if (!v) return;
-      clearTimers(); st = v; curtain = false; pend = null; busy = false; awarded = false; net.seqIn = 0; net.q = 0;
+      clearTimers(); st = v; curtain = false; pend = null; busy = net.sync = false; awarded = false; net.seqIn = 0; net.q = 0;
       msg((m.s === net.me ? 'You' : 'Your friend') + ' started with ' + tstr(st.chain[0]) + '.'); turnStart();
     }
+    function restore(r) { st = r.st; curtain = false; pend = null; busy = false; awarded = !!r.aw; net.sync = joiner && !st.over; msg(''); turnStart(); }
+    function syncLoop() { if (!net.sync || net.dead || !alive()) return; askSync(); later(alive, syncLoop, 2000); } // after a refresh: no moves until the host has confirmed the position
     function askSync() { if (Date.now() - lastSync < 1500) return; lastSync = Date.now(); KNet.send({ k: 'sync' }); }
     function onFriend(m) {
       if (m.k === 'go') return loadGo(m);
       if (!st) return;
       if (m.k === 'snap') {
         if (st.over) return;
-        const v = dViewSnap(net.me, m.m, m.c.concat(m.d || []), m.u, m.y, m.o); if (!v) return askSync();
-        st = v; net.seqIn = m.n; busy = false; pend = null; clearTimers(); msg(''); return turnStart();
+        const v = dViewSnap(net.me, m.m, m.c.concat(m.d || []), m.u % 6, m.y, m.o), k = Math.floor(m.u / 6); if (!v) return askSync();
+        if (k) { v.over = true; v.winner = (k - 1) % 3; net.q = Math.floor((k - 1) / 3); } // u also carries a finished game: winner and the host's pips (friend refreshed and missed the end)
+        st = v; net.seqIn = m.n; net.sync = busy = false; pend = null; clearTimers(); msg(''); return turnStart();
       }
       if (st.over || m.n !== net.seqIn + 1 || m.h !== dHash(st, sumJ())) { if (!st.over) askSync(); return; }
       let ok = false, text = '';
@@ -654,10 +693,11 @@
       else if (m.k === 'dr') { ok = dvDraw(st, net.me, m.p, m.t); text = who + ' drew ' + (ok && m.p === net.me ? tstr(D_TILES[m.t]) : 'a tile') + '.'; }
       else if (m.k === 'ps') { ok = dvPass(st, net.me, m.p, m.q); text = who + ' passed.'; }
       if (!ok) { return askSync(); }
-      net.seqIn = m.n; if (typeof m.q === 'number') net.q = m.q; busy = false; beep([400]); msg(text);
+      net.seqIn = m.n; if (typeof m.q === 'number') net.q = m.q; net.sync = busy = false; beep([400]); msg(text);
       if (m.k === 'dr') { draw(); check(); } else turnStart();
     }
     if (net) {
+      net.save = save; net.back = fromRefresh => { if (!alive()) return; draw(); if (!joiner) { if (fromRefresh) sendSnap(); } else if (net.sync) syncLoop(); else askSync(); }; // after our refresh the friend may have missed our last move: sync them
       net.onMsg = m => { if (!alive()) return; if (joiner) onFriend(m); else onHost(m); };
       net.onLeft = why => {
         if (!st || !st.over) return undefined; // game still going: show the built-in "friend left" box
@@ -668,6 +708,7 @@
     const dmode = $('#ks-dmode'); if (dmode) dmode.onclick = dominoes;
     $('#ks-dn').onclick = () => {
       if (joiner) { msg('Asked your friend to start again…'); KNet.send({ k: 'again' }); return; }
+      if (net && !KNet.connected) { msg('Your friend is away. Try again in a moment.'); return; }
       clearTimers(); fresh();
     };
     onKeys(alive, e => {
@@ -679,9 +720,9 @@
       const i = LABELS.indexOf(k);
       if (i >= 0 && i < st.hands[owner()].length) choose(i);
     });
-    if (joiner) loadGo(go); else fresh();
+    if (rs) restore(rs); else if (joiner) loadGo(go); else fresh();
   }
-  (window.KNetGames = window.KNetGames || {}).dominoes = Object.assign(window.KNetGames.dominoes || {}, { name: 'Dominoes', emoji: '🎴', band: BAND, join: code => dominoesOnline(code) });
+  (window.KNetGames = window.KNetGames || {}).dominoes = Object.assign(window.KNetGames.dominoes || {}, { name: 'Dominoes', emoji: '🎴', band: BAND, join: code => dominoesOnline(code), resume: dominoesResume });
 
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🔴', 'Connect Four', 'Drop discs, get four in a row', '#1c7ed6', connect4],

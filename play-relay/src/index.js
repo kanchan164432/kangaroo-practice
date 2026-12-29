@@ -3,7 +3,7 @@
 // small JSON message from one to the other. It stores nothing, has no chat, and closes after 3 hours.
 const ALLOWED = ['https://kangaroo.kanchankumari.com', 'http://localhost:8123', 'http://127.0.0.1:8123'];
 const CODE = /^[A-HJ-NP-Z2-9]{4,6}$/; // no 0/O/1/I
-const MAX_MSG = 400, MAX_AGE_MS = 3 * 3600 * 1000;
+const MAX_MSG = 400, MAX_AGE_MS = 3 * 3600 * 1000, GRACE_MS = 90 * 1000; // how long a room waits for a player to come back
 
 export default {
   async fetch(req, env) {
@@ -24,17 +24,37 @@ export default {
 export class Room {
   constructor(state) { this.state = state; }
   async fetch(req) {
-    const role = new URL(req.url).searchParams.get('role') === 'host' ? 'host' : 'join';
-    const live = this.state.getWebSockets();
-    const hasHost = live.some(w => (this.state.getTags(w) || []).includes('host'));
+    const q = new URL(req.url).searchParams, role = q.get('role') === 'host' ? 'host' : 'join', resume = q.get('resume') === '1';
+    const live = this.state.getWebSockets(), tagOf = w => (this.state.getTags(w) || [])[0];
+    const hasHost = live.some(w => tagOf(w) === 'host');
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     // Reject politely over the socket so the page can show a friendly message.
     const refuse = reason => { server.accept(); server.send(JSON.stringify({ t: 'err', reason })); server.close(1008, reason); return new Response(null, { status: 101, webSocket: client }); };
+    const exp = await this.state.storage.get('exp'), ended = await this.state.storage.get('ended');
+    if (resume) {
+      // a player whose page was refreshed or whose connection dropped comes back to the same room, same side
+      if (!exp || Date.now() >= exp || ended) return refuse('no-such-room');
+      this.state.acceptWebSocket(server, [role]);
+      for (const w of live) if (tagOf(w) === role) try { w.close(1000, 'replaced'); } catch (e) {} // a stale socket of the same side
+      const others = this.state.getWebSockets().filter(w => tagOf(w) !== role);
+      const other = role === 'host' ? 'join' : 'host';
+      server.send(JSON.stringify({ t: 'hello', role, resumed: 1 }));
+      if (others.length) {
+        await this.state.storage.delete('gone'); await this.state.storage.setAlarm(exp);
+        server.send(JSON.stringify({ t: 'peer', n: 2 })); for (const w of others) try { w.send(JSON.stringify({ t: 'back' })); } catch (e) {}
+      } else { // the other player is away too: keep waiting for them, but not for ever
+        const g = await this.state.storage.get('gone'), at = g && g.tag === other ? g.at : Date.now();
+        await this.state.storage.put('gone', { tag: other, at }); await this.state.storage.setAlarm(Math.min(exp, at + GRACE_MS));
+        server.send(JSON.stringify({ t: 'away' }));
+      }
+      return new Response(null, { status: 101, webSocket: client });
+    }
     if (role === 'host' && hasHost) return refuse('code-in-use');
     if (role === 'join' && !hasHost) return refuse('no-such-room');
     if (live.length >= 2) return refuse('room-full');
+    if (role === 'host' && exp && Date.now() < exp && !ended) return refuse('code-in-use'); // room still held for a returning host
+    if (role === 'host') { await this.state.storage.deleteAll(); await this.state.storage.put('exp', Date.now() + MAX_AGE_MS); await this.state.storage.setAlarm(Date.now() + MAX_AGE_MS); }
     this.state.acceptWebSocket(server, [role]);
-    if (role === 'host') await this.state.storage.setAlarm(Date.now() + MAX_AGE_MS);
     server.send(JSON.stringify({ t: 'hello', role }));
     if (role === 'join') for (const w of this.state.getWebSockets()) try { w.send(JSON.stringify({ t: 'peer', n: 2 })); } catch (e) {}
     return new Response(null, { status: 101, webSocket: client });
@@ -42,17 +62,41 @@ export class Room {
   webSocketMessage(ws, msg) {
     if (typeof msg !== 'string' || msg.length > MAX_MSG) return;
     let o; try { o = JSON.parse(msg); } catch (e) { return; }
-    if (!o || typeof o !== 'object' || o.t !== 'm') return;
+    if (!o || typeof o !== 'object') return;
+    if (o.t === 'bye') { this.#left(ws, true); try { ws.close(1000, 'bye'); } catch (e) {} return; }
+    if (o.t !== 'm') return;
     const out = JSON.stringify({ t: 'm', d: o.d });
     if (out.length > MAX_MSG + 20) return;
     for (const w of this.state.getWebSockets()) if (w !== ws) try { w.send(out); } catch (e) {}
   }
-  webSocketClose(ws) { this.#left(ws); }
-  webSocketError(ws) { this.#left(ws); }
-  #left(ws) {
-    for (const w of this.state.getWebSockets()) if (w !== ws) try { w.send(JSON.stringify({ t: 'left' })); w.close(1000, 'peer left'); } catch (e) {}
+  webSocketClose(ws) { return this.#left(ws, false); }
+  webSocketError(ws) { return this.#left(ws, false); }
+  async #left(ws, explicit) {
+    const tag = (this.state.getTags(ws) || [])[0], live = this.state.getWebSockets();
+    if (!explicit && live.some(w => w !== ws && (this.state.getTags(w) || [])[0] === tag)) return; // this side already came back
+    const others = live.filter(w => w !== ws);
+    if (explicit) { // "Leave game": the room is over at once
+      await this.state.storage.put('ended', 1);
+      for (const w of others) try { w.send(JSON.stringify({ t: 'left' })); w.close(1000, 'peer left'); } catch (e) {}
+      return;
+    }
+    if (await this.state.storage.get('ended')) return;
+    // not explicit (page refreshed, phone slept, signal dropped): keep the room for a short while so they can come back
+    const at = Date.now(); await this.state.storage.put('gone', { tag, at });
+    for (const w of others) try { w.send(JSON.stringify({ t: 'away' })); } catch (e) {}
+    const exp = (await this.state.storage.get('exp')) || at + GRACE_MS;
+    await this.state.storage.setAlarm(Math.min(exp, at + GRACE_MS));
   }
-  async alarm() { for (const w of this.state.getWebSockets()) try { w.close(1000, 'expired'); } catch (e) {} }
+  async alarm() {
+    const now = Date.now(), exp = await this.state.storage.get('exp'), gone = await this.state.storage.get('gone');
+    const over = (exp && now >= exp) || (gone && now >= gone.at + GRACE_MS);
+    if (over) {
+      await this.state.storage.put('ended', 1);
+      for (const w of this.state.getWebSockets()) try { if (gone && now < exp) w.send(JSON.stringify({ t: 'left' })); w.close(1000, 'expired'); } catch (e) {}
+      return;
+    }
+    if (exp) await this.state.storage.setAlarm(gone ? Math.min(exp, gone.at + GRACE_MS) : exp);
+  }
 }
 
 // ---------------- Leaderboards ----------------

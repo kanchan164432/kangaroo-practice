@@ -173,11 +173,13 @@
       draw(); $('#kl-start').onclick = () => start(); $('#kl-mode').onclick = modeScreen;
     }
 
-    function start(starter) {
+    function start(starter, saved) {
       clearTimers(); const my2 = my = ++session;
       auto = false; evs.length = 0; { const lg = document.getElementById('kl-log'); if (lg) lg.innerHTML = ''; }
       st = newState(net ? [0, 2] : seatColors(cfg.n)); st.turn = net && starter === 1 ? 1 : 0;
-      if (net) { net.seqOut = 0; net.seqIn = 0; net.inbox = []; } disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
+      if (net) { net.seqOut = 0; net.seqIn = 0; net.inbox = []; }
+      if (saved) { net.gameNo = saved.g; net.seqOut = saved.qo; net.seqIn = saved.qi; st.pos = saved.pos.map(a => a.slice()); st.turn = saved.t; st.winner = saved.w; }
+      disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
       app.innerHTML = `<div id="kl-root" class="kl-wrap"><div class="kl-turn" id="kl-turn"></div>${boardSvg()}
         <div class="kl-row"><button class="kl-dieb" id="kl-roll" aria-label="Roll the dice"><div class="kl-die" id="kl-die"></div><span id="kl-lbl"></span></button></div>
         <div class="kl-msg" id="kl-msg" aria-live="polite"></div><ul class="kl-log" id="kl-log" aria-label="What happened"></ul>
@@ -207,7 +209,10 @@
         } else if (phase === 'pick' && /^[1-4]$/.test(k) && L.includes(+k - 1)) { e.preventDefault(); choose(+k - 1); }
       };
       addEventListener('keydown', h);
-      turnStart();
+      persist();
+      if (saved && st.winner >= 0) finish(st.winner);
+      else if (saved && saved.r > 0) { st.roll = saved.r; showDie(st.roll); phase = 'rolling'; afterRoll(); } // a dice roll was made but not yet played
+      else turnStart();
     }
     function showDie(v) {
       dieEl.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${v && FACES[v - 1].includes(i) ? 'p' : ''}"></i>`).join('');
@@ -238,7 +243,7 @@
     function roll(byClick, forced) {
       if (phase !== 'roll' || (byClick && !isHuman(st.turn))) return;
       phase = 'rolling'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say(''); dieEl.classList.add('rolling'); beep([300, 380]);
-      let i = 0; const v = forced || 1 + rnd(6);
+      let i = 0; const v = forced || 1 + rnd(6); persist(v);
       const step = () => {
         if (i++ < 8) { showDie(1 + rnd(6)); later(step, 70); }
         else { dieEl.classList.remove('rolling'); showDie(v); st.roll = v; afterRoll(); }
@@ -247,7 +252,7 @@
     }
     function afterRoll() {
       const p = st.turn; L = legal(st, st.roll);
-      if (!L.length) { say(label(p) + ' rolled ' + st.roll + '. No move!'); logEv('🎲 ' + label(p) + ' rolled ' + st.roll + ' and could not move.'); later(() => { passTurn(st); turnStart(); }, 1000); return; }
+      if (!L.length) { say(label(p) + ' rolled ' + st.roll + '. No move!'); logEv('🎲 ' + label(p) + ' rolled ' + st.roll + ' and could not move.'); later(() => { passTurn(st); persist(); turnStart(); }, 1000); return; }
       const same = L.every(t => st.pos[p][t] === st.pos[p][L[0]]);
       if (!isHuman(p)) { later(() => move(aiPick(st, L, st.roll)), 600); return; }
       if (L.length === 1 || same) { say('Moving...'); later(() => move(L[0]), 500); return; }
@@ -258,7 +263,7 @@
     function move(t) {
       if (phase !== 'pick' && phase !== 'rolling') return;
       phase = 'busy'; L = []; renderTokens();
-      const info = applyMove(st, t, st.roll), p = info.p, path = [];
+      const info = applyMove(st, t, st.roll), p = info.p, path = []; persist();
       if (info.from === -1) path.push(0); else for (let r = info.from + 1; r <= info.to; r++) path.push(r);
       let i = 0;
       const step = () => {
@@ -298,24 +303,35 @@
     // is caught and the host sends a full snapshot. Auto moves (only one possible token) are never sent: both sides do them.
     const ia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
     const kick = () => { if (net) later(drain, 30); };
-    function hostRoll(v) { KNet.send({ k: 'roll', n: ++net.seqOut, v, h: posHash(st) }); roll(false, v); }
-    function hostMove(t) { KNet.send({ k: 'move', n: ++net.seqOut, t, h: posHash(st) }); move(t); }
+    // Nothing is played here unless it was sent: if the friend is away (refreshing) the host just waits.
+    function hostRoll(v) { if (!KNet.send({ k: 'roll', n: net.seqOut + 1, v, h: posHash(st) })) return; net.seqOut++; roll(false, v); }
+    function hostMove(t) { if (!KNet.send({ k: 'move', n: net.seqOut + 1, t, h: posHash(st) })) return; net.seqOut++; move(t); }
+    // what is kept for a refresh: board, turn, a roll not yet played, event counters (h = 1 for the host)
+    function persist(r) { if (net && st && net.me >= 0) KNet.saveState({ h: net.host ? 1 : 0, g: net.gameNo, qo: net.seqOut, qi: net.seqIn, pos: st.pos, t: st.turn, r: r === undefined ? st.roll : r, w: st.winner }); }
+    const ludoOk = s => !!s && typeof s === 'object' && (s.none === 1 ? s.h === 0 : (s.h === 0 || s.h === 1) && ia(s.g, 0, 1e6) && ia(s.qo, 0, 1e6) && ia(s.qi, 0, 1e6) && ia(s.t, 0, 1) && ia(s.r, 0, 6) && ia(s.w, -1, 1)
+      && Array.isArray(s.pos) && s.pos.length === 2 && s.pos.every(a => Array.isArray(a) && a.length === 4 && a.every(x => ia(x, -1, 56))) && (s.w < 0 ? s.pos.every(a => !a.every(x => x === 56)) : s.r === 0 && s.pos[s.w].every(x => x === 56)));
+    function hostSnap() { // the joiner is back (or the host came back): send the whole position so both screens agree again
+      if (!net || !net.host || !st || phase === 'setup') return;
+      if (phase === 'rolling' || phase === 'busy') return later(hostSnap, 200);
+      KNet.send({ k: 'snap', n: net.seqOut, p: st.pos, u: st.turn, r: st.roll, w: st.winner });
+    }
     function userRoll(byClick) {
       if (!net) return roll(byClick);
       if (phase !== 'roll' || st.turn !== net.me) return;
       if (net.host) hostRoll(1 + rnd(6));
-      else { phase = 'waitroll'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say('Rolling…'); if (!KNet.send({ k: 'req' })) say('Could not reach your friend.'); }
+      else if (KNet.send({ k: 'req' })) { phase = 'waitroll'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say('Rolling…'); }
+      else say('Waiting for your friend to be back…');
     }
     function choose(t) {
       if (!net) return move(t);
       if (phase !== 'pick' || st.turn !== net.me || !L.includes(t)) return;
       if (net.host) hostMove(t);
-      else { phase = 'waitmove'; renderTokens(); say('Moving…'); KNet.send({ k: 'pick', t }); }
+      else if (KNet.send({ k: 'pick', t })) { phase = 'waitmove'; renderTokens(); say('Moving…'); }
     }
     function playAgain() {
       if (!net || net.dead) return;
-      if (net.host) { net.gameNo++; const s = net.gameNo % 2; start(s); KNet.send({ k: 'go', s }); }
-      else { say('Asked your friend to start again…'); KNet.send({ k: 'again' }); }
+      if (net.host) { const g = net.gameNo + 1; if (!KNet.send({ k: 'go', s: g % 2 })) return; net.gameNo = g; start(g % 2); }
+      else say(KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Your friend is away. Try again in a moment.');
     }
     let lastSync = 0;
     function resync() { net.inbox = []; if (Date.now() - lastSync < 1500) return; lastSync = Date.now(); KNet.send({ k: 'sync' }); }
@@ -342,7 +358,8 @@
       }
       if (m.k === 'go') { net.inbox = []; net.seqIn = 0; start(m.s); return; }
       if (m.k === 'snap') {
-        clearTimers(); net.seqIn = m.n; st.pos = m.p.map(a => a.slice()); st.turn = m.u; st.roll = m.r; st.winner = m.w; disp = st.pos.map(a => a.slice());
+        if (!st || phase === 'setup') start(m.u); // a refreshed joiner that never saw the start
+        clearTimers(); { const e = $('#kl-end'); if (e) e.innerHTML = ''; } net.seqIn = m.n; st.pos = m.p.map(a => a.slice()); st.turn = m.u; st.roll = m.r; st.winner = m.w; disp = st.pos.map(a => a.slice()); persist(m.r);
         dieEl.classList.remove('rolling'); L = []; say(''); renderTokens();
         if (st.winner >= 0) return finish(st.winner);
         if (st.roll > 0) { showDie(st.roll); phase = 'rolling'; afterRoll(); } else turnStart();
@@ -374,16 +391,19 @@
       if (k === 'snap' && ia(d.n, 0, 1e6) && ia(d.u, 0, 1) && ia(d.r, 0, 6) && ia(d.w, -1, 1) && Array.isArray(d.p) && d.p.length === 2 && d.p.every(a => Array.isArray(a) && a.length === 4 && a.every(x => ia(x, -1, 56)))) return d;
       return null;
     }
-    function online(code) {
+    function online(code, saved) {
       if (!window.KNet) return;
       clearTimers(); my = ++session; phase = 'setup'; net = { me: -1, host: false, seqOut: 0, seqIn: 0, inbox: [], gameNo: 0, dead: false };
       const ctx = net;
-      KNet.leave();
+      if (!saved) KNet.leave(); // a resumed game keeps its saved state: no leave()
       KNet.onPeer(role => {
         if (net !== ctx) return;
         net.host = role === 'host'; net.me = net.host ? 0 : 1;
         if (net.host) { net.gameNo = 0; start(0); KNet.send({ k: 'go', s: 0 }); }
+        else KNet.saveState({ h: 0, none: 1 }); // the joiner has not seen the start yet
       });
+      KNet.onResume(() => hostSnap());     // I refreshed and I am the host: tell the joiner where we are
+      KNet.onFriendBack(() => hostSnap()); // the joiner refreshed or dropped: same
       KNet.onMessage(d => {
         if (net !== ctx || net.dead) return;
         const m = accept(d); if (!m) return;
@@ -397,9 +417,13 @@
         phase = 'dead';
       });
       const o = { onBack: modeScreen, alive: '#kl-root' };
-      if (code != null) KNet.joinRoom(code, 'ludo', o); else KNet.open('ludo', o);
+      if (saved) {
+        net.host = saved.h === 1; net.me = net.host ? 0 : 1;
+        if (saved.none) app.innerHTML = '<div id="kl-root" class="kl-wrap"><h1>Ludo 🎲</h1><div class="q">Getting your game back…</div></div>'; else start(0, saved);
+        KNet.rejoin(o); KNet.saveState(saved); // saved again: leave() in the menu had wiped it
+      } else if (code != null) KNet.joinRoom(code, 'ludo', o); else KNet.open('ludo', o);
     }
-    (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: code => online(code) });
+    (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: code => online(code), resume: () => { const s = KNet.takeState(); if (ludoOk(s)) online(null, s); } });
     modeScreen();
   }
   (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: null });

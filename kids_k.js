@@ -421,11 +421,11 @@
   // Passes are worked out by both sides and never sent. Every incoming move is checked (turn, range, legal, game not over, n in order).
   const oia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
   let otNet = null;
-  function othelloOnline(code) {
+  function othelloOnline(code, saved) { // saved: the game kept across a refresh (then no new room is made, KNet.rejoin() is used)
     if (!window.KNet) return;
-    clearTimers(); if (otKeyH) removeEventListener('keydown', otKeyH); otKeyH = null; KNet.leave();
+    clearTimers(); if (otKeyH) removeEventListener('keydown', otKeyH); otKeyH = null; if (!saved) KNet.leave();
     const ctx = otNet = { me: 0, host: false, dead: false };
-    let b = null, turn = 1, over = false, last = -1, note = '', cur = 19, seqIn = 0, seqOut = 0;
+    let b = null, turn = 1, over = false, last = -1, note = '', cur = 19, seqIn = 0, seqOut = 0, mine = []; // mine: my moves so far, so a lost one can be sent again
     const live = () => otNet === ctx;
     const nm = p => p === ctx.me ? 'You' : 'Your friend';
     const count = () => [b.filter(v => v === 1).length, b.filter(v => v === -1).length];
@@ -442,10 +442,13 @@
       row.push(['🚪 Leave game', () => KNet.leaveGame()]);
       host.appendChild(btns(row));
     };
-    const start = () => {
-      b = Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1; turn = 1; over = false; last = -1; cur = 19; seqIn = seqOut = 0;
+    const save = () => { if (b) KNet.saveState({ me: ctx.me, b, turn, over, last, seqIn, seqOut, mine }); };
+    const screen = () => {
       app.innerHTML = `<h1>Othello ⚫⚪</h1><div class="q" style="${SM}">You are ${ctx.me === 1 ? 'black ⚫ and go first' : 'white ⚪ and go second'}. Play on a dotted square so you trap your friend's discs in a line; they flip to your colour. Most discs wins.</div><div id="kk-on"></div>`;
-      note = turn === ctx.me ? 'Your move' : 'Waiting for your friend…'; draw();
+    };
+    const start = () => {
+      b = Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1; turn = 1; over = false; last = -1; cur = 19; seqIn = seqOut = 0; mine = [];
+      screen(); note = turn === ctx.me ? 'Your move' : 'Waiting for your friend…'; draw(); save();
     };
     const finish = () => {
       over = true; const [k, w] = count(), mine = ctx.me === 1 ? k : w, theirs = ctx.me === 1 ? w : k;
@@ -459,18 +462,18 @@
         if (!oMoves(b, -turn).length) finish();
         else { note = nm(turn) + (turn === ctx.me ? ' have' : ' has') + ' no move: pass. ' + (-turn === ctx.me ? 'Your move' : 'Waiting for your friend…'); turn = -turn; }
       }
-      draw();
+      draw(); save();
     };
     function place() {
       if (!b || ctx.dead || over || turn !== ctx.me) return draw();
       if (!oFlips(b, cur, turn).length) { note = 'Play on a dotted square'; return draw(); }
       if (!KNet.send({ k: 'mv', n: seqOut + 1, i: cur })) { note = 'Could not reach your friend. Try again.'; return draw(); }
-      seqOut++; doMove(cur, ctx.me);
+      seqOut++; mine.push(cur); doMove(cur, ctx.me);
     }
     function again() {
       if (!b || !over || ctx.dead) return;
-      if (ctx.host) { start(); KNet.send({ k: 'go' }); }
-      else { note = 'Asked your friend to start again…'; draw(); KNet.send({ k: 'again' }); }
+      if (ctx.host) { if (KNet.send({ k: 'go' })) start(); else { note = 'Could not reach your friend. Try again.'; draw(); } }
+      else { note = KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.'; draw(); }
     }
     // strict checks of what the friend sent; anything odd is ignored
     function onMsg(d) {
@@ -478,16 +481,24 @@
       const k = d.k;
       if (k === 'go') { if (!ctx.host && (!b || over)) start(); return; }
       if (!b) return;
-      if (k === 'again') { if (ctx.host && over) { start(); KNet.send({ k: 'go' }); } return; }
+      if (k === 'sy') { if (oia(d.n, 0, 1e6)) for (let j = d.n; j < mine.length; j++) KNet.send({ k: 'mv', n: j + 1, i: mine[j] }); return; } // friend is missing some of my moves
+      if (k === 'again') { if (ctx.host && over && KNet.send({ k: 'go' })) start(); return; }
       if (k !== 'mv' || over || turn !== -ctx.me || !oia(d.n, 1, 1e6) || d.n !== seqIn + 1 || !oia(d.i, 0, 63) || b[d.i] || !oFlips(b, d.i, -ctx.me).length) return;
       seqIn++; doMove(d.i, -ctx.me);
     }
-    KNet.onPeer(role => {
+    if (!saved) KNet.onPeer(role => {
       if (!live()) return;
       ctx.host = role === 'host'; ctx.me = ctx.host ? 1 : -1;
       if (ctx.host) { start(); KNet.send({ k: 'go' }); }
     });
     KNet.onMessage(onMsg);
+    // the friend refreshed or came back: messages in the air may have been lost, so say how many of their moves I have (and restart them if they missed 'go')
+    const resync = () => {
+      if (!live() || ctx.dead || !b) return;
+      if (ctx.host && !over && !seqIn) { KNet.send({ k: 'go' }); mine.forEach((i, j) => KNet.send({ k: 'mv', n: j + 1, i })); }
+      KNet.send({ k: 'sy', n: seqIn });
+    };
+    KNet.onResume(resync); KNet.onFriendBack(resync);
     KNet.onLeft(why => {
       if (!live()) return;
       ctx.dead = true;
@@ -503,12 +514,24 @@
     };
     addEventListener('keydown', h);
     const o = { onBack: othello, alive: '#kk-on' };
+    if (saved) { // a refreshed page: redraw the saved game, then get back into the same room
+      ctx.me = saved.me; ctx.host = saved.me === 1; b = saved.b; turn = saved.turn; over = saved.over; last = saved.last; seqIn = saved.seqIn; seqOut = saved.seqOut; mine = saved.mine;
+      screen(); const [k, w] = count(); note = over ? (ctx.me === 1 ? k > w : w > k) ? 'You win! 🎉' : k === w ? 'A draw!' : 'Your friend wins. Good game!' : turn === ctx.me ? 'Your move' : 'Waiting for your friend…'; draw();
+      KNet.rejoin(o); save(); return; // (the room code is only known after rejoin, so save once more)
+    }
     if (code != null) KNet.joinRoom(code, 'othello', o); else KNet.open('othello', o);
+  }
+  function otResume() { // the page was refreshed in an online game: check the saved game carefully, then rebuild it
+    const s = KNet.takeState();
+    if (!s || typeof s !== 'object' || (s.me !== 1 && s.me !== -1) || !Array.isArray(s.b) || s.b.length !== 64 || !s.b.every(v => v === 0 || v === 1 || v === -1)) return;
+    if ((s.turn !== 1 && s.turn !== -1) || typeof s.over !== 'boolean' || !oia(s.last, -1, 63) || !oia(s.seqIn, 0, 1e6) || !oia(s.seqOut, 0, 1e6)) return;
+    if (!Array.isArray(s.mine) || s.mine.length !== s.seqOut || !s.mine.every(i => oia(i, 0, 63))) return;
+    othelloOnline(null, { me: s.me, b: s.b.slice(), turn: s.turn, over: s.over, last: s.last, seqIn: s.seqIn, seqOut: s.seqOut, mine: s.mine.slice() });
   }
   function othello() {
     if (!window.KNet) return othelloLocal();
     clearTimers(); if (otKeyH) removeEventListener('keydown', otKeyH); otKeyH = null; otNet = null; KNet.leave();
-    (window.KNetGames = window.KNetGames || {}).othello = Object.assign(window.KNetGames.othello || {}, { name: 'Othello', emoji: '⚫', band: BAND, join: code => othelloOnline(code) });
+    (window.KNetGames = window.KNetGames || {}).othello = Object.assign(window.KNetGames.othello || {}, { name: 'Othello', emoji: '⚫', band: BAND, join: code => othelloOnline(code), resume: otResume });
     app.innerHTML = `<h1>Othello ⚫⚪</h1><div class="q">How do you want to play?</div>
       <div class="kk-modes"><button class="go" id="kk-mc" type="button">🤖 Play the computer</button><button class="go" id="kk-mf" type="button">👫 Play a friend online</button></div>
       <div class="q" style="${SM}">Playing a friend online needs no sign-up and has no chat. You share a short code.</div>`;

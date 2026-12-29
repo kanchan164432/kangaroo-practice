@@ -50,29 +50,58 @@
     $('#kt-mc').onclick = () => toComputer(); $('#kt-mf').onclick = () => toFriend();
     K(e => { if (e.key === '1') toComputer(); else if (e.key === '2') toFriend(); });
   }
-  // H: alive() back() accept(d) canGo() begin(m) makeGo(g) over() ready(m) apply(m) left(why). 'go' (host -> friend) starts a game,
-  // 'again' (friend -> host) asks for a new one; everything else goes through ready()/apply() in order.
-  function netOnline(key, code, net, H) {
-    KNet.leave();
-    const go = () => { net.gameNo++; const m = H.makeGo(net.gameNo); net.inbox = []; H.begin(m); KNet.send(m); };
+  // H: alive() back() accept(d) canGo() begin(m) makeGo(g) over() ready(m) apply(m) left(why) pos() seq(m) [resumed()].
+  // 'go' (host -> friend) starts a game, 'again' (friend -> host) asks for a new one; everything else goes through ready()/apply() in order.
+  // Refresh / signal drop: net.tx() keeps the last few sent moves; when the friend is back both sides swap {k:'sy',n,p} (game number, moves so far)
+  // and each resends what the other missed (a message in flight while one side was away is lost).
+  const NOUT = 12;
+  function netWire(net, H) {
+    net.out = net.out || [];
+    const go = () => { const m = H.makeGo(net.gameNo + 1); m.n = net.gameNo + 1; if (!KNet.send(m)) return false; net.gameNo++; net.goMsg = m; net.out = []; net.inbox = []; H.begin(m); return true; };
     const drain = () => {
       if (!H.alive() || net.dead) return;
       while (net.inbox.length) { const r = H.ready(net.inbox[0]); if (r === 'wait') return; const m = net.inbox.shift(); if (r === 'ok') H.apply(m); }
     };
     net.drain = drain;
-    net.again = () => { if (net.dead) return true; if (net.host) { go(); return true; } KNet.send({ k: 'again' }); return false; }; // true = a new game started now
+    net.tx = m => { if (!KNet.send(m)) return false; if (m.k !== 'rq') { net.out.push(m); if (net.out.length > NOUT) net.out.shift(); } return true; };
+    net.again = () => { if (net.dead) return true; if (net.host) return go(); KNet.send({ k: 'again' }); return false; }; // true = a new game started now
+    const sync = () => {
+      if (!H.alive() || net.dead) return; const p = H.pos();
+      if (p >= 0) KNet.send({ k: 'sy', n: net.gameNo, p });
+      if (H.resumed) H.resumed();
+    };
     KNet.onPeer(role => { if (!H.alive() || net.dead) return; net.host = role === 'host'; net.me = net.host ? 0 : 1; if (net.host) { net.gameNo = -1; go(); } });
+    KNet.onResume(sync); KNet.onFriendBack(sync);
     KNet.onMessage(d => {
       if (!H.alive() || net.dead || !d || typeof d !== 'object') return;
+      if (d.k === 'sy') {
+        if (!ia(d.n, -1, 1e6) || !ia(d.p, 0, 1e6)) return;
+        if (d.n < net.gameNo) { if (net.goMsg) { KNet.send({ ...net.goMsg, n: net.gameNo }); net.out.forEach(x => KNet.send(x)); } }
+        else if (d.n === net.gameNo) net.out.filter(x => H.seq(x) >= d.p).forEach(x => KNet.send(x));
+        return;
+      }
       const m = H.accept(d); if (!m) return;
-      if (m.k === 'go') { if (!net.host && KNet.role !== 'host' && H.canGo()) { net.me = 1; net.inbox = []; H.begin(m); } return; }
+      if (m.k === 'go') { if (!net.host && KNet.role !== 'host' && d.n === net.gameNo + 1 && H.canGo()) { net.me = 1; net.gameNo++; net.inbox = []; net.out = []; H.begin(m); } return; }
       if (m.k === 'again') { if (net.host && H.over()) go(); return; }
       if (net.inbox.length >= 8) net.inbox.shift();
       net.inbox.push(m); drain();
     });
     KNet.onLeft(why => { if (!H.alive()) return; net.dead = true; clearTimers(); return H.left(why); });
+  }
+  function netOnline(key, code, net, H) {
+    KNet.leave(); netWire(net, H);
     const o = { onBack: H.back, alive: '#kt-root' };
     if (code != null) KNet.joinRoom(code, key, o); else KNet.open(key, o);
+  }
+  // After a refresh: the game screen is already drawn from the saved game; join the same room again on the same side.
+  function netResume(net, H) { netWire(net, H); KNet.rejoin({ onBack: H.back, alive: '#kt-root' }); }
+  // The part of a saved online game every game shares (host or friend, game number, last moves sent) and its check.
+  const netSave = net => ({ h: net.host ? 1 : 0, n: net.gameNo, o: net.out, g: net.goMsg || 0 });
+  function netBack(s, accept) {
+    if (!s || typeof s !== 'object' || (s.h !== 0 && s.h !== 1) || !ia(s.n, 0, 1e6) || !Array.isArray(s.o) || s.o.length > NOUT) return null;
+    const acc = x => x && typeof x === 'object' ? accept(x) : null, out = s.o.map(acc); if (out.some(x => !x || x.k === 'go' || x.k === 'again')) return null;
+    let g = 0; if (s.g) { g = acc(s.g); if (!g || g.k !== 'go') return null; }
+    return { host: s.h === 1, me: s.h === 1 ? 0 : 1, inbox: [], gameNo: s.n, dead: false, out, goMsg: g || null };
   }
 
   // ===================================================== HEX =====================================================
@@ -132,6 +161,9 @@
       const on = !!net && typeof l === 'object';
       if (on) my = (net.host ? l.g === 0 : l.g !== 0) ? 1 : 2;
       tp = !on && l === 3; turn = 1; lvl = tp || on ? 1 : l; b = new Uint8Array(HN * HN); cur = 60; over = false; busy = false; last = -1; win1 = null; ply = 0;
+      board(on); draw(); status(on ? netStatus() : tp ? 'Player 1 🔵: your move' : 'Your move 🔵'); save();
+    }
+    function board(on) {
       app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-hex" id="kt-hex" viewBox="0 0 29.7 17.9" role="img" aria-label="Hex board"></svg><div class="kt-rule">${on ? (my === 1 ? 'You are 🔵: join the LEFT side to the RIGHT side. Your friend is 🔴 (top to bottom). Blue goes first.' : 'You are 🔴: join the TOP to the BOTTOM. Your friend is 🔵 (left to right) and goes first.') + ' Arrows + Enter, or tap.' : tp ? '🔵 Player 1: left to right. 🔴 Player 2: top to bottom.' : `🔵 you: left to right. 🔴 computer (${LV[lvl]}): top to bottom.`} Arrows + Enter, or tap.</div><div id="kt-end"></div>${on ? leaveBtn : ''}</div>`;
       if (on) wireLeave();
       $('#kt-hex').onclick = e => { const g = e.target.closest('[data-h]'); if (g) tryPlay(+g.dataset.h); };
@@ -140,8 +172,9 @@
         if (d) { e.preventDefault(); const r = Math.max(0, Math.min(HN - 1, Math.floor(cur / HN) + d[0])), c = Math.max(0, Math.min(HN - 1, cur % HN + d[1])); cur = r * HN + c; draw(); }
         else if (isGo(e)) { e.preventDefault(); if (over) again(); else tryPlay(cur); }
       });
-      draw(); status(on ? netStatus() : tp ? 'Player 1 🔵: your move' : 'Your move 🔵');
     }
+    // what a refreshed page needs: the stones, moves so far, last stone, my colour (whose turn and game over follow from the stones)
+    const save = () => { if (net && !net.dead) KNet.saveState({ b: Array.from(b).join(''), ply, last, my, ...netSave(net) }); };
     const status = t => { const s = $('#kt-st'); if (s) s.innerHTML = t; };
     function draw() {
       let s = '';
@@ -160,14 +193,15 @@
     const netStatus = () => turn === my ? 'Your move ' + (my === 1 ? '🔵' : '🔴') : 'Waiting for your friend… ' + (my === 1 ? '🔴' : '🔵');
     function netPlace(i) {
       b[i] = turn; last = i; ply++; beep([turn === 1 ? 440 : 330]);
-      const q = hexPath(b, turn); if (q) { win1 = q; return finish(turn); }
-      turn = 3 - turn; draw(); status(netStatus());
+      const q = hexPath(b, turn);
+      if (q) { win1 = q; finish(turn); } else { turn = 3 - turn; draw(); status(netStatus()); }
+      save();
     }
     function tryPlay(i) {
       if (over || busy || b[i]) return;
       if (net) {
         if (net.dead || turn !== my || !ia(i, 0, HN * HN - 1)) return;
-        if (!KNet.send({ k: 'm', p: ply, i })) return status('Could not reach your friend.');
+        if (!net.tx({ k: 'm', p: ply, i })) return status('Could not reach your friend.');
         return netPlace(i);
       }
       if (tp) { b[i] = turn; last = i; beep([turn === 1 ? 440 : 330]); const q = hexPath(b, turn); if (q) { win1 = q; return finish(turn); } turn = 3 - turn; draw(); return status(turn === 1 ? 'Player 1 🔵: your move' : 'Player 2 🔴: your move'); }
@@ -177,11 +211,13 @@
       T(() => { const m = hexAI(b, lvl); b[m] = 2; last = m; beep([330]); const q = hexPath(b, 2); if (q) { win1 = q; return finish(2); } busy = false; draw(); status('Your move 🔵'); }, 80);
     }
     function finish(w) {
-      over = true; busy = false; draw();
-      status(net ? (w === my ? '🏆 You connected! You win!' : (my === 1 ? '🔴' : '🔵') + ' Your friend connected. Good game!') : tp ? `🏆 Player ${w} ${w === 1 ? '🔵' : '🔴'} connected! Player ${w} wins!` : w === 1 ? '🏆 You connected! You win!' : '🔴 The computer connected. Good game!');
-      $('#kt-end').innerHTML = '<button class="go kt-btn" id="kt-again">Play again (Space)</button>'; $('#kt-again').onclick = again;
+      over = true; busy = false; draw(); endUI(w);
       if (net) { if (w === my) win('You win at Hex! Hooray!'); else beep([330, 262, 196]); }
       else if (tp) win(`Player ${w} wins at Hex! Hooray!`); else if (w === 1) win('You win at Hex! Hooray!'); else beep([330, 262, 196]);
+    }
+    function endUI(w) {
+      status(net ? (w === my ? '🏆 You connected! You win!' : (my === 1 ? '🔴' : '🔵') + ' Your friend connected. Good game!') : tp ? `🏆 Player ${w} ${w === 1 ? '🔵' : '🔴'} connected! Player ${w} wins!` : w === 1 ? '🏆 You connected! You win!' : '🔴 The computer connected. Good game!');
+      $('#kt-end').innerHTML = '<button class="go kt-btn" id="kt-again">Play again (Space)</button>'; $('#kt-again').onclick = again;
     }
     function again() {
       if (!net) return setup();
@@ -192,20 +228,34 @@
     function online(code) {
       if (!window.KNet) return;
       clearTimers(); const ctx = net = { host: false, me: 0, inbox: [], gameNo: -1, dead: false };
-      netOnline('hex', code, ctx, {
+      netOnline('hex', code, ctx, hooks(ctx));
+    }
+    const acc = d => {
+      if (d.k === 'go' && ia(d.g, 0, 1)) return { k: 'go', g: d.g };
+      if (d.k === 'again') return { k: 'again' };
+      if (d.k === 'm' && ia(d.p, 0, HN * HN) && ia(d.i, 0, HN * HN - 1)) return { k: 'm', p: d.p, i: d.i };
+      return null;
+    };
+    const hooks = ctx => ({
         alive: () => net === ctx, back: modeS, over: () => !!over, canGo: () => !b || over,
-        makeGo: g => ({ k: 'go', g: g % 2 }), begin: m => play(m),
-        accept: d => {
-          if (d.k === 'go' && ia(d.g, 0, 1)) return { k: 'go', g: d.g };
-          if (d.k === 'again') return { k: 'again' };
-          if (d.k === 'm' && ia(d.p, 0, HN * HN) && ia(d.i, 0, HN * HN - 1)) return { k: 'm', p: d.p, i: d.i };
-          return null;
-        },
+        makeGo: g => ({ k: 'go', g: g % 2 }), begin: m => play(m), accept: acc, pos: () => b ? ply : -1, seq: m => m.p,
         ready: m => m.k === 'm' && b && !over && turn !== my && m.p === ply && !b[m.i] ? 'ok' : 'drop',
         apply: m => netPlace(m.i),
         left: why => { if (over) { status(why === 'left' ? 'Your friend left.' : 'The connection was lost.'); const a = $('#kt-again'); if (a) a.remove(); return 'quiet'; } }
-      });
+    });
+    // After a refresh (kids_net.js calls this): draw the saved game and join the same room again.
+    function resume() {
+      const d = KNet.takeState(), nb = d && typeof d === 'object' && netBack(d, acc);
+      if (!nb || typeof d.b !== 'string' || !/^[012]{121}$/.test(d.b) || !ia(d.ply, 0, HN * HN) || !ia(d.last, -1, HN * HN - 1) || (d.my !== 1 && d.my !== 2)) return;
+      const bb = Uint8Array.from(d.b, Number), n1 = bb.filter(v => v === 1).length, n2 = bb.filter(v => v === 2).length, lm = d.ply % 2 ? 1 : 2;
+      if (n1 !== Math.ceil(d.ply / 2) || n2 !== d.ply >> 1 || hexPath(bb, 3 - lm) || (d.last >= 0 && bb[d.last] !== lm)) return;
+      const q = hexPath(bb, lm);
+      clearTimers(); net = nb; b = bb; ply = d.ply; last = d.last; my = d.my; cur = 60; busy = false; tp = false; lvl = 1; over = !!q; win1 = q; turn = q ? lm : 3 - lm;
+      board(true); draw();
+      if (over) endUI(turn); else status(netStatus());
+      netResume(nb, hooks(nb)); save();
     }
+    window.KNetGames.hex.resume = resume;
     window.KNetGames.hex.join = code => online(code);
     window.KNet ? modeS() : setup();
   }
@@ -301,6 +351,9 @@
       const on = !!net && typeof l === 'object';
       if (on) osd = (net.host ? l.g === 0 : l.g !== 0) ? 'f' : 'g';
       tp = !on && l === 3; lvl = tp || on ? 1 : l; s = foxNew(); ply = 0; sel = null; cur = tp || sd() === 'f' ? 24 : 38; busy = false; over = false; msg = '';
+      board(on); refresh(); if (!tp && !net && s.turn !== side) cpu(); save();
+    }
+    function board(on) {
       app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-fg" id="kt-fg" viewBox="0 0 7 7" role="img" aria-label="Fox and geese board"></svg><div class="kt-row"><span class="kt-pl" id="kt-info"></span></div><div class="kt-rule">${on ? (osd === 'f' ? 'You are the 🦊 fox (you go first): tap a green spot to move, a red spot is a jump that eats a goose. Your friend is the geese.' : 'You are the geese 🦆: tap a goose, then a green spot. Geese cannot go back. Trap the fox! Your friend is the fox and goes first.') : tp ? 'Player 1 is the 🦊 fox (tap a green spot, red = jump that eats a goose). Player 2 is the geese 🦆 (tap a goose, then a green spot; no going back).' : side === 'f' ? 'You are the 🦊 fox: tap a green spot to move, a red spot is a jump that eats a goose.' : 'You are the geese 🦆: tap a goose, then a green spot. Geese cannot go back. Trap the fox!'}${tp || on ? '' : ' Computer: ' + LV[lvl] + '.'}</div><div id="kt-end"></div>${on ? leaveBtn : ''}</div>`;
       if (on) wireLeave();
       $('#kt-fg').onclick = e => { const g = e.target.closest('[data-f]'); if (g) act(+g.dataset.f); };
@@ -309,8 +362,9 @@
         if (d) { e.preventDefault(); let [r, c] = pos(cur); do { r += d[0]; c += d[1]; } while (r >= 0 && r < 7 && c >= 0 && c < 7 && !fValid(r, c)); if (fValid(r, c)) cur = r * 7 + c; draw(); }
         else if (isGo(e)) { e.preventDefault(); if (over) again(); else act(cur); }
       });
-      refresh(); if (!tp && !net && s.turn !== side) cpu();
     }
+    // what a refreshed page needs: the board, whose turn, geese eaten, moves so far, my side (game over follows from the board)
+    const save = () => { if (net && !net.dead) KNet.saveState({ b: Array.from(s.b), fox: s.fox, cap: s.cap, turn: s.turn, stale: s.stale, ply, osd, ...netSave(net) }); };
     const cs = () => tp ? s.turn : sd(), mine = () => tp || (!net || !net.dead) && s.turn === sd();
     function act(i) {
       if (over || busy || !mine()) return;
@@ -321,21 +375,22 @@
     }
     function move(m, remote) {
       const ate = m.x >= 0;
-      if (net && !remote && !KNet.send({ k: 'm', p: ply, f: m.f, t: m.t })) { msg = 'Could not reach your friend. '; sel = null; return refresh(); }
+      if (net && !remote && !net.tx({ k: 'm', p: ply, f: m.f, t: m.t })) { msg = 'Could not reach your friend. '; sel = null; return refresh(); }
       beep(ate ? [220, 180] : [440]); s = foxApply(s, m); ply++; sel = null; msg = ate ? '🦊 Gulp! A goose was eaten!' : '';
       cur = m.t; refresh(); if (!end() && !tp && !net) cpu();
+      save();
     }
     function cpu() {
       busy = true; refresh();
       T(() => { const m = foxAI(s, lvl); busy = false; const ate = m.x >= 0; beep(ate ? [220, 180] : [330]); s = foxApply(s, m); msg = ate ? '🦊 Gulp! A goose was eaten!' : ''; refresh(); end(); }, 450);
     }
-    function end() {
+    function end(quiet) {
       const r = foxResult(s); if (!r) return false;
       over = true; refresh();
       const humanWon = tp ? r !== 'draw' : (r === 'fox' && sd() === 'f') || (r === 'geese' && sd() === 'g');
       $('#kt-st').innerHTML = tp && r !== 'draw' ? (r === 'fox' ? '🏆 Player 1 (🦊 fox) wins! ' + (s.cap >= FCAP ? 'Ate ' + FCAP + ' geese.' : 'The fox got away.') : '🏆 Player 2 (🦆 geese) wins! The fox is trapped.') : r === 'draw' ? '🤝 Draw: nobody is making progress.' : r === 'geese' ? (humanWon ? '🏆 You trapped the fox! Geese win!' : '🪤 The fox is trapped. The geese win!') : (humanWon ? (s.cap >= FCAP ? '🏆 You ate ' + FCAP + ' geese! You win!' : '🏆 The fox got away! You win!') : (s.cap >= FCAP ? '🦊 The fox ate ' + FCAP + ' geese. The fox wins!' : '🦊 The fox got away. The fox wins!'));
       $('#kt-end').innerHTML = '<button class="go kt-btn" id="kt-again">Play again (Space)</button>'; $('#kt-again').onclick = again;
-      if (humanWon) win(tp ? (r === 'fox' ? 'Player 1 wins at Fox and Geese!' : 'Player 2 wins at Fox and Geese!') : 'You win at Fox and Geese! Hooray!'); else beep([330, 262, 196]);
+      if (!quiet) { if (humanWon) win(tp ? (r === 'fox' ? 'Player 1 wins at Fox and Geese!' : 'Player 2 wins at Fox and Geese!') : 'You win at Fox and Geese! Hooray!'); else beep([330, 262, 196]); }
       return true;
     }
     function refresh() { draw(); if (over) return; $('#kt-st').innerHTML = msg + (busy ? ' Computer is thinking... 🤔' : mine() ? (tp ? (s.turn === 'f' ? ' Player 1: move the fox 🦊' : ' Player 2: move a goose 🦆') : sd() === 'f' ? ' Your move, fox 🦊' : ' Your move, geese 🦆') : net && !net.dead ? ' Waiting for your friend…' : ''); }
@@ -365,20 +420,33 @@
     function online(code) {
       if (!window.KNet) return;
       clearTimers(); const ctx = net = { host: false, me: 0, inbox: [], gameNo: -1, dead: false };
-      netOnline('foxgeese', code, ctx, {
+      netOnline('foxgeese', code, ctx, hooks(ctx));
+    }
+    const acc = d => {
+      if (d.k === 'go' && ia(d.g, 0, 1)) return { k: 'go', g: d.g };
+      if (d.k === 'again') return { k: 'again' };
+      if (d.k === 'm' && ia(d.p, 0, 1e6) && ia(d.f, 0, 48) && ia(d.t, 0, 48)) return { k: 'm', p: d.p, f: d.f, t: d.t };
+      return null;
+    };
+    const hooks = ctx => ({
         alive: () => net === ctx, back: modeS, over: () => !!over, canGo: () => !s || over,
-        makeGo: g => ({ k: 'go', g: g % 2 }), begin: m => play(m),
-        accept: d => {
-          if (d.k === 'go' && ia(d.g, 0, 1)) return { k: 'go', g: d.g };
-          if (d.k === 'again') return { k: 'again' };
-          if (d.k === 'm' && ia(d.p, 0, 1e6) && ia(d.f, 0, 48) && ia(d.t, 0, 48)) return { k: 'm', p: d.p, f: d.f, t: d.t };
-          return null;
-        },
+        makeGo: g => ({ k: 'go', g: g % 2 }), begin: m => play(m), accept: acc, pos: () => s ? ply : -1, seq: m => m.p,
         ready: m => m.k === 'm' && s && !over && s.turn !== osd && m.p === ply && foxLegal(s).some(x => x.f === m.f && x.t === m.t) ? 'ok' : 'drop',
         apply: m => { const mv = foxLegal(s).find(x => x.f === m.f && x.t === m.t); if (mv) move(mv, true); },
         left: why => { if (over) { $('#kt-st').textContent = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; const a = $('#kt-again'); if (a) a.remove(); return 'quiet'; } }
-      });
+    });
+    // After a refresh (kids_net.js calls this): draw the saved game and join the same room again.
+    function resume() {
+      const d = KNet.takeState(), nb = d && typeof d === 'object' && netBack(d, acc);
+      if (!nb || !Array.isArray(d.b) || d.b.length !== 49 || (d.osd !== 'f' && d.osd !== 'g') || (d.turn !== 'f' && d.turn !== 'g') || !ia(d.ply, 0, 1e6) || !ia(d.cap, 0, FCAP) || !ia(d.stale, 0, FSTALE) || !ia(d.fox, 0, 48)) return;
+      const st = { b: Int8Array.from(d.b), fox: d.fox, cap: d.cap, turn: d.turn, stale: d.stale }, ini = foxNew().b;
+      let nf = 0, ng = 0; for (let i = 0; i < 49; i++) { const v = st.b[i]; if (!(ini[i] < 0 ? v === -1 : v === 0 || v === 1 || v === 2)) return; if (v === 2) nf++; else if (v === 1) ng++; }
+      if (nf !== 1 || st.b[st.fox] !== 2 || ng !== ini.filter(v => v === 1).length - st.cap || (st.turn === 'f') !== (d.ply % 2 === 0) || d.ply < st.cap) return;
+      clearTimers(); net = nb; osd = d.osd; s = st; ply = d.ply; sel = null; cur = osd === 'f' ? s.fox : 38; busy = false; over = false; msg = ''; tp = false; lvl = 1;
+      board(true); if (!end(true)) refresh();
+      netResume(nb, hooks(nb)); save();
     }
+    window.KNetGames.foxgeese.resume = resume;
     window.KNetGames.foxgeese.join = code => online(code);
     window.KNet ? modeS() : setup();
   }
@@ -414,6 +482,31 @@
     if (m.t === 0) n.off[p]++;
     else { const i = bgIdx(p, m.t); if (n.pts[i] * sg < 0) { n.pts[i] = 0; n.bar[1 - p]++; } n.pts[i] += sg; }
     return n;
+  }
+  // Check and rebuild a saved online game (it comes from sessionStorage: never trusted). null = something is off.
+  function bgRestore(d, me) {
+    const arr = (a, n, lo, hi) => Array.isArray(a) && a.length <= n && a.every(x => ia(x, lo, hi));
+    const board = x => {
+      if (!x || !arr(x.p, 24, -15, 15) || x.p.length !== 24 || !arr(x.b, 2, 0, 15) || x.b.length !== 2 || !arr(x.o, 2, 0, 15) || x.o.length !== 2) return null;
+      const c = [x.b[0] + x.o[0], x.b[1] + x.o[1]]; x.p.forEach(v => { c[v > 0 ? 0 : 1] += Math.abs(v); });
+      return c[0] === 15 && c[1] === 15 ? { pts: Int8Array.from(x.p), bar: x.b.slice(), off: x.o.slice() } : null;
+    };
+    const st = board(d.st), STG = ['roll', 'move', 'waitroll', 'rolling', 'cpu', 'end'];
+    if (!st || !ia(d.ev, 0, 1e6) || (d.cp !== 0 && d.cp !== 1) || (d.who !== 0 && d.who !== 1) || !STG.includes(d.stage) || !arr(d.dice, 2, 1, 6) || !arr(d.R, 4, 1, 6) || !Array.isArray(d.hist) || d.hist.length > 4) return null;
+    if (d.pd !== null && !(arr(d.pd, 2, 1, 6) && d.pd.length === 2)) return null;
+    const hist = []; for (const h of d.hist) { const hs = h && board(h.s); if (!hs || !arr(h.R, 4, 1, 6)) return null; hist.push({ st: hs, R: h.R.slice() }); }
+    const ended = st.off[0] === 15 || st.off[1] === 15;
+    if ((d.stage === 'end') !== ended || (ended && st.off[0] === 15 && st.off[1] === 15)) return null;
+    if (d.stage === 'waitroll' && !(me === 1 && d.cp === 1)) return null;
+    if (d.stage === 'rolling' && !d.pd) return null;
+    if (d.stage === 'cpu' && !((d.pk === 'o' && d.dice.length === 2) || d.pk === 'p')) return null;
+    const R = d.R.slice();
+    if (d.stage === 'move') {
+      if (d.dice.length !== 2 || !R.length) return null;
+      const pool = bgDice(d.dice); for (const r of R) { const i = pool.indexOf(r); if (i < 0) return null; pool.splice(i, 1); }
+      if (!bgNext(st, d.cp, R, new Map()).length) return null;
+    }
+    return { st, cp: d.cp, who: d.who, stage: d.stage, dice: d.dice.slice(), R: d.stage === 'move' ? R : [], hist: d.stage === 'move' ? hist : [], pd: d.pd, pk: d.pk, ev: d.ev };
   }
   const bgKey = (s, R) => s.pts.join(',') + '|' + s.bar + '|' + s.off + '|' + R.join('');
   const without = (R, i) => R.filter((_, j) => j !== i);
@@ -491,7 +584,7 @@
   function bgGame() {
     if (window.KNet) KNet.leave();
     clearTimers();
-    let lvl = 1, st, stage, dice = [], R, hist, sel, kbi, memo, who, msg, tp = false, cp = 0, net = null;
+    let lvl = 1, st, stage, dice = [], R, hist, sel, kbi, memo, who, msg, tp = false, cp = 0, net = null, pd = null, pk = '';
     const SQ = '⚀⚁⚂⚃⚄⚅', rd = () => 1 + rnd(6);
     // Online: the host is player 0 (⚪) and the friend is player 1 (🔴). The friend's board is turned upside down so their own home is bottom right too.
     const FL = () => !!net && net.me === 1, mr = (y, h) => FL() ? 12 - y - h : y, mineNow = () => !net || cp === net.me;
@@ -506,20 +599,26 @@
     function start(l) {
       const on = !!net && typeof l === 'object';
       tp = !on && l === 3; cp = 0; lvl = tp || on ? 1 : l; st = bgNew(); dice = []; R = []; hist = []; sel = null; kbi = 0; memo = new Map(); msg = ''; if (on) net.ev = 0;
-      app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-bgb" id="kt-bg" viewBox="0 0 14.8 12" role="img" aria-label="Backgammon board"></svg>
-      <div id="kt-dice" style="min-height:70px"></div><div class="kt-row" id="kt-btns"></div><div class="kt-rule">${on ? (net.me === 0 ? 'You are ⚪ and move down to the bottom right. Your friend is 🔴.' : 'You are 🔴 and move down to the bottom right (the board is turned so it looks the same for you). Your friend is ⚪.') : tp ? '⚪ Player 1 moves down to the bottom right. 🔴 Player 2 moves the other way, up to the top left, using the same numbers (point 1 is the home for the player whose turn it is).' : `⚪ you move down to the bottom right. 🔴 ${LV[lvl]} computer.`} Lone checkers (blots) are easy to hit!</div><div id="kt-end"></div>${on ? leaveBtn : ''}</div>`;
-      if (on) wireLeave();
-      $('#kt-bg').onclick = e => { const g = e.target.closest('[data-pt]'); if (g) { const v = g.dataset.pt; click(v === 'bar' || v === 'off' ? v : +v); } };
-      K(key);
+      board(on);
       if (on) {
         const a = l.a, b = l.b; who = a > b ? 0 : 1; dice = [Math.max(a, b), Math.min(a, b)];
-        msg = `Opening roll: you ${net.me === 0 ? a : b}, your friend ${net.me === 0 ? b : a}. `; stage = 'cpu'; draw(); return T(() => beginTurn(who, dice), 1500);
+        msg = `Opening roll: you ${net.me === 0 ? a : b}, your friend ${net.me === 0 ? b : a}. `; stage = 'cpu'; pk = 'o'; draw(); return T(() => beginTurn(who, dice), 1500);
       }
       if (tp) { stage = 'roll'; msg = 'Player 1 ⚪ goes first. '; return draw(); }
       let a, b; do { a = rd(); b = rd(); } while (a === b);
       msg = `Opening roll: you ${a}, computer ${b}. `; stage = 'cpu'; who = a > b ? 0 : 1; dice = who === 0 ? [a, b] : [b, a];
       draw(); T(() => beginTurn(who, dice), 1500);
     }
+    function board(on) {
+      app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-bgb" id="kt-bg" viewBox="0 0 14.8 12" role="img" aria-label="Backgammon board"></svg>
+      <div id="kt-dice" style="min-height:70px"></div><div class="kt-row" id="kt-btns"></div><div class="kt-rule">${on ? (net.me === 0 ? 'You are ⚪ and move down to the bottom right. Your friend is 🔴.' : 'You are 🔴 and move down to the bottom right (the board is turned so it looks the same for you). Your friend is ⚪.') : tp ? '⚪ Player 1 moves down to the bottom right. 🔴 Player 2 moves the other way, up to the top left, using the same numbers (point 1 is the home for the player whose turn it is).' : `⚪ you move down to the bottom right. 🔴 ${LV[lvl]} computer.`} Lone checkers (blots) are easy to hit!</div><div id="kt-end"></div>${on ? leaveBtn : ''}</div>`;
+      if (on) wireLeave();
+      $('#kt-bg').onclick = e => { const g = e.target.closest('[data-pt]'); if (g) { const v = g.dataset.pt; click(v === 'bar' || v === 'off' ? v : +v); } };
+      K(key);
+    }
+    // what a refreshed page needs: the board, whose turn, the stage, dice, undo steps, my side (the host is ⚪), and what is animating
+    const sd = x => ({ p: Array.from(x.pts), b: x.bar, o: x.off });
+    const save = () => { if (net && !net.dead && st && stage !== 'setup') KNet.saveState({ ev: net.ev, st: sd(st), cp, who, stage, dice, R, hist: stage === 'move' ? hist.map(x => ({ s: sd(x.st), R: x.R })) : [], pd, pk, ...netSave(net) }); };
     const nx = () => bgNext(st, cp, R, memo);
     const nextP = note => { cp = 1 - cp; who = cp; stage = 'roll'; dice = []; msg = (note || '') + ' ' + (net ? (cp === net.me ? 'Your turn: roll!' : 'Your friend is rolling…') : PN(cp) + ': roll!'); draw(); };
     const rank = x => x === 'bar' ? 99 : x === 'off' ? -1 : x;
@@ -540,18 +639,18 @@
       if (stage !== 'roll' || !mineNow()) return;
       if (!net) return roll();
       if (net.dead) return;
-      if (net.host) { const a = rd(), b = rd(); if (!KNet.send({ k: 'd', e: net.ev, a, b })) { msg = 'Could not reach your friend.'; return draw(); } net.ev++; roll([a, b]); }
+      if (net.host) { const a = rd(), b = rd(); if (!net.tx({ k: 'd', e: net.ev, a, b })) { msg = 'Could not reach your friend.'; return draw(); } net.ev++; roll([a, b]); }
       else { if (!KNet.send({ k: 'rq', e: net.ev })) { msg = 'Could not reach your friend.'; return draw(); } stage = 'waitroll'; msg = 'Rolling…'; draw(); }
     }
     function roll(forced) {
-      if (stage !== 'roll' && !(net && stage === 'waitroll')) return; stage = 'rolling'; draw();
+      if (stage !== 'roll' && !(net && stage === 'waitroll')) return; stage = 'rolling'; pd = forced || null; draw();
       let n = 0; const tick = () => { const d = $('#kt-dice'); if (d) d.innerHTML = `<span class="kt-d spin">${SQ[rnd(6)]}</span><span class="kt-d spin">${SQ[rnd(6)]}</span>`; beep([300 + rnd(300)]); if (++n < 7) T(tick, 70); else beginTurn(cp, forced || [rd(), rd()]); }; tick();
     }
     function beginTurn(p, d) {
       dice = d; R = bgDice(d); hist = []; sel = null; kbi = 0; memo = new Map(); who = p;
       if (tp || net || p === 0) {
         cp = p;
-        if (!nx().length) { const note = PN(cp) + ' rolled ' + d.join(' and ') + ': no legal move. Pass.'; msg = note; stage = 'cpu'; draw(); return T(tp || net ? () => nextP(note) : cpuTurn, 1500); }
+        if (!nx().length) { const note = PN(cp) + ' rolled ' + d.join(' and ') + ': no legal move. Pass.'; msg = note; stage = 'cpu'; pk = 'p'; draw(); return T(tp || net ? () => nextP(note) : cpuTurn, 1500); }
         stage = 'move'; msg = ''; draw();
       } else { stage = 'cpu'; draw(); T(cpuMove, 500); }
     }
@@ -563,17 +662,17 @@
       sel = null; draw();
     }
     function play(m, remote) {
-      if (net && !remote) { if (!KNet.send({ k: 'mv', e: net.ev, f: m.f, t: m.t, d: m.d })) { msg = 'Could not reach your friend.'; return draw(); } }
+      if (net && !remote) { if (!net.tx({ k: 'mv', e: net.ev, f: m.f, t: m.t, d: m.d })) { msg = 'Could not reach your friend.'; return draw(); } }
       if (net) net.ev++;
       hist.push({ st, R }); const hit = m.t > 0 && bgOpp(st, cp, m.t) === 1; st = bgApply(st, cp, m); R = without(R, R.indexOf(m.d)); sel = null; kbi = 0; beep(hit ? [200, 150] : [440]);
       msg = hit ? (tp || net ? '💥 ' + PN(cp) + ' hit a checker!' : '💥 You hit a checker!') : '';
       if (st.off[cp] === 15) return over(cp);
-      if (!nx().length) { stage = 'cpu'; draw(); return T(tp || net ? () => nextP(msg) : cpuTurn, 800); }
+      if (!nx().length) { stage = 'cpu'; pk = 'p'; draw(); return T(tp || net ? () => nextP(msg) : cpuTurn, 800); }
       draw();
     }
     function undo(remote) {
       if (stage !== 'move' || !hist.length) return;
-      if (net && !remote) { if (!KNet.send({ k: 'un', e: net.ev })) return; }
+      if (net && !remote) { if (!net.tx({ k: 'un', e: net.ev })) return; }
       if (net) net.ev++;
       ({ st, R } = hist.pop()); sel = null; kbi = 0; msg = ''; draw(); }
     function cpuTurn() { who = 1; dice = [rd(), rd()]; draw(); T(() => beginTurn(1, dice), 700); }
@@ -585,10 +684,11 @@
       };
       T(step, 400);
     }
-    function over(p) {
+    function over(p, quiet) {
       stage = 'end'; sel = null; const gam = st.off[1 - p] === 0 ? ' (a gammon!)' : '';
       msg = net ? (p === net.me ? '🏆 You bore off all 15! You win' + gam + '!' : '🏆 Your friend bore off all 15 and wins' + gam + '. Good game!') : tp ? '🏆 ' + PN(p) + ' bore off all 15! ' + PN(p) + ' wins' + gam + '!' : p === 0 ? '🏆 You bore off all 15! You win' + gam + '!' : '🔴 The computer won' + gam + '. Good game!';
       draw(); $('#kt-end').innerHTML = '<button class="go kt-btn" id="kt-again">Play again (Space)</button>'; $('#kt-again').onclick = again;
+      if (quiet) return;
       if (net) { if (p === net.me) win('You win at Backgammon! Hooray!'); else beep([330, 262, 196]); }
       else if (tp) win('Player ' + (p + 1) + ' wins at Backgammon! Hooray!'); else if (p === 0) win('You win at Backgammon! Hooray!'); else beep([330, 262, 196]);
     }
@@ -625,6 +725,7 @@
       $('#kt-btns').innerHTML = stage === 'roll' ? (mineNow() ? `<button class="go kt-btn" id="kt-roll">${tp ? PN(cp) + ': ' : ''}Roll 🎲 (Space)</button>` : '') : stage === 'move' && mineNow() ? '<button class="pill kt-leave" id="kt-undo">↩ Undo (Backspace)</button>' : '';
       const r = $('#kt-roll'); if (r) r.onclick = () => userRoll(); const u = $('#kt-undo'); if (u) u.onclick = () => undo();
       if (net && net.inbox.length) T(net.drain, 20);
+      save();
     }
     function again() {
       if (!net) return setup();
@@ -636,20 +737,24 @@
     function online(code) {
       if (!window.KNet) return;
       clearTimers(); stage = 'setup'; const ctx = net = { host: false, me: 0, inbox: [], gameNo: -1, dead: false, ev: 0 };
+      netOnline('backgammon', code, ctx, hooks(ctx));
+    }
+    const acc = d => {
+      if (d.k === 'go' && ia(d.a, 1, 6) && ia(d.b, 1, 6) && d.a !== d.b) return { k: 'go', g: 0, a: d.a, b: d.b };
+      if (d.k === 'again') return { k: 'again' };
+      if (!ia(d.e, 0, 1e6)) return null;
+      if (d.k === 'rq' || d.k === 'un') return { k: d.k, e: d.e };
+      if (d.k === 'd' && ia(d.a, 1, 6) && ia(d.b, 1, 6)) return { k: 'd', e: d.e, a: d.a, b: d.b };
+      if (d.k === 'mv' && ia(d.f, 1, 25) && ia(d.t, 0, 24) && ia(d.d, 1, 6)) return { k: 'mv', e: d.e, f: d.f, t: d.t, d: d.d };
+      return null;
+    };
+    const hooks = ctx => {
       const busy = () => stage === 'rolling' || stage === 'cpu';
-      netOnline('backgammon', code, ctx, {
+      return {
         alive: () => net === ctx, back: modeS, over: () => stage === 'end', canGo: () => stage === 'setup' || stage === 'end',
         makeGo: () => { let a, b; do { a = rd(); b = rd(); } while (a === b); return { k: 'go', g: 0, a, b }; },
-        begin: m => start(m),
-        accept: d => {
-          if (d.k === 'go' && ia(d.a, 1, 6) && ia(d.b, 1, 6) && d.a !== d.b) return { k: 'go', g: 0, a: d.a, b: d.b };
-          if (d.k === 'again') return { k: 'again' };
-          if (!ia(d.e, 0, 1e6)) return null;
-          if (d.k === 'rq' || d.k === 'un') return { k: d.k, e: d.e };
-          if (d.k === 'd' && ia(d.a, 1, 6) && ia(d.b, 1, 6)) return { k: 'd', e: d.e, a: d.a, b: d.b };
-          if (d.k === 'mv' && ia(d.f, 1, 25) && ia(d.t, 0, 24) && ia(d.d, 1, 6)) return { k: 'mv', e: d.e, f: d.f, t: d.t, d: d.d };
-          return null;
-        },
+        begin: m => start(m), accept: acc, pos: () => st && stage !== 'setup' ? net.ev : -1, seq: m => m.e,
+        resumed: () => { if (stage === 'waitroll') KNet.send({ k: 'rq', e: net.ev }); }, // my request for dice may have been lost
         // 'ok' = apply now, 'wait' = still animating (try again later), 'drop' = not allowed now
         ready: m => {
           if (!st || m.e !== net.ev) return busy() ? 'wait' : 'drop';
@@ -661,14 +766,31 @@
           return 'drop';
         },
         apply: m => {
-          if (m.k === 'rq') { const a = rd(), b = rd(); if (KNet.send({ k: 'd', e: net.ev, a, b })) { net.ev++; roll([a, b]); } }
+          if (m.k === 'rq') { const a = rd(), b = rd(); if (net.tx({ k: 'd', e: net.ev, a, b })) { net.ev++; roll([a, b]); } }
           else if (m.k === 'd') { net.ev++; roll([m.a, m.b]); }
           else if (m.k === 'mv') play(nx().find(x => x.f === m.f && x.t === m.t && x.d === m.d), true);
           else if (m.k === 'un') undo(true);
         },
         left: why => { if (stage === 'end') { msg = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; draw(); const a = $('#kt-again'); if (a) a.remove(); return 'quiet'; } }
-      });
+      };
+    };
+    // After a refresh (kids_net.js calls this): draw the saved game and join the same room again.
+    function resume() {
+      const d = KNet.takeState(), nb = d && typeof d === 'object' && netBack(d, acc), v = nb && bgRestore(d, nb.me);
+      if (!v) return;
+      clearTimers(); net = nb; net.ev = v.ev; ({ st, cp, who, stage, dice, R, hist, pd, pk } = v); sel = null; kbi = 0; memo = new Map(); tp = false; lvl = 1;
+      msg = stage === 'waitroll' ? 'Rolling…' : stage === 'roll' ? (cp === net.me ? 'Your turn: roll!' : 'Your friend is rolling…') : '';
+      board(true);
+      if (stage === 'end') over(st.off[0] === 15 ? 0 : 1, true);
+      else if (stage === 'rolling') { stage = 'roll'; roll(pd); }
+      else if (stage === 'cpu') {
+        const a = who === 0 ? dice[0] : dice[1], b = who === 0 ? dice[1] : dice[0], note = 'No legal move. Pass.';
+        if (pk === 'o') { msg = `Opening roll: you ${net.me === 0 ? a : b}, your friend ${net.me === 0 ? b : a}. `; draw(); T(() => beginTurn(who, dice), 1000); }
+        else { msg = note; draw(); T(() => nextP(note), 1000); }
+      } else draw();
+      netResume(nb, hooks(nb)); save();
     }
+    window.KNetGames.backgammon.resume = resume;
     window.KNetGames.backgammon.join = code => online(code);
     window.KNet ? modeS() : setup();
   }

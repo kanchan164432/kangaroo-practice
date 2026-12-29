@@ -30,28 +30,44 @@
     return null;
   }
   // Online play core (no screen code): host = 🔴 (1), friend = 🟡 (2). Messages: host -> {k:'go',s} (s: 0 = host starts, 1 = friend starts),
-  // both -> {k:'mv',c,n} (column 0-6, n = discs on the board after this one), friend -> {k:'again'}. Everything is checked before it is used.
+  // both -> {k:'mv',c,n} (column 0-6, n = discs on the board after this one), friend -> {k:'again'}, after a reconnect both -> {k:'hi',n} (my disc count: the one ahead repeats its last move). Everything is checked before it is used.
   const cia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  // A saved game (for a refresh) is {h: I am host, b, turn, over, res, n, l: last column, g: games played}; c4Ok checks one before it is trusted.
+  const c4Snap = (S, me) => ({ h: me === 1, b: S.b, turn: S.turn, over: S.over, res: S.res, n: S.n, l: S.last, g: S.gameNo });
+  const c4Ok = s => {
+    if (!s || typeof s !== 'object' || typeof s.h !== 'boolean' || !cia(s.g, 0, 1e6) || !cia(s.n, 0, R * C) || (s.turn !== 1 && s.turn !== 2) || typeof s.over !== 'boolean') return false;
+    if (s.b === null) return s.n === 0 && !s.over && s.res === 0 && s.l === -1;
+    if (!Array.isArray(s.b) || s.b.length !== R * C || !s.b.every(x => x === 0 || x === 1 || x === 2)) return false;
+    for (let c = 0; c < C; c++) for (let r = 0; r < R - 1; r++) if (s.b[r * C + c] && !s.b[(r + 1) * C + c]) return false; // no floating discs
+    const n1 = s.b.filter(x => x === 1).length, n2 = s.b.filter(x => x === 2).length, w = c4win(s.b);
+    if (!cia(s.l, -1, C - 1) || (s.n === 0) !== (s.l === -1) || n1 + n2 !== s.n || Math.abs(n1 - n2) > 1 || s.over !== (!!w || s.n >= R * C)) return false;
+    return s.over ? (w ? s.res === s.b[w[0]] : s.res === 'draw') : s.res === 0;
+  };
   function c4Core(host, send, ui) {
-    const me = host ? 1 : 2, opp = 3 - me, S = { b: null, turn: 1, over: false, w: null, res: 0, n: 0, id: 0, gameNo: 0, dead: false };
-    const start = s => { S.b = Array(R * C).fill(0); S.turn = s === 1 ? 2 : 1; S.over = false; S.w = null; S.res = 0; S.n = 0; S.id++; ui.render(S, me); };
+    const me = host ? 1 : 2, opp = 3 - me, S = { b: null, turn: 1, over: false, w: null, res: 0, n: 0, last: -1, id: 0, gameNo: 0, dead: false };
+    const start = s => { S.b = Array(R * C).fill(0); S.turn = s === 1 ? 2 : 1; S.over = false; S.w = null; S.res = 0; S.n = 0; S.last = -1; S.id++; ui.render(S, me); };
+    const can = (c, p) => !S.dead && !!S.b && !S.over && S.turn === p && cia(c, 0, C - 1) && !S.b[c];
     const place = (c, p) => {
-      if (S.dead || !S.b || S.over || S.turn !== p || !cia(c, 0, C - 1) || S.b[c]) return false;
-      c4drop(S.b, c, p); S.n++; const w = c4win(S.b);
+      if (!can(c, p)) return false;
+      c4drop(S.b, c, p); S.n++; S.last = c; const w = c4win(S.b);
       if (w) { S.over = true; S.w = w; S.res = p; } else if (S.n >= R * C) { S.over = true; S.res = 'draw'; } else S.turn = 3 - p;
       ui.render(S, me); return true;
     };
-    const restart = () => { S.gameNo++; start(S.gameNo % 2); send({ k: 'go', s: S.gameNo % 2 }); };
+    const restart = () => { const g = S.gameNo + 1; if (!send({ k: 'go', s: g % 2 })) return; S.gameNo = g; start(g % 2); }; // not while the friend is away
     return {
       S, me,
+      restore(s) { Object.assign(S, { b: s.b && s.b.slice(), turn: s.turn, over: s.over, res: s.res, n: s.n, last: s.l, gameNo: s.g, id: 1, w: s.b && c4win(s.b) }); ui.render(S, me); },
+      // after a reconnect: repeat the start of the game or my last move if the friend may have missed it (ignored if the friend has it)
+      hello() { if (!S.b) return; if (host && !S.over && S.n === 0) send({ k: 'go', s: S.turn === 2 ? 1 : 0 }); send({ k: 'hi', n: S.n }); },
       begin() { if (host) { S.gameNo = 0; start(0); send({ k: 'go', s: 0 }); } else ui.render(S, me); },
-      move(c) { if (place(c, me)) send({ k: 'mv', c, n: S.n }); },
+      move(c) { if (can(c, me) && send({ k: 'mv', c, n: S.n + 1 })) place(c, me); },
       again() { if (S.dead || !S.b || !S.over) return; if (host) restart(); else send({ k: 'again' }); },
       onMsg(d) {
         if (S.dead || !d || typeof d !== 'object') return;
         if (d.k === 'mv') { if (cia(d.c, 0, C - 1) && cia(d.n, 1, R * C) && S.b && d.n === S.n + 1) place(d.c, opp); }
         else if (d.k === 'go') { if (!host && cia(d.s, 0, 1) && (!S.b || S.over)) start(d.s); }
         else if (d.k === 'again') { if (host && S.b && S.over) restart(); }
+        else if (d.k === 'hi') { if (cia(d.n, 0, R * C) && S.b && S.last >= 0 && S.n === d.n + 1) send({ k: 'mv', c: S.last, n: S.n }); }
       },
     };
   }
@@ -67,13 +83,14 @@
     const best = Math.max(...pool.map(w)); return pick(pool.filter(c => w(c) >= best - (Math.random() < .3 ? 1 : 0)));
   }
   let c4two = false, c4Cur = null;
-  function c4Online(code) {
+  function c4Online(code, saved) {
     if (!window.KNet) return;
-    clearTimers(); KNet.leave();
+    clearTimers(); if (!saved) KNet.leave(); // a resumed game keeps its saved state: no leave()
     const ctx = { dead: false, core: null, shown: 0 }; c4Cur = ctx;
     const em = { 1: '🔴', 2: '🟡' }, col = { 0: '#fff', 1: '#e03131', 2: '#fcc419' };
     const render = (S, me) => {
-      if (c4Cur !== ctx) return; const cells = app.querySelectorAll('.ki-c'), t = $('#ki-s'), ag = $('#ki-ag'); if (!cells.length || !t) return;
+      if (c4Cur !== ctx) return; KNet.saveState(c4Snap(S, me));
+      const cells = app.querySelectorAll('.ki-c'), t = $('#ki-s'), ag = $('#ki-ag'); if (!cells.length || !t) return;
       if (!S.b) { t.textContent = 'Getting ready…'; return; }
       S.b.forEach((p, i) => { cells[i].style.background = col[p]; cells[i].style.outline = S.w && S.w.includes(i) ? '4px solid #2b8a3e' : ''; });
       if (!S.over) { ag.style.display = 'none'; t.textContent = S.turn === me ? 'Your turn ' + em[me] : "Your friend's turn " + em[S.turn]; return; }
@@ -84,7 +101,7 @@
       else { t.textContent = 'Your friend won. Play again!'; beep([300, 250]); }
       beep([me === S.turn ? 400 : 300]);
     };
-    const build = host => {
+    const build = (host, saved) => {
       ctx.core = c4Core(host, d => KNet.send(d), { render });
       const me = ctx.core.me;
       app.innerHTML = `<div id="ki-cn"><h1>Connect 4 🔴</h1><div class="q">You are ${em[me]}. Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}" style="min-height:48px">${n}</button>`).join('')}</div><div class="ki-b" style="grid-template-columns:repeat(7,1fr)">${Array.from({ length: R * C }, () => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">&nbsp;</div>
@@ -92,19 +109,21 @@
       app.querySelectorAll('.ki-col').forEach(x => x.onclick = () => ctx.core.move(+x.dataset.c));
       $('#ki-ag').onclick = () => ctx.core.again(); $('#ki-lv').onclick = () => KNet.leaveGame();
       onKeys('ki-cn', e => { if (c4Cur === ctx && /^[1-7]$/.test(e.key)) ctx.core.move(+e.key - 1); });
-      ctx.core.begin();
+      if (saved) ctx.core.restore(saved); else ctx.core.begin();
     };
     KNet.onPeer(role => { if (ctx.dead || c4Cur !== ctx) return; build(role === 'host'); });
     KNet.onMessage(d => { if (ctx.dead || c4Cur !== ctx || !ctx.core) return; ctx.core.onMsg(d); });
+    const hello = () => { if (!ctx.dead && c4Cur === ctx && ctx.core) ctx.core.hello(); };
+    KNet.onFriendBack(hello); KNet.onResume(hello);
     KNet.onLeft(why => {
       if (c4Cur !== ctx) return; ctx.dead = true; if (ctx.core) ctx.core.S.dead = true;
       if (ctx.core && ctx.core.S.over) { const t = $('#ki-s'), ag = $('#ki-ag'); if (t) t.textContent = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; if (ag) ag.style.display = 'none'; return 'quiet'; }
     });
     const o = { onBack: connect4, alive: '#ki-cn' };
-    if (code != null) KNet.joinRoom(code, 'connect4', o); else KNet.open('connect4', o);
+    if (saved) { build(saved.h, saved); KNet.rejoin(o); KNet.saveState(saved); } /* saved again: leave() in the menu wiped it */ else if (code != null) KNet.joinRoom(code, 'connect4', o); else KNet.open('connect4', o);
   }
   function connect4() {
-    if (window.KNet) { KNet.leave(); c4Cur = null; (window.KNetGames = window.KNetGames || {}).connect4 = Object.assign(window.KNetGames.connect4 || {}, { name: 'Connect 4', emoji: '🔴', band: BAND, join: code => c4Online(code) }); }
+    if (window.KNet) { KNet.leave(); c4Cur = null; (window.KNetGames = window.KNetGames || {}).connect4 = Object.assign(window.KNetGames.connect4 || {}, { name: 'Connect 4', emoji: '🔴', band: BAND, join: code => c4Online(code), resume: () => { const s = KNet.takeState(); if (c4Ok(s)) c4Online(null, s); } }); }
     clearTimers(); const b = Array(R * C).fill(0); let busy = false, over = false, turn = 1; const two = c4two, nm = ['', two ? 'Player 1 🔴' : 'You 🔴', two ? 'Player 2 🟡' : 'Computer 🟡'];
     app.innerHTML = `<div id="ki-c4"><h1>Connect 4 🔴</h1><div class="items"><button class="pill ${two ? '' : 'on'}" data-m="0">🤖 vs Computer</button><button class="pill ${two ? 'on' : ''}" data-m="1">👥 2 players</button>${window.KNet ? ' <button class="pill" id="ki-m3" type="button" style="min-height:48px;min-width:48px">👫 Play a friend online</button>' : ''}</div><div class="q">Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}">${n}</button>`).join('')}</div><div class="ki-b" id="ki-bd" style="grid-template-columns:repeat(7,1fr)">${b.map(() => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">${two ? 'Player 1 🔴 turn' : 'Your turn 🔴'}</div></div>`;
     app.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { c4two = x.dataset.m === '1'; connect4(); });

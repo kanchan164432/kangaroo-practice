@@ -83,27 +83,41 @@
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
   const winner = b => { for (const [x, y, z] of LINES) if (b[x] && b[x] === b[y] && b[y] === b[z]) return b[x]; return b.every(Boolean) ? 'draw' : null; };
   // Online play core (no screen code): host = ❌ (symbol X), friend = ⭕. Messages: host -> {k:'go',s} (s: 0 = host starts, 1 = friend starts),
-  // both -> {k:'mv',c,n} (box 0-8, n = moves made after this one), friend -> {k:'again'}. Everything is checked before it is used.
+  // both -> {k:'mv',c,n} (box 0-8, n = moves made after this one), friend -> {k:'again'}, after a reconnect both -> {k:'hi',n} (my move count: the one ahead repeats its last move). Everything is checked before it is used.
   const tia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
+  // A saved game (for a refresh) is {h: I am host, b, turn, over, w, n, l: last box, g: games played}; tttOk checks one before it is trusted.
+  const tttSnap = (S, me) => ({ h: me === 'X', b: S.b, turn: S.turn, over: S.over, w: S.w, n: S.n, l: S.last, g: S.gameNo });
+  const tttOk = s => {
+    if (!s || typeof s !== 'object' || typeof s.h !== 'boolean' || !tia(s.g, 0, 1e6) || !tia(s.n, 0, 9) || (s.turn !== 'X' && s.turn !== 'O') || typeof s.over !== 'boolean') return false;
+    if (s.b === null) return s.n === 0 && !s.over && s.w === null && s.l === -1;
+    if (!Array.isArray(s.b) || s.b.length !== 9 || !s.b.every(x => x === null || x === 'X' || x === 'O')) return false;
+    const nx = s.b.filter(x => x === 'X').length, no = s.b.filter(x => x === 'O').length, w = winner(s.b);
+    return tia(s.l, -1, 8) && (s.n === 0 ? s.l === -1 : !!s.b[s.l]) && nx + no === s.n && Math.abs(nx - no) <= 1 && s.over === (w !== null) && s.w === w;
+  };
   function tttCore(host, send, ui) {
-    const me = host ? 'X' : 'O', opp = host ? 'O' : 'X', S = { b: null, turn: 'X', over: false, w: null, n: 0, id: 0, gameNo: 0, dead: false };
-    const start = s => { S.b = Array(9).fill(null); S.turn = s === 1 ? 'O' : 'X'; S.over = false; S.w = null; S.n = 0; S.id++; ui.render(S, me); };
+    const me = host ? 'X' : 'O', opp = host ? 'O' : 'X', S = { b: null, turn: 'X', over: false, w: null, n: 0, last: -1, id: 0, gameNo: 0, dead: false };
+    const start = s => { S.b = Array(9).fill(null); S.turn = s === 1 ? 'O' : 'X'; S.over = false; S.w = null; S.n = 0; S.last = -1; S.id++; ui.render(S, me); };
+    const can = (c, sym) => !S.dead && !!S.b && !S.over && S.turn === sym && tia(c, 0, 8) && !S.b[c];
     const place = (c, sym) => {
-      if (S.dead || !S.b || S.over || S.turn !== sym || !tia(c, 0, 8) || S.b[c]) return false;
-      S.b[c] = sym; S.n++; const w = winner(S.b); if (w) { S.over = true; S.w = w; } else S.turn = sym === 'X' ? 'O' : 'X';
+      if (!can(c, sym)) return false;
+      S.b[c] = sym; S.n++; S.last = c; const w = winner(S.b); if (w) { S.over = true; S.w = w; } else S.turn = sym === 'X' ? 'O' : 'X';
       ui.render(S, me); return true;
     };
-    const restart = () => { S.gameNo++; start(S.gameNo % 2); send({ k: 'go', s: S.gameNo % 2 }); };
+    const restart = () => { const g = S.gameNo + 1; if (!send({ k: 'go', s: g % 2 })) return; S.gameNo = g; start(g % 2); }; // not while the friend is away
     return {
       S, me,
+      restore(s) { Object.assign(S, { b: s.b && s.b.slice(), turn: s.turn, over: s.over, w: s.w, n: s.n, last: s.l, gameNo: s.g, id: 1 }); ui.render(S, me); },
+      // after a reconnect: repeat the start of the game or my last move if the friend may have missed it (ignored if the friend has it)
+      hello() { if (!S.b) return; if (host && !S.over && S.n === 0) send({ k: 'go', s: S.turn === 'O' ? 1 : 0 }); send({ k: 'hi', n: S.n }); },
       begin() { if (host) { S.gameNo = 0; start(0); send({ k: 'go', s: 0 }); } else ui.render(S, me); },
-      move(c) { if (place(c, me)) send({ k: 'mv', c, n: S.n }); },
+      move(c) { if (can(c, me) && send({ k: 'mv', c, n: S.n + 1 })) place(c, me); },
       again() { if (S.dead || !S.b || !S.over) return; if (host) restart(); else send({ k: 'again' }); },
       onMsg(d) {
         if (S.dead || !d || typeof d !== 'object') return;
         if (d.k === 'mv') { if (tia(d.c, 0, 8) && tia(d.n, 1, 9) && S.b && d.n === S.n + 1) place(d.c, opp); }
         else if (d.k === 'go') { if (!host && tia(d.s, 0, 1) && (!S.b || S.over)) start(d.s); }
         else if (d.k === 'again') { if (host && S.b && S.over) restart(); }
+        else if (d.k === 'hi') { if (tia(d.n, 0, 9) && S.b && S.last >= 0 && S.n === d.n + 1) send({ k: 'mv', c: S.last, n: S.n }); }
       },
     };
   }
@@ -112,13 +126,14 @@
   const aiMove = b => { const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); let m = findMove(b, 'O'); if (m < 0) m = findMove(b, 'X');
     if (m < 0 || Math.random() < 0.25) m = Math.random() < 0.3 ? pick(free) : (b[4] ? pick([0, 2, 6, 8].filter(i => !b[i]).concat(free)) : 4); return free.includes(m) ? m : pick(free); };
   let ttt2 = false, tttCur = null;
-  function tttOnline(code) {
+  function tttOnline(code, saved) {
     if (!window.KNet) return;
-    clearTimers(); KNet.leave();
+    clearTimers(); if (!saved) KNet.leave(); // a resumed game keeps its saved state: no leave()
     const ctx = { dead: false, core: null, shown: 0 }; tttCur = ctx;
     const em = { X: '❌', O: '⭕' };
     const render = (S, me) => {
-      if (tttCur !== ctx) return; const cells = app.querySelectorAll('.kh-c'), t = $('#kh-tm'), ag = $('#kh-ag'); if (!cells.length || !t) return;
+      if (tttCur !== ctx) return; KNet.saveState(tttSnap(S, me));
+      const cells = app.querySelectorAll('.kh-c'), t = $('#kh-tm'), ag = $('#kh-ag'); if (!cells.length || !t) return;
       if (!S.b) { t.textContent = 'Getting ready…'; return; }
       S.b.forEach((v, i) => { cells[i].textContent = v ? em[v] : ''; });
       if (!S.over) { ag.style.display = 'none'; t.textContent = S.turn === me ? 'Your turn ' + em[me] : "Your friend's turn " + em[S.turn]; return; }
@@ -128,7 +143,7 @@
       else if (S.w === me) { t.textContent = 'You win! 🎉'; win('You win!'); }
       else { t.textContent = 'Your friend won. Play again!'; beep([300, 250]); }
     };
-    const build = host => {
+    const build = (host, saved) => {
       ctx.core = tttCore(host, d => KNet.send(d), { render });
       const me = ctx.core.me;
       app.innerHTML = `<div id="kh-tn"><div class="q">You are ${em[me]}. Get 3 in a row! Tap a box or press keys 1 to 9.</div>
@@ -138,19 +153,21 @@
       app.querySelectorAll('.kh-c').forEach(c => c.onclick = () => ctx.core.move(+c.dataset.c));
       $('#kh-ag').onclick = () => ctx.core.again(); $('#kh-lv').onclick = () => KNet.leaveGame();
       onKey('kh-tn', e => { if (tttCur === ctx && /^[1-9]$/.test(e.key)) ctx.core.move(+e.key - 1); });
-      ctx.core.begin();
+      if (saved) ctx.core.restore(saved); else ctx.core.begin();
     };
     KNet.onPeer(role => { if (ctx.dead || tttCur !== ctx) return; build(role === 'host'); });
     KNet.onMessage(d => { if (ctx.dead || tttCur !== ctx || !ctx.core) return; ctx.core.onMsg(d); });
+    const hello = () => { if (!ctx.dead && tttCur === ctx && ctx.core) ctx.core.hello(); };
+    KNet.onFriendBack(hello); KNet.onResume(hello);
     KNet.onLeft(why => {
       if (tttCur !== ctx) return; ctx.dead = true; if (ctx.core) ctx.core.S.dead = true;
       if (ctx.core && ctx.core.S.over) { const t = $('#kh-tm'), ag = $('#kh-ag'); if (t) t.textContent = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; if (ag) ag.style.display = 'none'; return 'quiet'; }
     });
     const o = { onBack: tictactoe, alive: '#kh-tn' };
-    if (code != null) KNet.joinRoom(code, 'tictactoe', o); else KNet.open('tictactoe', o);
+    if (saved) { build(saved.h, saved); KNet.rejoin(o); KNet.saveState(saved); } /* saved again: leave() in the menu wiped it */ else if (code != null) KNet.joinRoom(code, 'tictactoe', o); else KNet.open('tictactoe', o);
   }
   function tictactoe() {
-    if (window.KNet) { KNet.leave(); tttCur = null; (window.KNetGames = window.KNetGames || {}).tictactoe = Object.assign(window.KNetGames.tictactoe || {}, { name: 'Tic-tac-toe', emoji: '❌', band: BAND, join: code => tttOnline(code) }); }
+    if (window.KNet) { KNet.leave(); tttCur = null; (window.KNetGames = window.KNetGames || {}).tictactoe = Object.assign(window.KNetGames.tictactoe || {}, { name: 'Tic-tac-toe', emoji: '❌', band: BAND, join: code => tttOnline(code), resume: () => { const s = KNet.takeState(); if (tttOk(s)) tttOnline(null, s); } }); }
     clearTimers(); const b = Array(9).fill(null); let lock = false, over = false, turn = 'X';
     const nm = m => m === 'X' ? 'Player 1' : 'Player 2';
     const draw = () => app.querySelectorAll('.kh-c').forEach((c, i) => { c.textContent = b[i] === 'X' ? '❌' : b[i] === 'O' ? '⭕' : ''; });

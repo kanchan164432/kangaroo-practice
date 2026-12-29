@@ -182,7 +182,13 @@
   deepLink();
   addEventListener('hashchange', deepLink);
   // Friend-play invite links: kids.html#join=<CODE>&g=<game key> (kids_net.js). Opens the game and joins that room.
-  if (window.KNet) { const kj = () => KNet.handleHash((b, n) => { const g = byKey[key(b, n)]; if (g) open(g); }); kj(); addEventListener('hashchange', kj); }
+  if (window.KNet) {
+    const opener = (b, n) => { const g = byKey[key(b, n)]; if (g) open(g); };
+    const kj = () => KNet.handleHash(opener);
+    // a refreshed page that was in a friend game goes back into it (an invite link in the address bar wins)
+    if (!kj() && KNet.handleResume) KNet.handleResume(opener);
+    addEventListener('hashchange', kj);
+  }
 })();
 
 // Full screen button: kids can play without the browser bars. Hidden where the browser cannot do it (iPhone Safari).

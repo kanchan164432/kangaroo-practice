@@ -408,9 +408,9 @@
   const mia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
   let krNet = null; // the online game on screen; handlers of an older one see it is not theirs and stay quiet
   const stopKr = () => { clearTimers(); if (keyFn) removeEventListener('keydown', keyFn); keyFn = null; krNet = null; };
-  function modeScreen(game, title, name, emoji, local, online) {
+  function modeScreen(game, title, name, emoji, local, online, resume) {
     stopKr(); KNet.leave();
-    (window.KNetGames = window.KNetGames || {})[game] = Object.assign(window.KNetGames[game] || {}, { name, emoji, band: BAND, join: code => online(code) });
+    (window.KNetGames = window.KNetGames || {})[game] = Object.assign(window.KNetGames[game] || {}, { name, emoji, band: BAND, join: code => online(code), resume });
     app.innerHTML = `<div class="kr-wrap" id="kr-mode"><h1>${title}</h1><div class="q">How do you want to play?</div>
       <div class="kr-modes"><button class="go" id="kr-mc" type="button">🤖 Play the computer</button><button class="go" id="kr-mf" type="button">👫 Play a friend online</button></div>
       <div class="kr-rule">Playing a friend online needs no sign-up and has no chat. You share a short code.</div></div>`;
@@ -419,12 +419,20 @@
   const modeBtn = (id, entry) => { if (!window.KNet) return; const w = $('#' + id); if (!w) return; const d = document.createElement('div'), b = document.createElement('button'); b.className = 'pill kr-sm kr-tap'; b.type = 'button'; b.textContent = '⬅ Change how to play'; b.onclick = entry; d.appendChild(b); w.appendChild(d); };
   const onlineOpen = (game, ctx, o, code) => { if (code != null) KNet.joinRoom(code, game, o); else KNet.open(game, o); };
 
-  function mancala() { if (!window.KNet) return mancalaLocal(); modeScreen('mancala', 'Mancala 🪨', 'Mancala', '🪨', mancalaLocal, mancalaOnline); }
-  function mancalaOnline(code) {
+  function mancala() { if (!window.KNet) return mancalaLocal(); modeScreen('mancala', 'Mancala 🪨', 'Mancala', '🪨', mancalaLocal, mancalaOnline, mResume); }
+  function mResume() { // the page was refreshed in an online game: check the saved game carefully, then rebuild it
+    const s = KNet.takeState(); if (!s || typeof s !== 'object' || (s.me !== 0 && s.me !== 1) || !Array.isArray(s.b) || s.b.length !== 14 || !s.b.every(v => mia(v, 0, 48)) || s.b.reduce((a, v) => a + v, 0) !== 48) return;
+    if ((s.turn !== 0 && s.turn !== 1) || typeof s.over !== 'boolean' || !mia(s.cur, 0, 5) || !mia(s.seqIn, 0, 1e6) || !mia(s.seqOut, 0, 1e6)) return;
+    if (!Array.isArray(s.mlog) || s.mlog.length !== s.seqOut || !s.mlog.every(p => mia(p, 0, 13)) || !Array.isArray(s.inbox) || s.inbox.length > 30) return;
+    const inbox = []; for (const m of s.inbox) { if (!m || typeof m !== 'object') return; if (m.k === 'go' || m.k === 'again') inbox.push({ k: m.k }); else if (m.k === 'mv' && mia(m.p, 0, 13) && mia(m.n, 1, 1e6)) inbox.push({ k: 'mv', p: m.p, n: m.n }); else return; }
+    mancalaOnline(null, { me: s.me, b: s.b.slice(), turn: s.turn, over: s.over, cur: s.cur, seqIn: s.seqIn, seqOut: s.seqOut, mlog: s.mlog.slice(), inbox });
+  }
+  function mancalaOnline(code, saved) { // saved: the game kept across a refresh (then KNet.rejoin() is used instead of opening a room)
     if (!window.KNet) return;
-    stopKr(); KNet.leave();
+    stopKr(); if (!saved) KNet.leave();
     const ID = 'kr-m', ctx = krNet = { me: 0, host: false, dead: false }, live = () => krNet === ctx;
-    let b = null, turn = 0, busy = false, over = false, cur = 2, seqIn = 0, seqOut = 0, inbox = [];
+    let b = null, turn = 0, busy = false, over = false, cur = 2, seqIn = 0, seqOut = 0, inbox = [], mlog = [], sv = null; // mlog: my pits so far (to send a lost move again); sv: the position after the latest move, even while it is still being shown
+    const save = () => { if (sv) KNet.saveState({ me: ctx.me, b: sv.b, turn: sv.turn, over: sv.over, cur, seqIn, seqOut, mlog, inbox }); };
     const T = (fn, ms) => timers.push(setTimeout(() => { if (live() && $('#' + ID)) fn(); }, ms));
     const V = i => ctx.me === 1 ? (i + 7) % 14 : i; // the pit shown at screen position i (my own row is always at the bottom)
     const myStore = () => ctx.me ? 13 : 6, oppStore = () => ctx.me ? 6 : 13, base = () => ctx.me * 7;
@@ -443,9 +451,7 @@
     }
     const nearest = dir => { let i = cur; for (let k = 0; k < 6; k++) { i += dir; if (i < 0 || i > 5) return cur; if (b[base() + i] > 0) return i; } return cur; };
     const fixCur = () => { if (b[base() + cur] === 0) { const n = nearest(1); cur = n !== cur ? n : nearest(-1); } };
-    function start() {
-      clearTimers();
-      b = MK.init(); turn = 0; busy = false; over = false; cur = 2; seqIn = seqOut = 0;
+    function screen() {
       app.innerHTML = `<div class="kr-wrap" id="${ID}"><h1>Mancala 🪨</h1><div class="kr-rule">Your pits are the bottom row. Tap one and sow its seeds anti-clockwise, one in each pit. Finish in your store for an extra turn. Finish in an empty pit of yours to capture the seeds opposite!</div><div class="kr-mb net" id="kr-mb"></div><div class="kr-st" id="kr-ms" aria-live="polite"></div><div id="kr-me"></div><div><button class="pill kr-sm kr-tap" id="kr-lv" type="button">🚪 Leave game</button></div></div>`;
       $('#kr-lv').onclick = () => KNet.leaveGame(); $('#kr-mb').onclick = e => { const t = e.target.closest('[data-p]'); if (t) tryPlay(+t.dataset.p); };
       if (keyFn) removeEventListener('keydown', keyFn);
@@ -456,7 +462,12 @@
         if (k === 'ArrowLeft') { cur = nearest(-1); draw(b); } else if (k === 'ArrowRight') { cur = nearest(1); draw(b); }
         else if (k === 'Enter' || k === ' ') tryPlay(base() + cur); else if (/^[1-6]$/.test(k)) tryPlay(base() + +k - 1);
       });
-      draw(b); say(turn === ctx.me ? 'Your turn: tap a pit on the bottom row (or press 1 to 6, or arrows and Enter).' : '👫 Waiting for your friend to play first…');
+    }
+    function start() {
+      clearTimers();
+      b = MK.init(); turn = 0; busy = false; over = false; cur = 2; seqIn = seqOut = 0; mlog = []; sv = { b, turn: 0, over: false };
+      screen(); draw(b); say(turn === ctx.me ? 'Your turn: tap a pit on the bottom row (or press 1 to 6, or arrows and Enter).' : '👫 Waiting for your friend to play first…');
+      save();
     }
     function tryPlay(i) {
       if (!b || busy || over || ctx.dead) return;
@@ -464,10 +475,11 @@
       if (!MK.own(ctx.me, i)) return say('Use your own row, the bottom one.');
       if (!b[i]) return say('That pit is empty. Pick another one.');
       if (!KNet.send({ k: 'mv', n: seqOut + 1, p: i })) return say('Could not reach your friend. Try again.');
-      seqOut++; cur = i - base(); run(ctx.me, i);
+      seqOut++; mlog.push(i); cur = i - base(); run(ctx.me, i);
     }
     function run(p, pit) {
       busy = true; const r = MK.play(b, p, pit), d = b.slice(), st = p ? 13 : 6, mineP = p === ctx.me; let k = 0; d[pit] = 0; draw(d, pit);
+      sv = { b: r.b, turn: r.over ? turn : r.extra ? p : 1 - p, over: r.over }; save();
       say(mineP ? 'Sowing…' : '👫 Your friend is sowing…');
       const step = () => {
         if (k < r.path.length) { const q = r.path[k++]; d[q]++; beep([260 + k * 45]); draw(d, q); T(step, 280); return; }
@@ -481,19 +493,22 @@
       };
       step();
     }
-    function end() {
+    function end(quiet) { // quiet: redrawing a finished game after a refresh (no cheer)
       over = true; busy = false; const a = b[myStore()], c = b[oppStore()]; draw(b);
       say(`Game over! Leftover seeds go to their owner's store.<br>${a > c ? `🏆 You win ${a} to ${c}!` : a < c ? `👫 Your friend wins ${c} to ${a}. Good game!` : `🤝 A draw, ${a} each!`}`);
       if (!ctx.dead) { $('#kr-me').innerHTML = again(); $('.kr-again').onclick = playAgain; $('.kr-again').classList.add('kr-tap'); }
+      if (quiet) return;
       if (a > c) win('You win at Mancala!'); else beep([330, 262, 196]);
     }
     function playAgain() {
       if (!b || !over || ctx.dead) return;
-      if (ctx.host) { start(); KNet.send({ k: 'go' }); } else { say('Asked your friend to start again…'); KNet.send({ k: 'again' }); }
+      if (ctx.host) { if (KNet.send({ k: 'go' })) start(); else say('Could not reach your friend. Try again.'); }
+      else say(KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.');
     }
     const accept = d => {
       if (!d || typeof d !== 'object') return null; const k = d.k;
       if (k === 'go' || k === 'again') return { k };
+      if (k === 'sy' && mia(d.n, 0, 1e6)) return { k, n: d.n };
       if (k === 'mv' && mia(d.p, 0, 13) && mia(d.n, 1, 1e6)) return { k, p: d.p, n: d.n };
       return null;
     };
@@ -503,27 +518,66 @@
         const m = inbox.shift();
         if (m.k === 'go') { if (!ctx.host && (!b || over)) start(); }
         else if (!b) continue;
-        else if (m.k === 'again') { if (ctx.host && over) { start(); KNet.send({ k: 'go' }); } }
+        else if (m.k === 'again') { if (ctx.host && over && KNet.send({ k: 'go' })) start(); }
         else if (!over && turn === 1 - ctx.me && m.n === seqIn + 1 && MK.own(1 - ctx.me, m.p) && b[m.p] > 0) { seqIn++; run(1 - ctx.me, m.p); return; }
       }
     }
-    KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
-    KNet.onMessage(d => { if (!live() || ctx.dead) return; const m = accept(d); if (!m) return; if (inbox.length >= 8) inbox.shift(); inbox.push(m); drain(); });
+    if (!saved) KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
+    KNet.onMessage(d => {
+      if (!live() || ctx.dead) return; const m = accept(d); if (!m) return;
+      if (m.k === 'sy') { for (let j = m.n; j < mlog.length; j++) KNet.send({ k: 'mv', n: j + 1, p: mlog[j] }); return; } // friend is missing some of my moves
+      if (inbox.length >= 30) inbox.shift(); inbox.push(m); save(); drain();
+    });
+    // the friend refreshed or came back: messages in the air may have been lost, so say how many of their moves I have (and restart them if they missed 'go')
+    const resync = () => {
+      if (!live() || ctx.dead || !b) return;
+      if (ctx.host && !over && !seqIn) { KNet.send({ k: 'go' }); mlog.forEach((p, j) => KNet.send({ k: 'mv', n: j + 1, p })); }
+      KNet.send({ k: 'sy', n: seqIn });
+    };
+    KNet.onResume(resync); KNet.onFriendBack(resync);
     KNet.onLeft(why => {
       if (!live()) return; ctx.dead = true; clearTimers();
       if (b && over) { say(why === 'left' ? 'Your friend left.' : 'The connection was lost.'); const a = $('.kr-again'); if (a) a.remove(); return 'quiet'; }
     });
-    onlineOpen('mancala', ctx, { onBack: mancala, alive: '#' + ID }, code);
+    const o = { onBack: mancala, alive: '#' + ID };
+    if (saved) { // a refreshed page: redraw the saved game (a move that was still being shown is simply shown finished), then get back into the same room
+      ctx.me = saved.me; ctx.host = saved.me === 0; b = saved.b; turn = saved.turn; over = saved.over; cur = saved.cur; seqIn = saved.seqIn; seqOut = saved.seqOut; mlog = saved.mlog; inbox = saved.inbox; sv = { b, turn, over };
+      screen(); draw(b);
+      if (over) end(true); else { say(turn === ctx.me ? 'Your turn: tap a pit on the bottom row.' : "👫 Your friend's turn…"); fixCur(); draw(b); drain(); }
+      KNet.rejoin(o); save(); return; // (the room code is only known after rejoin, so save once more)
+    }
+    onlineOpen('mancala', ctx, o, code);
   }
 
-  function battleship() { if (!window.KNet) return battleshipLocal(); modeScreen('battleship', 'Battleship ⚓', 'Battleship', '⚓', battleshipLocal, battleshipOnline); }
-  function battleshipOnline(code) {
+  function battleship() { if (!window.KNet) return battleshipLocal(); modeScreen('battleship', 'Battleship ⚓', 'Battleship', '⚓', battleshipLocal, battleshipOnline, bsResume); }
+  // the Battleship game kept across a refresh -> a checked state, or null. Boards are stored small: my ship placements [row, col, across] and shots as 10 strings of 0/1/2;
+  // the enemy waters are only shots plus the ships already reported sunk [id, row, col, across].
+  function bsLoad(s) {
+    const shots = a => Array.isArray(a) && a.length === 10 && a.every(r => typeof r === 'string' && /^[012]{10}$/.test(r)), pos = a => Array.isArray(a) && a.length === 2 && mia(a[0], 0, 9) && mia(a[1], 0, 9);
+    if (!s || typeof s !== 'object' || (s.me !== 0 && s.me !== 1) || !['place', 'ready', 'battle', 'over'].includes(s.ph) || !shots(s.ms) || !shots(s.fs)) return null;
+    if (!Array.isArray(s.mp) || s.mp.length > 5 || !Array.isArray(s.fk) || s.fk.length > 5 || !pos(s.cur) || !mia(s.si, 0, 1e6) || !mia(s.so, 0, 1e6)) return null;
+    const me = bsNew(), fv = bsNew();
+    if (!s.mp.every(q => Array.isArray(q) && q.length === 3 && mia(q[0], 0, 9) && mia(q[1], 0, 9) && mia(q[2], 0, 1) && bsPlace(me, q[0], q[1], !!q[2]))) return null;
+    if (s.ph !== 'place' && me.ships.length !== 5) return null;
+    me.shots = s.ms.map(r => Array.from(r, Number)); fv.shots = s.fs.map(r => Array.from(r, Number));
+    for (const k of s.fk) {
+      if (!Array.isArray(k) || k.length !== 4 || !mia(k[0], 0, 4) || !mia(k[1], 0, 9) || !mia(k[2], 0, 9) || !mia(k[3], 0, 1) || fv.ships.some(x => x.id === k[0])) return null;
+      const cells = bsCells(k[1], k[2], BS_SHIPS[k[0]][1], !!k[3]); if (!cells.every(([y, x]) => y < 10 && x < 10)) return null;
+      cells.forEach(([y, x]) => { fv.shots[y][x] = 2; fv.occ[y][x] = fv.ships.length; }); fv.ships.push({ id: k[0], name: BS_SHIPS[k[0]][0], len: BS_SHIPS[k[0]][1], cells });
+    }
+    const pd = s.pd, la = s.la;
+    if (pd !== null && !(pd && mia(pd.r, 0, 9) && mia(pd.c, 0, 9) && mia(pd.n, 1, 1e6))) return null;
+    if (la !== null && !(la && mia(la.n, 1, 1e6) && mia(la.r, 0, 9) && mia(la.c, 0, 9) && mia(la.s, 0, 2) && (la.s < 2 || (mia(la.i, 0, 4) && Array.isArray(la.z) && la.z.length === 3 && la.z.every(x => mia(x, 0, 9)))))) return null;
+    return { me: s.me, ph: s.ph, hz: !!s.hz, cur: s.cur.slice(), mt: !!s.mt, pd: pd && { r: pd.r, c: pd.c, n: pd.n }, si: s.si, so: s.so, mr: !!s.mr, fr: !!s.fr, won: !!s.won, la: la && Object.assign({ k: 'a', n: la.n, r: la.r, c: la.c, s: la.s }, la.s === 2 ? { i: la.i, z: la.z.slice() } : {}), mine: me, fv };
+  }
+  function bsResume() { const s = KNet.takeState(), r = bsLoad(s); if (r) battleshipOnline(null, r); }
+  function battleshipOnline(code, saved) { // saved: the game kept across a refresh (then KNet.rejoin() is used instead of opening a room)
     if (!window.KNet) return;
-    stopKr(); KNet.leave();
+    stopKr(); if (!saved) KNet.leave();
     const ID = 'kr-b', ctx = krNet = { me: 0, host: false, dead: false }, live = () => krNet === ctx;
     // phase: 'place' (hiding my fleet), 'ready' (fleet hidden, waiting for the friend), 'battle', 'over'.
     // me = my fleet (the friend's shots land here). fv = what I know about the friend's waters: shots only, plus ships once they are reported sunk.
-    let me = null, fv = null, phase = '', horiz = true, cur = [4, 4], myTurn = false, pending = null, seqIn = 0, seqOut = 0, myRdy = false, frRdy = false, won = false, m1 = '', m2 = '';
+    let me = null, fv = null, phase = '', horiz = true, cur = [4, 4], myTurn = false, pending = null, seqIn = 0, seqOut = 0, myRdy = false, frRdy = false, won = false, m1 = '', m2 = '', la = null, held = null; // held: a shot that arrived while my own shot was still unanswered (after a refresh both sides can resend). la: my last answer to a shot (sent again if the friend asks twice)
     const nm = (r, c) => 'ABCDEFGHIJ'[c] + (r + 1);
     const left = bd => bd.ships.filter((s, i) => !bsSunk(bd, i)).length;
     function grid(bd, show, cls, prev, curOn) {
@@ -539,8 +593,10 @@
     }
     const clampPos = (r, c, len) => horiz ? [r, Math.min(c, 10 - len)] : [Math.min(r, 10 - len), c];
     const lv = '<div><button class="pill kr-sm kr-tap" id="kr-lv" type="button">🚪 Leave game</button></div>';
+    const save = () => { if (me) KNet.saveState({ me: ctx.me, ph: phase, hz: horiz, cur, mt: myTurn, pd: pending, si: seqIn, so: seqOut, mr: myRdy, fr: frRdy, won, la,
+      mp: me.ships.map(sh => [sh.cells[0][0], sh.cells[0][1], sh.cells[0][0] === sh.cells[sh.len - 1][0] ? 1 : 0]), ms: me.shots.map(r => r.join('')), fs: fv.shots.map(r => r.join('')), fk: fv.ships.map(sh => [sh.id, sh.cells[0][0], sh.cells[0][1], sh.cells[0][0] === sh.cells[sh.len - 1][0] ? 1 : 0]) }); };
     function render() {
-      const el = $('#kr-bb'); if (!el) return;
+      const el = $('#kr-bb'); if (!el) return; save();
       if (phase === 'place') {
         const sp = BS_SHIPS[me.ships.length]; let prev = null;
         if (sp) { const [r, c] = clampPos(cur[0], cur[1], sp[1]), cells = bsCells(r, c, sp[1], horiz); prev = { set: new Set(cells.map(([y, x]) => y * 10 + x)), ok: bsFits(me, r, c, sp[1], horiz) }; }
@@ -558,8 +614,7 @@
       }
       $('#kr-lv').onclick = () => KNet.leaveGame();
     }
-    function start() {
-      clearTimers(); me = bsNew(); fv = bsNew(); phase = 'place'; horiz = true; cur = [4, 4]; myTurn = false; pending = null; seqIn = seqOut = 0; myRdy = frRdy = won = false; m1 = m2 = '';
+    function screen() {
       app.innerHTML = `<div class="kr-wrap" id="${ID}"><h1>Battleship ⚓</h1><div class="kr-rule">Hide your fleet where only you can see it. Then take turns firing. Sink all 5 enemy ships first to win!</div><div id="kr-bb" aria-live="polite"></div></div>`;
       $('#kr-bb').onclick = e => { const t = e.target.closest('.kr-c'); if (!t || t.parentNode.classList.contains('small')) return; const r = +t.dataset.r, c = +t.dataset.c; if (phase === 'place') place(r, c); else fire(r, c); };
       if (keyFn) removeEventListener('keydown', keyFn);
@@ -575,7 +630,10 @@
         if (k.startsWith('Arrow') && phase !== 'ready') { const dr = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0, dc = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0; cur = [Math.max(0, Math.min(9, cur[0] + dr)), Math.max(0, Math.min(9, cur[1] + dc))]; render(); }
         else if (phase === 'battle' && (k === 'Enter' || k === ' ')) fire(cur[0], cur[1]);
       });
-      render();
+    }
+    function start() {
+      clearTimers(); me = bsNew(); fv = bsNew(); phase = 'place'; horiz = true; cur = [4, 4]; myTurn = false; pending = null; seqIn = seqOut = 0; myRdy = frRdy = won = false; m1 = m2 = ''; la = null; held = null;
+      screen(); render();
     }
     function rotate() { if (phase !== 'place') return; horiz = !horiz; render(); }
     function undo() { if (phase !== 'place') return; bsUndo(me); render(); }
@@ -599,7 +657,7 @@
       const x = bsFire(me, d.r, d.c); if (!x) return; seqIn++;
       const a = { k: 'a', n: d.n, r: d.r, c: d.c, s: x.res === 'miss' ? 0 : x.res === 'hit' ? 1 : 2 };
       if (a.s === 2) { const id = me.occ[d.r][d.c], sh = me.ships[id]; a.i = id; a.z = [sh.cells[0][0], sh.cells[0][1], sh.cells[0][0] === sh.cells[sh.cells.length - 1][0] ? 1 : 0]; }
-      KNet.send(a);
+      la = a; KNet.send(a);
       m1 = `👫 Your friend fired at ${nm(d.r, d.c)}: ${x.res === 'miss' ? 'miss' : x.res === 'hit' ? 'hit!' : `it sank your ${x.ship.name}!`}`; m2 = '';
       if (bsAllSunk(me)) { phase = 'over'; m2 = 'Your friend sank your whole fleet. Good game!'; beep([330, 262, 196]); } else { myTurn = true; m2 = 'Your turn: tap an enemy square.'; }
       render();
@@ -621,27 +679,44 @@
       m1 = `You fired at ${nm(r, c)}: ${words[d.s]}`; m2 = ''; beep(d.s === 0 ? [200] : [500, 700]);
       if (fv.ships.length >= BS_SHIPS.length) { phase = 'over'; won = true; m2 = '🏆 You sank the whole enemy fleet!'; render(); return win('You win at Battleship!'); }
       myTurn = false; m2 = "👫 Your friend's turn…"; render();
+      if (held) { const h = held; held = null; onFire(h); }
     }
     function playAgain() {
       if (phase !== 'over' || ctx.dead) return;
-      if (ctx.host) { start(); KNet.send({ k: 'go' }); } else { m2 = 'Asked your friend to start again…'; render(); KNet.send({ k: 'again' }); }
+      if (ctx.host) { if (KNet.send({ k: 'go' })) start(); else { m2 = 'Could not reach your friend. Try again.'; render(); } }
+      else { m2 = KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.'; render(); }
     }
     function onMsg(d) {
       if (!live() || ctx.dead || !d || typeof d !== 'object') return; const k = d.k;
       if (k === 'go') { if (!ctx.host && (!me || phase === 'over')) start(); return; }
       if (!me) return;
-      if (k === 'again') { if (ctx.host && phase === 'over') { start(); KNet.send({ k: 'go' }); } }
+      if (k === 'again') { if (ctx.host && phase === 'over' && KNet.send({ k: 'go' })) start(); }
       else if (k === 'rdy') { if ((phase === 'place' || phase === 'ready') && !frRdy) { frRdy = true; if (phase === 'ready') battle(); } }
-      else if (k === 'f') onFire(d);
+      else if (k === 'f') { if (la && d.n === la.n && d.r === la.r && d.c === la.c) KNet.send(la); else if (pending) held = d; else onFire(d); } // asked again: my answer was lost
       else if (k === 'a') onAnswer(d);
     }
-    KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
+    if (!saved) KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
     KNet.onMessage(onMsg);
+    // the friend refreshed or came back: anything I sent in the last moments may have been lost, so send it again (the receiver ignores what it already has)
+    const resync = () => {
+      if (!live() || ctx.dead || !me) return;
+      if (ctx.host && (phase === 'place' || phase === 'ready') && !frRdy && !seqIn && !seqOut) KNet.send({ k: 'go' });
+      if (myRdy && phase !== 'over') KNet.send({ k: 'rdy' });
+      if (pending) KNet.send({ k: 'f', n: pending.n, r: pending.r, c: pending.c });
+    };
+    KNet.onResume(resync); KNet.onFriendBack(resync);
     KNet.onLeft(why => {
       if (!live()) return; ctx.dead = true;
       if (me && phase === 'over') { m2 = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; render(); return 'quiet'; }
     });
-    onlineOpen('battleship', ctx, { onBack: battleship, alive: '#' + ID }, code);
+    const o = { onBack: battleship, alive: '#' + ID };
+    if (saved) { // a refreshed page: redraw the saved game, then get back into the same room
+      ctx.me = saved.me; ctx.host = saved.me === 0; me = saved.mine; fv = saved.fv; phase = saved.ph; horiz = saved.hz; cur = saved.cur; myTurn = saved.mt; pending = saved.pd; seqIn = saved.si; seqOut = saved.so; myRdy = saved.mr; frRdy = saved.fr; won = saved.won; la = saved.la;
+      m1 = phase === 'over' ? '' : pending ? `You fired at ${nm(pending.r, pending.c)}…` : phase === 'battle' ? (myTurn ? 'Welcome back! Your turn: tap an enemy square.' : "👫 Waiting for your friend's shot…") : '';
+      m2 = phase === 'over' ? (won ? '🏆 You sank the whole enemy fleet!' : 'Your friend sank your whole fleet. Good game!') : '';
+      screen(); render(); KNet.rejoin(o); save(); return; // (the room code is only known after rejoin, so save once more)
+    }
+    onlineOpen('battleship', ctx, o, code);
   }
   (window.KNetGames = window.KNetGames || {}).mancala = Object.assign(window.KNetGames.mancala || {}, { name: 'Mancala', emoji: '🪨', band: BAND, join: null });
   (window.KNetGames = window.KNetGames || {}).battleship = Object.assign(window.KNetGames.battleship || {}, { name: 'Battleship', emoji: '⚓', band: BAND, join: null });

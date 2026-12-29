@@ -17,6 +17,17 @@
  *      Make ONE side (the host, KNet.role === 'host') the referee for anything random, and send the result, never ask both to roll.
  *   4. Add a "Leave game" button that calls KNet.leaveGame() (leaves the room and calls onBack).
  *
+ * KEEPING THE GAME ACROSS A REFRESH (and short signal drops)
+ *   a. After every change to the game (your move, or a move you received) call KNet.saveState(obj). obj is plain JSON
+ *      (numbers, strings, arrays, objects) holding EVERYTHING needed to redraw the game and carry on, including which side you are
+ *      and whose turn it is, and private things like your own hand or fleet. It is kept in this tab's sessionStorage only.
+ *   b. Inside the game function, next to .join, also set  window.KNetGames.key.resume = () => { ... }  which
+ *        const s = KNet.takeState();        // the saved object, or null (then do nothing and return)
+ *        ...rebuild the online game screen from s with the same handlers as a normal online game (no new game!)...
+ *        KNet.onResume(() => { ... });      // optional: friend is connected again after the refresh (e.g. ask for a sync)
+ *        KNet.rejoin({ onBack: menuFn });   // reconnects to the same room, same side. Must be called or the saved game is dropped
+ *      Do NOT call KNet.leave() inside resume (it would erase the saved game). KNet.onFriendBack(fn) is optional: the friend came back.
+ *   c. While the friend is away KNet.send() returns false; do NOT play a move locally when send fails.
  * API
  *   KNet.open(game, opts)            start panel: Make a room / I have a code / How does this work?
  *   KNet.createRoom(game, opts)      host: makes a code, connects, shows the code, Copy code, Copy link, Share
@@ -39,6 +50,22 @@
   const CONNECT_MS = 12000, HOST_WAIT_MS = 20 * 60 * 1000, PING_MS = 25000, MAX_MSG = 380;
 
   let ws = null, role = '', code = '', game = '', O = {}, H = {}, hello = false, peer = false, ended = false, tries = 0;
+  let resuming = false, fresh = false, recon = 0, tRecon = 0, banEl = null;
+  // ---------- keep the game across a refresh: session + saved game state live in sessionStorage (this tab only) ----------
+  const SK = 'kn.sess', GK = 'kn.state';
+  const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k); } catch (e) {} } };
+  let pend = null; // what a refreshed page found; kept until the game takes it (leave() clears storage, not this)
+  { const a = ss.get(SK), b = ss.get(GK); if (a && b && a.code === b.code && a.game === b.game && /^[A-HJ-NP-Z2-9]{4,6}$/.test(a.code || '') && (a.role === 'host' || a.role === 'join')) pend = { sess: a, state: b.s }; }
+  const saveSession = () => ss.set(SK, { code, role, game });
+  const saveState = obj => { if (!code || !game) return; try { const j = JSON.stringify({ code, game, s: obj }); if (j.length < 40000) sessionStorage.setItem(GK, j); } catch (e) {} };
+  const clearSession = () => { ss.del(SK); ss.del(GK); };
+  function banner(txt, leaveBtn) {
+    if (!document.body) return;
+    if (!banEl) { banEl = document.createElement('div'); banEl.id = 'kn-away'; banEl.setAttribute('role', 'status'); banEl.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9500;background:#fff3bf;border:3px solid #fab005;border-radius:18px;padding:10px 16px;font:700 17px system-ui,sans-serif;box-shadow:0 4px 12px #0004;text-align:center;max-width:92vw'; document.body.appendChild(banEl); }
+    banEl.textContent = txt;
+    if (leaveBtn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '⬅ Leave game'; b.style.cssText = 'display:block;margin:8px auto 0;min-height:44px;padding:0 16px;font:700 16px system-ui;border-radius:12px;border:2px solid #aaa;background:#fff;cursor:pointer'; b.onclick = () => leaveGame(); banEl.appendChild(b); }
+  }
+  const unbanner = () => { if (banEl) { banEl.remove(); banEl = null; } };
   let tConn = 0, tWait = 0, tPing = 0, tWatch = 0, modalEl = null;
   const games = () => Object.keys(window.KNetGames || {}).map(k => ({ key: k, name: window.KNetGames[k].name, emoji: window.KNetGames[k].emoji }));
   const esc = s => String(s).replace(/[<>&"']/g, '');
@@ -253,12 +280,12 @@
     if (ws) { const s = ws; ws = null; s.onopen = s.onmessage = s.onclose = s.onerror = null; try { s.close(1000, 'bye'); } catch (e) {} }
     peer = hello = ended = false; tmHide();
   }
-  function leave() { teardown(); H = {}; role = ''; code = ''; closeModal(); }
+  function leave() { try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {} clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; unbanner(); clearSession(); teardown(); H = {}; role = ''; code = ''; closeModal(); }
   function leaveGame() { const b = O.onBack; leave(); if (b) b(); }
 
-  function connect(r, c) {
+  function connect(r, c, res) {
     teardown(); role = r; code = c;
-    let s; try { s = new WebSocket(RELAY + c + '?role=' + (r === 'host' ? 'host' : 'join')); } catch (e) { return fail('connect'); }
+    let s; try { s = new WebSocket(RELAY + c + '?role=' + (r === 'host' ? 'host' : 'join') + (res ? '&resume=1' : '')); } catch (e) { return fail('connect'); }
     ws = s;
     tConn = setTimeout(() => { if (ws === s && !hello) fail('timeout'); }, CONNECT_MS);
     s.onmessage = ev => { if (ws === s) fromRelay(ev.data); };
@@ -272,19 +299,26 @@
     let o; try { o = JSON.parse(raw); } catch (e) { return; }
     if (!o || typeof o !== 'object') return;
     if (o.t === 'hello') {
-      hello = true; clearTimeout(tConn); tConn = 0;
+      hello = true; clearTimeout(tConn); tConn = 0; recon = 0;
       tPing = setInterval(() => { try { if (ws && ws.readyState === 1) ws.send('{"t":"ping"}'); } catch (e) {} }, PING_MS);
-      if (role === 'host') { viewHost(); tWait = setTimeout(() => { if (!peer) { teardown(); viewError('Nobody joined for a while, so this code was closed. Make a new one.', () => createRoom(game, O)); } }, HOST_WAIT_MS); }
+      if (o.resumed) { /* back in the same room: wait quietly for the friend, no new screen */ }
+      else if (role === 'host') { viewHost(); tWait = setTimeout(() => { if (!peer) { teardown(); viewError('Nobody joined for a while, so this code was closed. Make a new one.', () => createRoom(game, O)); } }, HOST_WAIT_MS); }
       else viewWaitStart();
     } else if (o.t === 'peer') {
-      peer = true; clearTimeout(tWait); tWait = 0;
+      peer = true; clearTimeout(tWait); tWait = 0; unbanner(); const wasResuming = resuming, wasFresh = fresh; resuming = false; fresh = false;
+      if (wasResuming) { saveSession(); tmShow(); if (tmMine) tmRaw(true); const f = wasFresh ? H.resume : H.back; if (f) try { f(role); } catch (e) {} return; }
       if (role === 'join') viewWaitStart();
-      tmShow(); if (tmMine) tmRaw(true);
+      saveSession(); tmShow(); if (tmMine) tmRaw(true);
       if (H.peer) try { H.peer(role); } catch (e) {}
+    } else if (o.t === 'away') {
+      peer = false; banner("📶 Your friend's connection dropped. Waiting for them to come back…", true);
+    } else if (o.t === 'back') {
+      peer = true; unbanner(); tmLast = Date.now(); if (tmMine) tmRaw(true); if (H.back) try { H.back(role); } catch (e) {}
     } else if (o.t === 'left') {
       lostFriend('left');
     } else if (o.t === 'err') {
       const why = o.reason; ended = true;
+      if (resuming) { resuming = false; clearSession(); unbanner(); teardown(); return lostFriend('lost'); }
       if (why === 'code-in-use' && role === 'host' && tries < 3) { tries++; return connect('host', genCode(game)); }
       teardown();
       viewError(why === 'no-such-room' ? 'That code did not work. Check it with your friend. They need to make the room first, and codes stop working after about 3 hours.'
@@ -297,15 +331,25 @@
       if (H.msg) try { H.msg(d); } catch (e) {}
     }
   }
+  function fail() { // no answer from the relay in time (this was missing before: the "Connecting…" screen could hang)
+    if (resuming) { teardown(); peer = false; resuming = true; return tryReconnect(); }
+    teardown(); viewError(role === 'join' ? 'Could not connect. Check your internet, then check the code with your friend.' : 'Could not connect. Check your internet and try again.', role === 'host' ? () => createRoom(game, O) : null);
+  }
   function closed() {
     ws = null; stopTimers();
     if (ended) return;
-    if (peer) return lostFriend('lost');
+    if (peer || resuming) { peer = false; resuming = true; return tryReconnect(); }
     if (hello && role === 'host') return viewError('The connection was lost, so this code stopped working. Make a new one.', () => createRoom(game, O));
     viewError(role === 'join' ? 'Could not connect. Check your internet, then check the code with your friend.' : 'Could not connect. Check your internet and try again.', role === 'host' ? () => createRoom(game, O) : null);
   }
+  function tryReconnect() { // signal dropped or phone slept: keep trying to get back into the same room for about a minute
+    clearTimeout(tRecon); recon++;
+    if (recon > 9) { recon = 0; resuming = false; unbanner(); clearSession(); return lostFriend('lost'); }
+    banner('📶 Connection lost. Trying to reconnect…', true);
+    tRecon = setTimeout(() => { if (ended || !role || !code) return; connect(role, code, true); }, recon === 1 ? 400 : 5000);
+  }
   function lostFriend(why) {
-    teardown(); ended = true;
+    clearTimeout(tRecon); unbanner(); clearSession(); teardown(); ended = true;
     const r = H.left ? (function () { try { return H.left(why); } catch (e) { return undefined; } })() : undefined;
     if (r === 'quiet') return;
     const m = modal(`<h2>${why === 'left' ? '👋 Your friend left' : '📶 The connection was lost'}</h2>
@@ -328,6 +372,13 @@
     if (!n.ok) return viewJoin(n.msg, String(raw || '').slice(0, 14));
     viewConnecting(); connect('join', n.code);
   }
+  // after a refresh: the game screen is built again, then it calls KNet.rejoin() to get back into the same room
+  function rejoin(opts) {
+    const p = pend; pend = null; if (!p) return false;
+    if (opts) O = opts; game = p.sess.game; ended = false; resuming = true; fresh = true; recon = 0; role = p.sess.role; code = p.sess.code; saveSession();
+    banner('🔄 Getting back into your game…', true); connect(p.sess.role, p.sess.code, true); return true;
+  }
+  function takeState() { return pend ? pend.state : null; }
   function open(g, opts) { if (opts) O = opts; closeModal(); viewStart(g); }
   function send(obj) {
     if (!ws || ws.readyState !== 1 || !peer) return false;
@@ -350,6 +401,20 @@
       if (typeof reg.join === 'function') reg.join(c);
       return true;
     } catch (e) { return false; }
+  }
+
+  // called by kids_z.js on page load: if this tab was in a friend game, open that game again and let it resume
+  function handleResume(openByName) {
+    try {
+      if (!pend) return false;
+      const reg = (window.KNetGames || {})[pend.sess.game];
+      if (!reg || reg.band == null) { pend = null; clearSession(); return false; }
+      suppressAuto = true; setTimeout(() => { suppressAuto = false; }, 3000);
+      openByName(reg.band, reg.name);
+      if (typeof reg.resume === 'function' && pend) { reg.resume(); }
+      if (pend) { pend = null; clearSession(); return false; } // the game did not take it
+      return true;
+    } catch (e) { pend = null; return false; }
   }
 
   // ---------- header button + first-time pop-up ----------
@@ -377,8 +442,8 @@
   });
 
   window.KNet = {
-    open, createRoom, joinRoom, send, leave, leaveGame, explain, handleHash, games, fmt, normalise, clean, gameOfCode,
-    onPeer: f => { H.peer = f; }, onMessage: f => { H.msg = f; }, onLeft: f => { H.left = f; },
+    open, createRoom, joinRoom, send, leave, leaveGame, explain, handleHash, handleResume, rejoin, takeState, saveState, games, fmt, normalise, clean, gameOfCode,
+    onPeer: f => { H.peer = f; }, onMessage: f => { H.msg = f; }, onLeft: f => { H.left = f; }, onResume: f => { H.resume = f; }, onFriendBack: f => { H.back = f; },
     get role() { return role; }, get connected() { return !!(ws && peer); }
   };
 })();
