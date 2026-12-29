@@ -2,150 +2,150 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1913,
-   "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
-   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
-  },
-  {
    "year": 1934,
    "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
    "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   },
   {
-   "year": 1835,
-   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
-   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
+   "year": 1911,
+   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
+   "url": "https://en.wikipedia.org/wiki/Mongolia"
+  },
+  {
+   "year": 1913,
+   "text": "Cecil B. DeMille started filming Hollywood's first feature film, The Squaw Man.",
+   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   },
   {
    "year": 1989,
-   "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
-   "url": "https://en.wikipedia.org/wiki/Nikkei_225"
+   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
+   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
   }
  ],
  "births": [
   {
-   "year": 1973,
-   "text": "Theo Epstein, American businessman",
-   "url": "https://en.wikipedia.org/wiki/Theo_Epstein"
+   "year": 1996,
+   "text": "Dylan Minnette, American actor, musician and singer",
+   "url": "https://en.wikipedia.org/wiki/Dylan_Minnette"
   },
   {
-   "year": 1967,
-   "text": "Ashleigh Banfield, Canadian-American journalist",
-   "url": "https://en.wikipedia.org/wiki/Ashleigh_Banfield"
+   "year": 1987,
+   "text": "Yuhi Sekiguchi, Japanese race car driver",
+   "url": "https://en.wikipedia.org/wiki/Yuhi_Sekiguchi"
   },
   {
-   "year": 1963,
-   "text": "Sean Payton, American football player and coach",
-   "url": "https://en.wikipedia.org/wiki/Sean_Payton"
+   "year": 1962,
+   "text": "Wynton Rufer, New Zealand footballer",
+   "url": "https://en.wikipedia.org/wiki/Wynton_Rufer"
   }
  ],
  "trivia": [
   {
-   "q": "What style of beer will typically have a higher than average hop content?",
-   "a": "India Pale Ale",
+   "q": "Who is the author of Jurassic Park?",
+   "a": "Michael Crichton",
    "w": [
-    "Stout",
-    "Extra Special Bitter",
-    "Scotch Ale"
+    "Peter Benchley",
+    "Chuck Paluhniuk",
+    "Irvine Welsh"
    ]
   },
   {
-   "q": "What are Panama hats made out of?",
-   "a": "Straw",
+   "q": "In \"Katamari Damacy\", you control a character known as:",
+   "a": "The Prince",
    "w": [
-    "Silk",
-    "Hemp",
-    "Flax"
+    "Fujio",
+    "Ichigo",
+    "Foomin"
    ]
   },
   {
-   "q": "In which cardinal direction does the Sun rise from?",
-   "a": "East",
+   "q": "Why is the night sky dark?",
+   "a": "The universe is finite in age and size",
    "w": [
-    "West",
-    "North",
-    "South"
+    "Dust clouds absorb light",
+    "Redshift doesn't let us see distant stars",
+    "Quantum mechanics"
    ]
   },
   {
-   "q": "The Flag of the European Union has how many stars on it?",
-   "a": "12",
+   "q": "The file hosting service, \"Google Drive\" was launched on what day?",
+   "a": "April 24, 2012",
    "w": [
-    "10",
-    "14",
-    "16"
+    "January 12, 2014",
+    "November 14, 2008",
+    "January 20, 2010"
    ]
   },
   {
-   "q": "How many planets are there in the Solar System?",
-   "a": "8",
+   "q": "The biggest distinction between a eukaryotic cell and a prokaryotic cell is:",
+   "a": "The presence or absence of a nucleus",
    "w": [
-    "9",
-    "11",
-    "10"
+    "The overall size",
+    "The presence or absence of certain organelles",
+    "The mode of reproduction"
    ]
   },
   {
-   "q": "What lies at the center of our galaxy?",
-   "a": "A black hole",
+   "q": "The asteroid belt is located between which two planets?",
+   "a": "Mars and Jupiter",
    "w": [
-    "A wormhole",
-    "A supernova",
-    "A quasar"
+    "Jupiter and Saturn",
+    "Mercury and Venus",
+    "Earth and Mars"
    ]
   },
   {
-   "q": "What is the speed of light in a vacuum?",
-   "a": "299,792,458 m/s",
+   "q": "What was the name of the first artificial Earth satellite, launched by the Soviet Union in 1957?",
+   "a": "Sputnik 1",
    "w": [
-    "50,461 m/s",
-    "308,215,043 m/s",
-    "751,665,014,151 m/s"
+    "Soyuz 7K-OK",
+    "Zenit-2",
+    "Voskhod 3KV"
    ]
   },
   {
-   "q": "What is the elemental symbol for mercury?",
-   "a": "Hg",
+   "q": "What organelle aids in synthesis of DNA in cells?",
+   "a": "Ribosomes",
    "w": [
-    "Me",
-    "Mc",
-    "Hy"
+    "Nuclei",
+    "Lysosomes",
+    "Mitochondria"
    ]
   },
   {
-   "q": "What is the Capital of the United States?",
-   "a": "Washington, D.C.",
+   "q": "What is the name of the ocean that Hawaii is located in?",
+   "a": "Pacific",
    "w": [
-    "Los Angelas, CA",
-    "New York City, NY",
-    "Houston, TX"
+    "Atlantic",
+    "Indian",
+    "Arctic"
    ]
   },
   {
-   "q": "How many countries does Mexico border?",
-   "a": "3",
+   "q": "Which US state is nicknamed \"The Golden State\"?",
+   "a": "California",
    "w": [
-    "2",
-    "4",
-    "1"
+    "Florida",
+    "New Mexico",
+    "Alaska"
    ]
   },
   {
-   "q": "Which of the following Japanese islands is the biggest?",
-   "a": "Honshu",
+   "q": "Harvard University is located in which city?",
+   "a": "Cambridge",
    "w": [
-    "Hokkaido",
-    "Shikoku",
-    "Kyushu"
+    "Providence",
+    "New York",
+    "Washington D.C."
    ]
   },
   {
-   "q": "Where was the ancient city of Pompeii?",
-   "a": "Italy",
+   "q": "The Alps are a mountain range on which continent?",
+   "a": "Europe",
    "w": [
-    "East Africa",
-    "South America",
-    "Pompilanus"
+    "North America",
+    "Asia",
+    "Africa"
    ]
   }
  ],
