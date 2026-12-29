@@ -2,9 +2,9 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 1835,
-   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
-   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
+   "year": 1911,
+   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
+   "url": "https://en.wikipedia.org/wiki/Mongolia"
   },
   {
    "year": 1845,
@@ -12,86 +12,59 @@
    "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
   },
   {
-   "year": 1930,
-   "text": "Sir Muhammad Iqbal's presidential address in Allahabad introduces the two-nation theory and outlines a vision for the creation of Pakistan.",
-   "url": "https://en.wikipedia.org/wiki/Muhammad_Iqbal"
+   "year": 1937,
+   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
+   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
   },
   {
-   "year": 2006,
-   "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
-   "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
+   "year": 2013,
+   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
+   "url": "https://en.wikipedia.org/wiki/Formula_One"
   }
  ],
  "births": [
   {
-   "year": 2000,
-   "text": "Julio Rodríguez, Dominican baseball player",
-   "url": "https://en.wikipedia.org/wiki/Julio_Rodr%C3%ADguez"
-  },
-  {
-   "year": 1956,
-   "text": "Zaki Chehab, Lebanese-British journalist",
-   "url": "https://en.wikipedia.org/wiki/Zaki_Chehab"
+   "year": 1976,
+   "text": "Filip Kuba, Czech ice hockey player",
+   "url": "https://en.wikipedia.org/wiki/Filip_Kuba"
   },
   {
    "year": 1971,
-   "text": "Mike Pesca, American radio journalist and podcaster",
-   "url": "https://en.wikipedia.org/wiki/Mike_Pesca"
+   "text": "Um Sang-hyun, South Korean voice actor",
+   "url": "https://en.wikipedia.org/wiki/Um_Sang-hyun"
+  },
+  {
+   "year": 1944,
+   "text": "Andrew Foster, British public servant",
+   "url": "https://en.wikipedia.org/wiki/Andrew_Foster_(British_public_servant)"
   }
  ],
  "trivia": [
   {
-   "q": "How many furlongs are there in a mile?",
-   "a": "Eight",
+   "q": "How would one say goodbye in Spanish?",
+   "a": "Adi s",
    "w": [
-    "Two",
-    "Four",
-    "Six"
+    "Hola",
+    "Au Revoir",
+    "Salir"
    ]
   },
   {
-   "q": "In blood typing, the (+) and (-) marker after an A, B, AB, or O is called Rh factor. Which of the following is the source of its discovery?",
-   "a": "Rhesus Monkeys",
+   "q": "Which of the following is not an Ivy League University?",
+   "a": "Stanford",
    "w": [
-    "Rheumatism Patients",
-    "Red-Haired People",
-    "Rhizomes"
+    "University of Pennsylvania",
+    "Harvard",
+    "Princeton"
    ]
   },
   {
-   "q": "What is the name of the poker hand containing three of a kind and a pair?",
-   "a": "Full House",
+   "q": "What machine element is located in the center of fidget spinners?",
+   "a": "Bearings",
    "w": [
-    "Flush",
-    "Straight",
-    "High card"
-   ]
-  },
-  {
-   "q": "In what year did Canada stop producing the penny?",
-   "a": "2012",
-   "w": [
-    "2013",
-    "2011",
-    "2010"
-   ]
-  },
-  {
-   "q": "What is an example of a bacterial pathogen?",
-   "a": "Cholera",
-   "w": [
-    "Measles",
-    "AIDS",
-    "Ringworm"
-   ]
-  },
-  {
-   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
-   "a": "Cat",
-   "w": [
-    "Dog",
-    "Bat",
-    "Butterfly"
+    "Axles",
+    "Gears",
+    "Belts"
    ]
   },
   {
@@ -104,6 +77,15 @@
    ]
   },
   {
+   "q": "What is the thin, outermost layer of the Earth?",
+   "a": "Crust",
+   "w": [
+    "Exosphere",
+    "Mantle",
+    "Outer Core"
+   ]
+  },
+  {
    "q": "What is the first element on the periodic table?",
    "a": "Hydrogen",
    "w": [
@@ -113,39 +95,48 @@
    ]
   },
   {
-   "q": "What is the capital of Finland?",
-   "a": "Helsinki",
+   "q": "What does the letter 'S' stand for in 'NASA'?",
+   "a": "Space",
    "w": [
-    "Jabraltar",
-    "Macedonia",
-    "Oslo"
+    "Science",
+    "Society",
+    "Star"
    ]
   },
   {
-   "q": "What is the capital of Romania?",
-   "a": "Bucharest",
+   "q": "What is the largest hot desert in the world?",
+   "a": "Sahara",
    "w": [
-    "Bratislava",
-    "Belgrade",
-    "Budapest"
+    "Gobi",
+    "Mojave",
+    "Kalahari"
    ]
   },
   {
-   "q": "What is Laos?",
-   "a": "Country",
+   "q": "How many time zones does China have?",
+   "a": "1",
    "w": [
-    "Region",
-    "River",
-    "City"
+    "3",
+    "4",
+    "2"
    ]
   },
   {
-   "q": "How many federal states does Germany have?",
-   "a": "16",
+   "q": "Which of the following countries has a flag featuring a yellow lion wielding a sword on a dark red background?",
+   "a": "Sri Lanka",
    "w": [
-    "13",
-    "32",
-    "25"
+    "Kiribati",
+    "Scotland",
+    "Bhutan"
+   ]
+  },
+  {
+   "q": "The Space Needle is located in which city?",
+   "a": "Seattle",
+   "w": [
+    "Los Angles",
+    "Toronto",
+    "Vancouver"
    ]
   }
  ],
