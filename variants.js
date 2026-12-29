@@ -4,7 +4,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 1,
-  "q": "What is 36 + 45?",
+  "q": "Work out 36 + 45.",
   "correct": "81",
   "wrong": [
    "91",
@@ -19,7 +19,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 2,
-  "q": "What is 59 + 24?",
+  "q": "Work out 59 + 24.",
   "correct": "83",
   "wrong": [
    "93",
@@ -34,7 +34,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 3,
-  "q": "What is 67 + 18?",
+  "q": "Work out 67 + 18.",
   "correct": "85",
   "wrong": [
    "95",
@@ -49,7 +49,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 4,
-  "q": "What is 73 + 19?",
+  "q": "Work out 73 + 19.",
   "correct": "92",
   "wrong": [
    "102",
@@ -64,7 +64,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 5,
-  "q": "What is 38 + 46?",
+  "q": "Work out 38 + 46.",
   "correct": "84",
   "wrong": [
    "94",
@@ -79,7 +79,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 6,
-  "q": "What is 55 + 37?",
+  "q": "Work out 55 + 37.",
   "correct": "92",
   "wrong": [
    "102",
@@ -94,7 +94,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 7,
-  "q": "What is 84 + 9?",
+  "q": "Work out 84 + 9.",
   "correct": "93",
   "wrong": [
    "103",
@@ -109,7 +109,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 8,
-  "q": "What is 29 + 58?",
+  "q": "Work out 29 + 58.",
   "correct": "87",
   "wrong": [
    "97",
@@ -124,7 +124,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 9,
-  "q": "What is 46 + 47?",
+  "q": "Work out 46 + 47.",
   "correct": "93",
   "wrong": [
    "103",
@@ -139,7 +139,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-01",
   "variant": 10,
-  "q": "What is 65 + 28?",
+  "q": "Work out 65 + 28.",
   "correct": "93",
   "wrong": [
    "103",
@@ -154,7 +154,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-02",
   "variant": 1,
-  "q": "A tray has 5 rows of 8 cookies. 6 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 5 rows of 8 buns. 6 buns are sold. How many buns remain on the tray?",
   "correct": "34",
   "wrong": [
    "40",
@@ -162,14 +162,14 @@ window.VARIANTS = [
    "33",
    "36"
   ],
-  "explain": "5 × 8 = 40, and 40 − 6 = 34."
+  "explain": "5 × 8 = 40 buns, and 40 − 6 = 34."
  },
  {
   "id": "L1-02-v02",
   "level": 1,
   "parent": "L1-02",
   "variant": 2,
-  "q": "A tray has 7 rows of 6 cookies. 8 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 7 rows of 6 buns. 8 buns are sold. How many buns remain on the tray?",
   "correct": "34",
   "wrong": [
    "42",
@@ -177,14 +177,14 @@ window.VARIANTS = [
    "33",
    "36"
   ],
-  "explain": "7 × 6 = 42, and 42 − 8 = 34."
+  "explain": "7 × 6 = 42 buns, and 42 − 8 = 34."
  },
  {
   "id": "L1-02-v03",
   "level": 1,
   "parent": "L1-02",
   "variant": 3,
-  "q": "A tray has 9 rows of 4 cookies. 7 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 9 rows of 4 buns. 7 buns are sold. How many buns remain on the tray?",
   "correct": "29",
   "wrong": [
    "36",
@@ -192,14 +192,14 @@ window.VARIANTS = [
    "28",
    "31"
   ],
-  "explain": "9 × 4 = 36, and 36 − 7 = 29."
+  "explain": "9 × 4 = 36 buns, and 36 − 7 = 29."
  },
  {
   "id": "L1-02-v04",
   "level": 1,
   "parent": "L1-02",
   "variant": 4,
-  "q": "A tray has 8 rows of 5 cookies. 9 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 8 rows of 5 buns. 9 buns are sold. How many buns remain on the tray?",
   "correct": "31",
   "wrong": [
    "40",
@@ -207,14 +207,14 @@ window.VARIANTS = [
    "30",
    "33"
   ],
-  "explain": "8 × 5 = 40, and 40 − 9 = 31."
+  "explain": "8 × 5 = 40 buns, and 40 − 9 = 31."
  },
  {
   "id": "L1-02-v05",
   "level": 1,
   "parent": "L1-02",
   "variant": 5,
-  "q": "A tray has 6 rows of 9 cookies. 10 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 6 rows of 9 buns. 10 buns are sold. How many buns remain on the tray?",
   "correct": "44",
   "wrong": [
    "54",
@@ -222,14 +222,14 @@ window.VARIANTS = [
    "43",
    "46"
   ],
-  "explain": "6 × 9 = 54, and 54 − 10 = 44."
+  "explain": "6 × 9 = 54 buns, and 54 − 10 = 44."
  },
  {
   "id": "L1-02-v06",
   "level": 1,
   "parent": "L1-02",
   "variant": 6,
-  "q": "A tray has 4 rows of 12 cookies. 8 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 4 rows of 12 buns. 8 buns are sold. How many buns remain on the tray?",
   "correct": "40",
   "wrong": [
    "48",
@@ -237,14 +237,14 @@ window.VARIANTS = [
    "39",
    "42"
   ],
-  "explain": "4 × 12 = 48, and 48 − 8 = 40."
+  "explain": "4 × 12 = 48 buns, and 48 − 8 = 40."
  },
  {
   "id": "L1-02-v07",
   "level": 1,
   "parent": "L1-02",
   "variant": 7,
-  "q": "A tray has 7 rows of 7 cookies. 11 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 7 rows of 7 buns. 11 buns are sold. How many buns remain on the tray?",
   "correct": "38",
   "wrong": [
    "49",
@@ -252,14 +252,14 @@ window.VARIANTS = [
    "37",
    "40"
   ],
-  "explain": "7 × 7 = 49, and 49 − 11 = 38."
+  "explain": "7 × 7 = 49 buns, and 49 − 11 = 38."
  },
  {
   "id": "L1-02-v08",
   "level": 1,
   "parent": "L1-02",
   "variant": 8,
-  "q": "A tray has 5 rows of 9 cookies. 12 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 5 rows of 9 buns. 12 buns are sold. How many buns remain on the tray?",
   "correct": "33",
   "wrong": [
    "45",
@@ -267,14 +267,14 @@ window.VARIANTS = [
    "32",
    "35"
   ],
-  "explain": "5 × 9 = 45, and 45 − 12 = 33."
+  "explain": "5 × 9 = 45 buns, and 45 − 12 = 33."
  },
  {
   "id": "L1-02-v09",
   "level": 1,
   "parent": "L1-02",
   "variant": 9,
-  "q": "A tray has 8 rows of 6 cookies. 13 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 8 rows of 6 buns. 13 buns are sold. How many buns remain on the tray?",
   "correct": "35",
   "wrong": [
    "48",
@@ -282,14 +282,14 @@ window.VARIANTS = [
    "34",
    "37"
   ],
-  "explain": "8 × 6 = 48, and 48 − 13 = 35."
+  "explain": "8 × 6 = 48 buns, and 48 − 13 = 35."
  },
  {
   "id": "L1-02-v10",
   "level": 1,
   "parent": "L1-02",
   "variant": 10,
-  "q": "A tray has 3 rows of 15 cookies. 9 are eaten. How many cookies are left?",
+  "q": "A baker lines a tray with 3 rows of 15 buns. 9 buns are sold. How many buns remain on the tray?",
   "correct": "36",
   "wrong": [
    "45",
@@ -297,14 +297,14 @@ window.VARIANTS = [
    "35",
    "38"
   ],
-  "explain": "3 × 15 = 45, and 45 − 9 = 36."
+  "explain": "3 × 15 = 45 buns, and 45 − 9 = 36."
  },
  {
   "id": "L1-03-v01",
   "level": 1,
   "parent": "L1-03",
   "variant": 1,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "70 − 20",
   "wrong": [
    "23 + 23",
@@ -312,14 +312,14 @@ window.VARIANTS = [
    "6 × 8",
    "3 × 16"
   ],
-  "explain": "The values are 46, 45, 50, 48, 48. The largest is 50 = 70 − 20."
+  "explain": "The values are 46, 45, 50, 48, 48. The greatest is 50 = 70 − 20."
  },
  {
   "id": "L1-03-v02",
   "level": 1,
   "parent": "L1-03",
   "variant": 2,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "7 × 11",
   "wrong": [
    "35 + 35",
@@ -327,14 +327,14 @@ window.VARIANTS = [
    "90 − 15",
    "9 × 8"
   ],
-  "explain": "The values are 70, 64, 75, 77, 72. The largest is 77 = 7 × 11."
+  "explain": "The values are 70, 64, 75, 77, 72. The greatest is 77 = 7 × 11."
  },
  {
   "id": "L1-03-v03",
   "level": 1,
   "parent": "L1-03",
   "variant": 3,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "3 × 13",
   "wrong": [
    "18 + 19",
@@ -342,14 +342,14 @@ window.VARIANTS = [
    "50 − 12",
    "5 × 7"
   ],
-  "explain": "The values are 37, 36, 38, 35, 39. The largest is 39 = 3 × 13."
+  "explain": "The values are 37, 36, 38, 35, 39. The greatest is 39 = 3 × 13."
  },
  {
   "id": "L1-03-v04",
   "level": 1,
   "parent": "L1-03",
   "variant": 4,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "100 − 35",
   "wrong": [
    "45 + 12",
@@ -357,14 +357,14 @@ window.VARIANTS = [
    "9 × 7",
    "8 × 8"
   ],
-  "explain": "The values are 57, 60, 65, 63, 64. The largest is 65 = 100 − 35."
+  "explain": "The values are 57, 60, 65, 63, 64. The greatest is 65 = 100 − 35."
  },
  {
   "id": "L1-03-v05",
   "level": 1,
   "parent": "L1-03",
   "variant": 5,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "80 − 20",
   "wrong": [
    "29 + 29",
@@ -372,14 +372,14 @@ window.VARIANTS = [
    "7 × 8",
    "4 × 14"
   ],
-  "explain": "The values are 58, 57, 60, 56, 56. The largest is 60 = 80 − 20."
+  "explain": "The values are 58, 57, 60, 56, 56. The greatest is 60 = 80 − 20."
  },
  {
   "id": "L1-03-v06",
   "level": 1,
   "parent": "L1-03",
   "variant": 6,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "120 − 30",
   "wrong": [
    "66 + 17",
@@ -387,14 +387,14 @@ window.VARIANTS = [
    "8 × 10",
    "7 × 12"
   ],
-  "explain": "The values are 83, 81, 90, 80, 84. The largest is 90 = 120 − 30."
+  "explain": "The values are 83, 81, 90, 80, 84. The greatest is 90 = 120 − 30."
  },
  {
   "id": "L1-03-v07",
   "level": 1,
   "parent": "L1-03",
   "variant": 7,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "6 × 9",
   "wrong": [
    "12 × 4",
@@ -402,14 +402,14 @@ window.VARIANTS = [
    "70 − 18",
    "5 × 10"
   ],
-  "explain": "The values are 48, 49, 52, 54, 50. The largest is 54 = 6 × 9."
+  "explain": "The values are 48, 49, 52, 54, 50. The greatest is 54 = 6 × 9."
  },
  {
   "id": "L1-03-v08",
   "level": 1,
   "parent": "L1-03",
   "variant": 8,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "38 + 38",
   "wrong": [
    "7 × 10",
@@ -417,14 +417,14 @@ window.VARIANTS = [
    "8 × 9",
    "6 × 12"
   ],
-  "explain": "The values are 76, 70, 75, 72, 72. The largest is 76 = 38 + 38."
+  "explain": "The values are 76, 70, 75, 72, 72. The greatest is 76 = 38 + 38."
  },
  {
   "id": "L1-03-v09",
   "level": 1,
   "parent": "L1-03",
   "variant": 9,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "100 − 40",
   "wrong": [
    "14 × 4",
@@ -432,14 +432,14 @@ window.VARIANTS = [
    "7 × 8",
    "9 × 6"
   ],
-  "explain": "The values are 56, 58, 60, 56, 54. The largest is 60 = 100 − 40."
+  "explain": "The values are 56, 58, 60, 56, 54. The greatest is 60 = 100 − 40."
  },
  {
   "id": "L1-03-v10",
   "level": 1,
   "parent": "L1-03",
   "variant": 10,
-  "q": "Which of these is the largest?",
+  "q": "Which of these has the greatest value?",
   "correct": "110 − 25",
   "wrong": [
    "44 + 36",
@@ -447,14 +447,14 @@ window.VARIANTS = [
    "10 × 8",
    "7 × 12"
   ],
-  "explain": "The values are 80, 81, 85, 80, 84. The largest is 85 = 110 − 25."
+  "explain": "The values are 80, 81, 85, 80, 84. The greatest is 85 = 110 − 25."
  },
  {
   "id": "L1-04-v01",
   "level": 1,
   "parent": "L1-04",
   "variant": 1,
-  "q": "Ben is 10. Ben's sister is 4 years older and Ben's brother is 3 years younger. What is the sum of the three ages?",
+  "q": "Ben is 10 years old. Ben's cousin is 4 years older and Ben's neighbour is 3 years younger. What do the three ages add up to?",
   "correct": "31",
   "wrong": [
    "30",
@@ -469,7 +469,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 2,
-  "q": "Priya is 8. Priya's sister is 5 years older and Priya's brother is 1 years younger. What is the sum of the three ages?",
+  "q": "Priya is 8 years old. Priya's cousin is 5 years older and Priya's neighbour is 1 years younger. What do the three ages add up to?",
   "correct": "28",
   "wrong": [
    "27",
@@ -484,7 +484,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 3,
-  "q": "Omar is 12. Omar's sister is 2 years older and Omar's brother is 4 years younger. What is the sum of the three ages?",
+  "q": "Omar is 12 years old. Omar's cousin is 2 years older and Omar's neighbour is 4 years younger. What do the three ages add up to?",
   "correct": "34",
   "wrong": [
    "33",
@@ -499,7 +499,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 4,
-  "q": "Lena is 11. Lena's sister is 3 years older and Lena's brother is 5 years younger. What is the sum of the three ages?",
+  "q": "Lena is 11 years old. Lena's cousin is 3 years older and Lena's neighbour is 5 years younger. What do the three ages add up to?",
   "correct": "31",
   "wrong": [
    "30",
@@ -514,7 +514,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 5,
-  "q": "Kai is 7. Kai's sister is 6 years older and Kai's brother is 2 years younger. What is the sum of the three ages?",
+  "q": "Kai is 7 years old. Kai's cousin is 6 years older and Kai's neighbour is 2 years younger. What do the three ages add up to?",
   "correct": "25",
   "wrong": [
    "24",
@@ -529,7 +529,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 6,
-  "q": "Zoe is 13. Zoe's sister is 4 years older and Zoe's brother is 3 years younger. What is the sum of the three ages?",
+  "q": "Zoe is 13 years old. Zoe's cousin is 4 years older and Zoe's neighbour is 3 years younger. What do the three ages add up to?",
   "correct": "40",
   "wrong": [
    "39",
@@ -544,7 +544,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 7,
-  "q": "Ravi is 10. Ravi's sister is 5 years older and Ravi's brother is 6 years younger. What is the sum of the three ages?",
+  "q": "Ravi is 10 years old. Ravi's cousin is 5 years older and Ravi's neighbour is 6 years younger. What do the three ages add up to?",
   "correct": "29",
   "wrong": [
    "28",
@@ -559,7 +559,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 8,
-  "q": "Mia is 9. Mia's sister is 7 years older and Mia's brother is 3 years younger. What is the sum of the three ages?",
+  "q": "Mia is 9 years old. Mia's cousin is 7 years older and Mia's neighbour is 3 years younger. What do the three ages add up to?",
   "correct": "31",
   "wrong": [
    "30",
@@ -574,7 +574,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 9,
-  "q": "Tom is 14. Tom's sister is 3 years older and Tom's brother is 5 years younger. What is the sum of the three ages?",
+  "q": "Tom is 14 years old. Tom's cousin is 3 years older and Tom's neighbour is 5 years younger. What do the three ages add up to?",
   "correct": "40",
   "wrong": [
    "39",
@@ -589,7 +589,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-04",
   "variant": 10,
-  "q": "Aisha is 15. Aisha's sister is 2 years older and Aisha's brother is 6 years younger. What is the sum of the three ages?",
+  "q": "Aisha is 15 years old. Aisha's cousin is 2 years older and Aisha's neighbour is 6 years younger. What do the three ages add up to?",
   "correct": "41",
   "wrong": [
    "40",
@@ -604,7 +604,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 1,
-  "q": "A clock shows 2:40. What time will it be 35 minutes later?",
+  "q": "The hands of a clock point to 2:40. What time does the clock show 35 minutes after that?",
   "correct": "3:15",
   "wrong": [
    "3:30",
@@ -619,7 +619,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 2,
-  "q": "A clock shows 5:20. What time will it be 50 minutes later?",
+  "q": "The hands of a clock point to 5:20. What time does the clock show 50 minutes after that?",
   "correct": "6:10",
   "wrong": [
    "6:25",
@@ -634,7 +634,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 3,
-  "q": "A clock shows 7:05. What time will it be 55 minutes later?",
+  "q": "The hands of a clock point to 7:05. What time does the clock show 55 minutes after that?",
   "correct": "8:00",
   "wrong": [
    "8:15",
@@ -649,7 +649,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 4,
-  "q": "A clock shows 4:30. What time will it be 45 minutes later?",
+  "q": "The hands of a clock point to 4:30. What time does the clock show 45 minutes after that?",
   "correct": "5:15",
   "wrong": [
    "5:30",
@@ -664,7 +664,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 5,
-  "q": "A clock shows 9:25. What time will it be 40 minutes later?",
+  "q": "The hands of a clock point to 9:25. What time does the clock show 40 minutes after that?",
   "correct": "10:05",
   "wrong": [
    "10:20",
@@ -679,7 +679,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 6,
-  "q": "A clock shows 11:50. What time will it be 25 minutes later?",
+  "q": "The hands of a clock point to 11:50. What time does the clock show 25 minutes after that?",
   "correct": "12:15",
   "wrong": [
    "12:30",
@@ -694,7 +694,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 7,
-  "q": "A clock shows 6:10. What time will it be 55 minutes later?",
+  "q": "The hands of a clock point to 6:10. What time does the clock show 55 minutes after that?",
   "correct": "7:05",
   "wrong": [
    "7:20",
@@ -709,7 +709,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 8,
-  "q": "A clock shows 8:35. What time will it be 50 minutes later?",
+  "q": "The hands of a clock point to 8:35. What time does the clock show 50 minutes after that?",
   "correct": "9:25",
   "wrong": [
    "9:40",
@@ -724,7 +724,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 9,
-  "q": "A clock shows 1:45. What time will it be 30 minutes later?",
+  "q": "The hands of a clock point to 1:45. What time does the clock show 30 minutes after that?",
   "correct": "2:15",
   "wrong": [
    "2:30",
@@ -739,7 +739,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-05",
   "variant": 10,
-  "q": "A clock shows 10:20. What time will it be 55 minutes later?",
+  "q": "The hands of a clock point to 10:20. What time does the clock show 55 minutes after that?",
   "correct": "11:15",
   "wrong": [
    "11:30",
@@ -754,7 +754,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 1,
-  "q": "Find the missing number: 3, 7, 11, 15, ?, 23",
+  "q": "Which number completes this pattern: 3, 7, 11, 15, ?, 23",
   "correct": "19",
   "wrong": [
    "23",
@@ -769,7 +769,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 2,
-  "q": "Find the missing number: 7, 12, 17, ?, 27, 32",
+  "q": "Which number completes this pattern: 7, 12, 17, ?, 27, 32",
   "correct": "22",
   "wrong": [
    "27",
@@ -784,7 +784,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 3,
-  "q": "Find the missing number: 1, 7, 13, 19, 25, ?",
+  "q": "Which number completes this pattern: 1, 7, 13, 19, 25, ?",
   "correct": "31",
   "wrong": [
    "37",
@@ -799,7 +799,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 4,
-  "q": "Find the missing number: 10, 13, ?, 19, 22, 25",
+  "q": "Which number completes this pattern: 10, 13, ?, 19, 22, 25",
   "correct": "16",
   "wrong": [
    "19",
@@ -814,7 +814,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 5,
-  "q": "Find the missing number: 4, 11, 18, 25, ?, 39",
+  "q": "Which number completes this pattern: 4, 11, 18, 25, ?, 39",
   "correct": "32",
   "wrong": [
    "39",
@@ -829,7 +829,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 6,
-  "q": "Find the missing number: 2, 11, 20, ?, 38, 47",
+  "q": "Which number completes this pattern: 2, 11, 20, ?, 38, 47",
   "correct": "29",
   "wrong": [
    "38",
@@ -844,7 +844,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 7,
-  "q": "Find the missing number: 5, 13, 21, 29, 37, ?",
+  "q": "Which number completes this pattern: 5, 13, 21, 29, 37, ?",
   "correct": "45",
   "wrong": [
    "53",
@@ -859,7 +859,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 8,
-  "q": "Find the missing number: 6, 10, ?, 18, 22, 26",
+  "q": "Which number completes this pattern: 6, 10, ?, 18, 22, 26",
   "correct": "14",
   "wrong": [
    "18",
@@ -874,7 +874,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 9,
-  "q": "Find the missing number: 12, 15, 18, 21, ?, 27",
+  "q": "Which number completes this pattern: 12, 15, 18, 21, ?, 27",
   "correct": "24",
   "wrong": [
    "27",
@@ -889,7 +889,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-06",
   "variant": 10,
-  "q": "Find the missing number: 9, 14, 19, 24, 29, ?",
+  "q": "Which number completes this pattern: 9, 14, 19, 24, 29, ?",
   "correct": "34",
   "wrong": [
    "39",
@@ -904,7 +904,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-07",
   "variant": 1,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 5 wide and 4 tall?",
+  "q": "A garden bed measures 5 m by 4 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "20",
   "wrong": [
    "9",
@@ -912,14 +912,14 @@ window.VARIANTS = [
    "25",
    "19"
   ],
-  "explain": "5 × 4 = 20 squares."
+  "explain": "5 × 4 = 20 slabs."
  },
  {
   "id": "L1-07-v02",
   "level": 1,
   "parent": "L1-07",
   "variant": 2,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 6 wide and 3 tall?",
+  "q": "A garden bed measures 6 m by 3 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "18",
   "wrong": [
    "9",
@@ -927,14 +927,14 @@ window.VARIANTS = [
    "17",
    "21"
   ],
-  "explain": "6 × 3 = 18 squares."
+  "explain": "6 × 3 = 18 slabs."
  },
  {
   "id": "L1-07-v03",
   "level": 1,
   "parent": "L1-07",
   "variant": 3,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 7 wide and 2 tall?",
+  "q": "A garden bed measures 7 m by 2 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "14",
   "wrong": [
    "9",
@@ -942,14 +942,14 @@ window.VARIANTS = [
    "21",
    "13"
   ],
-  "explain": "7 × 2 = 14 squares."
+  "explain": "7 × 2 = 14 slabs."
  },
  {
   "id": "L1-07-v04",
   "level": 1,
   "parent": "L1-07",
   "variant": 4,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 5 wide and 5 tall?",
+  "q": "A garden bed measures 5 m by 5 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "25",
   "wrong": [
    "10",
@@ -957,14 +957,14 @@ window.VARIANTS = [
    "30",
    "24"
   ],
-  "explain": "5 × 5 = 25 squares."
+  "explain": "5 × 5 = 25 slabs."
  },
  {
   "id": "L1-07-v05",
   "level": 1,
   "parent": "L1-07",
   "variant": 5,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 6 wide and 4 tall?",
+  "q": "A garden bed measures 6 m by 4 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "24",
   "wrong": [
    "10",
@@ -972,14 +972,14 @@ window.VARIANTS = [
    "30",
    "23"
   ],
-  "explain": "6 × 4 = 24 squares."
+  "explain": "6 × 4 = 24 slabs."
  },
  {
   "id": "L1-07-v06",
   "level": 1,
   "parent": "L1-07",
   "variant": 6,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 8 wide and 3 tall?",
+  "q": "A garden bed measures 8 m by 3 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "24",
   "wrong": [
    "11",
@@ -987,14 +987,14 @@ window.VARIANTS = [
    "32",
    "23"
   ],
-  "explain": "8 × 3 = 24 squares."
+  "explain": "8 × 3 = 24 slabs."
  },
  {
   "id": "L1-07-v07",
   "level": 1,
   "parent": "L1-07",
   "variant": 7,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 7 wide and 4 tall?",
+  "q": "A garden bed measures 7 m by 4 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "28",
   "wrong": [
    "11",
@@ -1002,14 +1002,14 @@ window.VARIANTS = [
    "35",
    "27"
   ],
-  "explain": "7 × 4 = 28 squares."
+  "explain": "7 × 4 = 28 slabs."
  },
  {
   "id": "L1-07-v08",
   "level": 1,
   "parent": "L1-07",
   "variant": 8,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 9 wide and 2 tall?",
+  "q": "A garden bed measures 9 m by 2 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "18",
   "wrong": [
    "11",
@@ -1017,14 +1017,14 @@ window.VARIANTS = [
    "27",
    "17"
   ],
-  "explain": "9 × 2 = 18 squares."
+  "explain": "9 × 2 = 18 slabs."
  },
  {
   "id": "L1-07-v09",
   "level": 1,
   "parent": "L1-07",
   "variant": 9,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 6 wide and 5 tall?",
+  "q": "A garden bed measures 6 m by 5 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "30",
   "wrong": [
    "11",
@@ -1032,14 +1032,14 @@ window.VARIANTS = [
    "36",
    "29"
   ],
-  "explain": "6 × 5 = 30 squares."
+  "explain": "6 × 5 = 30 slabs."
  },
  {
   "id": "L1-07-v10",
   "level": 1,
   "parent": "L1-07",
   "variant": 10,
-  "q": "How many 1 by 1 squares fit exactly inside a rectangle that is 8 wide and 4 tall?",
+  "q": "A garden bed measures 8 m by 4 m. How many square slabs, each 1 m by 1 m, are needed to cover it exactly?",
   "correct": "32",
   "wrong": [
    "12",
@@ -1047,14 +1047,14 @@ window.VARIANTS = [
    "40",
    "31"
   ],
-  "explain": "8 × 4 = 32 squares."
+  "explain": "8 × 4 = 32 slabs."
  },
  {
   "id": "L1-08-v01",
   "level": 1,
   "parent": "L1-08",
   "variant": 1,
-  "q": "Ben has 3 times as many stickers as Lena. Together they have 32. How many does Ben have?",
+  "q": "Ben has 3 times as many marbles as Lena. Together they have 32 marbles. How many marbles does Ben have?",
   "correct": "24",
   "wrong": [
    "8",
@@ -1069,7 +1069,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 2,
-  "q": "Priya has twice as many stickers as Kai. Together they have 45. How many does Priya have?",
+  "q": "Priya has twice as many marbles as Kai. Together they have 45 marbles. How many marbles does Priya have?",
   "correct": "30",
   "wrong": [
    "15",
@@ -1084,7 +1084,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 3,
-  "q": "Omar has 4 times as many stickers as Zoe. Together they have 30. How many does Omar have?",
+  "q": "Omar has 4 times as many marbles as Zoe. Together they have 30 marbles. How many marbles does Omar have?",
   "correct": "24",
   "wrong": [
    "6",
@@ -1099,7 +1099,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 4,
-  "q": "Lena has 3 times as many stickers as Ravi. Together they have 36. How many does Lena have?",
+  "q": "Lena has 3 times as many marbles as Ravi. Together they have 36 marbles. How many marbles does Lena have?",
   "correct": "27",
   "wrong": [
    "9",
@@ -1114,7 +1114,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 5,
-  "q": "Kai has twice as many stickers as Mia. Together they have 60. How many does Kai have?",
+  "q": "Kai has twice as many marbles as Mia. Together they have 60 marbles. How many marbles does Kai have?",
   "correct": "40",
   "wrong": [
    "20",
@@ -1129,7 +1129,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 6,
-  "q": "Zoe has 5 times as many stickers as Tom. Together they have 42. How many does Zoe have?",
+  "q": "Zoe has 5 times as many marbles as Tom. Together they have 42 marbles. How many marbles does Zoe have?",
   "correct": "35",
   "wrong": [
    "7",
@@ -1144,7 +1144,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 7,
-  "q": "Ravi has 3 times as many stickers as Aisha. Together they have 44. How many does Ravi have?",
+  "q": "Ravi has 3 times as many marbles as Aisha. Together they have 44 marbles. How many marbles does Ravi have?",
   "correct": "33",
   "wrong": [
    "11",
@@ -1159,7 +1159,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 8,
-  "q": "Mia has 4 times as many stickers as Ben. Together they have 45. How many does Mia have?",
+  "q": "Mia has 4 times as many marbles as Ben. Together they have 45 marbles. How many marbles does Mia have?",
   "correct": "36",
   "wrong": [
    "9",
@@ -1174,7 +1174,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 9,
-  "q": "Tom has twice as many stickers as Priya. Together they have 51. How many does Tom have?",
+  "q": "Tom has twice as many marbles as Priya. Together they have 51 marbles. How many marbles does Tom have?",
   "correct": "34",
   "wrong": [
    "17",
@@ -1189,7 +1189,7 @@ window.VARIANTS = [
   "level": 1,
   "parent": "L1-08",
   "variant": 10,
-  "q": "Aisha has 6 times as many stickers as Omar. Together they have 35. How many does Aisha have?",
+  "q": "Aisha has 6 times as many marbles as Omar. Together they have 35 marbles. How many marbles does Aisha have?",
   "correct": "30",
   "wrong": [
    "5",
@@ -1204,7 +1204,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 1,
-  "q": "What is 2/3 of 45?",
+  "q": "Find 2/3 of 45.",
   "correct": "30",
   "wrong": [
    "15",
@@ -1219,7 +1219,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 2,
-  "q": "What is 5/6 of 36?",
+  "q": "Find 5/6 of 36.",
   "correct": "30",
   "wrong": [
    "6",
@@ -1234,7 +1234,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 3,
-  "q": "What is 3/5 of 40?",
+  "q": "Find 3/5 of 40.",
   "correct": "24",
   "wrong": [
    "8",
@@ -1249,7 +1249,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 4,
-  "q": "What is 7/8 of 64?",
+  "q": "Find 7/8 of 64.",
   "correct": "56",
   "wrong": [
    "8",
@@ -1264,7 +1264,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 5,
-  "q": "What is 4/9 of 54?",
+  "q": "Find 4/9 of 54.",
   "correct": "24",
   "wrong": [
    "6",
@@ -1279,7 +1279,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 6,
-  "q": "What is 5/8 of 48?",
+  "q": "Find 5/8 of 48.",
   "correct": "30",
   "wrong": [
    "6",
@@ -1294,7 +1294,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 7,
-  "q": "What is 3/7 of 56?",
+  "q": "Find 3/7 of 56.",
   "correct": "24",
   "wrong": [
    "8",
@@ -1309,7 +1309,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 8,
-  "q": "What is 2/5 of 35?",
+  "q": "Find 2/5 of 35.",
   "correct": "14",
   "wrong": [
    "7",
@@ -1324,7 +1324,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 9,
-  "q": "What is 5/12 of 60?",
+  "q": "Find 5/12 of 60.",
   "correct": "25",
   "wrong": [
    "5",
@@ -1339,7 +1339,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-01",
   "variant": 10,
-  "q": "What is 3/4 of 36?",
+  "q": "Find 3/4 of 36.",
   "correct": "27",
   "wrong": [
    "9",
@@ -1354,7 +1354,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 1,
-  "q": "A rectangle has perimeter 40 cm and length 12 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 40 cm and is 12 cm long. What area does it cover?",
   "correct": "96 cm²",
   "wrong": [
    "144 cm²",
@@ -1369,7 +1369,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 2,
-  "q": "A rectangle has perimeter 36 cm and length 10 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 36 cm and is 10 cm long. What area does it cover?",
   "correct": "80 cm²",
   "wrong": [
    "100 cm²",
@@ -1384,7 +1384,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 3,
-  "q": "A rectangle has perimeter 50 cm and length 15 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 50 cm and is 15 cm long. What area does it cover?",
   "correct": "150 cm²",
   "wrong": [
    "225 cm²",
@@ -1399,7 +1399,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 4,
-  "q": "A rectangle has perimeter 28 cm and length 8 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 28 cm and is 8 cm long. What area does it cover?",
   "correct": "48 cm²",
   "wrong": [
    "64 cm²",
@@ -1414,7 +1414,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 5,
-  "q": "A rectangle has perimeter 44 cm and length 14 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 44 cm and is 14 cm long. What area does it cover?",
   "correct": "112 cm²",
   "wrong": [
    "196 cm²",
@@ -1429,7 +1429,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 6,
-  "q": "A rectangle has perimeter 32 cm and length 11 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 32 cm and is 11 cm long. What area does it cover?",
   "correct": "55 cm²",
   "wrong": [
    "121 cm²",
@@ -1444,7 +1444,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 7,
-  "q": "A rectangle has perimeter 60 cm and length 18 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 60 cm and is 18 cm long. What area does it cover?",
   "correct": "216 cm²",
   "wrong": [
    "324 cm²",
@@ -1459,7 +1459,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 8,
-  "q": "A rectangle has perimeter 34 cm and length 12 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 34 cm and is 12 cm long. What area does it cover?",
   "correct": "60 cm²",
   "wrong": [
    "144 cm²",
@@ -1474,7 +1474,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 9,
-  "q": "A rectangle has perimeter 42 cm and length 13 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 42 cm and is 13 cm long. What area does it cover?",
   "correct": "104 cm²",
   "wrong": [
    "169 cm²",
@@ -1489,7 +1489,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-02",
   "variant": 10,
-  "q": "A rectangle has perimeter 38 cm and length 9 cm. What is its area?",
+  "q": "A rectangular card has a perimeter of 38 cm and is 9 cm long. What area does it cover?",
   "correct": "90 cm²",
   "wrong": [
    "81 cm²",
@@ -1504,7 +1504,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 1,
-  "q": "What is the smallest positive whole number divisible by 2, 3, 5 and 6?",
+  "q": "Find the least positive whole number that 2, 3, 5 and 6 all divide into exactly.",
   "correct": "30",
   "wrong": [
    "180",
@@ -1519,7 +1519,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 2,
-  "q": "What is the smallest positive whole number divisible by 3, 4, 6 and 8?",
+  "q": "Find the least positive whole number that 3, 4, 6 and 8 all divide into exactly.",
   "correct": "24",
   "wrong": [
    "576",
@@ -1534,7 +1534,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 3,
-  "q": "What is the smallest positive whole number divisible by 4, 5 and 6?",
+  "q": "Find the least positive whole number that 4, 5 and 6 all divide into exactly.",
   "correct": "60",
   "wrong": [
    "120",
@@ -1549,7 +1549,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 4,
-  "q": "What is the smallest positive whole number divisible by 2, 4, 6 and 9?",
+  "q": "Find the least positive whole number that 2, 4, 6 and 9 all divide into exactly.",
   "correct": "36",
   "wrong": [
    "432",
@@ -1564,7 +1564,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 5,
-  "q": "What is the smallest positive whole number divisible by 3, 5 and 7?",
+  "q": "Find the least positive whole number that 3, 5 and 7 all divide into exactly.",
   "correct": "105",
   "wrong": [
    "210",
@@ -1579,7 +1579,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 6,
-  "q": "What is the smallest positive whole number divisible by 4, 6 and 10?",
+  "q": "Find the least positive whole number that 4, 6 and 10 all divide into exactly.",
   "correct": "60",
   "wrong": [
    "240",
@@ -1594,7 +1594,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 7,
-  "q": "What is the smallest positive whole number divisible by 6, 8 and 12?",
+  "q": "Find the least positive whole number that 6, 8 and 12 all divide into exactly.",
   "correct": "24",
   "wrong": [
    "576",
@@ -1609,7 +1609,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 8,
-  "q": "What is the smallest positive whole number divisible by 5, 6 and 15?",
+  "q": "Find the least positive whole number that 5, 6 and 15 all divide into exactly.",
   "correct": "30",
   "wrong": [
    "450",
@@ -1624,7 +1624,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 9,
-  "q": "What is the smallest positive whole number divisible by 3, 4 and 9?",
+  "q": "Find the least positive whole number that 3, 4 and 9 all divide into exactly.",
   "correct": "36",
   "wrong": [
    "108",
@@ -1639,7 +1639,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-03",
   "variant": 10,
-  "q": "What is the smallest positive whole number divisible by 2, 3, 4 and 7?",
+  "q": "Find the least positive whole number that 2, 3, 4 and 7 all divide into exactly.",
   "correct": "84",
   "wrong": [
    "168",
@@ -1654,7 +1654,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 1,
-  "q": "The average of five numbers is 20. Four of them are 18, 25, 17 and 22. What is the fifth?",
+  "q": "Five numbers have a mean of 20. Four of them are 18, 25, 17 and 22. Find the fifth number.",
   "correct": "18",
   "wrong": [
    "20",
@@ -1669,7 +1669,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 2,
-  "q": "The average of five numbers is 15. Four of them are 12, 18, 14 and 20. What is the fifth?",
+  "q": "Five numbers have a mean of 15. Four of them are 12, 18, 14 and 20. Find the fifth number.",
   "correct": "11",
   "wrong": [
    "15",
@@ -1684,7 +1684,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 3,
-  "q": "The average of five numbers is 30. Four of them are 28, 35, 31 and 26. What is the fifth?",
+  "q": "Five numbers have a mean of 30. Four of them are 28, 35, 31 and 26. Find the fifth number.",
   "correct": "30",
   "wrong": [
    "31",
@@ -1699,7 +1699,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 4,
-  "q": "The average of five numbers is 18. Four of them are 15, 20, 17 and 19. What is the fifth?",
+  "q": "Five numbers have a mean of 18. Four of them are 15, 20, 17 and 19. Find the fifth number.",
   "correct": "19",
   "wrong": [
    "18",
@@ -1714,7 +1714,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 5,
-  "q": "The average of five numbers is 40. Four of them are 38, 45, 41 and 37. What is the fifth?",
+  "q": "Five numbers have a mean of 40. Four of them are 38, 45, 41 and 37. Find the fifth number.",
   "correct": "39",
   "wrong": [
    "40",
@@ -1729,7 +1729,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 6,
-  "q": "The average of five numbers is 22. Four of them are 20, 25, 21 and 24. What is the fifth?",
+  "q": "Five numbers have a mean of 22. Four of them are 20, 25, 21 and 24. Find the fifth number.",
   "correct": "20",
   "wrong": [
    "22",
@@ -1744,7 +1744,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 7,
-  "q": "The average of five numbers is 16. Four of them are 14, 18, 15 and 17. What is the fifth?",
+  "q": "Five numbers have a mean of 16. Four of them are 14, 18, 15 and 17. Find the fifth number.",
   "correct": "16",
   "wrong": [
    "17",
@@ -1759,7 +1759,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 8,
-  "q": "The average of five numbers is 25. Four of them are 20, 30, 24 and 27. What is the fifth?",
+  "q": "Five numbers have a mean of 25. Four of them are 20, 30, 24 and 27. Find the fifth number.",
   "correct": "24",
   "wrong": [
    "25",
@@ -1774,7 +1774,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 9,
-  "q": "The average of five numbers is 12. Four of them are 9, 13, 15 and 12. What is the fifth?",
+  "q": "Five numbers have a mean of 12. Four of them are 9, 13, 15 and 12. Find the fifth number.",
   "correct": "11",
   "wrong": [
    "12",
@@ -1789,7 +1789,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-04",
   "variant": 10,
-  "q": "The average of five numbers is 35. Four of them are 30, 40, 33 and 36. What is the fifth?",
+  "q": "Five numbers have a mean of 35. Four of them are 30, 40, 33 and 36. Find the fifth number.",
   "correct": "36",
   "wrong": [
    "35",
@@ -1804,7 +1804,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 1,
-  "q": "A train leaves at 07:30 and the trip takes 3 hours 45 minutes. When does it arrive?",
+  "q": "A bus sets off at 07:30 and the journey lasts 3 hours 45 minutes. At what time does it reach its destination?",
   "correct": "11:15",
   "wrong": [
    "11:25",
@@ -1819,7 +1819,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 2,
-  "q": "A train leaves at 09:20 and the trip takes 2 hours 55 minutes. When does it arrive?",
+  "q": "A bus sets off at 09:20 and the journey lasts 2 hours 55 minutes. At what time does it reach its destination?",
   "correct": "12:15",
   "wrong": [
    "12:25",
@@ -1834,7 +1834,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 3,
-  "q": "A train leaves at 13:10 and the trip takes 2 hours 50 minutes. When does it arrive?",
+  "q": "A bus sets off at 13:10 and the journey lasts 2 hours 50 minutes. At what time does it reach its destination?",
   "correct": "16:00",
   "wrong": [
    "16:10",
@@ -1849,7 +1849,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 4,
-  "q": "A train leaves at 06:45 and the trip takes 3 hours 40 minutes. When does it arrive?",
+  "q": "A bus sets off at 06:45 and the journey lasts 3 hours 40 minutes. At what time does it reach its destination?",
   "correct": "10:25",
   "wrong": [
    "10:35",
@@ -1864,7 +1864,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 5,
-  "q": "A train leaves at 14:35 and the trip takes 1 hours 50 minutes. When does it arrive?",
+  "q": "A bus sets off at 14:35 and the journey lasts 1 hours 50 minutes. At what time does it reach its destination?",
   "correct": "16:25",
   "wrong": [
    "16:35",
@@ -1879,7 +1879,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 6,
-  "q": "A train leaves at 10:15 and the trip takes 4 hours 50 minutes. When does it arrive?",
+  "q": "A bus sets off at 10:15 and the journey lasts 4 hours 50 minutes. At what time does it reach its destination?",
   "correct": "15:05",
   "wrong": [
    "15:15",
@@ -1894,7 +1894,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 7,
-  "q": "A train leaves at 16:40 and the trip takes 2 hours 35 minutes. When does it arrive?",
+  "q": "A bus sets off at 16:40 and the journey lasts 2 hours 35 minutes. At what time does it reach its destination?",
   "correct": "19:15",
   "wrong": [
    "19:25",
@@ -1909,7 +1909,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 8,
-  "q": "A train leaves at 11:55 and the trip takes 3 hours 20 minutes. When does it arrive?",
+  "q": "A bus sets off at 11:55 and the journey lasts 3 hours 20 minutes. At what time does it reach its destination?",
   "correct": "15:15",
   "wrong": [
    "15:25",
@@ -1924,7 +1924,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 9,
-  "q": "A train leaves at 08:05 and the trip takes 5 hours 55 minutes. When does it arrive?",
+  "q": "A bus sets off at 08:05 and the journey lasts 5 hours 55 minutes. At what time does it reach its destination?",
   "correct": "14:00",
   "wrong": [
    "14:10",
@@ -1939,7 +1939,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-05",
   "variant": 10,
-  "q": "A train leaves at 12:50 and the trip takes 2 hours 45 minutes. When does it arrive?",
+  "q": "A bus sets off at 12:50 and the journey lasts 2 hours 45 minutes. At what time does it reach its destination?",
   "correct": "15:35",
   "wrong": [
    "15:45",
@@ -1954,7 +1954,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 1,
-  "q": "How many two-digit numbers have digits that add up to 4?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 4?",
   "correct": "4",
   "wrong": [
    "5",
@@ -1969,7 +1969,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 2,
-  "q": "How many two-digit numbers have digits that add up to 6?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 6?",
   "correct": "6",
   "wrong": [
    "7",
@@ -1984,7 +1984,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 3,
-  "q": "How many two-digit numbers have digits that add up to 7?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 7?",
   "correct": "7",
   "wrong": [
    "8",
@@ -1999,7 +1999,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 4,
-  "q": "How many two-digit numbers have digits that add up to 8?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 8?",
   "correct": "8",
   "wrong": [
    "9",
@@ -2014,7 +2014,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 5,
-  "q": "How many two-digit numbers have digits that add up to 9?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 9?",
   "correct": "9",
   "wrong": [
    "10",
@@ -2029,7 +2029,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 6,
-  "q": "How many two-digit numbers have digits that add up to 10?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 10?",
   "correct": "9",
   "wrong": [
    "10",
@@ -2044,7 +2044,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 7,
-  "q": "How many two-digit numbers have digits that add up to 11?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 11?",
   "correct": "8",
   "wrong": [
    "9",
@@ -2059,7 +2059,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 8,
-  "q": "How many two-digit numbers have digits that add up to 12?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 12?",
   "correct": "7",
   "wrong": [
    "8",
@@ -2074,7 +2074,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 9,
-  "q": "How many two-digit numbers have digits that add up to 13?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 13?",
   "correct": "6",
   "wrong": [
    "7",
@@ -2089,7 +2089,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-06",
   "variant": 10,
-  "q": "How many two-digit numbers have digits that add up to 14?",
+  "q": "Among the numbers from 10 to 99, how many have two digits that sum to 14?",
   "correct": "5",
   "wrong": [
    "6",
@@ -2104,7 +2104,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-07",
   "variant": 1,
-  "q": "A book has 300 pages. Ben reads 1/5 of it on Monday, then 1/2 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Ben is reading a 300-page novel. On Saturday they finish 1/5 of it, and on Sunday they read 1/2 of what is still unread. How many pages remain?",
   "correct": "120",
   "wrong": [
    "240",
@@ -2112,14 +2112,14 @@ window.VARIANTS = [
    "130",
    "110"
   ],
-  "explain": "Monday: 60 pages, leaving 240. Tuesday: 120 pages, leaving 120."
+  "explain": "Saturday: 60 pages, leaving 240. Sunday: 120 pages, leaving 120."
  },
  {
   "id": "L2-07-v02",
   "level": 2,
   "parent": "L2-07",
   "variant": 2,
-  "q": "A book has 360 pages. Priya reads 1/4 of it on Monday, then 1/3 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Priya is reading a 360-page novel. On Saturday they finish 1/4 of it, and on Sunday they read 1/3 of what is still unread. How many pages remain?",
   "correct": "180",
   "wrong": [
    "270",
@@ -2127,14 +2127,14 @@ window.VARIANTS = [
    "170",
    "200"
   ],
-  "explain": "Monday: 90 pages, leaving 270. Tuesday: 90 pages, leaving 180."
+  "explain": "Saturday: 90 pages, leaving 270. Sunday: 90 pages, leaving 180."
  },
  {
   "id": "L2-07-v03",
   "level": 2,
   "parent": "L2-07",
   "variant": 3,
-  "q": "A book has 180 pages. Omar reads 1/3 of it on Monday, then 1/4 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Omar is reading a 180-page novel. On Saturday they finish 1/3 of it, and on Sunday they read 1/4 of what is still unread. How many pages remain?",
   "correct": "90",
   "wrong": [
    "120",
@@ -2142,14 +2142,14 @@ window.VARIANTS = [
    "100",
    "80"
   ],
-  "explain": "Monday: 60 pages, leaving 120. Tuesday: 30 pages, leaving 90."
+  "explain": "Saturday: 60 pages, leaving 120. Sunday: 30 pages, leaving 90."
  },
  {
   "id": "L2-07-v04",
   "level": 2,
   "parent": "L2-07",
   "variant": 4,
-  "q": "A book has 420 pages. Lena reads 1/6 of it on Monday, then 2/5 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Lena is reading a 420-page novel. On Saturday they finish 1/6 of it, and on Sunday they read 2/5 of what is still unread. How many pages remain?",
   "correct": "210",
   "wrong": [
    "350",
@@ -2157,14 +2157,14 @@ window.VARIANTS = [
    "220",
    "200"
   ],
-  "explain": "Monday: 70 pages, leaving 350. Tuesday: 140 pages, leaving 210."
+  "explain": "Saturday: 70 pages, leaving 350. Sunday: 140 pages, leaving 210."
  },
  {
   "id": "L2-07-v05",
   "level": 2,
   "parent": "L2-07",
   "variant": 5,
-  "q": "A book has 150 pages. Kai reads 1/5 of it on Monday, then 1/3 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Kai is reading a 150-page novel. On Saturday they finish 1/5 of it, and on Sunday they read 1/3 of what is still unread. How many pages remain?",
   "correct": "80",
   "wrong": [
    "120",
@@ -2172,14 +2172,14 @@ window.VARIANTS = [
    "70",
    "90"
   ],
-  "explain": "Monday: 30 pages, leaving 120. Tuesday: 40 pages, leaving 80."
+  "explain": "Saturday: 30 pages, leaving 120. Sunday: 40 pages, leaving 80."
  },
  {
   "id": "L2-07-v06",
   "level": 2,
   "parent": "L2-07",
   "variant": 6,
-  "q": "A book has 200 pages. Zoe reads 1/4 of it on Monday, then 2/3 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Zoe is reading a 200-page novel. On Saturday they finish 1/4 of it, and on Sunday they read 2/3 of what is still unread. How many pages remain?",
   "correct": "50",
   "wrong": [
    "150",
@@ -2187,14 +2187,14 @@ window.VARIANTS = [
    "60",
    "40"
   ],
-  "explain": "Monday: 50 pages, leaving 150. Tuesday: 100 pages, leaving 50."
+  "explain": "Saturday: 50 pages, leaving 150. Sunday: 100 pages, leaving 50."
  },
  {
   "id": "L2-07-v07",
   "level": 2,
   "parent": "L2-07",
   "variant": 7,
-  "q": "A book has 480 pages. Ravi reads 1/8 of it on Monday, then 3/7 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Ravi is reading a 480-page novel. On Saturday they finish 1/8 of it, and on Sunday they read 3/7 of what is still unread. How many pages remain?",
   "correct": "240",
   "wrong": [
    "420",
@@ -2202,14 +2202,14 @@ window.VARIANTS = [
    "250",
    "230"
   ],
-  "explain": "Monday: 60 pages, leaving 420. Tuesday: 180 pages, leaving 240."
+  "explain": "Saturday: 60 pages, leaving 420. Sunday: 180 pages, leaving 240."
  },
  {
   "id": "L2-07-v08",
   "level": 2,
   "parent": "L2-07",
   "variant": 8,
-  "q": "A book has 270 pages. Mia reads 1/3 of it on Monday, then 1/3 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Mia is reading a 270-page novel. On Saturday they finish 1/3 of it, and on Sunday they read 1/3 of what is still unread. How many pages remain?",
   "correct": "120",
   "wrong": [
    "180",
@@ -2217,14 +2217,14 @@ window.VARIANTS = [
    "150",
    "130"
   ],
-  "explain": "Monday: 90 pages, leaving 180. Tuesday: 60 pages, leaving 120."
+  "explain": "Saturday: 90 pages, leaving 180. Sunday: 60 pages, leaving 120."
  },
  {
   "id": "L2-07-v09",
   "level": 2,
   "parent": "L2-07",
   "variant": 9,
-  "q": "A book has 320 pages. Tom reads 1/4 of it on Monday, then 1/2 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Tom is reading a 320-page novel. On Saturday they finish 1/4 of it, and on Sunday they read 1/2 of what is still unread. How many pages remain?",
   "correct": "120",
   "wrong": [
    "240",
@@ -2232,14 +2232,14 @@ window.VARIANTS = [
    "130",
    "110"
   ],
-  "explain": "Monday: 80 pages, leaving 240. Tuesday: 120 pages, leaving 120."
+  "explain": "Saturday: 80 pages, leaving 240. Sunday: 120 pages, leaving 120."
  },
  {
   "id": "L2-07-v10",
   "level": 2,
   "parent": "L2-07",
   "variant": 10,
-  "q": "A book has 240 pages. Aisha reads 1/4 of it on Monday, then 1/3 of the remaining pages on Tuesday. How many pages are left?",
+  "q": "Aisha is reading a 240-page novel. On Saturday they finish 1/4 of it, and on Sunday they read 1/3 of what is still unread. How many pages remain?",
   "correct": "120",
   "wrong": [
    "180",
@@ -2247,14 +2247,14 @@ window.VARIANTS = [
    "110",
    "140"
   ],
-  "explain": "Monday: 60 pages, leaving 180. Tuesday: 60 pages, leaving 120."
+  "explain": "Saturday: 60 pages, leaving 180. Sunday: 60 pages, leaving 120."
  },
  {
   "id": "L2-08-v01",
   "level": 2,
   "parent": "L2-08",
   "variant": 1,
-  "q": "3 pens cost as much as 4 pencils. A pen costs $8. How much is one pencil?",
+  "q": "At a stationery shop, 3 pens cost the same as 4 pencils. One pen costs $8. What does a single pencil cost?",
   "correct": "$6",
   "wrong": [
    "$8",
@@ -2269,7 +2269,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 2,
-  "q": "4 pens cost as much as 5 pencils. A pen costs $10. How much is one pencil?",
+  "q": "At a stationery shop, 4 pens cost the same as 5 pencils. One pen costs $10. What does a single pencil cost?",
   "correct": "$8",
   "wrong": [
    "$10",
@@ -2284,7 +2284,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 3,
-  "q": "2 pens cost as much as 3 pencils. A pen costs $12. How much is one pencil?",
+  "q": "At a stationery shop, 2 pens cost the same as 3 pencils. One pen costs $12. What does a single pencil cost?",
   "correct": "$8",
   "wrong": [
    "$12",
@@ -2299,7 +2299,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 4,
-  "q": "3 pens cost as much as 5 pencils. A pen costs $10. How much is one pencil?",
+  "q": "At a stationery shop, 3 pens cost the same as 5 pencils. One pen costs $10. What does a single pencil cost?",
   "correct": "$6",
   "wrong": [
    "$10",
@@ -2314,7 +2314,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 5,
-  "q": "5 pens cost as much as 6 pencils. A pen costs $12. How much is one pencil?",
+  "q": "At a stationery shop, 5 pens cost the same as 6 pencils. One pen costs $12. What does a single pencil cost?",
   "correct": "$10",
   "wrong": [
    "$12",
@@ -2329,7 +2329,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 6,
-  "q": "4 pens cost as much as 6 pencils. A pen costs $9. How much is one pencil?",
+  "q": "At a stationery shop, 4 pens cost the same as 6 pencils. One pen costs $9. What does a single pencil cost?",
   "correct": "$6",
   "wrong": [
    "$9",
@@ -2344,7 +2344,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 7,
-  "q": "2 pens cost as much as 5 pencils. A pen costs $25. How much is one pencil?",
+  "q": "At a stationery shop, 2 pens cost the same as 5 pencils. One pen costs $25. What does a single pencil cost?",
   "correct": "$10",
   "wrong": [
    "$25",
@@ -2359,7 +2359,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 8,
-  "q": "6 pens cost as much as 5 pencils. A pen costs $10. How much is one pencil?",
+  "q": "At a stationery shop, 6 pens cost the same as 5 pencils. One pen costs $10. What does a single pencil cost?",
   "correct": "$12",
   "wrong": [
    "$10",
@@ -2374,7 +2374,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 9,
-  "q": "3 pens cost as much as 2 pencils. A pen costs $4. How much is one pencil?",
+  "q": "At a stationery shop, 3 pens cost the same as 2 pencils. One pen costs $4. What does a single pencil cost?",
   "correct": "$6",
   "wrong": [
    "$4",
@@ -2389,7 +2389,7 @@ window.VARIANTS = [
   "level": 2,
   "parent": "L2-08",
   "variant": 10,
-  "q": "5 pens cost as much as 4 pencils. A pen costs $8. How much is one pencil?",
+  "q": "At a stationery shop, 5 pens cost the same as 4 pencils. One pen costs $8. What does a single pencil cost?",
   "correct": "$10",
   "wrong": [
    "$8",
@@ -2404,7 +2404,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 1,
-  "q": "Solve for x: 4x − 5 = 19",
+  "q": "Find x if 4x − 5 = 19.",
   "correct": "6",
   "wrong": [
    "7",
@@ -2419,7 +2419,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 2,
-  "q": "Solve for x: 5x − 8 = 27",
+  "q": "Find x if 5x − 8 = 27.",
   "correct": "7",
   "wrong": [
    "8",
@@ -2434,7 +2434,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 3,
-  "q": "Solve for x: 2x − 9 = 13",
+  "q": "Find x if 2x − 9 = 13.",
   "correct": "11",
   "wrong": [
    "12",
@@ -2449,7 +2449,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 4,
-  "q": "Solve for x: 6x − 4 = 26",
+  "q": "Find x if 6x − 4 = 26.",
   "correct": "5",
   "wrong": [
    "6",
@@ -2464,7 +2464,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 5,
-  "q": "Solve for x: 7x − 10 = 46",
+  "q": "Find x if 7x − 10 = 46.",
   "correct": "8",
   "wrong": [
    "9",
@@ -2479,7 +2479,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 6,
-  "q": "Solve for x: 3x − 11 = 19",
+  "q": "Find x if 3x − 11 = 19.",
   "correct": "10",
   "wrong": [
    "11",
@@ -2494,7 +2494,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 7,
-  "q": "Solve for x: 4x − 13 = 23",
+  "q": "Find x if 4x − 13 = 23.",
   "correct": "9",
   "wrong": [
    "10",
@@ -2509,7 +2509,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 8,
-  "q": "Solve for x: 5x − 6 = 54",
+  "q": "Find x if 5x − 6 = 54.",
   "correct": "12",
   "wrong": [
    "13",
@@ -2524,7 +2524,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 9,
-  "q": "Solve for x: 8x − 3 = 29",
+  "q": "Find x if 8x − 3 = 29.",
   "correct": "4",
   "wrong": [
    "5",
@@ -2539,7 +2539,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-01",
   "variant": 10,
-  "q": "Solve for x: 9x − 2 = 25",
+  "q": "Find x if 9x − 2 = 25.",
   "correct": "3",
   "wrong": [
    "4",
@@ -2554,7 +2554,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-02",
   "variant": 1,
-  "q": "The angles of a triangle are in the ratio 1 : 2 : 3. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 1 : 2 : 3. What is the size of the largest angle?",
   "correct": "90°",
   "wrong": [
    "100°",
@@ -2562,14 +2562,14 @@ window.VARIANTS = [
    "95°",
    "85°"
   ],
-  "explain": "The parts total 6, so one part is 30°. The biggest angle is 3 × 30° = 90°."
+  "explain": "The parts total 6, so one part is 30°. The largest angle is 3 × 30° = 90°."
  },
  {
   "id": "L3-02-v02",
   "level": 3,
   "parent": "L3-02",
   "variant": 2,
-  "q": "The angles of a triangle are in the ratio 3 : 4 : 5. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 3 : 4 : 5. What is the size of the largest angle?",
   "correct": "75°",
   "wrong": [
    "85°",
@@ -2577,14 +2577,14 @@ window.VARIANTS = [
    "80°",
    "70°"
   ],
-  "explain": "The parts total 12, so one part is 15°. The biggest angle is 5 × 15° = 75°."
+  "explain": "The parts total 12, so one part is 15°. The largest angle is 5 × 15° = 75°."
  },
  {
   "id": "L3-02-v03",
   "level": 3,
   "parent": "L3-02",
   "variant": 3,
-  "q": "The angles of a triangle are in the ratio 1 : 1 : 2. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 1 : 1 : 2. What is the size of the largest angle?",
   "correct": "90°",
   "wrong": [
    "100°",
@@ -2592,14 +2592,14 @@ window.VARIANTS = [
    "95°",
    "85°"
   ],
-  "explain": "The parts total 4, so one part is 45°. The biggest angle is 2 × 45° = 90°."
+  "explain": "The parts total 4, so one part is 45°. The largest angle is 2 × 45° = 90°."
  },
  {
   "id": "L3-02-v04",
   "level": 3,
   "parent": "L3-02",
   "variant": 4,
-  "q": "The angles of a triangle are in the ratio 2 : 2 : 5. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 2 : 2 : 5. What is the size of the largest angle?",
   "correct": "100°",
   "wrong": [
    "110°",
@@ -2607,14 +2607,14 @@ window.VARIANTS = [
    "105°",
    "95°"
   ],
-  "explain": "The parts total 9, so one part is 20°. The biggest angle is 5 × 20° = 100°."
+  "explain": "The parts total 9, so one part is 20°. The largest angle is 5 × 20° = 100°."
  },
  {
   "id": "L3-02-v05",
   "level": 3,
   "parent": "L3-02",
   "variant": 5,
-  "q": "The angles of a triangle are in the ratio 1 : 3 : 5. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 1 : 3 : 5. What is the size of the largest angle?",
   "correct": "100°",
   "wrong": [
    "110°",
@@ -2622,14 +2622,14 @@ window.VARIANTS = [
    "105°",
    "95°"
   ],
-  "explain": "The parts total 9, so one part is 20°. The biggest angle is 5 × 20° = 100°."
+  "explain": "The parts total 9, so one part is 20°. The largest angle is 5 × 20° = 100°."
  },
  {
   "id": "L3-02-v06",
   "level": 3,
   "parent": "L3-02",
   "variant": 6,
-  "q": "The angles of a triangle are in the ratio 2 : 3 : 7. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 2 : 3 : 7. What is the size of the largest angle?",
   "correct": "105°",
   "wrong": [
    "115°",
@@ -2637,14 +2637,14 @@ window.VARIANTS = [
    "110°",
    "100°"
   ],
-  "explain": "The parts total 12, so one part is 15°. The biggest angle is 7 × 15° = 105°."
+  "explain": "The parts total 12, so one part is 15°. The largest angle is 7 × 15° = 105°."
  },
  {
   "id": "L3-02-v07",
   "level": 3,
   "parent": "L3-02",
   "variant": 7,
-  "q": "The angles of a triangle are in the ratio 1 : 2 : 6. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 1 : 2 : 6. What is the size of the largest angle?",
   "correct": "120°",
   "wrong": [
    "130°",
@@ -2652,14 +2652,14 @@ window.VARIANTS = [
    "125°",
    "115°"
   ],
-  "explain": "The parts total 9, so one part is 20°. The biggest angle is 6 × 20° = 120°."
+  "explain": "The parts total 9, so one part is 20°. The largest angle is 6 × 20° = 120°."
  },
  {
   "id": "L3-02-v08",
   "level": 3,
   "parent": "L3-02",
   "variant": 8,
-  "q": "The angles of a triangle are in the ratio 3 : 3 : 6. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 3 : 3 : 6. What is the size of the largest angle?",
   "correct": "90°",
   "wrong": [
    "100°",
@@ -2667,14 +2667,14 @@ window.VARIANTS = [
    "95°",
    "85°"
   ],
-  "explain": "The parts total 12, so one part is 15°. The biggest angle is 6 × 15° = 90°."
+  "explain": "The parts total 12, so one part is 15°. The largest angle is 6 × 15° = 90°."
  },
  {
   "id": "L3-02-v09",
   "level": 3,
   "parent": "L3-02",
   "variant": 9,
-  "q": "The angles of a triangle are in the ratio 4 : 5 : 6. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 4 : 5 : 6. What is the size of the largest angle?",
   "correct": "72°",
   "wrong": [
    "82°",
@@ -2682,14 +2682,14 @@ window.VARIANTS = [
    "77°",
    "67°"
   ],
-  "explain": "The parts total 15, so one part is 12°. The biggest angle is 6 × 12° = 72°."
+  "explain": "The parts total 15, so one part is 12°. The largest angle is 6 × 12° = 72°."
  },
  {
   "id": "L3-02-v10",
   "level": 3,
   "parent": "L3-02",
   "variant": 10,
-  "q": "The angles of a triangle are in the ratio 1 : 4 : 4. How large is the biggest angle?",
+  "q": "Three angles of a triangle are in the ratio 1 : 4 : 4. What is the size of the largest angle?",
   "correct": "80°",
   "wrong": [
    "90°",
@@ -2697,14 +2697,14 @@ window.VARIANTS = [
    "85°",
    "75°"
   ],
-  "explain": "The parts total 9, so one part is 20°. The biggest angle is 4 × 20° = 80°."
+  "explain": "The parts total 9, so one part is 20°. The largest angle is 4 × 20° = 80°."
  },
  {
   "id": "L3-03-v01",
   "level": 3,
   "parent": "L3-03",
   "variant": 1,
-  "q": "A price rises by 10% and then falls by 10%. Compared with the start, the price is",
+  "q": "A shop raises a price by 10% and later cuts the new price by 10%. Compared with the original price, the final price is",
   "correct": "1% lower",
   "wrong": [
    "the same",
@@ -2719,7 +2719,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 2,
-  "q": "A price rises by 30% and then falls by 30%. Compared with the start, the price is",
+  "q": "A shop raises a price by 30% and later cuts the new price by 30%. Compared with the original price, the final price is",
   "correct": "9% lower",
   "wrong": [
    "the same",
@@ -2734,7 +2734,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 3,
-  "q": "A price rises by 40% and then falls by 40%. Compared with the start, the price is",
+  "q": "A shop raises a price by 40% and later cuts the new price by 40%. Compared with the original price, the final price is",
   "correct": "16% lower",
   "wrong": [
    "the same",
@@ -2749,7 +2749,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 4,
-  "q": "A price rises by 25% and then falls by 25%. Compared with the start, the price is",
+  "q": "A shop raises a price by 25% and later cuts the new price by 25%. Compared with the original price, the final price is",
   "correct": "6.25% lower",
   "wrong": [
    "the same",
@@ -2764,7 +2764,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 5,
-  "q": "A price rises by 50% and then falls by 50%. Compared with the start, the price is",
+  "q": "A shop raises a price by 50% and later cuts the new price by 50%. Compared with the original price, the final price is",
   "correct": "25% lower",
   "wrong": [
    "the same",
@@ -2779,7 +2779,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 6,
-  "q": "A price rises by 15% and then falls by 15%. Compared with the start, the price is",
+  "q": "A shop raises a price by 15% and later cuts the new price by 15%. Compared with the original price, the final price is",
   "correct": "2.25% lower",
   "wrong": [
    "the same",
@@ -2794,7 +2794,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 7,
-  "q": "A price rises by 5% and then falls by 5%. Compared with the start, the price is",
+  "q": "A shop raises a price by 5% and later cuts the new price by 5%. Compared with the original price, the final price is",
   "correct": "0.25% lower",
   "wrong": [
    "the same",
@@ -2809,7 +2809,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 8,
-  "q": "A price rises by 60% and then falls by 60%. Compared with the start, the price is",
+  "q": "A shop raises a price by 60% and later cuts the new price by 60%. Compared with the original price, the final price is",
   "correct": "36% lower",
   "wrong": [
    "the same",
@@ -2824,7 +2824,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 9,
-  "q": "A price rises by 12% and then falls by 12%. Compared with the start, the price is",
+  "q": "A shop raises a price by 12% and later cuts the new price by 12%. Compared with the original price, the final price is",
   "correct": "1.44% lower",
   "wrong": [
    "the same",
@@ -2839,7 +2839,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-03",
   "variant": 10,
-  "q": "A price rises by 80% and then falls by 80%. Compared with the start, the price is",
+  "q": "A shop raises a price by 80% and later cuts the new price by 80%. Compared with the original price, the final price is",
   "correct": "64% lower",
   "wrong": [
    "the same",
@@ -2854,7 +2854,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 1,
-  "q": "How many diagonals does a polygon with 7 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 7 sides?",
   "correct": "14",
   "wrong": [
    "28",
@@ -2869,7 +2869,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 2,
-  "q": "How many diagonals does a polygon with 8 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 8 sides?",
   "correct": "20",
   "wrong": [
    "40",
@@ -2884,7 +2884,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 3,
-  "q": "How many diagonals does a polygon with 9 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 9 sides?",
   "correct": "27",
   "wrong": [
    "54",
@@ -2899,7 +2899,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 4,
-  "q": "How many diagonals does a polygon with 10 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 10 sides?",
   "correct": "35",
   "wrong": [
    "70",
@@ -2914,7 +2914,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 5,
-  "q": "How many diagonals does a polygon with 12 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 12 sides?",
   "correct": "54",
   "wrong": [
    "108",
@@ -2929,7 +2929,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 6,
-  "q": "How many diagonals does a polygon with 5 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 5 sides?",
   "correct": "5",
   "wrong": [
    "10",
@@ -2944,7 +2944,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 7,
-  "q": "How many diagonals does a polygon with 11 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 11 sides?",
   "correct": "44",
   "wrong": [
    "88",
@@ -2959,7 +2959,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 8,
-  "q": "How many diagonals does a polygon with 15 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 15 sides?",
   "correct": "90",
   "wrong": [
    "180",
@@ -2974,7 +2974,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 9,
-  "q": "How many diagonals does a polygon with 20 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 20 sides?",
   "correct": "170",
   "wrong": [
    "340",
@@ -2989,7 +2989,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-04",
   "variant": 10,
-  "q": "How many diagonals does a polygon with 14 sides have?",
+  "q": "How many diagonals can be drawn in a convex polygon with 14 sides?",
   "correct": "77",
   "wrong": [
    "154",
@@ -3004,7 +3004,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 1,
-  "q": "What is the sum of the first 8 positive odd numbers?",
+  "q": "Add up the first 8 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "64",
   "wrong": [
    "72",
@@ -3019,7 +3019,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 2,
-  "q": "What is the sum of the first 12 positive odd numbers?",
+  "q": "Add up the first 12 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "144",
   "wrong": [
    "156",
@@ -3034,7 +3034,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 3,
-  "q": "What is the sum of the first 15 positive odd numbers?",
+  "q": "Add up the first 15 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "225",
   "wrong": [
    "240",
@@ -3049,7 +3049,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 4,
-  "q": "What is the sum of the first 20 positive odd numbers?",
+  "q": "Add up the first 20 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "400",
   "wrong": [
    "420",
@@ -3064,7 +3064,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 5,
-  "q": "What is the sum of the first 9 positive odd numbers?",
+  "q": "Add up the first 9 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "81",
   "wrong": [
    "90",
@@ -3079,7 +3079,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 6,
-  "q": "What is the sum of the first 14 positive odd numbers?",
+  "q": "Add up the first 14 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "196",
   "wrong": [
    "210",
@@ -3094,7 +3094,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 7,
-  "q": "What is the sum of the first 11 positive odd numbers?",
+  "q": "Add up the first 11 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "121",
   "wrong": [
    "132",
@@ -3109,7 +3109,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 8,
-  "q": "What is the sum of the first 25 positive odd numbers?",
+  "q": "Add up the first 25 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "625",
   "wrong": [
    "650",
@@ -3124,7 +3124,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 9,
-  "q": "What is the sum of the first 7 positive odd numbers?",
+  "q": "Add up the first 7 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "49",
   "wrong": [
    "56",
@@ -3139,7 +3139,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-05",
   "variant": 10,
-  "q": "What is the sum of the first 18 positive odd numbers?",
+  "q": "Add up the first 18 odd numbers (1, 3, 5, …). What is the total?",
   "correct": "324",
   "wrong": [
    "342",
@@ -3154,7 +3154,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 1,
-  "q": "How many positive divisors does 48 have?",
+  "q": "Count the positive whole numbers that divide 48 exactly.",
   "correct": "10",
   "wrong": [
    "11",
@@ -3169,7 +3169,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 2,
-  "q": "How many positive divisors does 60 have?",
+  "q": "Count the positive whole numbers that divide 60 exactly.",
   "correct": "12",
   "wrong": [
    "13",
@@ -3184,7 +3184,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 3,
-  "q": "How many positive divisors does 72 have?",
+  "q": "Count the positive whole numbers that divide 72 exactly.",
   "correct": "12",
   "wrong": [
    "13",
@@ -3199,7 +3199,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 4,
-  "q": "How many positive divisors does 100 have?",
+  "q": "Count the positive whole numbers that divide 100 exactly.",
   "correct": "9",
   "wrong": [
    "10",
@@ -3214,7 +3214,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 5,
-  "q": "How many positive divisors does 90 have?",
+  "q": "Count the positive whole numbers that divide 90 exactly.",
   "correct": "12",
   "wrong": [
    "13",
@@ -3229,7 +3229,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 6,
-  "q": "How many positive divisors does 28 have?",
+  "q": "Count the positive whole numbers that divide 28 exactly.",
   "correct": "6",
   "wrong": [
    "7",
@@ -3244,7 +3244,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 7,
-  "q": "How many positive divisors does 45 have?",
+  "q": "Count the positive whole numbers that divide 45 exactly.",
   "correct": "6",
   "wrong": [
    "7",
@@ -3259,7 +3259,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 8,
-  "q": "How many positive divisors does 120 have?",
+  "q": "Count the positive whole numbers that divide 120 exactly.",
   "correct": "16",
   "wrong": [
    "17",
@@ -3274,7 +3274,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 9,
-  "q": "How many positive divisors does 64 have?",
+  "q": "Count the positive whole numbers that divide 64 exactly.",
   "correct": "7",
   "wrong": [
    "8",
@@ -3289,7 +3289,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-06",
   "variant": 10,
-  "q": "How many positive divisors does 84 have?",
+  "q": "Count the positive whole numbers that divide 84 exactly.",
   "correct": "12",
   "wrong": [
    "13",
@@ -3304,7 +3304,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 1,
-  "q": "Two numbers add up to 30 and differ by 4. What is their product?",
+  "q": "Two numbers have a sum of 30 and a difference of 4. What do you get when you multiply them?",
   "correct": "221",
   "wrong": [
    "225",
@@ -3319,7 +3319,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 2,
-  "q": "Two numbers add up to 20 and differ by 6. What is their product?",
+  "q": "Two numbers have a sum of 20 and a difference of 6. What do you get when you multiply them?",
   "correct": "91",
   "wrong": [
    "97",
@@ -3334,7 +3334,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 3,
-  "q": "Two numbers add up to 40 and differ by 10. What is their product?",
+  "q": "Two numbers have a sum of 40 and a difference of 10. What do you get when you multiply them?",
   "correct": "375",
   "wrong": [
    "385",
@@ -3349,7 +3349,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 4,
-  "q": "Two numbers add up to 22 and differ by 8. What is their product?",
+  "q": "Two numbers have a sum of 22 and a difference of 8. What do you get when you multiply them?",
   "correct": "105",
   "wrong": [
    "113",
@@ -3364,7 +3364,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 5,
-  "q": "Two numbers add up to 36 and differ by 6. What is their product?",
+  "q": "Two numbers have a sum of 36 and a difference of 6. What do you get when you multiply them?",
   "correct": "315",
   "wrong": [
    "321",
@@ -3379,7 +3379,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 6,
-  "q": "Two numbers add up to 50 and differ by 10. What is their product?",
+  "q": "Two numbers have a sum of 50 and a difference of 10. What do you get when you multiply them?",
   "correct": "600",
   "wrong": [
    "610",
@@ -3394,7 +3394,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 7,
-  "q": "Two numbers add up to 18 and differ by 4. What is their product?",
+  "q": "Two numbers have a sum of 18 and a difference of 4. What do you get when you multiply them?",
   "correct": "77",
   "wrong": [
    "81",
@@ -3409,7 +3409,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 8,
-  "q": "Two numbers add up to 28 and differ by 12. What is their product?",
+  "q": "Two numbers have a sum of 28 and a difference of 12. What do you get when you multiply them?",
   "correct": "160",
   "wrong": [
    "172",
@@ -3424,7 +3424,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 9,
-  "q": "Two numbers add up to 32 and differ by 14. What is their product?",
+  "q": "Two numbers have a sum of 32 and a difference of 14. What do you get when you multiply them?",
   "correct": "207",
   "wrong": [
    "221",
@@ -3439,7 +3439,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-07",
   "variant": 10,
-  "q": "Two numbers add up to 26 and differ by 2. What is their product?",
+  "q": "Two numbers have a sum of 26 and a difference of 2. What do you get when you multiply them?",
   "correct": "168",
   "wrong": [
    "170",
@@ -3454,7 +3454,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 1,
-  "q": "A car drives 120 km at 30 km/h, then another 120 km at 60 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 30 km/h and then another 120 km at 60 km/h. What is its average speed over the whole journey?",
   "correct": "40 km/h",
   "wrong": [
    "45 km/h",
@@ -3469,7 +3469,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 2,
-  "q": "A car drives 120 km at 60 km/h, then another 120 km at 90 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 60 km/h and then another 120 km at 90 km/h. What is its average speed over the whole journey?",
   "correct": "72 km/h",
   "wrong": [
    "75 km/h",
@@ -3484,7 +3484,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 3,
-  "q": "A car drives 120 km at 20 km/h, then another 120 km at 30 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 20 km/h and then another 120 km at 30 km/h. What is its average speed over the whole journey?",
   "correct": "24 km/h",
   "wrong": [
    "25 km/h",
@@ -3499,7 +3499,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 4,
-  "q": "A car drives 120 km at 50 km/h, then another 120 km at 75 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 50 km/h and then another 120 km at 75 km/h. What is its average speed over the whole journey?",
   "correct": "60 km/h",
   "wrong": [
    "62.5 km/h",
@@ -3514,7 +3514,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 5,
-  "q": "A car drives 120 km at 30 km/h, then another 120 km at 45 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 30 km/h and then another 120 km at 45 km/h. What is its average speed over the whole journey?",
   "correct": "36 km/h",
   "wrong": [
    "37.5 km/h",
@@ -3529,7 +3529,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 6,
-  "q": "A car drives 120 km at 60 km/h, then another 120 km at 120 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 60 km/h and then another 120 km at 120 km/h. What is its average speed over the whole journey?",
   "correct": "80 km/h",
   "wrong": [
    "90 km/h",
@@ -3544,7 +3544,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 7,
-  "q": "A car drives 120 km at 20 km/h, then another 120 km at 60 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 20 km/h and then another 120 km at 60 km/h. What is its average speed over the whole journey?",
   "correct": "30 km/h",
   "wrong": [
    "40 km/h",
@@ -3559,7 +3559,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 8,
-  "q": "A car drives 120 km at 15 km/h, then another 120 km at 30 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 15 km/h and then another 120 km at 30 km/h. What is its average speed over the whole journey?",
   "correct": "20 km/h",
   "wrong": [
    "22.5 km/h",
@@ -3574,7 +3574,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 9,
-  "q": "A car drives 120 km at 24 km/h, then another 120 km at 40 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 24 km/h and then another 120 km at 40 km/h. What is its average speed over the whole journey?",
   "correct": "30 km/h",
   "wrong": [
    "32 km/h",
@@ -3589,7 +3589,7 @@ window.VARIANTS = [
   "level": 3,
   "parent": "L3-08",
   "variant": 10,
-  "q": "A car drives 120 km at 45 km/h, then another 120 km at 90 km/h. What is its average speed for the whole trip?",
+  "q": "A lorry covers 120 km at 45 km/h and then another 120 km at 90 km/h. What is its average speed over the whole journey?",
   "correct": "60 km/h",
   "wrong": [
    "67.5 km/h",
@@ -3604,7 +3604,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 1,
-  "q": "What is the sum of the solutions of x² − 7x + 6 = 0?",
+  "q": "The equation x² − 7x + 6 = 0 has two solutions. What do they add up to?",
   "correct": "7",
   "wrong": [
    "6",
@@ -3619,7 +3619,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 2,
-  "q": "What is the sum of the solutions of x² − 7x + 12 = 0?",
+  "q": "The equation x² − 7x + 12 = 0 has two solutions. What do they add up to?",
   "correct": "7",
   "wrong": [
    "12",
@@ -3634,7 +3634,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 3,
-  "q": "What is the sum of the solutions of x² − 9x + 20 = 0?",
+  "q": "The equation x² − 9x + 20 = 0 has two solutions. What do they add up to?",
   "correct": "9",
   "wrong": [
    "20",
@@ -3649,7 +3649,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 4,
-  "q": "What is the sum of the solutions of x² − 10x + 16 = 0?",
+  "q": "The equation x² − 10x + 16 = 0 has two solutions. What do they add up to?",
   "correct": "10",
   "wrong": [
    "16",
@@ -3664,7 +3664,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 5,
-  "q": "What is the sum of the solutions of x² − 11x + 30 = 0?",
+  "q": "The equation x² − 11x + 30 = 0 has two solutions. What do they add up to?",
   "correct": "11",
   "wrong": [
    "30",
@@ -3679,7 +3679,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 6,
-  "q": "What is the sum of the solutions of x² − 10x + 9 = 0?",
+  "q": "The equation x² − 10x + 9 = 0 has two solutions. What do they add up to?",
   "correct": "10",
   "wrong": [
    "9",
@@ -3694,7 +3694,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 7,
-  "q": "What is the sum of the solutions of x² − 10x + 21 = 0?",
+  "q": "The equation x² − 10x + 21 = 0 has two solutions. What do they add up to?",
   "correct": "10",
   "wrong": [
    "21",
@@ -3709,7 +3709,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 8,
-  "q": "What is the sum of the solutions of x² − 12x + 32 = 0?",
+  "q": "The equation x² − 12x + 32 = 0 has two solutions. What do they add up to?",
   "correct": "12",
   "wrong": [
    "32",
@@ -3724,7 +3724,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 9,
-  "q": "What is the sum of the solutions of x² − 11x + 18 = 0?",
+  "q": "The equation x² − 11x + 18 = 0 has two solutions. What do they add up to?",
   "correct": "11",
   "wrong": [
    "18",
@@ -3739,7 +3739,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-01",
   "variant": 10,
-  "q": "What is the sum of the solutions of x² − 13x + 42 = 0?",
+  "q": "The equation x² − 13x + 42 = 0 has two solutions. What do they add up to?",
   "correct": "13",
   "wrong": [
    "42",
@@ -3754,7 +3754,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 1,
-  "q": "How many integers n satisfy |n − 5| < 3?",
+  "q": "Count the integers n whose distance from 5 is less than 3.",
   "correct": "5",
   "wrong": [
    "6",
@@ -3769,7 +3769,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 2,
-  "q": "How many integers n satisfy |n − 2| < 6?",
+  "q": "Count the integers n whose distance from 2 is less than 6.",
   "correct": "11",
   "wrong": [
    "12",
@@ -3784,7 +3784,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 3,
-  "q": "How many integers n satisfy |n − 7| < 5?",
+  "q": "Count the integers n whose distance from 7 is less than 5.",
   "correct": "9",
   "wrong": [
    "10",
@@ -3799,7 +3799,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 4,
-  "q": "How many integers n satisfy |n − 1| < 2?",
+  "q": "Count the integers n whose distance from 1 is less than 2.",
   "correct": "3",
   "wrong": [
    "4",
@@ -3814,7 +3814,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 5,
-  "q": "How many integers n satisfy |n − 4| < 7?",
+  "q": "Count the integers n whose distance from 4 is less than 7.",
   "correct": "13",
   "wrong": [
    "14",
@@ -3829,7 +3829,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 6,
-  "q": "How many integers n satisfy |n − 10| < 3?",
+  "q": "Count the integers n whose distance from 10 is less than 3.",
   "correct": "5",
   "wrong": [
    "6",
@@ -3844,7 +3844,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 7,
-  "q": "How many integers n satisfy |n − 6| < 4?",
+  "q": "Count the integers n whose distance from 6 is less than 4.",
   "correct": "7",
   "wrong": [
    "8",
@@ -3859,7 +3859,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 8,
-  "q": "How many integers n satisfy |n − 8| < 8?",
+  "q": "Count the integers n whose distance from 8 is less than 8.",
   "correct": "15",
   "wrong": [
    "16",
@@ -3874,7 +3874,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 9,
-  "q": "How many integers n satisfy |n − 3| < 5?",
+  "q": "Count the integers n whose distance from 3 is less than 5.",
   "correct": "9",
   "wrong": [
    "10",
@@ -3889,7 +3889,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-02",
   "variant": 10,
-  "q": "How many integers n satisfy |n − 9| < 6?",
+  "q": "Count the integers n whose distance from 9 is less than 6.",
   "correct": "11",
   "wrong": [
    "12",
@@ -3904,7 +3904,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 1,
-  "q": "A right triangle has legs 3 and 4. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 3 and 4. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "2.4",
   "wrong": [
    "2.5",
@@ -3919,7 +3919,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 2,
-  "q": "A right triangle has legs 6 and 8. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 6 and 8. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "4.8",
   "wrong": [
    "5",
@@ -3934,7 +3934,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 3,
-  "q": "A right triangle has legs 24 and 32. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 24 and 32. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "19.2",
   "wrong": [
    "20",
@@ -3949,7 +3949,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 4,
-  "q": "A right triangle has legs 12 and 16. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 12 and 16. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "9.6",
   "wrong": [
    "10",
@@ -3964,7 +3964,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 5,
-  "q": "A right triangle has legs 15 and 20. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 15 and 20. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "12",
   "wrong": [
    "12.5",
@@ -3979,7 +3979,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 6,
-  "q": "A right triangle has legs 18 and 24. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 18 and 24. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "14.4",
   "wrong": [
    "15",
@@ -3994,7 +3994,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 7,
-  "q": "A right triangle has legs 21 and 28. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 21 and 28. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "16.8",
   "wrong": [
    "17.5",
@@ -4009,7 +4009,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 8,
-  "q": "A right triangle has legs 7 and 24. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 7 and 24. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "6.72",
   "wrong": [
    "12.5",
@@ -4024,7 +4024,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 9,
-  "q": "A right triangle has legs 14 and 48. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 14 and 48. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "13.44",
   "wrong": [
    "25",
@@ -4039,7 +4039,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-03",
   "variant": 10,
-  "q": "A right triangle has legs 21 and 72. How long is the altitude drawn to the hypotenuse?",
+  "q": "In a right-angled triangle the two shorter sides measure 21 and 72. What is the length of the perpendicular from the right angle to the longest side?",
   "correct": "20.16",
   "wrong": [
    "37.5",
@@ -4054,7 +4054,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 1,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 5?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 5?",
   "correct": "1/9",
   "wrong": [
    "1/12",
@@ -4069,7 +4069,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 2,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 4?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 4?",
   "correct": "1/12",
   "wrong": [
    "1/18",
@@ -4084,7 +4084,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 3,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 3?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 3?",
   "correct": "1/18",
   "wrong": [
    "1/36",
@@ -4099,7 +4099,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 4,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 10?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 10?",
   "correct": "1/12",
   "wrong": [
    "1/18",
@@ -4114,7 +4114,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 5,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 11?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 11?",
   "correct": "1/18",
   "wrong": [
    "1/36",
@@ -4129,7 +4129,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 6,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 9?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 9?",
   "correct": "1/9",
   "wrong": [
    "1/12",
@@ -4144,7 +4144,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 7,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 6?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 6?",
   "correct": "5/36",
   "wrong": [
    "1/9",
@@ -4159,7 +4159,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 8,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 7?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 7?",
   "correct": "1/6",
   "wrong": [
    "5/36",
@@ -4174,7 +4174,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 9,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 12?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 12?",
   "correct": "1/36",
   "wrong": [
    "1/18",
@@ -4189,7 +4189,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-04",
   "variant": 10,
-  "q": "Two fair dice are rolled. What is the probability that the sum is 2?",
+  "q": "Two ordinary six-sided dice are thrown together. What is the chance that their total is 2?",
   "correct": "1/36",
   "wrong": [
    "1/18",
@@ -4204,7 +4204,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 1,
-  "q": "How many different arrangements of the letters of the word BANANA are there?",
+  "q": "In how many distinct ways can the letters of the word BANANA be rearranged?",
   "correct": "60",
   "wrong": [
    "720",
@@ -4219,7 +4219,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 2,
-  "q": "How many different arrangements of the letters of the word LETTER are there?",
+  "q": "In how many distinct ways can the letters of the word LETTER be rearranged?",
   "correct": "180",
   "wrong": [
    "720",
@@ -4234,7 +4234,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 3,
-  "q": "How many different arrangements of the letters of the word BALLOON are there?",
+  "q": "In how many distinct ways can the letters of the word BALLOON be rearranged?",
   "correct": "1260",
   "wrong": [
    "5040",
@@ -4249,7 +4249,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 4,
-  "q": "How many different arrangements of the letters of the word TOOTH are there?",
+  "q": "In how many distinct ways can the letters of the word TOOTH be rearranged?",
   "correct": "30",
   "wrong": [
    "120",
@@ -4264,7 +4264,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 5,
-  "q": "How many different arrangements of the letters of the word SUCCESS are there?",
+  "q": "In how many distinct ways can the letters of the word SUCCESS be rearranged?",
   "correct": "420",
   "wrong": [
    "5040",
@@ -4279,7 +4279,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 6,
-  "q": "How many different arrangements of the letters of the word COOKIE are there?",
+  "q": "In how many distinct ways can the letters of the word COOKIE be rearranged?",
   "correct": "360",
   "wrong": [
    "720",
@@ -4294,7 +4294,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 7,
-  "q": "How many different arrangements of the letters of the word MAMMAL are there?",
+  "q": "In how many distinct ways can the letters of the word MAMMAL be rearranged?",
   "correct": "60",
   "wrong": [
    "720",
@@ -4309,7 +4309,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 8,
-  "q": "How many different arrangements of the letters of the word RADAR are there?",
+  "q": "In how many distinct ways can the letters of the word RADAR be rearranged?",
   "correct": "30",
   "wrong": [
    "120",
@@ -4324,7 +4324,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 9,
-  "q": "How many different arrangements of the letters of the word ELEVEN are there?",
+  "q": "In how many distinct ways can the letters of the word ELEVEN be rearranged?",
   "correct": "120",
   "wrong": [
    "720",
@@ -4339,7 +4339,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-05",
   "variant": 10,
-  "q": "How many different arrangements of the letters of the word APPLE are there?",
+  "q": "In how many distinct ways can the letters of the word APPLE be rearranged?",
   "correct": "60",
   "wrong": [
    "120",
@@ -4354,7 +4354,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 1,
-  "q": "Each interior angle of a regular polygon is 150°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 150°. Find the number of sides.",
   "correct": "12",
   "wrong": [
    "13",
@@ -4369,7 +4369,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 2,
-  "q": "Each interior angle of a regular polygon is 144°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 144°. Find the number of sides.",
   "correct": "10",
   "wrong": [
    "11",
@@ -4384,7 +4384,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 3,
-  "q": "Each interior angle of a regular polygon is 135°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 135°. Find the number of sides.",
   "correct": "8",
   "wrong": [
    "9",
@@ -4399,7 +4399,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 4,
-  "q": "Each interior angle of a regular polygon is 156°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 156°. Find the number of sides.",
   "correct": "15",
   "wrong": [
    "16",
@@ -4414,7 +4414,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 5,
-  "q": "Each interior angle of a regular polygon is 160°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 160°. Find the number of sides.",
   "correct": "18",
   "wrong": [
    "19",
@@ -4429,7 +4429,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 6,
-  "q": "Each interior angle of a regular polygon is 120°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 120°. Find the number of sides.",
   "correct": "6",
   "wrong": [
    "7",
@@ -4444,7 +4444,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 7,
-  "q": "Each interior angle of a regular polygon is 108°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 108°. Find the number of sides.",
   "correct": "5",
   "wrong": [
    "6",
@@ -4459,7 +4459,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 8,
-  "q": "Each interior angle of a regular polygon is 162°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 162°. Find the number of sides.",
   "correct": "20",
   "wrong": [
    "21",
@@ -4474,7 +4474,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 9,
-  "q": "Each interior angle of a regular polygon is 168°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 168°. Find the number of sides.",
   "correct": "30",
   "wrong": [
    "31",
@@ -4489,7 +4489,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-06",
   "variant": 10,
-  "q": "Each interior angle of a regular polygon is 175°. How many sides does it have?",
+  "q": "Every corner of a regular polygon has an interior angle of 175°. Find the number of sides.",
   "correct": "72",
   "wrong": [
    "73",
@@ -4504,7 +4504,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 1,
-  "q": "If a + b = 8 and ab = 12, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 8 and ab = 12. Find the value of a² + b².",
   "correct": "40",
   "wrong": [
    "64",
@@ -4519,7 +4519,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 2,
-  "q": "If a + b = 9 and ab = 20, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 9 and ab = 20. Find the value of a² + b².",
   "correct": "41",
   "wrong": [
    "81",
@@ -4534,7 +4534,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 3,
-  "q": "If a + b = 10 and ab = 21, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 10 and ab = 21. Find the value of a² + b².",
   "correct": "58",
   "wrong": [
    "100",
@@ -4549,7 +4549,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 4,
-  "q": "If a + b = 6 and ab = 5, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 6 and ab = 5. Find the value of a² + b².",
   "correct": "26",
   "wrong": [
    "36",
@@ -4564,7 +4564,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 5,
-  "q": "If a + b = 11 and ab = 18, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 11 and ab = 18. Find the value of a² + b².",
   "correct": "85",
   "wrong": [
    "121",
@@ -4579,7 +4579,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 6,
-  "q": "If a + b = 12 and ab = 35, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 12 and ab = 35. Find the value of a² + b².",
   "correct": "74",
   "wrong": [
    "144",
@@ -4594,7 +4594,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 7,
-  "q": "If a + b = 5 and ab = 4, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 5 and ab = 4. Find the value of a² + b².",
   "correct": "17",
   "wrong": [
    "25",
@@ -4609,7 +4609,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 8,
-  "q": "If a + b = 13 and ab = 40, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 13 and ab = 40. Find the value of a² + b².",
   "correct": "89",
   "wrong": [
    "169",
@@ -4624,7 +4624,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 9,
-  "q": "If a + b = 4 and ab = 3, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 4 and ab = 3. Find the value of a² + b².",
   "correct": "10",
   "wrong": [
    "16",
@@ -4639,7 +4639,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-07",
   "variant": 10,
-  "q": "If a + b = 11 and ab = 24, what is a² + b²?",
+  "q": "Two numbers a and b have a + b = 11 and ab = 24. Find the value of a² + b².",
   "correct": "73",
   "wrong": [
    "121",
@@ -4654,7 +4654,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 1,
-  "q": "A sequence starts at 1 and each term is double the previous term plus 1. What is the 5th term?",
+  "q": "A number pattern begins with 1. Each new term is found by doubling the one before and adding 1. What is the 5th term?",
   "correct": "31",
   "wrong": [
    "15",
@@ -4669,7 +4669,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 2,
-  "q": "A sequence starts at 2 and each term is 3 times the previous term minus 1. What is the 4th term?",
+  "q": "A number pattern begins with 2. Each new term is found by multiplying by 3 the one before and subtracting 1. What is the 4th term?",
   "correct": "41",
   "wrong": [
    "14",
@@ -4684,7 +4684,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 3,
-  "q": "A sequence starts at 1 and each term is double the previous term plus 3. What is the 5th term?",
+  "q": "A number pattern begins with 1. Each new term is found by doubling the one before and adding 3. What is the 5th term?",
   "correct": "61",
   "wrong": [
    "29",
@@ -4699,7 +4699,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 4,
-  "q": "A sequence starts at 1 and each term is 3 times the previous term plus 1. What is the 4th term?",
+  "q": "A number pattern begins with 1. Each new term is found by multiplying by 3 the one before and adding 1. What is the 4th term?",
   "correct": "40",
   "wrong": [
    "13",
@@ -4714,7 +4714,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 5,
-  "q": "A sequence starts at 4 and each term is double the previous term minus 2. What is the 5th term?",
+  "q": "A number pattern begins with 4. Each new term is found by doubling the one before and subtracting 2. What is the 5th term?",
   "correct": "34",
   "wrong": [
    "18",
@@ -4729,7 +4729,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 6,
-  "q": "A sequence starts at 1 and each term is 3 times the previous term plus 2. What is the 4th term?",
+  "q": "A number pattern begins with 1. Each new term is found by multiplying by 3 the one before and adding 2. What is the 4th term?",
   "correct": "53",
   "wrong": [
    "17",
@@ -4744,7 +4744,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 7,
-  "q": "A sequence starts at 3 and each term is double the previous term plus 1. What is the 5th term?",
+  "q": "A number pattern begins with 3. Each new term is found by doubling the one before and adding 1. What is the 5th term?",
   "correct": "63",
   "wrong": [
    "31",
@@ -4759,7 +4759,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 8,
-  "q": "A sequence starts at 2 and each term is 4 times the previous term minus 1. What is the 4th term?",
+  "q": "A number pattern begins with 2. Each new term is found by multiplying by 4 the one before and subtracting 1. What is the 4th term?",
   "correct": "107",
   "wrong": [
    "27",
@@ -4774,7 +4774,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 9,
-  "q": "A sequence starts at 5 and each term is double the previous term minus 3. What is the 5th term?",
+  "q": "A number pattern begins with 5. Each new term is found by doubling the one before and subtracting 3. What is the 5th term?",
   "correct": "35",
   "wrong": [
    "19",
@@ -4789,7 +4789,7 @@ window.VARIANTS = [
   "level": 4,
   "parent": "L4-08",
   "variant": 10,
-  "q": "A sequence starts at 1 and each term is double the previous term plus 2. What is the 5th term?",
+  "q": "A number pattern begins with 1. Each new term is found by doubling the one before and adding 2. What is the 5th term?",
   "correct": "46",
   "wrong": [
    "22",
@@ -4804,7 +4804,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 1,
-  "q": "What is log₂(16) + log₃(27)?",
+  "q": "Evaluate log₂(16) + log₃(27).",
   "correct": "7",
   "wrong": [
    "8",
@@ -4819,7 +4819,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 2,
-  "q": "What is log₅(25) + log₂(32)?",
+  "q": "Evaluate log₅(25) + log₂(32).",
   "correct": "7",
   "wrong": [
    "8",
@@ -4834,7 +4834,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 3,
-  "q": "What is log₃(81) + log₁₀(1000)?",
+  "q": "Evaluate log₃(81) + log₁₀(1000).",
   "correct": "7",
   "wrong": [
    "8",
@@ -4849,7 +4849,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 4,
-  "q": "What is log₂(64) + log₅(125)?",
+  "q": "Evaluate log₂(64) + log₅(125).",
   "correct": "9",
   "wrong": [
    "10",
@@ -4864,7 +4864,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 5,
-  "q": "What is log₇(49) + log₂(8)?",
+  "q": "Evaluate log₇(49) + log₂(8).",
   "correct": "5",
   "wrong": [
    "6",
@@ -4879,7 +4879,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 6,
-  "q": "What is log₄(64) + log₃(243)?",
+  "q": "Evaluate log₄(64) + log₃(243).",
   "correct": "8",
   "wrong": [
    "9",
@@ -4894,7 +4894,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 7,
-  "q": "What is log₁₀(100) + log₂(128)?",
+  "q": "Evaluate log₁₀(100) + log₂(128).",
   "correct": "9",
   "wrong": [
    "10",
@@ -4909,7 +4909,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 8,
-  "q": "What is log₅(125) + log₃(81)?",
+  "q": "Evaluate log₅(125) + log₃(81).",
   "correct": "7",
   "wrong": [
    "8",
@@ -4924,7 +4924,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 9,
-  "q": "What is log₆(36) + log₂(64)?",
+  "q": "Evaluate log₆(36) + log₂(64).",
   "correct": "8",
   "wrong": [
    "9",
@@ -4939,7 +4939,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-01",
   "variant": 10,
-  "q": "What is log₃(27) + log₅(25)?",
+  "q": "Evaluate log₃(27) + log₅(25).",
   "correct": "5",
   "wrong": [
    "6",
@@ -4954,7 +4954,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 1,
-  "q": "What is the sum of the infinite series 1 + 1/2 + 1/4 + 1/8 + …?",
+  "q": "Find the total of the infinite series 1 + 1/2 + 1/4 + 1/8 + …",
   "correct": "2",
   "wrong": [
    "2/3",
@@ -4969,7 +4969,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 2,
-  "q": "What is the sum of the infinite series 2 + 2/3 + 2/9 + 2/27 + …?",
+  "q": "Find the total of the infinite series 2 + 2/3 + 2/9 + 2/27 + …",
   "correct": "3",
   "wrong": [
    "3/2",
@@ -4984,7 +4984,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 3,
-  "q": "What is the sum of the infinite series 3 + 3/4 + 3/16 + 3/64 + …?",
+  "q": "Find the total of the infinite series 3 + 3/4 + 3/16 + 3/64 + …",
   "correct": "4",
   "wrong": [
    "12/5",
@@ -4999,7 +4999,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 4,
-  "q": "What is the sum of the infinite series 1 + 1/4 + 1/16 + 1/64 + …?",
+  "q": "Find the total of the infinite series 1 + 1/4 + 1/16 + 1/64 + …",
   "correct": "4/3",
   "wrong": [
    "4/5",
@@ -5014,7 +5014,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 5,
-  "q": "What is the sum of the infinite series 2 + 2/5 + 2/25 + 2/125 + …?",
+  "q": "Find the total of the infinite series 2 + 2/5 + 2/25 + 2/125 + …",
   "correct": "5/2",
   "wrong": [
    "5/3",
@@ -5029,7 +5029,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 6,
-  "q": "What is the sum of the infinite series 1 + 2/3 + 4/9 + 8/27 + …?",
+  "q": "Find the total of the infinite series 1 + 2/3 + 4/9 + 8/27 + …",
   "correct": "3",
   "wrong": [
    "3/5",
@@ -5044,7 +5044,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 7,
-  "q": "What is the sum of the infinite series 4 + 2 + 1 + 1/2 + …?",
+  "q": "Find the total of the infinite series 4 + 2 + 1 + 1/2 + …",
   "correct": "8",
   "wrong": [
    "8/3",
@@ -5059,7 +5059,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 8,
-  "q": "What is the sum of the infinite series 3 + 1 + 1/3 + 1/9 + …?",
+  "q": "Find the total of the infinite series 3 + 1 + 1/3 + 1/9 + …",
   "correct": "9/2",
   "wrong": [
    "9/4",
@@ -5074,7 +5074,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 9,
-  "q": "What is the sum of the infinite series 1 + 1/5 + 1/25 + 1/125 + …?",
+  "q": "Find the total of the infinite series 1 + 1/5 + 1/25 + 1/125 + …",
   "correct": "5/4",
   "wrong": [
    "5/6",
@@ -5089,7 +5089,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-02",
   "variant": 10,
-  "q": "What is the sum of the infinite series 5 + 5/6 + 5/36 + 5/216 + …?",
+  "q": "Find the total of the infinite series 5 + 5/6 + 5/36 + 5/216 + …",
   "correct": "6",
   "wrong": [
    "30/7",
@@ -5104,7 +5104,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-03",
   "variant": 1,
-  "q": "What is the derivative of f(x) = x³ − 6x at x = 3?",
+  "q": "Find the gradient of the curve y = x³ − 6x at the point where x = 3.",
   "correct": "21",
   "wrong": [
    "9",
@@ -5112,14 +5112,14 @@ window.VARIANTS = [
    "3",
    "24"
   ],
-  "explain": "f'(x) = 3x² − 6, so f'(3) = 27 − 6 = 21."
+  "explain": "The gradient function is 3x² − 6, so at x = 3 it equals 27 − 6 = 21."
  },
  {
   "id": "L5-03-v02",
   "level": 5,
   "parent": "L5-03",
   "variant": 2,
-  "q": "What is the derivative of f(x) = x³ − 2x at x = 1?",
+  "q": "Find the gradient of the curve y = x³ − 2x at the point where x = 1.",
   "correct": "1",
   "wrong": [
    "-1",
@@ -5127,14 +5127,14 @@ window.VARIANTS = [
    "4",
    "-2"
   ],
-  "explain": "f'(x) = 3x² − 2, so f'(1) = 3 − 2 = 1."
+  "explain": "The gradient function is 3x² − 2, so at x = 1 it equals 3 − 2 = 1."
  },
  {
   "id": "L5-03-v03",
   "level": 5,
   "parent": "L5-03",
   "variant": 3,
-  "q": "What is the derivative of f(x) = x³ − 12x at x = 4?",
+  "q": "Find the gradient of the curve y = x³ − 12x at the point where x = 4.",
   "correct": "36",
   "wrong": [
    "16",
@@ -5142,14 +5142,14 @@ window.VARIANTS = [
    "0",
    "39"
   ],
-  "explain": "f'(x) = 3x² − 12, so f'(4) = 48 − 12 = 36."
+  "explain": "The gradient function is 3x² − 12, so at x = 4 it equals 48 − 12 = 36."
  },
  {
   "id": "L5-03-v04",
   "level": 5,
   "parent": "L5-03",
   "variant": 4,
-  "q": "What is the derivative of f(x) = x³ − 5x at x = 2?",
+  "q": "Find the gradient of the curve y = x³ − 5x at the point where x = 2.",
   "correct": "7",
   "wrong": [
    "-2",
@@ -5157,14 +5157,14 @@ window.VARIANTS = [
    "1",
    "10"
   ],
-  "explain": "f'(x) = 3x² − 5, so f'(2) = 12 − 5 = 7."
+  "explain": "The gradient function is 3x² − 5, so at x = 2 it equals 12 − 5 = 7."
  },
  {
   "id": "L5-03-v05",
   "level": 5,
   "parent": "L5-03",
   "variant": 5,
-  "q": "What is the derivative of f(x) = x³ − x at x = 3?",
+  "q": "Find the gradient of the curve y = x³ − x at the point where x = 3.",
   "correct": "26",
   "wrong": [
    "24",
@@ -5172,14 +5172,14 @@ window.VARIANTS = [
    "8",
    "29"
   ],
-  "explain": "f'(x) = 3x² − 1, so f'(3) = 27 − 1 = 26."
+  "explain": "The gradient function is 3x² − 1, so at x = 3 it equals 27 − 1 = 26."
  },
  {
   "id": "L5-03-v06",
   "level": 5,
   "parent": "L5-03",
   "variant": 6,
-  "q": "What is the derivative of f(x) = x³ − 9x at x = 2?",
+  "q": "Find the gradient of the curve y = x³ − 9x at the point where x = 2.",
   "correct": "3",
   "wrong": [
    "-10",
@@ -5187,14 +5187,14 @@ window.VARIANTS = [
    "-3",
    "6"
   ],
-  "explain": "f'(x) = 3x² − 9, so f'(2) = 12 − 9 = 3."
+  "explain": "The gradient function is 3x² − 9, so at x = 2 it equals 12 − 9 = 3."
  },
  {
   "id": "L5-03-v07",
   "level": 5,
   "parent": "L5-03",
   "variant": 7,
-  "q": "What is the derivative of f(x) = x³ − 4x at x = 5?",
+  "q": "Find the gradient of the curve y = x³ − 4x at the point where x = 5.",
   "correct": "71",
   "wrong": [
    "105",
@@ -5202,14 +5202,14 @@ window.VARIANTS = [
    "11",
    "74"
   ],
-  "explain": "f'(x) = 3x² − 4, so f'(5) = 75 − 4 = 71."
+  "explain": "The gradient function is 3x² − 4, so at x = 5 it equals 75 − 4 = 71."
  },
  {
   "id": "L5-03-v08",
   "level": 5,
   "parent": "L5-03",
   "variant": 8,
-  "q": "What is the derivative of f(x) = x³ − 7x at x = 4?",
+  "q": "Find the gradient of the curve y = x³ − 7x at the point where x = 4.",
   "correct": "41",
   "wrong": [
    "36",
@@ -5217,14 +5217,14 @@ window.VARIANTS = [
    "5",
    "44"
   ],
-  "explain": "f'(x) = 3x² − 7, so f'(4) = 48 − 7 = 41."
+  "explain": "The gradient function is 3x² − 7, so at x = 4 it equals 48 − 7 = 41."
  },
  {
   "id": "L5-03-v09",
   "level": 5,
   "parent": "L5-03",
   "variant": 9,
-  "q": "What is the derivative of f(x) = x³ − 10x at x = 3?",
+  "q": "Find the gradient of the curve y = x³ − 10x at the point where x = 3.",
   "correct": "17",
   "wrong": [
    "-3",
@@ -5232,14 +5232,14 @@ window.VARIANTS = [
    "-1",
    "20"
   ],
-  "explain": "f'(x) = 3x² − 10, so f'(3) = 27 − 10 = 17."
+  "explain": "The gradient function is 3x² − 10, so at x = 3 it equals 27 − 10 = 17."
  },
  {
   "id": "L5-03-v10",
   "level": 5,
   "parent": "L5-03",
   "variant": 10,
-  "q": "What is the derivative of f(x) = x³ − 8x at x = 6?",
+  "q": "Find the gradient of the curve y = x³ − 8x at the point where x = 6.",
   "correct": "100",
   "wrong": [
    "168",
@@ -5247,14 +5247,14 @@ window.VARIANTS = [
    "10",
    "103"
   ],
-  "explain": "f'(x) = 3x² − 8, so f'(6) = 108 − 8 = 100."
+  "explain": "The gradient function is 3x² − 8, so at x = 6 it equals 108 − 8 = 100."
  },
  {
   "id": "L5-04-v01",
   "level": 5,
   "parent": "L5-04",
   "variant": 1,
-  "q": "How many 3-element subsets of {1, 2, …, 7} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 7, in how many ways can 3 be chosen so that no two chosen numbers differ by 1?",
   "correct": "10",
   "wrong": [
    "35",
@@ -5269,7 +5269,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 2,
-  "q": "How many 3-element subsets of {1, 2, …, 8} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 8, in how many ways can 3 be chosen so that no two chosen numbers differ by 1?",
   "correct": "20",
   "wrong": [
    "56",
@@ -5284,7 +5284,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 3,
-  "q": "How many 3-element subsets of {1, 2, …, 9} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 9, in how many ways can 3 be chosen so that no two chosen numbers differ by 1?",
   "correct": "35",
   "wrong": [
    "84",
@@ -5299,7 +5299,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 4,
-  "q": "How many 3-element subsets of {1, 2, …, 10} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 10, in how many ways can 3 be chosen so that no two chosen numbers differ by 1?",
   "correct": "56",
   "wrong": [
    "120",
@@ -5314,7 +5314,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 5,
-  "q": "How many 2-element subsets of {1, 2, …, 7} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 7, in how many ways can 2 be chosen so that no two chosen numbers differ by 1?",
   "correct": "15",
   "wrong": [
    "21",
@@ -5329,7 +5329,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 6,
-  "q": "How many 2-element subsets of {1, 2, …, 8} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 8, in how many ways can 2 be chosen so that no two chosen numbers differ by 1?",
   "correct": "21",
   "wrong": [
    "28",
@@ -5344,7 +5344,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 7,
-  "q": "How many 2-element subsets of {1, 2, …, 9} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 9, in how many ways can 2 be chosen so that no two chosen numbers differ by 1?",
   "correct": "28",
   "wrong": [
    "36",
@@ -5359,7 +5359,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 8,
-  "q": "How many 4-element subsets of {1, 2, …, 8} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 8, in how many ways can 4 be chosen so that no two chosen numbers differ by 1?",
   "correct": "5",
   "wrong": [
    "70",
@@ -5374,7 +5374,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 9,
-  "q": "How many 4-element subsets of {1, 2, …, 9} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 9, in how many ways can 4 be chosen so that no two chosen numbers differ by 1?",
   "correct": "15",
   "wrong": [
    "126",
@@ -5389,7 +5389,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-04",
   "variant": 10,
-  "q": "How many 4-element subsets of {1, 2, …, 10} contain no two consecutive numbers?",
+  "q": "From the numbers 1 to 10, in how many ways can 4 be chosen so that no two chosen numbers differ by 1?",
   "correct": "35",
   "wrong": [
    "210",
@@ -5404,7 +5404,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 1,
-  "q": "What is (1 + i)², where i² = −1?",
+  "q": "Compute (1 + i)², given that i² = −1.",
   "correct": "2i",
   "wrong": [
    "−2i",
@@ -5419,7 +5419,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 2,
-  "q": "What is (1 + i)³, where i² = −1?",
+  "q": "Compute (1 + i)³, given that i² = −1.",
   "correct": "-2 + 2i",
   "wrong": [
    "2 − 2i",
@@ -5434,7 +5434,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 3,
-  "q": "What is (1 + i)⁵, where i² = −1?",
+  "q": "Compute (1 + i)⁵, given that i² = −1.",
   "correct": "-4 − 4i",
   "wrong": [
    "4 + 4i",
@@ -5449,7 +5449,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 4,
-  "q": "What is (1 + i)⁶, where i² = −1?",
+  "q": "Compute (1 + i)⁶, given that i² = −1.",
   "correct": "−8i",
   "wrong": [
    "8i",
@@ -5464,7 +5464,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 5,
-  "q": "What is (1 + i)⁷, where i² = −1?",
+  "q": "Compute (1 + i)⁷, given that i² = −1.",
   "correct": "8 − 8i",
   "wrong": [
    "-8 + 8i",
@@ -5479,7 +5479,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 6,
-  "q": "What is (1 + i)⁸, where i² = −1?",
+  "q": "Compute (1 + i)⁸, given that i² = −1.",
   "correct": "16",
   "wrong": [
    "-16",
@@ -5494,7 +5494,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 7,
-  "q": "What is (1 + i)⁹, where i² = −1?",
+  "q": "Compute (1 + i)⁹, given that i² = −1.",
   "correct": "16 + 16i",
   "wrong": [
    "-16 − 16i",
@@ -5509,7 +5509,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 8,
-  "q": "What is (1 + i)¹⁰, where i² = −1?",
+  "q": "Compute (1 + i)¹⁰, given that i² = −1.",
   "correct": "32i",
   "wrong": [
    "−32i",
@@ -5524,7 +5524,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 9,
-  "q": "What is (1 + i)¹¹, where i² = −1?",
+  "q": "Compute (1 + i)¹¹, given that i² = −1.",
   "correct": "-32 + 32i",
   "wrong": [
    "32 − 32i",
@@ -5539,7 +5539,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-05",
   "variant": 10,
-  "q": "What is (1 + i)¹², where i² = −1?",
+  "q": "Compute (1 + i)¹², given that i² = −1.",
   "correct": "-64",
   "wrong": [
    "64",
@@ -5554,7 +5554,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 1,
-  "q": "The roots of x² − 10x + k = 0 differ by 2. What is k?",
+  "q": "One root of x² − 10x + k = 0 exceeds the other by 2. Find k.",
   "correct": "24",
   "wrong": [
    "25",
@@ -5569,7 +5569,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 2,
-  "q": "The roots of x² − 8x + k = 0 differ by 4. What is k?",
+  "q": "One root of x² − 8x + k = 0 exceeds the other by 4. Find k.",
   "correct": "12",
   "wrong": [
    "13",
@@ -5584,7 +5584,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 3,
-  "q": "The roots of x² − 12x + k = 0 differ by 2. What is k?",
+  "q": "One root of x² − 12x + k = 0 exceeds the other by 2. Find k.",
   "correct": "35",
   "wrong": [
    "36",
@@ -5599,7 +5599,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 4,
-  "q": "The roots of x² − 9x + k = 0 differ by 1. What is k?",
+  "q": "One root of x² − 9x + k = 0 exceeds the other by 1. Find k.",
   "correct": "20",
   "wrong": [
    "21",
@@ -5614,7 +5614,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 5,
-  "q": "The roots of x² − 10x + k = 0 differ by 4. What is k?",
+  "q": "One root of x² − 10x + k = 0 exceeds the other by 4. Find k.",
   "correct": "21",
   "wrong": [
    "22",
@@ -5629,7 +5629,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 6,
-  "q": "The roots of x² − 14x + k = 0 differ by 2. What is k?",
+  "q": "One root of x² − 14x + k = 0 exceeds the other by 2. Find k.",
   "correct": "48",
   "wrong": [
    "49",
@@ -5644,7 +5644,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 7,
-  "q": "The roots of x² − 7x + k = 0 differ by 3. What is k?",
+  "q": "One root of x² − 7x + k = 0 exceeds the other by 3. Find k.",
   "correct": "10",
   "wrong": [
    "11",
@@ -5659,7 +5659,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 8,
-  "q": "The roots of x² − 11x + k = 0 differ by 1. What is k?",
+  "q": "One root of x² − 11x + k = 0 exceeds the other by 1. Find k.",
   "correct": "30",
   "wrong": [
    "31",
@@ -5674,7 +5674,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 9,
-  "q": "The roots of x² − 12x + k = 0 differ by 6. What is k?",
+  "q": "One root of x² − 12x + k = 0 exceeds the other by 6. Find k.",
   "correct": "27",
   "wrong": [
    "28",
@@ -5689,7 +5689,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-06",
   "variant": 10,
-  "q": "The roots of x² − 16x + k = 0 differ by 2. What is k?",
+  "q": "One root of x² − 16x + k = 0 exceeds the other by 2. Find k.",
   "correct": "63",
   "wrong": [
    "64",
@@ -5704,7 +5704,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 1,
-  "q": "What is the sum of all positive divisors of 12?",
+  "q": "Find the total of all the positive whole numbers that divide 12 exactly.",
   "correct": "28",
   "wrong": [
    "24",
@@ -5719,7 +5719,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 2,
-  "q": "What is the sum of all positive divisors of 20?",
+  "q": "Find the total of all the positive whole numbers that divide 20 exactly.",
   "correct": "42",
   "wrong": [
    "40",
@@ -5734,7 +5734,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 3,
-  "q": "What is the sum of all positive divisors of 30?",
+  "q": "Find the total of all the positive whole numbers that divide 30 exactly.",
   "correct": "72",
   "wrong": [
    "60",
@@ -5749,7 +5749,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 4,
-  "q": "What is the sum of all positive divisors of 36?",
+  "q": "Find the total of all the positive whole numbers that divide 36 exactly.",
   "correct": "91",
   "wrong": [
    "72",
@@ -5764,7 +5764,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 5,
-  "q": "What is the sum of all positive divisors of 18?",
+  "q": "Find the total of all the positive whole numbers that divide 18 exactly.",
   "correct": "39",
   "wrong": [
    "36",
@@ -5779,7 +5779,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 6,
-  "q": "What is the sum of all positive divisors of 24?",
+  "q": "Find the total of all the positive whole numbers that divide 24 exactly.",
   "correct": "60",
   "wrong": [
    "48",
@@ -5794,7 +5794,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 7,
-  "q": "What is the sum of all positive divisors of 45?",
+  "q": "Find the total of all the positive whole numbers that divide 45 exactly.",
   "correct": "78",
   "wrong": [
    "90",
@@ -5809,7 +5809,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 8,
-  "q": "What is the sum of all positive divisors of 50?",
+  "q": "Find the total of all the positive whole numbers that divide 50 exactly.",
   "correct": "93",
   "wrong": [
    "100",
@@ -5824,7 +5824,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 9,
-  "q": "What is the sum of all positive divisors of 60?",
+  "q": "Find the total of all the positive whole numbers that divide 60 exactly.",
   "correct": "168",
   "wrong": [
    "120",
@@ -5839,7 +5839,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-07",
   "variant": 10,
-  "q": "What is the sum of all positive divisors of 16?",
+  "q": "Find the total of all the positive whole numbers that divide 16 exactly.",
   "correct": "31",
   "wrong": [
    "32",
@@ -5854,7 +5854,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 1,
-  "q": "A circle is inscribed in a square of side 8. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 8. Find the area of the part of the square not covered by the circle.",
   "correct": "64 − 16π",
   "wrong": [
    "64 − 8π",
@@ -5869,7 +5869,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 2,
-  "q": "A circle is inscribed in a square of side 6. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 6. Find the area of the part of the square not covered by the circle.",
   "correct": "36 − 9π",
   "wrong": [
    "36 − 6π",
@@ -5884,7 +5884,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 3,
-  "q": "A circle is inscribed in a square of side 12. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 12. Find the area of the part of the square not covered by the circle.",
   "correct": "144 − 36π",
   "wrong": [
    "144 − 12π",
@@ -5899,7 +5899,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 4,
-  "q": "A circle is inscribed in a square of side 14. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 14. Find the area of the part of the square not covered by the circle.",
   "correct": "196 − 49π",
   "wrong": [
    "196 − 14π",
@@ -5914,7 +5914,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 5,
-  "q": "A circle is inscribed in a square of side 20. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 20. Find the area of the part of the square not covered by the circle.",
   "correct": "400 − 100π",
   "wrong": [
    "400 − 20π",
@@ -5929,7 +5929,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 6,
-  "q": "A circle is inscribed in a square of side 16. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 16. Find the area of the part of the square not covered by the circle.",
   "correct": "256 − 64π",
   "wrong": [
    "256 − 16π",
@@ -5944,7 +5944,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 7,
-  "q": "A circle is inscribed in a square of side 18. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 18. Find the area of the part of the square not covered by the circle.",
   "correct": "324 − 81π",
   "wrong": [
    "324 − 18π",
@@ -5959,7 +5959,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 8,
-  "q": "A circle is inscribed in a square of side 22. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 22. Find the area of the part of the square not covered by the circle.",
   "correct": "484 − 121π",
   "wrong": [
    "484 − 22π",
@@ -5974,7 +5974,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 9,
-  "q": "A circle is inscribed in a square of side 24. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 24. Find the area of the part of the square not covered by the circle.",
   "correct": "576 − 144π",
   "wrong": [
    "576 − 24π",
@@ -5989,7 +5989,7 @@ window.VARIANTS = [
   "level": 5,
   "parent": "L5-08",
   "variant": 10,
-  "q": "A circle is inscribed in a square of side 30. What is the area inside the square but outside the circle?",
+  "q": "A circle touches all four sides of a square whose side is 30. Find the area of the part of the square not covered by the circle.",
   "correct": "900 − 225π",
   "wrong": [
    "900 − 30π",
