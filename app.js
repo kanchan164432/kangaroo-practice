@@ -187,10 +187,12 @@ function savedView(s) {
 
 // ---- Site hub: the home page. Add a section by adding one line to SECTIONS. ----
 const SECTIONS = [
-  { icon: '🧮', title: 'Maths Challenge Club', text: 'Private maths practice area. Members only.', href: '#maths', cta: 'Member login', bg: 'linear-gradient(135deg,#1c7ed6,#5f3dc4)' },
   { icon: '🎮', title: 'Fun Zone', text: 'Over 100 free games for every age, 0 to 99: puzzles, rockets, Ludo, Chess, Tetris and more. No login.', href: 'kids.html', cta: 'Play now', bg: 'linear-gradient(135deg,#ff6b6b,#ff9f43 50%,#e8590c)' },
-  { icon: '📚', title: 'Study corner', text: 'Quick lessons, flash cards and quizzes to learn something new each day.', soon: true, bg: 'linear-gradient(135deg,#12b886,#0b7285)' },
-  { icon: '🧩', title: 'Brain challenges', text: 'A new puzzle every day to test your thinking.', soon: true, bg: 'linear-gradient(135deg,#f08c00,#c2255c)' },
+  { icon: '🧮', title: 'Tools & Calculators', text: 'Free calculators that show their working, printable worksheets and typing practice.', href: 'tools.html', cta: 'Open tools', bg: 'linear-gradient(135deg,#228be6,#1864ab)' },
+  { icon: '📚', title: 'Study & Learning', text: 'Flash cards, quizzes for grades 1 to 8 and printable certificates.', href: 'study.html', cta: 'Start learning', bg: 'linear-gradient(135deg,#12b886,#0b7285)' },
+  { icon: '💻', title: 'Coding Corner', text: 'Learn basic coding and AI with short lessons you can run right here.', href: 'coding.html', cta: 'Start coding', bg: 'linear-gradient(135deg,#7048e8,#3b5bdb)' },
+  { icon: '🎨', title: 'Create', text: 'Draw, make music and build pixel art. Save your creations.', href: 'create.html', cta: 'Start creating', bg: 'linear-gradient(135deg,#f06595,#c2255c)' },
+  { icon: '🏆', title: 'Maths Challenge Club', text: 'Private maths practice area. Members only.', href: '#maths', cta: 'Member login', bg: 'linear-gradient(135deg,#1c7ed6,#5f3dc4)' },
 ];
 function hubView(s) {
   const card = x => h(x.soon ? 'div' : 'a', { href: x.soon ? null : x.href, style: `display:block;text-decoration:none;color:#fff;background:${x.bg};border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 #0003;${x.soon ? 'opacity:.8' : ''}` },

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coding Corner: learn to code and how AI works (free, in your browser)</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Coding Corner: learn to code and how AI works (free, in your browser)"><meta property="og:description" content="Free coding lessons for beginners aged 9 to adult: 24 short JavaScript lessons with a code editor and automatic checking, turtle drawing challenges, and 6 hands-on lessons explaining AI and machine learning. No sign-up."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/coding.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png">
+<meta name="description" content="Free coding lessons for beginners aged 9 to adult: 24 short JavaScript lessons with a code editor and automatic checking, turtle drawing challenges, and 6 hands-on lessons explaining AI and machine learning. No sign-up.">
+<meta property="og:title" content="Coding Corner: learn to code and how AI works"><meta property="og:description" content="Free JavaScript lessons with a built-in code editor, turtle drawing, and interactive AI demos. No sign-up.">
+<link rel="stylesheet" href="site.css">
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs .pill{font-weight:700}
+.bar{height:10px;background:#dfe4ff;border-radius:6px;overflow:hidden;margin:6px 0}.bar>i{display:block;height:100%;background:#2f9e44;width:0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:12px 0}
+.lbtn{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;background:#fff;border:2px solid #dfe4ff;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:64px;color:inherit}
+.lbtn:hover,.lbtn:focus{border-color:#5f7dff;outline:none}
+.lbtn .n{flex:none;width:34px;height:34px;border-radius:50%;background:#e9ecff;color:#364fc7;display:flex;align-items:center;justify-content:center;font-weight:700}
+.lbtn.done .n{background:#2f9e44;color:#fff}
+.lbtn b{display:block}.lbtn span.d{font-size:.88em;color:#666}
+.ed{width:100%;min-height:150px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#1e2235;color:#e8ecff;border:2px solid #1e2235;border-radius:10px;padding:10px;resize:vertical;tab-size:2;white-space:pre;overflow:auto}
+.ed:focus{border-color:#5f7dff;outline:none}
+.out{font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff;border:2px solid #cfd8ff;border-radius:10px;padding:8px 10px;min-height:44px;white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.out .er{color:#c92a2a;font-weight:700}
+.tests{list-style:none;padding:0;margin:8px 0}.tests li{padding:4px 0}
+.box{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.sol{background:#fff9db;border:2px dashed #f59f00;border-radius:10px;padding:8px 10px;white-space:pre-wrap;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow:auto}
+.hint{background:#e7f5ff;border-radius:10px;padding:8px 12px;margin:6px 0}
+.win{background:#d3f9d8;border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0}
+canvas.cv{width:100%;max-width:360px;aspect-ratio:1;background:#fff;border:2px solid #cfd8ff;border-radius:10px;touch-action:none;display:block}
+.ai-sec{scroll-margin-top:12px}
+.sl{width:100%;max-width:420px;min-height:44px}
+.pbar{display:flex;align-items:center;gap:8px;margin:4px 0}.pbar .t{width:90px;font:14px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis}
+.pbar .b{flex:1;background:#e9ecff;border-radius:6px;height:20px;overflow:hidden}.pbar .b i{display:block;height:100%;background:#5f7dff}
+.pbar .v{width:52px;text-align:right;font-size:.9em}
+.chip{display:inline-block;background:#e9ecff;color:#364fc7;border-radius:8px;padding:2px 8px;margin:2px;font:14px ui-monospace,Menlo,monospace}
+.chip.k{background:#5f7dff;color:#fff;cursor:pointer;border:0;min-height:44px;padding:6px 12px}
+.nl{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;align-items:center;position:relative;height:56px;background:#fff;border:2px solid #cfd8ff;border-radius:10px}
+.dot{position:absolute;top:18px;width:18px;height:18px;border-radius:50%;margin-left:-9px}
+.dot.a{background:#e8590c}.dot.o{background:#2f9e44}
+.thr{position:absolute;top:0;bottom:0;width:3px;background:#222}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+dl.gl dt{font-weight:700;margin-top:.8em}dl.gl dd{margin:.1em 0 0}
+#d-tbl td,#d-tbl th{border:1px solid #cfd8ff;padding:4px 10px;text-align:left}
+nav.stat ul{columns:2;padding-left:20px}
+@media(max-width:520px){#d-tbl td,#d-tbl th{border:1px solid #cfd8ff;padding:4px 10px;text-align:left}
+nav.stat ul{columns:1}}
+@media print{.tabs,.noprint{display:none!important}}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🦘 Maths</a></header>
+<main class="sm">
+<h1>💻 Coding Corner</h1>
+<p class="lead">Learn to code and find out how AI really works. Everything runs right here in your browser: no sign-up, no install, nothing is sent anywhere. For ages 9 to adult.</p>
+
+<div class="tabs" role="tablist" aria-label="Sections">
+<button class="pill on" id="tab-learn" role="tab" type="button" data-tab="learn">Learn to code</button>
+<button class="pill" id="tab-turtle" role="tab" type="button" data-tab="turtle">Turtle drawing</button>
+<button class="pill" id="tab-ai" role="tab" type="button" data-tab="ai">AI explained</button>
+<button class="pill" id="tab-gloss" role="tab" type="button" data-tab="gloss">Glossary</button>
+</div>
+
+<noscript><p class="bad-t">The lessons need JavaScript switched on in your browser.</p></noscript>
+
+<!-- ============ LEARN ============ -->
+<section id="p-learn" aria-labelledby="h-learn">
+<h2 id="h-learn">Learn to code with JavaScript</h2>
+<p>JavaScript is the language of the web, and a great first language. Each lesson has a short explanation in plain words, an example you can run and change, and a challenge. Type your code in the editor, press <b>Run</b>, then <b>Check</b> and the page tests your code with hidden test cases. Stuck? Open a hint, or look at the solution. Your progress is saved on this device only.</p>
+<div id="learn-list"></div>
+<div id="learn-view" hidden></div>
+</section>
+
+<!-- ============ TURTLE ============ -->
+<section id="p-turtle" aria-labelledby="h-turtle" hidden>
+<h2 id="h-turtle">Turtle drawing challenges</h2>
+<p>Steer a turtle with code to draw shapes. Use <code>forward(n)</code>, <code>turn(degrees)</code> and <code>color(name)</code>, then compare your drawing with the grey target. It is best to do the lessons on loops first, but you can jump in any time.</p>
+<div id="turtle-list"></div>
+<div id="turtle-view" hidden></div>
+</section>
+
+<!-- ============ AI ============ -->
+<section id="p-ai" aria-labelledby="h-ai" hidden>
+<h2 id="h-ai">AI explained: six hands-on lessons</h2>
+<p>Artificial intelligence is everywhere: in phones, games and chatbots. Here you build the main ideas yourself with small demos that run in your browser. They are tiny versions of the real thing, so they show how it works without being the real thing.</p>
+<nav class="stat" aria-label="AI lessons"><ul>
+<li><a href="#ai-a">1. What is AI?</a></li><li><a href="#ai-b">2. Teach the machine</a></li><li><a href="#ai-c">3. Guess the next word</a></li><li><a href="#ai-d">4. A tiny neural network</a></li><li><a href="#ai-e">5. Think carefully about AI (quiz)</a></li><li><a href="#ai-f">6. How chatbots work</a></li></ul></nav>
+
+<div class="box ai-sec" id="ai-a">
+<h3>1. What is AI, and how is it different from normal code?</h3>
+<p><b>Artificial intelligence (AI)</b> means computer programs that do jobs which usually need human thinking, such as recognising pictures, understanding speech or writing text.</p>
+<p>In <b>normal code</b> a person writes the rules: <i>&ldquo;if the skin is bumpy, it is an orange&rdquo;</i>. In <b>machine learning</b> (the most common kind of AI today) a person does not write the rules. Instead they show the computer many <b>examples</b> with the right answers, and the computer <b>finds a rule by itself</b>. That is called <b>training</b>.</p>
+<p>Try it. Below are 14 fruits. Each dot is one fruit placed on a scale from 0 (smooth skin) to 10 (very bumpy skin). Orange-red dots are apples and green dots are oranges. Move the slider to write your own rule: <i>&ldquo;bumpier than this line means orange&rdquo;</i>. Then press the button to let the machine pick the best line from the examples.</p>
+<div class="nl" id="a-line" role="img" aria-label="Number line of fruits by bumpiness"></div>
+<p class="muted">Dot colours: <span class="chip" style="background:#e8590c;color:#fff">apple</span> <span class="chip" style="background:#2f9e44;color:#fff">orange</span></p>
+<label for="a-sl">Your rule: bumpiness above <b id="a-t">5</b> means orange</label><br>
+<input id="a-sl" class="sl" type="range" min="0" max="10" step="0.1" value="5">
+<p>Fruits sorted correctly by your rule: <b id="a-acc">-</b></p>
+<div class="row"><button class="btn" id="a-learn" type="button">Let the machine learn the best rule</button></div>
+<p id="a-msg" class="muted" aria-live="polite"></p>
+<p>Notice that no rule is perfect here, because a few apples are bumpy and a few oranges are smooth. Real AI deals with messy data in the same way: it looks for the rule that works best on the examples. The machine tried every possible line and kept the best one. Real systems learn rules with many more numbers than just one line, but the idea is the same: <b>learn from examples</b>, then use the rule on new things.</p>
+</div>
+
+<div class="box ai-sec" id="ai-b">
+<h3>2. Teach the machine</h3>
+<p>Here the machine learns to separate two groups of dots. Choose a colour and tap on the board to add dots. After every dot, a very small learner called a <b>logistic classifier</b> (one artificial neuron) trains for a moment and shades the board: reddish where it thinks a new dot would be red, bluish where it thinks blue. The line where the colours meet is the <b>decision boundary</b>.</p>
+<div class="row"><button class="pill on" id="b-red" type="button" aria-pressed="true">🔴 Add red</button><button class="pill" id="b-blue" type="button" aria-pressed="false">🔵 Add blue</button>
+<button class="btn alt" id="b-ex" type="button">Try an example</button><button class="btn alt" id="b-clear" type="button">Clear</button></div>
+<canvas class="cv" id="b-cv" width="360" height="360" role="img" aria-label="Board where you tap to add red and blue dots"></canvas>
+<div class="row"><button class="btn alt" id="b-rr" type="button">Add a random red dot</button><button class="btn alt" id="b-rb" type="button">Add a random blue dot</button></div>
+<p aria-live="polite">Dots: <b id="b-n">0</b> &middot; Correct: <b id="b-acc">-</b> &middot; Loss (how wrong it is, lower is better): <b id="b-loss">-</b></p>
+<p>Try putting red dots on the left and blue on the right: it learns quickly. Then try mixing them like a chess board. One straight line cannot separate that, so the accuracy stays low. That is why bigger AI uses <b>many neurons together</b>, as in lesson 4.</p>
+</div>
+
+<div class="box ai-sec" id="ai-c">
+<h3>3. Guess the next word</h3>
+<p>Autocomplete on your phone is a simple kind of AI: it guesses the next word. Here is a tiny version called an <b>n-gram model</b>. It read a short built-in text (shown below), counted which word follows which, and turned the counts into <b>probabilities</b>. Choose how many words it should look at, type the start of a sentence, and see what it predicts.</p>
+<details><summary>Show the text it learned from</summary><p id="c-text" class="muted"></p></details>
+<div class="row"><button class="pill on" id="c-n2" type="button" aria-pressed="true">Look at 1 word</button><button class="pill" id="c-n3" type="button" aria-pressed="false">Look at 2 words</button></div>
+<label for="c-in">Start of the sentence</label><br>
+<input id="c-in" type="text" value="the kids saw a" autocomplete="off" style="width:100%;max-width:420px">
+<p id="c-ctx" class="muted" aria-live="polite"></p>
+<div id="c-bars"></div>
+<div class="row"><button class="btn" id="c-gen" type="button">Write a sentence for me</button></div>
+<p id="c-out" aria-live="polite"></p>
+<p class="muted">Tap a suggested word to add it. With only a little text, the model can only repeat what it has seen. Today&rsquo;s chatbots work on the same idea (predict the next piece of text) but they learned from vastly more text and use neural networks that can look at much longer passages.</p>
+</div>
+
+<div class="box ai-sec" id="ai-d">
+<h3>4. A tiny neural network</h3>
+<p>A <b>neural network</b> is made of small calculating units called <b>neurons</b> arranged in layers. Each neuron multiplies its inputs by <b>weights</b>, adds them up and passes the result on. <b>Training</b> means nudging all the weights, again and again, so that the <b>loss</b> (a number measuring how wrong the answers are) goes down. The nudging method is called <b>gradient descent</b>.</p>
+<p>This network has 2 inputs, one hidden layer with a few neurons, and 1 output. Pick a puzzle and press Train. <b>XOR</b> means &ldquo;one or the other but not both&rdquo;, a puzzle that a single neuron cannot solve but a hidden layer can.</p>
+<div class="row"><label for="d-data">Puzzle</label><select id="d-data"><option value="xor">XOR</option><option value="and">AND</option><option value="or">OR</option></select>
+<label for="d-h">Hidden neurons</label><select id="d-h"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option></select></div>
+<div class="row"><button class="btn" id="d-train" type="button">Train</button><button class="btn alt" id="d-reset" type="button">Reset (new random start)</button></div>
+<p aria-live="polite">Steps: <b id="d-steps">0</b> &middot; Loss: <b id="d-loss">-</b></p>
+<canvas class="cv" id="d-graph" width="360" height="140" style="aspect-ratio:360/140" role="img" aria-label="Graph of loss going down while training"></canvas>
+<table class="tbl" style="border-collapse:collapse;margin:8px 0" id="d-tbl"></table>
+<p class="muted">Sometimes a network starts in a bad spot and gets stuck, for example with only 1 hidden neuron on XOR (it cannot work there). Press Reset and try again, or add more neurons.</p>
+</div>
+
+<div class="box ai-sec" id="ai-e">
+<h3>5. Think carefully about AI (quiz)</h3>
+<p>AI is a powerful tool, and good users know its limits. This quiz covers checking answers, made-up facts, bias, privacy and staying safe. There is no time limit. You can retry as often as you like.</p>
+<div id="e-box"></div>
+</div>
+
+<div class="box ai-sec" id="ai-f">
+<h3>6. How chatbots work</h3>
+<p>A chatbot such as the ones you may have heard of is built on a <b>large language model (LLM)</b>. The big idea is the same as the next-word game in lesson 3, only much bigger.</p>
+<ol>
+<li><b>Training data.</b> The model reads a huge amount of text (books, websites, articles) and learns which pieces of text tend to follow which others.</li>
+<li><b>Tokens.</b> It does not read letters or whole words. It splits text into <b>tokens</b>: common words are one token, rarer words are cut into pieces. Try the box below.</li>
+<li><b>Prediction.</b> Given your message, the model calculates a probability for every possible next token and picks one. It adds the pick to the text and repeats, token by token, until the answer is finished.</li>
+<li><b>Extra training.</b> After the first stage, models are usually tuned further, partly with feedback from people, so that they answer helpfully and politely.</li>
+</ol>
+<p><b>Why can chatbots be wrong?</b> The model predicts text that <i>sounds likely</i>. It is not looking facts up in a book of true things, so it can produce confident nonsense (a <b>hallucination</b>). It can also repeat mistakes or unfair patterns from its training data, and may not know recent events. So check anything important.</p>
+<h4>Try tokens</h4>
+<label for="f-in">Type a sentence</label><br>
+<input id="f-in" type="text" value="The kangaroo jumped unbelievably high!" style="width:100%;max-width:460px" autocomplete="off">
+<p id="f-tok" aria-live="polite"></p>
+<p class="muted">This splitter is only a rough imitation: real tokenizers learn their pieces from data, so the exact splits differ.</p>
+<h4>Try the &ldquo;temperature&rdquo; dial</h4>
+<p>Suppose the chatbot has read <i>&ldquo;The cat sat on the ...&rdquo;</i> and rates the next word like this. The <b>temperature</b> setting changes how it chooses: low means it nearly always takes the favourite, high gives unlikely words a better chance, so answers get more surprising (and more likely to be wrong).</p>
+<label for="f-t">Temperature: <b id="f-tv">1.0</b></label><br>
+<input id="f-t" class="sl" type="range" min="0.2" max="3" step="0.1" value="1">
+<div id="f-bars"></div>
+<div class="row"><button class="btn" id="f-pick" type="button">Pick a word</button></div>
+<p id="f-res" aria-live="polite"></p>
+</div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section id="p-gloss" aria-labelledby="h-gloss" hidden>
+<h2 id="h-gloss">Glossary: 30 coding and AI words</h2>
+<dl class="gl">
+<dt id="g-ai">AI (artificial intelligence)</dt><dd>Computer programs that do jobs that normally need human thinking, such as recognising pictures, understanding speech or writing text.</dd>
+<dt id="g-algorithm">Algorithm</dt><dd>A step-by-step set of instructions for solving a problem, like a recipe.</dd>
+<dt id="g-array">Array</dt><dd>An ordered list of values in one variable. Items are numbered from 0.</dd>
+<dt id="g-bias">Bias</dt><dd>When an AI treats some people or things unfairly, often because its training examples did not include everyone fairly.</dd>
+<dt id="g-bug">Bug</dt><dd>A mistake in a program that makes it do the wrong thing. Fixing bugs is called debugging.</dd>
+<dt id="g-chatbot">Chatbot</dt><dd>A program you can have a written conversation with. Modern ones are built on large language models.</dd>
+<dt id="g-classifier">Classifier</dt><dd>A model that puts things into groups, for example &ldquo;cat&rdquo; or &ldquo;dog&rdquo;, &ldquo;spam&rdquo; or &ldquo;not spam&rdquo;.</dd>
+<dt id="g-dataset">Dataset</dt><dd>A collection of examples used to teach or test a model.</dd>
+<dt id="g-deeplearning">Deep learning</dt><dd>Machine learning that uses neural networks with many layers.</dd>
+<dt id="g-deepfake">Deepfake</dt><dd>A fake picture, sound or video made with AI that looks or sounds like a real person or event.</dd>
+<dt id="g-function">Function</dt><dd>A named set of instructions that can be run again and again, and can take values in and give a value back.</dd>
+<dt id="g-genai">Generative AI</dt><dd>AI that makes new things such as text, pictures or music, based on patterns it learned.</dd>
+<dt id="g-gd">Gradient descent</dt><dd>The method most models use to learn: repeatedly nudge the numbers in the direction that makes the loss smaller.</dd>
+<dt id="g-hallucination">Hallucination</dt><dd>When an AI produces something that sounds confident but is wrong or made up.</dd>
+<dt id="g-inference">Inference</dt><dd>Using a trained model to give an answer for something new, as opposed to training it.</dd>
+<dt id="g-llm">Large language model (LLM)</dt><dd>A very big model trained on lots of text to predict the next token. Chatbots are built on LLMs.</dd>
+<dt id="g-loop">Loop</dt><dd>Code that repeats, for example <code>for</code> and <code>while</code> loops.</dd>
+<dt id="g-loss">Loss</dt><dd>A number that measures how wrong a model is. Training tries to make it small.</dd>
+<dt id="g-ml">Machine learning</dt><dd>A way of making programs by letting the computer find rules from many examples instead of writing the rules by hand.</dd>
+<dt id="g-model">Model</dt><dd>The result of training: a set of learned numbers that turns an input into a prediction.</dd>
+<dt id="g-ngram">N-gram</dt><dd>A group of n words in a row. N-gram models count which word follows each group to predict the next word.</dd>
+<dt id="g-nn">Neural network</dt><dd>A model made of layers of small units called neurons that each multiply, add and pass on numbers.</dd>
+<dt id="g-overfitting">Overfitting</dt><dd>When a model memorises its training examples so well that it does badly on new ones, like learning answers by heart without understanding.</dd>
+<dt id="g-parameter">Parameter (weight)</dt><dd>One of the numbers inside a model that is adjusted during training. Big models have billions.</dd>
+<dt id="g-privacy">Privacy</dt><dd>Keeping personal information, such as your name, address, photos and passwords, safe and shared only with people you trust.</dd>
+<dt id="g-prompt">Prompt</dt><dd>The message or instructions you give to an AI tool.</dd>
+<dt id="g-token">Token</dt><dd>A small piece of text (a word or part of a word) that language models read and write.</dd>
+<dt id="g-training">Training data</dt><dd>The examples a model learns from. The quality of the data strongly affects the quality of the model.</dd>
+<dt id="g-variable">Variable</dt><dd>A named box in a program that holds a value which can change.</dd>
+<dt id="g-temperature">Temperature</dt><dd>A setting that controls how adventurous a language model is when picking the next token: low is predictable, high is more surprising.</dd>
+</dl>
+</section>
+
+<section aria-label="Lesson list" class="stat" id="seo-list">
+<h2>All lessons at a glance</h2>
+<p>Learn to code (JavaScript):</p>
+<ol>
+<!--LESSONS-->
+<li>What is code?: Code is a list of exact instructions for a computer.</li>
+<li>Printing output: Show text and numbers, one line at a time.</li>
+<li>Variables: Give a value a name so you can use it and change it.</li>
+<li>Numbers and maths: Add, subtract, multiply and divide with + - * /.</li>
+<li>Remainders and rounding: Use % for what is left over, and Math for rounding.</li>
+<li>Strings (text): Join pieces of text and count letters.</li>
+<li>Comparing values: Ask yes/no questions: true or false.</li>
+<li>if and else: Make the computer choose what to do.</li>
+<li>and, or, not: Combine questions with && || and !</li>
+<li>for loops: Repeat instructions without copy and paste.</li>
+<li>while loops: Repeat for as long as something is true.</li>
+<li>Arrays (lists): Keep many values together in a list.</li>
+<li>Looping over arrays: Do something with every item in a list.</li>
+<li>Functions: Package instructions under a name and reuse them.</li>
+<li>Returning values: Make a function give an answer back.</li>
+<li>Functions that decide: Combine functions and if to answer yes/no questions.</li>
+<li>Objects: Group related facts together with names.</li>
+<li>String methods: Built-in tools for changing and searching text.</li>
+<li>Array methods: filter: Keep only the items you want.</li>
+<li>Array methods: map: Turn every item into something new.</li>
+<li>Mini project: FizzBuzz: A famous beginner puzzle that uses loops and ifs.</li>
+<li>Mini project: guess the number: The logic behind a number-guessing game.</li>
+<li>Debugging basics: Find and fix mistakes (bugs) in code.</li>
+<li>Putting it all together: A word puzzle using strings, loops and functions.</li>
+<!--/LESSONS-->
+</ol>
+<p>Turtle drawing: square, triangle, five-pointed star, spiral and a colourful square.</p>
+<p>AI explained: what AI is, teach the machine, guess the next word, a tiny neural network, a critical-thinking quiz, and how chatbots work.</p>
+</section>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script src="coding_data.js"></script>
+<script src="coding.js"></script>
+<script src="config.js"></script>
+<script src="stats.js"></script>
+</body></html>

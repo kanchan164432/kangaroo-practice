@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Typing Practice and Speed Test: Learn Touch Typing | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Free Typing Practice and Speed Test: Learn Touch Typing | Kangaroo Corner"><meta property="og:description" content="Learn to type with 18 free lessons from the home row to numbers and punctuation, plus a 30 or 60 second typing speed test that shows your words per minute and accuracy. No sign-up. Best on a laptop."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/typing.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png">
+<meta name="description" content="Learn to type with 18 free lessons from the home row to numbers and punctuation, plus a 30 or 60 second typing speed test that shows your words per minute and accuracy. No sign-up. Best on a laptop.">
+<link rel="stylesheet" href="site.css">
+<style>
+.note{background:#fff8e1;border:1px solid #ffe08a;border-radius:12px;padding:10px 14px;margin:10px 0}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0}
+.les{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;background:#fff;border:2px solid #dbe2ff;border-radius:12px;padding:8px 10px;min-height:56px;cursor:pointer;color:#222}
+.les.on{border-color:#5f7dff;background:#eef1ff}
+.les .ln{flex:none;width:30px;height:30px;border-radius:50%;background:#5f7dff;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.les .lt{flex:1;min-width:0}.les small{color:#666}
+.les .bst{flex:none;font-size:.78em;color:#2f9e44;font-weight:700;text-align:right}
+.speed{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.speed .les{flex:1 1 200px}
+#practice{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px #0002;margin:14px 0;scroll-margin-top:8px}
+#practice h2{margin:0 0 2px}
+.stats{display:flex;gap:10px;margin:10px 0}
+.stats div{flex:1;background:#f0f3ff;border-radius:10px;padding:6px;text-align:center}
+.stats b{display:block;font-size:1.4em}
+.tbox{position:relative;border:2px solid #cfd8ff;border-radius:12px;background:#fbfcff;height:170px;overflow-y:auto;padding:10px 12px;cursor:text}
+.tbox.focus{border-color:#5f7dff;box-shadow:0 0 0 3px #5f7dff33}
+.tbox.done{opacity:.75}
+#text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(17px,4.6vw,24px);line-height:1.7;white-space:pre-wrap;word-break:break-word;color:#555;user-select:none}
+#text .ok{color:#1b7a31;background:#e6f7ea}
+#text .bad{color:#fff;background:#e03131;border-radius:3px}
+#text .cur{background:#ffe066;color:#000;border-radius:3px;box-shadow:0 2px 0 #f08c00}
+.tbox:not(.focus):not(.done)::after{content:"Tap or click here, then start typing";position:sticky;display:block;bottom:0;text-align:center;font:600 14px system-ui;color:#364fc7;background:#e9ecffdd;border-radius:8px;padding:6px;margin-top:6px}
+#hid{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font-size:16px;cursor:text;z-index:2}
+#res{background:#e6f7ea;border-radius:12px;padding:10px 14px;margin:12px 0}
+#res .big{font-size:1.25em;margin:.2em 0}
+#kb{max-width:760px;margin:12px auto 0;user-select:none}
+.kr{display:flex;gap:3px;margin-bottom:3px}
+.k{flex:1 1 0;min-width:0;height:36px;border:1px solid #c7cde6;border-radius:6px;background:#f3f5fb;display:flex;align-items:center;justify-content:center;font:600 13px system-ui;color:#444}
+.kw-Back,.kw-Enter,.kw-Caps,.kw-Tab{flex:1.6}.kw-ShiftL,.kw-ShiftR{flex:2.2}.kw-Space{flex:7}
+.k[data-f="0"]{background:#ffe3e3}.k[data-f="1"]{background:#ffe8cc}.k[data-f="2"]{background:#fff3bf}.k[data-f="3"]{background:#d3f9d8}
+.k[data-f="5"]{background:#c5f6fa}.k[data-f="6"]{background:#d0ebff}.k[data-f="7"]{background:#e5dbff}.k[data-f="8"]{background:#fcc2d7}
+.k.next{background:#5f7dff!important;color:#fff;border-color:#364fc7;transform:translateY(1px);box-shadow:0 0 0 3px #5f7dff55}
+@media (max-width:700px),(pointer:coarse){#kb{display:none}}
+.seo h2{font-size:1.2em}
+</style>
+</head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🦘 Maths</a></header>
+<main class="sm">
+<h1>Typing Practice and Speed Test</h1>
+<p class="lead">Learn to type without looking at the keys. Start with the home row and work up to the whole keyboard, then test your speed.</p>
+<p class="note">💻 Typing practice works best on a laptop or desktop with a real keyboard. On a phone or tablet you can still try it: tap the text box and your keyboard will appear.</p>
+
+<h2>Lessons</h2>
+<div class="lessons" id="lessons"></div>
+<h2>Speed test</h2>
+<div class="speed">
+ <button type="button" class="les" data-act="s30" aria-pressed="false"><span class="ln">⏱</span><span class="lt"><b>30 second test</b><br><small>Quick check</small></span><span class="bst"></span></button>
+ <button type="button" class="les" data-act="s60" aria-pressed="false"><span class="ln">⏱</span><span class="lt"><b>60 second test</b><br><small>Words per minute</small></span><span class="bst"></span></button>
+</div>
+
+<section id="practice" aria-label="Typing area">
+ <h2 id="title">Lesson 1</h2>
+ <p class="muted" id="desc" style="margin:0"></p>
+ <div class="stats" aria-live="off"><div><b id="stTime">0 s</b>Time</div><div><b id="stWpm">0</b>WPM</div><div><b id="stAcc">100%</b>Accuracy</div></div>
+ <div class="tbox" id="tbox">
+  <div id="text" aria-hidden="true"></div>
+  <input id="hid" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="done" aria-label="Typing box: type the text shown">
+ </div>
+ <div class="row"><button type="button" class="btn alt" id="restart">↻ Restart (Esc)</button></div>
+ <div id="res" hidden role="status"><div id="resBody"></div><div class="row"><button type="button" class="btn" id="again">Try again</button><button type="button" class="btn ok" id="next" hidden>Next lesson →</button></div></div>
+ <div id="kb" aria-hidden="true"></div>
+</section>
+<p class="muted">Your best scores are saved on this device only. Nothing is sent anywhere.</p>
+
+<div class="seo">
+<h2>How to learn touch typing</h2>
+<p>Touch typing means typing with all your fingers and without looking at the keyboard. Rest your fingers on the home row: left hand on A S D F, right hand on J K L and the semicolon. Your thumbs rest on the space bar. Each finger looks after its own keys, and the coloured keys on the on-screen keyboard show which finger to use.</p>
+<h2>How speed and accuracy are worked out</h2>
+<p>Speed is shown in words per minute (WPM). One word counts as five characters, and only correct characters count, so mistakes lower your score. Accuracy is the share of key presses that were right, including ones you corrected afterwards. Aim for 95 percent accuracy first. Speed follows.</p>
+<h2>Tips</h2>
+<p>Sit up straight, keep your wrists relaxed, and practise for ten minutes a day. Slow, clean typing builds the habit; fast, messy typing builds mistakes. Press Esc to restart the current lesson at any time.</p>
+</div>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script src="typing.js"></script>
+<script src="config.js"></script><script src="stats.js"></script>
+</body>
+</html>

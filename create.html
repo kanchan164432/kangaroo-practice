@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create: Free Drawing Pad, Piano, Beat Maker and Pixel Art Maker | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Create: Free Drawing Pad, Piano, Beat Maker and Pixel Art Maker | Kangaroo Corner"><meta property="og:description" content="Free creative tools that work on phones and laptops: a drawing pad with fill bucket, stamps and mirror mode, an on-screen piano with a drum beat maker, and a pixel art maker. No sign-up."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/create.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png">
+<meta name="description" content="Free creative tools that work on phones and laptops: a drawing pad with fill bucket, stamps and mirror mode, an on-screen piano with a drum beat maker, and a pixel art maker. No sign-up.">
+<link rel="stylesheet" href="site.css">
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs .pill{font-weight:700;padding:10px 16px}
+.panel{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px #0002}
+.panel[hidden]{display:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tools .pill{min-height:44px;min-width:44px;padding:6px 12px}
+.pill[disabled]{opacity:.4;cursor:default}
+.colors{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0;max-width:420px}
+.sw{height:44px;border-radius:10px;border:3px solid #fff;box-shadow:0 0 0 1px #888;cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px #364fc7}
+.cvwrap{background:#fff;border:2px solid #cfd8ff;border-radius:10px;overflow:hidden;line-height:0}
+#pad,#px{width:100%;height:auto;touch-action:none;display:block;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#px{max-width:384px;margin:0 auto}
+.dot{display:inline-block;border-radius:50%;background:#333;vertical-align:middle}
+.piano{position:relative;display:flex;height:170px;user-select:none;-webkit-user-select:none;touch-action:none;margin:10px 0}
+.wk{flex:1;min-width:0;background:#fff;border:1px solid #888;border-radius:0 0 8px 8px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:0 0 6px;font:inherit;font-size:10px;color:#555;touch-action:none}
+.wk.down{background:#ffe066}
+.bk{position:absolute;top:0;width:5.2%;height:60%;background:#222;border:1px solid #000;border-radius:0 0 6px 6px;z-index:2;cursor:pointer;padding:0;touch-action:none}
+.bk.down{background:#5f7dff}
+.wk span{pointer-events:none;text-align:center;line-height:1.1}
+.seqrow{margin:10px 0}
+.seqlab{font-weight:700;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+@media(min-width:700px){.steps{grid-template-columns:repeat(16,1fr)}}
+.st{height:44px;border-radius:8px;border:2px solid #cfd8ff;background:#f1f3ff;cursor:pointer;padding:0}
+.st.beat{background:#dfe4ff}
+.st.on{background:#5f7dff;border-color:#364fc7}
+.st.cur{outline:3px solid #fcc419}
+.hint{font-size:.9em;color:#555}
+.prevbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#px-prev{image-rendering:pixelated;border:1px solid #aaa;background:#fff}
+.about h2{margin-top:1.4em}
+a.dlk{margin-left:6px}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="study.html">📚 Study</a><a href="tools.html">🧮 Tools</a><a href="coding.html">💻 Coding</a><a href="create.html">🎨 Create</a><a href="index.html#maths">🦘 Maths</a></header>
+<main class="sm">
+<h1>🎨 Create</h1>
+<p class="lead">Draw a picture, play a tune, make a beat or build pixel art. Free, no sign-up, works on phones, tablets and laptops.</p>
+
+<div class="tabs" role="tablist" aria-label="Creative tools">
+<button type="button" class="pill on" id="tab-draw" role="tab" aria-selected="true">🖌️ Drawing pad</button>
+<button type="button" class="pill" id="tab-music" role="tab" aria-selected="false">🎹 Piano &amp; beats</button>
+<button type="button" class="pill" id="tab-pixel" role="tab" aria-selected="false">👾 Pixel art</button>
+</div>
+
+<section class="panel" id="panel-draw" aria-labelledby="h-draw">
+<h2 id="h-draw" style="margin-top:0">Drawing pad</h2>
+<div class="tools" role="group" aria-label="Tools">
+<button type="button" class="pill on" id="t-brush" data-tool="brush">🖌️ Brush</button>
+<button type="button" class="pill" data-tool="eraser">🧽 Eraser</button>
+<button type="button" class="pill" data-tool="fill">🪣 Fill</button>
+<button type="button" class="pill" data-tool="line">╱ Line</button>
+<button type="button" class="pill" data-tool="rect">▭ Box</button>
+<button type="button" class="pill" data-tool="circle">◯ Circle</button>
+<button type="button" class="pill" data-tool="stamp">⭐ Stamp</button>
+<button type="button" class="pill" id="d-mirror" aria-pressed="false">🪞 Mirror</button>
+</div>
+<div class="tools" id="d-stamps" role="group" aria-label="Stamps" hidden></div>
+<div class="tools" role="group" aria-label="Brush size">
+<button type="button" class="pill" data-size="3" aria-label="Tiny"><span class="dot" style="width:4px;height:4px"></span></button>
+<button type="button" class="pill on" data-size="8" aria-label="Small"><span class="dot" style="width:8px;height:8px"></span></button>
+<button type="button" class="pill" data-size="16" aria-label="Medium"><span class="dot" style="width:14px;height:14px"></span></button>
+<button type="button" class="pill" data-size="28" aria-label="Large"><span class="dot" style="width:20px;height:20px"></span></button>
+<button type="button" class="pill" data-size="44" aria-label="Huge"><span class="dot" style="width:28px;height:28px"></span></button>
+</div>
+<div class="colors" id="d-colors" role="group" aria-label="Colours"></div>
+<div class="cvwrap"><canvas id="pad" aria-label="Drawing canvas"></canvas></div>
+<div class="row">
+<button type="button" class="btn alt" id="d-undo" disabled>↶ Undo</button>
+<button type="button" class="btn alt" id="d-redo" disabled>↷ Redo</button>
+<button type="button" class="btn bad" id="d-clear">Clear</button>
+<button type="button" class="btn ok" id="d-save">💾 Save PNG</button>
+</div>
+<p class="hint" id="d-msg" role="status" aria-live="polite"></p>
+<a class="dlk" id="d-link" hidden>Download link</a>
+<p class="hint">Undo goes back up to 20 steps. Pictures stay on your device; nothing is uploaded.</p>
+</section>
+
+<section class="panel" id="panel-music" aria-labelledby="h-music" hidden>
+<h2 id="h-music" style="margin-top:0">Piano and beat maker</h2>
+<p class="muted">Tap a sound, then tap the keys. On a laptop use the keys A S D F G H J K L ; ' for white notes and W E T Y U O P for black notes.</p>
+<div class="tools" role="group" aria-label="Sound">
+<button type="button" class="pill on" data-snd="piano">🎹 Piano</button>
+<button type="button" class="pill" data-snd="organ">⛪ Organ</button>
+<button type="button" class="pill" data-snd="bell">🔔 Bell</button>
+<button type="button" class="pill" data-snd="synth">🚀 Synth</button>
+</div>
+<div class="piano" id="piano" role="group" aria-label="Piano keys, two octaves"></div>
+<p class="hint" id="m-last" aria-live="polite">Tap a key to start the sound.</p>
+<p class="hint" id="m-msg" role="status" aria-live="polite"></p>
+
+<h3>Drum beat maker</h3>
+<p class="muted">Tap the squares to add drum hits. There are 16 steps, one bar. Pick a preset or build your own.</p>
+<div class="row">
+<button type="button" class="btn ok" id="s-play" aria-pressed="false">▶ Play</button>
+<button type="button" class="btn alt" id="s-clear">Clear</button>
+<button type="button" class="pill" data-preset="rock">Rock</button>
+<button type="button" class="pill" data-preset="hiphop">Hip-hop</button>
+<button type="button" class="pill" data-preset="disco">Disco</button>
+</div>
+<div class="row"><label for="tempo">Tempo</label><input type="range" id="tempo" min="60" max="180" value="110"><span id="tempo-v">110 BPM</span></div>
+<div id="seq"></div>
+</section>
+
+<section class="panel" id="panel-pixel" aria-labelledby="h-pixel" hidden>
+<h2 id="h-pixel" style="margin-top:0">Pixel art maker</h2>
+<div class="tools" role="group" aria-label="Grid size">
+<button type="button" class="pill on" id="p-s16">16 x 16</button>
+<button type="button" class="pill" id="p-s32">32 x 32</button>
+<button type="button" class="pill on" id="p-paint">✏️ Paint</button>
+<button type="button" class="pill" id="p-erase">🧽 Erase</button>
+<button type="button" class="pill" id="p-fill">🪣 Fill</button>
+<button type="button" class="pill" id="p-mirror" aria-pressed="false">🪞 Mirror</button>
+</div>
+<div class="colors" id="p-colors" role="group" aria-label="Colours"></div>
+<div class="cvwrap" style="max-width:384px;margin:0 auto"><canvas id="px" width="384" height="384" aria-label="Pixel grid"></canvas></div>
+<div class="prevbox"><span>Real size:</span><canvas id="px-prev" width="16" height="16" aria-label="Preview at real size"></canvas></div>
+<div class="row">
+<button type="button" class="btn alt" id="p-undo" disabled>↶ Undo</button>
+<button type="button" class="btn alt" id="p-redo" disabled>↷ Redo</button>
+<button type="button" class="btn bad" id="p-clear">Clear</button>
+</div>
+<div class="row">
+<button type="button" class="btn" id="p-save">Save in browser</button>
+<button type="button" class="btn alt" id="p-load">Load saved</button>
+<button type="button" class="btn ok" id="p-png">💾 Save PNG</button>
+</div>
+<p class="hint" id="p-msg" role="status" aria-live="polite"></p>
+<a class="dlk" id="p-link" hidden>Download link</a>
+</section>
+
+<section class="about" aria-label="About these tools">
+<h2>About the drawing pad</h2>
+<p>The drawing pad is a free online paint tool for kids and grown-ups. Pick a brush size and one of 16 colours, then draw with a finger or a mouse. Use the bucket to fill a shape with colour, the eraser to rub out, and the line, box and circle tools for neat shapes. Tap a stamp to place stars, hearts, animals and more. Turn on Mirror to draw both sides of a picture at once, which is great for butterflies and faces. Undo and redo go back up to 20 steps. When you are happy, press Save PNG to download your picture.</p>
+<h2>About the piano and beat maker</h2>
+<p>This is a two-octave on-screen piano you can play by touch or with your computer keyboard. Choose a piano, organ, bell or synth sound. Under the piano is a 16-step drum machine with kick, snare, hi-hat and clap. Tap squares to build a beat, move the tempo slider to go faster or slower, and press Play to hear it loop. Try the Rock, Hip-hop and Disco presets, then change them to make your own. Sound only starts after you tap, so turn your volume up first.</p>
+<h2>About the pixel art maker</h2>
+<p>Pixel art is a picture made of tiny coloured squares, like old video game sprites. Choose a 16 x 16 or 32 x 32 grid, pick a colour and tap or drag to paint. Fill colours an area, Mirror paints both sides at once, and the real-size preview shows how small your sprite looks in a game. Save keeps your artwork in this browser so you can come back later, and Save PNG downloads a sharp, enlarged picture.</p>
+<p class="muted">All tools run inside your browser. Nothing you make is sent anywhere.</p>
+</section>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script src="create.js"></script>
+<script src="config.js"></script><script src="stats.js"></script>
+</body></html>
