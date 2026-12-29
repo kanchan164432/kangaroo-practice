@@ -2,114 +2,114 @@
  "date": "2026-12-29",
  "history": [
   {
-   "year": 2013,
-   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
-   "url": "https://en.wikipedia.org/wiki/Formula_One"
+   "year": 1911,
+   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
+   "url": "https://en.wikipedia.org/wiki/Mongolia"
   },
   {
-   "year": 1845,
-   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
-   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
-  },
-  {
-   "year": 1845,
-   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
-   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
+   "year": 1934,
+   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
+   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   },
   {
    "year": 1989,
    "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
    "url": "https://en.wikipedia.org/wiki/Nikkei_225"
+  },
+  {
+   "year": 1845,
+   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
+   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
   }
  ],
  "births": [
   {
-   "year": 1979,
-   "text": "George Parros, American ice hockey player",
-   "url": "https://en.wikipedia.org/wiki/George_Parros"
+   "year": 1981,
+   "text": "Shaun Suisham, American football player",
+   "url": "https://en.wikipedia.org/wiki/Shaun_Suisham"
   },
   {
-   "year": 1944,
-   "text": "Gerard Windsor, Australian author and literary critic",
-   "url": "https://en.wikipedia.org/wiki/Gerard_Windsor"
+   "year": 1962,
+   "text": "Wynton Rufer, New Zealand footballer",
+   "url": "https://en.wikipedia.org/wiki/Wynton_Rufer"
   },
   {
-   "year": 1960,
-   "text": "David Gilbert, Australian cricketer",
-   "url": "https://en.wikipedia.org/wiki/Dave_Gilbert_(Australian_cricketer)"
+   "year": 1992,
+   "text": "Katsuhiro Suzuki, Japanese actor and model",
+   "url": "https://en.wikipedia.org/wiki/Katsuhiro_Suzuki_(actor)"
   }
  ],
  "trivia": [
   {
-   "q": "What is H2O?",
-   "a": "Water",
+   "q": "What organ of the body produces bile?",
+   "a": "Liver",
    "w": [
-    "Oxygen",
-    "Hydrogen",
-    "None"
+    "Gallbladder",
+    "Pancreas",
+    "Stomach"
    ]
   },
   {
-   "q": "According to the Book of Genesis in the Old Testament, how many days did it take God to create the world?",
-   "a": "Six",
+   "q": "Antibiotics are generally taken to combat what?",
+   "a": "Bacterial infections",
    "w": [
-    "Seven",
-    "One",
-    "Twelve"
+    "Viruses",
+    "Migraines",
+    "Muscular pains"
    ]
   },
   {
-   "q": "Gouda cheese is from which European country?",
-   "a": "The Netherlands",
+   "q": "How many colors are there in a rainbow?",
+   "a": "7",
    "w": [
-    "Belgium",
-    "Germany",
-    "France"
+    "8",
+    "9",
+    "10"
    ]
   },
   {
-   "q": "Which country, not including Japan, has the most people of Japanese descent?",
-   "a": "Brazil",
+   "q": "What kind of aircraft was developed by Igor Sikorsky in the United States in 1942?",
+   "a": "Helicopter",
    "w": [
-    "China",
-    "South Korea",
-    "United States of America"
+    "Stealth Blimp",
+    "Jet",
+    "Space Capsule"
    ]
   },
   {
-   "q": "71% of the Earth's surface is made up of",
-   "a": "Water",
+   "q": "Which type of rock is created by intense heat AND pressure?",
+   "a": "Metamorphic",
    "w": [
-    "Deserts",
-    "Continents",
-    "Forests"
+    "Sedimentary",
+    "Igneous",
+    "Diamond"
    ]
   },
   {
-   "q": "How many bones are in the human body?",
-   "a": "206",
+   "q": "What does the letter 'S' stand for in 'NASA'?",
+   "a": "Space",
    "w": [
-    "203",
-    "209",
-    "200"
+    "Science",
+    "Society",
+    "Star"
    ]
   },
   {
-   "q": "What is the standard SI unit for time?",
-   "a": "Second",
+   "q": "What is the \"powerhouse\" of the Eukaryotic animal cell?",
+   "a": "Mitochondria",
    "w": [
-    "Minute",
-    "Hour",
-    "Day"
+    "Nucleus",
+    "Chloroplast",
+    "Endoplasmic Reticulum"
    ]
   },
   {
-   "q": "Which of the following is not one of the groups on the periodic table?",
-   "a": "Fluorines",
+   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
+   "a": "Cat",
    "w": [
-    "Alkali Metals",
-    "Halogens",
-    "Noble Gases"
+    "Dog",
+    "Bat",
+    "Butterfly"
    ]
   },
   {
@@ -122,30 +122,30 @@
    ]
   },
   {
-   "q": "Which of these is NOT an Australian state or territory?",
-   "a": "Alberta",
+   "q": "What name was historically used for the Turkish city currently known as Istanbul?",
+   "a": "Constantinople",
    "w": [
-    "New South Wales",
-    "Victoria",
-    "Queensland"
+    "H davendigar",
+    "S ğ t",
+    "Adrianople"
    ]
   },
   {
-   "q": "Which continent is considered the largest and most populous continent in the world?",
-   "a": "Asia",
+   "q": "Where was the ancient city of Pompeii?",
+   "a": "Italy",
    "w": [
-    "Africa",
-    "Europe",
-    "North America"
+    "East Africa",
+    "South America",
+    "Pompilanus"
    ]
   },
   {
-   "q": "What is the capital of India?",
-   "a": "New Delhi",
+   "q": "What is the capital of Finland?",
+   "a": "Helsinki",
    "w": [
-    "Beijing",
-    "Montreal",
-    "Tithi"
+    "Jabraltar",
+    "Macedonia",
+    "Oslo"
    ]
   }
  ],
