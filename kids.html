@@ -185,28 +185,49 @@ function pop() {
 }
 function car() {
   clearTimers(); let me = 0, pal = 0, over = false;
-  app.innerHTML = `<h1>Car race 🏎️</h1><div class="say" id="sy">Tap GO to drive!</div>
+  app.innerHTML = `<h1>Car race 🏎️</h1><div class="say" id="sy">Press SPACE to drive!</div><div class="q">⌨️ Press the SPACE bar again and again!</div>
   <div class="road"><div class="flag"></div><div class="lane"><i id="me" style="left:1%">🚗</i></div><div class="lane"><i id="pal" style="left:1%">🚓</i></div></div>
-  <button class="go" id="go">GO! 🏁</button>`;
+  <button class="go" id="go">GO! 🏁 (SPACE)</button>`;
   const place = () => { $('#me').style.left = (1 + me * 0.78) + '%'; $('#pal').style.left = (1 + pal * 0.78) + '%'; };
-  const finish = won => { over = true; clearInterval(iv); $('#sy').textContent = won ? 'You won! 🏆' : 'Good try! Race again!'; if (won) win('You won the race! Hooray!'); else speak('Good try! Race again!'); $('#go').textContent = 'Race again 🔁'; };
+  const finish = won => { over = true; clearInterval(iv); $('#sy').textContent = won ? 'You won! 🏆' : 'Good try! Race again!'; if (won) win('You won the race! Hooray!'); else speak('Good try! Race again!'); $('#go').textContent = 'Race again 🔁 (SPACE)'; };
   const iv = setInterval(() => { if (!over) { pal += 0.9 + Math.random() * 0.5; place(); if (pal >= 100) finish(false); } }, 150); timers.push(iv);
   $('#go').onclick = () => { if (over) return car(); me += 8 + Math.random() * 3; place(); beep([180 + me * 3]); if (me >= 100) finish(true); };
-  speak('Tap go to drive the car!');
+  speak('Press the space bar to drive the car!');
 }
 function train() {
   clearTimers(); let n = 0;
   const pass = ['🐶','🐱','🐮','🐷','🐑','🐸','🦁','🐵','🐘','🐻'];
-  app.innerHTML = `<h1>Train 🚂</h1><div class="say" id="sy">Add carriages!</div><div class="rails"><div class="train" id="tr"><span id="eng">🚂</span></div></div>
-  <div class="choices"><button class="go" style="background:#ff9f43" id="add">➕ Carriage</button><button class="go" style="background:#1dd1a1" id="drive">🚂 Go!</button></div>`;
+  app.innerHTML = `<h1>Train 🚂</h1><div class="say" id="sy">Press SPACE to add carriages!</div><div class="q">⌨️ SPACE adds a carriage. When it is full, SPACE goes!</div><div class="rails"><div class="train" id="tr"><span id="eng">🚂</span></div></div>
+  <div class="choices"><button class="go" style="background:#ff9f43" id="add">➕ Carriage (SPACE)</button><button class="go" style="background:#1dd1a1" id="drive">🚂 Go!</button></div>`;
   const tr = $('#tr');
   $('#eng').onclick = () => { speak('Toot toot!'); beep([500, 500]); };
   $('#add').onclick = () => { if (n >= 6) { speak('The train is full! Press go!'); return; } n++; const c = document.createElement('span'); c.innerHTML = `🚃<b>${pick(pass)}</b>`; tr.appendChild(c);
     c.style.animation = 'pop .35s ease-out'; $('#sy').textContent = `${n} carriage${n > 1 ? 's' : ''}!`; beep([350 + n * 50]); speak(NUMW[n] + (n > 1 ? ' carriages!' : ' carriage!')); };
   $('#drive').onclick = () => { tr.style.transition = 'left 3.2s ease-in'; tr.style.left = '105%'; speak('Choo choo!'); for (let k = 0; k < 8; k++) timers.push(setTimeout(() => beep([220, 260]), k * 380));
     timers.push(setTimeout(() => { tr.style.transition = 'none'; tr.style.left = '-80%'; void tr.offsetWidth; tr.style.transition = 'left 1.6s ease-out'; tr.style.left = '2%'; win('Hooray! Choo choo!'); }, 3400)); };
-  speak('Add carriages, then press go!');
+  speak('Press the space bar to add carriages!');
 }
+// Keyboard: kids love the space bar. SPACE drives, adds carriages, repeats the question; letters and digits open cards.
+let lastGo = 0;
+addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); });
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key, q = s => document.querySelector(s);
+  if (k === ' ' || e.code === 'Space') {
+    e.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (q('#go')) return q('#go').click();
+    if (q('#add')) { const full = document.querySelectorAll('#tr span').length - 1 >= 6; return (full ? q('#drive') : q('#add')).click(); }
+    if (q('#c')) return q('#c').click();
+    return;
+  }
+  if (k === 'Enter' && q('#drive')) { e.preventDefault(); return q('#drive').click(); }
+  if (k === 'ArrowRight' && q('#nx')) return q('#nx').click();
+  if (k === 'ArrowLeft' && q('#pv')) return q('#pv').click();
+  if (k === 'Escape' && q('#home')) return q('#home').click();
+  if (/^[a-z]$/i.test(k) && (q('.tile[data-i]') || (q('.pic') && q('#pv')))) return letter(k.toUpperCase().charCodeAt(0) - 65);
+  if (/^[0-9]$/.test(k) && (q('.tile[data-n]') || (q('#it') && q('#pv')))) return number(k === '0' ? 10 : +k);
+  if (q('.bal') && /^[0-9]$/.test(k)) { const b = [...document.querySelectorAll('.bal')].find(x => +x.textContent === (k === '0' ? 10 : +k)); if (b) b.click(); }
+});
 menu();
 </script>
 </body></html>
