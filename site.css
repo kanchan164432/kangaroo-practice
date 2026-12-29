@@ -1,0 +1,29 @@
+/* Shared look for the Kangaroo Corner section pages (study, tools, coding, create). */
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f6ff;color:#222;line-height:1.5}
+.sh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 16px;background:#5f7dff;color:#fff}
+.sh a{color:#fff;text-decoration:none;font-weight:700}
+.sh .brand{margin-right:auto;font-size:1.1em}
+.sm{max-width:900px;margin:0 auto;padding:16px}
+.sm h1{margin:.3em 0;font-size:clamp(26px,6vw,38px)}
+.sm h2{margin:1.2em 0 .4em;font-size:clamp(20px,4.5vw,26px)}
+.lead{color:#555;font-size:clamp(16px,4vw,19px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px #0002}
+a.card{display:block;color:inherit;text-decoration:none}
+a.card:hover,a.card:focus{box-shadow:0 4px 14px #0004}
+.card h3{margin:.2em 0}
+.tile-e{font-size:38px;line-height:1}
+.btn{display:inline-block;font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;background:#5f7dff;color:#fff;cursor:pointer;text-decoration:none;min-height:44px}
+.btn.alt{background:#e9ecff;color:#364fc7}
+.btn.ok{background:#2f9e44}.btn.bad{background:#e03131}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;padding:10px 12px;border:2px solid #cfd8ff;border-radius:10px;max-width:100%;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#5f7dff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.muted{color:#666;font-size:.92em}
+.ok-t{color:#2f9e44;font-weight:700}.bad-t{color:#e03131;font-weight:700}
+.sf{text-align:center;padding:20px;font-size:.9em;color:#666}.sf a{margin:0 8px}
+.pill{display:inline-block;padding:6px 14px;border-radius:20px;background:#e9ecff;color:#364fc7;border:0;font:inherit;cursor:pointer;min-height:40px}
+.pill.on{background:#5f7dff;color:#fff}
+@media print{.sh,.sf,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
