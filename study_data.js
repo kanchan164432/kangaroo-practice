@@ -100,6 +100,42 @@
     'hello=hola;goodbye=adiós;please=por favor;thank you=gracias;yes=sí;no=no;water=agua;bread=pan;milk=leche;apple=manzana;cat=gato;dog=perro;house=casa;school=escuela;book=libro;friend=amigo;mother=madre;father=padre;sister=hermana;brother=hermano;one=uno;two=dos;three=tres;four=cuatro;five=cinco;six=seis;seven=siete;eight=ocho;nine=nueve;ten=diez;red=rojo;blue=azul;green=verde;yellow=amarillo;black=negro;white=blanco;sun=sol;moon=luna;big=grande;small=pequeño'
   ), { speak: 'es-ES', speakField: 1, short: 'Spanish', frontHint: 'English to Spanish. Tap the card to see the Spanish word.' });
 
+  deck('hindi', 'Basic Hindi words', '🇮🇳', 'Languages', pairs(
+    'hello=नमस्ते (namaste);goodbye=अलविदा (alvida);thank you=धन्यवाद (dhanyavaad);please=कृपया (kripya);yes=हाँ (haan);no=नहीं (nahin);water=पानी (paani);milk=दूध (doodh);mother=माँ (maa);father=पिता (pita);brother=भाई (bhai);sister=बहन (behen);friend=दोस्त (dost);house=घर (ghar);book=किताब (kitaab);school=स्कूल (skool);one=एक (ek);two=दो (do);three=तीन (teen);four=चार (chaar);five=पाँच (paanch);six=छह (chhah);seven=सात (saat);eight=आठ (aath);nine=नौ (nau);ten=दस (das);red=लाल (laal);blue=नीला (neela);green=हरा (hara)'
+  ), { speak: 'hi-IN', speakField: 1, short: 'Hindi', frontHint: 'English to Hindi (हिन्दी). Tap the card to see the word and how to say it.' });
+
+  deck('tamil', 'Basic Tamil words', '🇮🇳', 'Languages', pairs(
+    'hello=வணக்கம் (vanakkam);goodbye=போய் வருகிறேன் (poi varugiren);thank you=நன்றி (nandri);please=தயவுசெய்து (dayavu seidhu);yes=ஆம் (aam);no=இல்லை (illai);water=தண்ணீர் (thanneer);milk=பால் (paal);mother=அம்மா (amma);father=அப்பா (appa);brother=அண்ணன் (annan);sister=அக்கா (akka);friend=நண்பன் (nanban);house=வீடு (veedu);book=புத்தகம் (puthagam);school=பள்ளி (palli);one=ஒன்று (ondru);two=இரண்டு (irandu);three=மூன்று (moondru);four=நான்கு (naangu);five=ஐந்து (ainthu);six=ஆறு (aaru);seven=ஏழு (ezhu);eight=எட்டு (ettu);nine=ஒன்பது (onbadhu);ten=பத்து (pathu);red=சிவப்பு (sivappu);blue=நீலம் (neelam);green=பச்சை (pachai)'
+  ), { speak: 'ta-IN', speakField: 1, short: 'Tamil', frontHint: 'English to Tamil (தமிழ்). Tap the card to see the word and how to say it.' });
+
+  deck('telugu', 'Basic Telugu words', '🇮🇳', 'Languages', pairs(
+    'hello=నమస్కారం (namaskaram);goodbye=వెళ్ళొస్తాను (vellostanu);thank you=ధన్యవాదాలు (dhanyavaadaalu);please=దయచేసి (dayachesi);yes=అవును (avunu);no=కాదు (kaadu);water=నీళ్ళు (neellu);milk=పాలు (paalu);mother=అమ్మ (amma);father=నాన్న (naanna);brother=అన్న (anna);sister=అక్క (akka);friend=స్నేహితుడు (snehithudu);house=ఇల్లు (illu);book=పుస్తకం (pustakam);school=పాఠశాల (paathashaala);one=ఒకటి (okati);two=రెండు (rendu);three=మూడు (moodu);four=నాలుగు (naalugu);five=ఐదు (aidu);six=ఆరు (aaru);seven=ఏడు (edu);eight=ఎనిమిది (enimidi);nine=తొమ్మిది (tommidi);ten=పది (padi);red=ఎరుపు (erupu);blue=నీలం (neelam);green=ఆకుపచ్చ (aakupachcha)'
+  ), { speak: 'te-IN', speakField: 1, short: 'Telugu', frontHint: 'English to Telugu (తెలుగు). Tap the card to see the word and how to say it.' });
+
+  deck('bengali', 'Basic Bengali words', '🇮🇳', 'Languages', pairs(
+    'hello=নমস্কার (nomoshkar);goodbye=বিদায় (biday);thank you=ধন্যবাদ (dhonnobad);please=দয়া করে (doya kore);yes=হ্যাঁ (hyaan);no=না (na);water=জল (jol);milk=দুধ (dudh);mother=মা (maa);father=বাবা (baba);brother=ভাই (bhai);sister=বোন (bon);friend=বন্ধু (bondhu);house=বাড়ি (bari);book=বই (boi);school=স্কুল (school);one=এক (ek);two=দুই (dui);three=তিন (tin);four=চার (char);five=পাঁচ (panch);six=ছয় (chhoy);seven=সাত (shat);eight=আট (aat);nine=নয় (noy);ten=দশ (dosh);red=লাল (laal);blue=নীল (neel);green=সবুজ (sobuj)'
+  ), { speak: 'bn-IN', speakField: 1, short: 'Bengali', frontHint: 'English to Bengali (বাংলা). Tap the card to see the word and how to say it.' });
+
+  deck('marathi', 'Basic Marathi words', '🇮🇳', 'Languages', pairs(
+    'hello=नमस्कार (namaskar);goodbye=येतो (yeto);thank you=धन्यवाद (dhanyavaad);please=कृपया (kripaya);yes=होय (hoy);no=नाही (naahi);water=पाणी (paani);milk=दूध (doodh);mother=आई (aai);father=बाबा (baba);brother=भाऊ (bhaau);sister=बहीण (bahin);friend=मित्र (mitra);house=घर (ghar);book=पुस्तक (pustak);school=शाळा (shaala);one=एक (ek);two=दोन (don);three=तीन (teen);four=चार (chaar);five=पाच (paach);six=सहा (saha);seven=सात (saat);eight=आठ (aath);nine=नऊ (nau);ten=दहा (daha);red=लाल (laal);blue=निळा (nila);green=हिरवा (hirava)'
+  ), { speak: 'mr-IN', speakField: 1, short: 'Marathi', frontHint: 'English to Marathi (मराठी). Tap the card to see the word and how to say it.' });
+
+  deck('gujarati', 'Basic Gujarati words', '🇮🇳', 'Languages', pairs(
+    'hello=નમસ્તે (namaste);goodbye=આવજો (aavjo);thank you=આભાર (aabhaar);please=મહેરબાની કરીને (meherbani karine);yes=હા (haa);no=ના (naa);water=પાણી (paani);milk=દૂધ (doodh);mother=મા (maa);father=પિતા (pita);brother=ભાઈ (bhai);sister=બહેન (behen);friend=મિત્ર (mitra);house=ઘર (ghar);book=પુસ્તક (pustak);school=શાળા (shaala);one=એક (ek);two=બે (be);three=ત્રણ (tran);four=ચાર (chaar);five=પાંચ (paanch);six=છ (chha);seven=સાત (saat);eight=આઠ (aath);nine=નવ (nav);ten=દસ (das);red=લાલ (laal);blue=વાદળી (vaadli);green=લીલો (leelo)'
+  ), { speak: 'gu-IN', speakField: 1, short: 'Gujarati', frontHint: 'English to Gujarati (ગુજરાતી). Tap the card to see the word and how to say it.' });
+
+  deck('kannada', 'Basic Kannada words', '🇮🇳', 'Languages', pairs(
+    'hello=ನಮಸ್ಕಾರ (namaskara);goodbye=ಹೋಗಿ ಬರುತ್ತೇನೆ (hogi baruttene);thank you=ಧನ್ಯವಾದಗಳು (dhanyavaadagalu);please=ದಯವಿಟ್ಟು (dayavittu);yes=ಹೌದು (houdu);no=ಇಲ್ಲ (illa);water=ನೀರು (neeru);milk=ಹಾಲು (haalu);mother=ಅಮ್ಮ (amma);father=ಅಪ್ಪ (appa);brother=ಅಣ್ಣ (anna);sister=ಅಕ್ಕ (akka);friend=ಸ್ನೇಹಿತ (snehita);house=ಮನೆ (mane);book=ಪುಸ್ತಕ (pustaka);school=ಶಾಲೆ (shaale);one=ಒಂದು (ondu);two=ಎರಡು (eradu);three=ಮೂರು (mooru);four=ನಾಲ್ಕು (naalku);five=ಐದು (aidu);six=ಆರು (aaru);seven=ಏಳು (elu);eight=ಎಂಟು (entu);nine=ಒಂಬತ್ತು (ombattu);ten=ಹತ್ತು (hattu);red=ಕೆಂಪು (kempu);blue=ನೀಲಿ (neeli);green=ಹಸಿರು (hasiru)'
+  ), { speak: 'kn-IN', speakField: 1, short: 'Kannada', frontHint: 'English to Kannada (ಕನ್ನಡ). Tap the card to see the word and how to say it.' });
+
+  deck('malayalam', 'Basic Malayalam words', '🇮🇳', 'Languages', pairs(
+    'hello=നമസ്കാരം (namaskaram);goodbye=പോയി വരാം (poyi varam);thank you=നന്ദി (nandi);please=ദയവായി (dayavayi);yes=അതെ (athe);no=അല്ല (alla);water=വെള്ളം (vellam);milk=പാൽ (paal);mother=അമ്മ (amma);father=അച്ഛൻ (achan);brother=ചേട്ടൻ (chettan);sister=ചേച്ചി (chechi);friend=സുഹൃത്ത് (suhruthu);house=വീട് (veedu);book=പുസ്തകം (pusthakam);school=സ്കൂൾ (school);one=ഒന്ന് (onnu);two=രണ്ട് (randu);three=മൂന്ന് (moonnu);four=നാല് (naalu);five=അഞ്ച് (anchu);six=ആറ് (aaru);seven=ഏഴ് (ezhu);eight=എട്ട് (ettu);nine=ഒൻപത് (onpathu);ten=പത്ത് (pathu);red=ചുവപ്പ് (chuvappu);blue=നീല (neela);green=പച്ച (pachcha)'
+  ), { speak: 'ml-IN', speakField: 1, short: 'Malayalam', frontHint: 'English to Malayalam (മലയാളം). Tap the card to see the word and how to say it.' });
+
+  deck('punjabi', 'Basic Punjabi words', '🇮🇳', 'Languages', pairs(
+    'hello=ਸਤ ਸ੍ਰੀ ਅਕਾਲ (sat sri akal);goodbye=ਅਲਵਿਦਾ (alvida);thank you=ਧੰਨਵਾਦ (dhanvaad);please=ਕਿਰਪਾ ਕਰਕੇ (kirpa karke);yes=ਹਾਂ (haan);no=ਨਹੀਂ (nahin);water=ਪਾਣੀ (paani);milk=ਦੁੱਧ (duddh);mother=ਮਾਂ (maan);father=ਪਿਤਾ (pita);brother=ਭਰਾ (bhra);sister=ਭੈਣ (bhain);friend=ਦੋਸਤ (dost);house=ਘਰ (ghar);book=ਕਿਤਾਬ (kitaab);school=ਸਕੂਲ (skool);one=ਇੱਕ (ikk);two=ਦੋ (do);three=ਤਿੰਨ (tinn);four=ਚਾਰ (chaar);five=ਪੰਜ (panj);six=ਛੇ (chhe);seven=ਸੱਤ (satt);eight=ਅੱਠ (atth);nine=ਨੌਂ (nau);ten=ਦਸ (das);red=ਲਾਲ (laal);blue=ਨੀਲਾ (neela);green=ਹਰਾ (hara)'
+  ), { speak: 'pa-IN', speakField: 1, short: 'Punjabi', frontHint: 'English to Punjabi (ਪੰਜਾਬੀ). Tap the card to see the word and how to say it.' });
+
   /* ---------- Quiz helpers ---------- */
   function Q(s) {
     return s.trim().split('\n').map(function (l) {

@@ -107,7 +107,7 @@
   function speak() {
     if (!('speechSynthesis' in window)) return;
     var c = deck.cards[cur], t = c[deck.speakField != null ? deck.speakField : 1];
-    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = deck.speak; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
+    try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(t).replace(/\s*\([^)]*\)\s*$/, '')); u.lang = deck.speak; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) { /* ignore */ }
   }
 
   /* ---------- quiz ---------- */
