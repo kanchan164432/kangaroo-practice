@@ -1,0 +1,206 @@
+// Level 0 (Felix, grades 1-2): 24 templates x 12 param sets. Text-only, very simple.
+const H = require('./helpers');
+const { NAMES } = H;
+const pos = a => a.filter(v => Number.isFinite(v) && v > 0 && Number.isInteger(v));
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const THINGS = ['balloons', 'apples', 'stickers', 'marbles', 'cards', 'flowers', 'cookies', 'stars', 'shells', 'toy cars', 'pencils', 'books'];
+const COLS = [['red', 'blue'], ['green', 'yellow'], ['big', 'small'], ['old', 'new'], ['white', 'black'], ['pink', 'orange'], ['red', 'green'], ['blue', 'yellow'], ['big', 'small'], ['old', 'new'], ['white', 'red'], ['green', 'blue']];
+const clock = n => `${(((n - 1) % 12) + 12) % 12 + 1} o'clock`;
+const half = n => `half past ${(((n - 1) % 12) + 12) % 12 + 1}`;
+const SH = { triangle: 3, square: 4, pentagon: 5, hexagon: 6 };
+
+module.exports = [
+  // Q1 add two groups
+  { P: [[6, 5], [7, 4], [8, 6], [9, 5], [4, 9], [7, 7], [8, 3], [6, 9], [5, 8], [9, 9], [3, 8], [7, 6]],
+    f: ([a, b], k) => ({
+      q: `${NAMES[k]} has ${a} ${COLS[k][0]} ${THINGS[k]} and ${b} ${COLS[k][1]} ${THINGS[k]}. How many ${THINGS[k]} is that in all?`,
+      ans: a + b,
+      cands: x => pos([x + 1, x - 1, x + 2, x - 2, a, b, x + 10]),
+      explain: `${a} and ${b} together make ${a + b}.`,
+      brute: () => { let c = 0; for (let i = 0; i < a; i++) c++; for (let i = 0; i < b; i++) c++; return c; } }) },
+  // Q2 how many left
+  { P: [[15, 6], [12, 5], [18, 9], [14, 8], [20, 7], [16, 9], [13, 4], [17, 8], [19, 6], [11, 5], [20, 12], [18, 5]],
+    f: ([n, e], k) => ({
+      q: `There were ${n} ${THINGS[(k + 3) % 12]} in a box. ${NAMES[k]} took ${e} out. How many are left in the box?`,
+      ans: n - e,
+      cands: x => pos([n + e, x + 1, x - 1, x + 2, x - 2, e, x + 10]),
+      explain: `${n} take away ${e} leaves ${n - e}.`,
+      brute: () => { let c = n, r = 0; for (let i = 0; i < e; i++) c--; r = c; return r; } }) },
+  // Q3 biggest of five
+  { P: [[34, 43, 29, 38, 24], [56, 65, 49, 59, 46], [71, 17, 77, 70, 7], [88, 80, 98, 89, 79], [45, 54, 35, 53, 44], [62, 26, 66, 60, 36], [91, 19, 81, 99, 90], [27, 72, 37, 73, 23], [68, 86, 76, 67, 58], [15, 51, 55, 41, 14], [39, 93, 33, 83, 30], [64, 46, 74, 47, 69]],
+    f: ps => { const m = Math.max(...ps); return {
+      q: `Which of these numbers is the biggest? ${ps.join(', ')}`,
+      ans: m,
+      cands: x => ps.filter(v => v !== x),
+      explain: `${m} is the biggest number in the list.`,
+      brute: () => [...ps].sort((a, b) => a - b)[4] }; } },
+  // Q4 smallest of five
+  { P: [[52, 25, 45, 54, 32], [73, 37, 63, 78, 47], [81, 18, 68, 80, 28], [94, 49, 59, 90, 39], [66, 61, 16, 69, 19], [87, 78, 28, 82, 38], [43, 34, 53, 31, 13], [75, 57, 70, 17, 77], [92, 29, 22, 96, 69], [58, 85, 55, 48, 84], [36, 63, 33, 26, 46], [79, 97, 71, 17, 72]],
+    f: ps => { const m = Math.min(...ps); return {
+      q: `Which of these numbers is the smallest? ${ps.join(', ')}`,
+      ans: m,
+      cands: x => ps.filter(v => v !== x),
+      explain: `${m} is the smallest number in the list.`,
+      brute: () => { let s = ps[0]; for (const v of ps) if (v < s) s = v; return s; } }; } },
+  // Q5 how many even numbers
+  { P: [[2, 7, 4, 9, 6, 11], [10, 3, 8, 5, 12, 1], [14, 15, 16, 17, 18, 19], [21, 22, 23, 24, 25, 26], [30, 7, 32, 9, 34, 11], [13, 40, 15, 42, 17, 44], [1, 2, 3, 4, 5, 8], [6, 8, 10, 11, 13, 15], [20, 31, 22, 33, 24, 35], [50, 51, 52, 53, 55, 57], [9, 18, 27, 36, 45, 54], [12, 25, 38, 41, 64, 77]],
+    f: ps => { const e = ps.filter(n => n % 2 === 0).length; return {
+      q: `Look at these numbers: ${ps.join(', ')}. How many of them are even numbers?`,
+      ans: e,
+      cands: x => pos([6 - x, x + 1, x - 1, x + 2, x - 2, x + 3]),
+      explain: `Even numbers end in 0, 2, 4, 6 or 8. There are ${e} of them.`,
+      brute: () => { let c = 0; for (const n of ps) if (n - 2 * Math.floor(n / 2) === 0) c++; return c; } }; } },
+  // Q6 ten more
+  { P: [[23], [35], [48], [52], [17], [64], [29], [71], [36], [45], [58], [27]],
+    f: ([n], k) => ({
+      q: `${NAMES[k]} counts up in tens. What number is 10 more than ${n}?`,
+      ans: n + 10,
+      cands: x => pos([n + 1, n + 9, n - 10, x + 1, x - 1, x + 10, x + 2]),
+      explain: `Adding 10 makes the tens digit one bigger: ${n} + 10 = ${n + 10}.`,
+      brute: () => { let c = n; for (let i = 0; i < 10; i++) c++; return c; } }) },
+  // Q7 skip counting pattern
+  { P: [[2, 3], [5, 5], [1, 4], [10, 10], [3, 2], [4, 5], [6, 2], [2, 10], [1, 3], [7, 3], [5, 2], [20, 5]],
+    f: ([s, d]) => { const seq = [0, 1, 2, 3].map(i => s + d * i); return {
+      q: `Look at the pattern: ${seq.join(', ')}, ... What number comes next?`,
+      ans: s + 4 * d,
+      cands: x => pos([x + 1, x - 1, seq[3] + 1, x + d, x - d - 1, x + 2, seq[3] + 2 * d]),
+      explain: `The numbers go up by ${d} each time, so after ${seq[3]} comes ${s + 4 * d}.`,
+      brute: () => { let c = seq[3]; c += d; return c; } }; } },
+  // Q8 double
+  { P: [[6], [8], [9], [7], [12], [15], [11], [14], [13], [16], [18], [10]],
+    f: ([n], k) => ({
+      q: `${NAMES[k]} has ${n} ${THINGS[(k + 5) % 12]}. ${NAMES[(k + 1) % 12]} has double that. How many ${THINGS[(k + 5) % 12]} does ${NAMES[(k + 1) % 12]} have?`,
+      ans: 2 * n,
+      cands: x => pos([n, n + 2, n + 1, x + 1, x - 1, x + 2, x - 2]),
+      explain: `Double ${n} is ${n} + ${n} = ${2 * n}.`,
+      brute: () => { let c = 0; for (let i = 0; i < 2; i++) c += n; return c; } }) },
+  // Q9 half
+  { P: [[12], [18], [20], [16], [24], [30], [14], [26], [22], [40], [36], [50]],
+    f: ([n], k) => ({
+      q: `${NAMES[k]} has ${n} ${THINGS[(k + 2) % 12]} and gives half of them to a friend. How many ${THINGS[(k + 2) % 12]} does ${NAMES[k]} give away?`,
+      ans: n / 2,
+      cands: x => pos([n, x + 1, x - 1, x + 2, x - 2, n - 2, x * 2 + 2]),
+      explain: `Half of ${n} is ${n / 2}, because ${n / 2} + ${n / 2} = ${n}.`,
+      brute: () => { let h = 0; while (h + h < n) h++; return h; } }) },
+  // Q10 share equally
+  { P: [[3, 4], [2, 9], [5, 3], [4, 4], [3, 6], [5, 5], [2, 8], [4, 5], [3, 7], [5, 4], [4, 3], [2, 10]],
+    f: ([kids, each], k) => ({
+      q: `${kids * each} ${THINGS[(k + 7) % 12]} are shared equally between ${kids} children. How many does each child get?`,
+      ans: each,
+      cands: x => pos([x + 1, x - 1, kids, x + 2, x - 2, kids * each - kids, x * 2]),
+      explain: `${kids * each} shared into ${kids} equal groups makes ${each} in each group.`,
+      brute: () => { let g = 0, left = kids * each; while (left >= kids) { left -= kids; g++; } return g; } }) },
+  // Q11 shapes: corners altogether
+  { P: [['triangle', 4], ['square', 3], ['pentagon', 2], ['hexagon', 3], ['triangle', 6], ['square', 5], ['pentagon', 4], ['hexagon', 2], ['triangle', 5], ['square', 6], ['pentagon', 3], ['hexagon', 4]],
+    f: ([sh, n]) => ({
+      q: `A ${sh} has ${SH[sh]} sides and ${SH[sh]} corners. How many corners do ${n} ${sh}s have altogether?`,
+      ans: SH[sh] * n,
+      cands: x => pos([SH[sh] + n, x + SH[sh], x - SH[sh], x + 1, x - 1, x + 2, x - 2]),
+      explain: `${n} shapes with ${SH[sh]} corners each: ${SH[sh]} × ${n} = ${SH[sh] * n}.`,
+      brute: () => { let c = 0; for (let i = 0; i < n; i++) for (let j = 0; j < SH[sh]; j++) c++; return c; } }) },
+  // Q12 o'clock backwards
+  { P: [[5, 2], [9, 3], [4, 1], [11, 4], [8, 5], [3, 2], [10, 6], [7, 3], [12, 2], [6, 4], [2, 1], [9, 5]],
+    f: ([h, x]) => ({
+      q: `It is ${h} o'clock now. What time was it ${x} ${x === 1 ? 'hour' : 'hours'} ago?`,
+      str: clock(h - x),
+      cands: () => [clock(h + x), clock(h - x + 1), clock(h - x - 1), clock(h), clock(h + x + 1), clock(h - x + 2), clock(h - x - 2)],
+      explain: `Going back ${x} from ${h} gives ${clock(h - x)}.`,
+      brute: () => { let t = h; for (let i = 0; i < x; i++) t = t === 1 ? 12 : t - 1; return `${t} o'clock`; } }) },
+  // Q13 half past plus hours
+  { P: [[2, 1], [4, 2], [6, 3], [8, 1], [10, 2], [3, 4], [5, 5], [7, 2], [9, 1], [11, 3], [1, 6], [12, 2]],
+    f: ([h, x]) => ({
+      q: `It is half past ${h} now. What time will it be in ${x} ${x === 1 ? 'hour' : 'hours'}?`,
+      str: half(h + x),
+      cands: () => [half(h + x + 1), half(h + x - 1), clock(h + x), clock(h + x + 1), half(h), half(h + x + 2), half(h + x - 2)],
+      explain: `Adding ${x} to ${h} gives ${h + x > 12 ? h + x - 12 : h + x}, still half past.`,
+      brute: () => { let t = h; for (let i = 0; i < x; i++) t = t === 12 ? 1 : t + 1; return `half past ${t}`; } }) },
+  // Q14 days after
+  { P: [[0, 3], [1, 4], [2, 5], [3, 2], [4, 3], [5, 2], [6, 1], [2, 6], [4, 4], [1, 5], [3, 6], [5, 4]],
+    f: ([d, n]) => ({
+      q: `Today is ${DAYS[d]}. What day will it be in ${n} days?`,
+      str: DAYS[(d + n) % 7],
+      cands: () => [DAYS[(d + n + 1) % 7], DAYS[(d + n + 6) % 7], DAYS[(d + n + 2) % 7], DAYS[(d + n + 5) % 7], DAYS[(d + n + 3) % 7], DAYS[(d + n + 4) % 7]],
+      explain: `Count ${n} days on from ${DAYS[d]} to reach ${DAYS[(d + n) % 7]}.`,
+      brute: () => { let i = d; for (let j = 0; j < n; j++) i = (i + 1) % 7; return DAYS[i]; } }) },
+  // Q15 months after
+  { P: [[0, 3], [1, 2], [2, 5], [4, 4], [5, 3], [6, 2], [7, 4], [8, 3], [9, 2], [10, 5], [3, 6], [11, 3]],
+    f: ([m, n]) => ({
+      q: `The year goes January, February, March, and so on. What month comes ${n} months after ${MONTHS[m]}?`,
+      str: MONTHS[(m + n) % 12],
+      cands: () => [MONTHS[(m + n + 1) % 12], MONTHS[(m + n + 11) % 12], MONTHS[(m + n + 2) % 12], MONTHS[(m + n + 10) % 12], MONTHS[(m + n + 3) % 12], MONTHS[(m + n + 9) % 12]],
+      explain: `Counting ${n} months on from ${MONTHS[m]} lands on ${MONTHS[(m + n) % 12]}.`,
+      brute: () => { let i = m; for (let j = 0; j < n; j++) { i++; if (i === 12) i = 0; } return MONTHS[i]; } }) },
+  // Q16 coins
+  { P: [[2, 1, 3], [3, 2, 4], [1, 3, 2], [4, 1, 5], [2, 4, 1], [3, 3, 3], [5, 2, 2], [1, 5, 4], [4, 3, 1], [2, 2, 6], [3, 1, 7], [5, 1, 3]],
+    f: ([a, b, c]) => ({
+      q: `Mia has ${a} ten-cent coins, ${b} five-cent coins and ${c} one-cent coins. How many cents does she have altogether?`,
+      ans: 10 * a + 5 * b + c,
+      cands: x => pos([a + b + c, x + 5, x - 5, x + 10, x - 10, x + 1, x - 1]),
+      explain: `${10 * a} + ${5 * b} + ${c} = ${10 * a + 5 * b + c}.`,
+      brute: () => { let t = 0; for (let i = 0; i < a; i++) t += 10; for (let i = 0; i < b; i++) t += 5; for (let i = 0; i < c; i++) t += 1; return t; } }) },
+  // Q17 number line jumps
+  { P: [[5, 7, 3], [8, 6, 4], [10, 9, 5], [12, 5, 8], [6, 8, 7], [15, 4, 9], [9, 9, 6], [11, 7, 10], [4, 12, 5], [14, 6, 3], [7, 10, 9], [13, 8, 6]],
+    f: ([s, a, b]) => ({
+      q: `A frog sits on number ${s} on a number line. It jumps ${a} steps to the right, then ${b} steps to the left. Which number is it on now?`,
+      ans: s + a - b,
+      cands: x => pos([s + a + b, x + 1, x - 1, x + 2, x - 2, s + b - a, a - b + 1]),
+      explain: `${s} + ${a} = ${s + a}, then ${s + a} − ${b} = ${s + a - b}.`,
+      brute: () => { let p = s; for (let i = 0; i < a; i++) p++; for (let i = 0; i < b; i++) p--; return p; } }) },
+  // Q18 line: how many behind
+  { P: [[12, 5], [15, 9], [10, 4], [18, 7], [14, 6], [20, 8], [11, 3], [16, 10], [13, 5], [17, 12], [19, 11], [9, 6]],
+    f: ([n, p], k) => ({
+      q: `${n} children stand in a line. ${NAMES[k]} is ${p}th from the front. How many children are behind ${NAMES[k]}?`,
+      ans: n - p,
+      cands: x => pos([n - p + 1, n - p - 1, n - p + 2, p - 1, n, n - p - 2, n + p]),
+      explain: `${p} children are at the front, including ${NAMES[k]}. ${n} − ${p} = ${n - p} are behind.`,
+      brute: () => { let c = 0; for (let pos2 = p + 1; pos2 <= n; pos2++) c++; return c; } }) },
+  // Q19 tally marks
+  { P: [[2, 3], [3, 1], [4, 2], [1, 4], [3, 3], [2, 2], [5, 1], [4, 4], [1, 3], [3, 2], [2, 4], [5, 3]],
+    f: ([g, r]) => ({
+      q: `Tally marks show ${g} full groups of five and ${r} more single marks. How many marks is that altogether?`,
+      ans: 5 * g + r,
+      cands: x => pos([g + r, 4 * g + r, 6 * g + r, x + 1, x - 1, x + 5, x - 5]),
+      explain: `${g} groups of five is ${5 * g}, and ${r} more makes ${5 * g + r}.`,
+      brute: () => { let t = 0; for (let i = 0; i < g; i++) t += 5; return t + r; } }) },
+  // Q20 two-step
+  { P: [[8, 7, 5], [9, 6, 4], [12, 8, 9], [10, 9, 6], [14, 5, 8], [7, 8, 6], [11, 9, 7], [13, 7, 9], [6, 9, 8], [15, 6, 10], [9, 9, 7], [16, 5, 12]],
+    f: ([a, b, c], k) => ({
+      q: `${NAMES[k]} has ${a} ${THINGS[(k + 8) % 12]}. A friend gives ${NAMES[k]} ${b} more. Then ${NAMES[k]} loses ${c}. How many ${THINGS[(k + 8) % 12]} does ${NAMES[k]} have now?`,
+      ans: a + b - c,
+      cands: x => pos([a + b + c, a + b, a - b + c, x + 1, x - 1, x + 2, x - 2, a + c - b]),
+      explain: `${a} + ${b} = ${a + b}, then ${a + b} − ${c} = ${a + b - c}.`,
+      brute: () => { let t = a; for (let i = 0; i < b; i++) t++; for (let i = 0; i < c; i++) t--; return t; } }) },
+  // Q21 legs
+  { P: [[2, 3], [3, 2], [4, 1], [1, 5], [3, 4], [2, 6], [5, 2], [4, 3], [1, 7], [3, 5], [5, 4], [2, 8]],
+    f: ([d, b]) => ({
+      q: `A dog has 4 legs and a bird has 2 legs. How many legs do ${d} ${d === 1 ? 'dog' : 'dogs'} and ${b} ${b === 1 ? 'bird' : 'birds'} have altogether?`,
+      ans: 4 * d + 2 * b,
+      cands: x => pos([d + b, 2 * d + 4 * b, 4 * (d + b), 2 * (d + b), x + 2, x - 2, x + 4]),
+      explain: `${d} × 4 = ${4 * d} and ${b} × 2 = ${2 * b}. ${4 * d} + ${2 * b} = ${4 * d + 2 * b}.`,
+      brute: () => { let t = 0; for (let i = 0; i < d; i++) t += 4; for (let i = 0; i < b; i++) t += 2; return t; } }) },
+  // Q22 age puzzle
+  { P: [[5, 2, 3], [6, 3, 4], [7, 1, 5], [4, 4, 2], [8, 2, 6], [5, 5, 3], [6, 1, 7], [7, 3, 2], [4, 3, 6], [8, 1, 4], [6, 4, 5], [5, 3, 8]],
+    f: ([a, b, c], k) => ({
+      q: `${NAMES[k]} is ${a} years old. ${NAMES[(k + 1) % 12]} is ${b} years older than ${NAMES[k]}. How old will ${NAMES[(k + 1) % 12]} be in ${c} years?`,
+      ans: a + b + c,
+      cands: x => pos([a + b, a + c, b + c, x + 1, x - 1, x - c, x + 2]),
+      explain: `${NAMES[(k + 1) % 12]} is ${a} + ${b} = ${a + b} now, so in ${c} years ${a + b} + ${c} = ${a + b + c}.`,
+      brute: () => { let o = a; o += b; for (let i = 0; i < c; i++) o++; return o; } }) },
+  // Q23 buses needed
+  { P: [[23, 5], [17, 4], [31, 10], [26, 6], [19, 5], [34, 8], [22, 7], [41, 10], [29, 6], [35, 9], [47, 10], [38, 8]],
+    f: ([n, s], k) => ({
+      q: `${n} children go on a trip. Each ${['bus', 'boat', 'van', 'tram'][k % 4]} holds ${s} children. What is the smallest number of ${['buses', 'boats', 'vans', 'trams'][k % 4]} needed so that every child has a seat?`,
+      ans: Math.ceil(n / s),
+      cands: x => pos([x - 1, x + 1, x + 2, Math.floor(n / s) - 1, n - s, x - 2, x + 3]),
+      explain: `${Math.floor(n / s)} full ${['buses', 'boats', 'vans', 'trams'][k % 4]} are not enough, because ${n % s} children are left over, so we need one more: ${Math.ceil(n / s)}.`,
+      brute: () => { let left = n, c = 0; while (left > 0) { left -= s; c++; } return c; } }) },
+  // Q24 sum and difference
+  { P: [[10, 2], [12, 4], [14, 2], [16, 6], [18, 4], [20, 8], [22, 6], [24, 2], [26, 10], [28, 4], [30, 6], [32, 8]],
+    f: ([S, D]) => ({
+      q: `Two numbers add up to ${S}. One number is ${D} more than the other number. What is the bigger number?`,
+      ans: (S + D) / 2,
+      cands: x => pos([S / 2, x - D, x + D, S - D, x + 1, x - 1, x + 2]),
+      explain: `The numbers are ${(S - D) / 2} and ${(S + D) / 2}: they add up to ${S} and differ by ${D}. The bigger is ${(S + D) / 2}.`,
+      brute: () => { for (let b = 1; b < S; b++) if (b + (b - D) === S) return b; } }) },
+];

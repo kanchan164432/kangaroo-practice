@@ -2,7 +2,7 @@
 // A template: { P: [12 params], f(p, k) -> { q, ans | str | correctStr+wrongStr, cands(ans|nothing), explain, brute() } }.
 // Every answer is checked against an independent brute() computation; any mismatch stops the build.
 const fs = require('fs');
-const NP = 12, NQ = 24;
+const NQ = 24; const npFor = L => L === 0 ? 12 : 17; // Felix (level 0): 12 papers; others: 17 papers
 function pick(correct, cands, label) {
   const out = []; for (const c of cands) { const s = String(c); if (s !== correct && !out.includes(s)) out.push(s); if (out.length === 4) break; }
   if (out.length < 4 && /^-?\d+$/.test(correct)) for (const d of [1, -1, 2, -2, 3, -3, 4, 5, 6, 10, -10]) { const s = String(+correct + d); if (+s >= 0 && s !== correct && !out.includes(s)) out.push(s); if (out.length === 4) break; }
@@ -10,7 +10,8 @@ function pick(correct, cands, label) {
 }
 const levels = JSON.parse(JSON.stringify([1, 2, 3, 4, 5]));
 const out = [], names = ['Explorer', 'Challenger', 'Pathfinder', 'Strategist', 'Master'];
-for (const L of (process.env.LEVELS ? process.env.LEVELS.split(',').map(Number) : [1, 2, 3, 4, 5])) {
+for (const L of (process.env.LEVELS ? process.env.LEVELS.split(',').map(Number) : [0, 1, 2, 3, 4, 5])) {
+  const NP = npFor(L);
   const file = `./tpl/level${L}.js`; if (!fs.existsSync(file)) { console.log('skip level', L, '(no template file)'); continue; }
   const T = require(file);
   if (T.length !== NQ) throw new Error(`level ${L}: need ${NQ} templates, got ${T.length}`);

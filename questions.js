@@ -1,6 +1,7 @@
 // Original practice questions (written for this project). Correct answer is listed first;
 // the server shuffles options deterministically per question id.
 const LEVELS = [
+  { id: 0, name: 'Felix', grades: 'Grades 1–2' },
   { id: 1, name: 'Explorer', grades: 'Grades 3–4' },
   { id: 2, name: 'Challenger', grades: 'Grades 5–6' },
   { id: 3, name: 'Pathfinder', grades: 'Grades 7–8' },
