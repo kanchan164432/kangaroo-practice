@@ -7,145 +7,145 @@
    "url": "https://en.wikipedia.org/wiki/Fernando_Collor_de_Mello"
   },
   {
-   "year": 2013,
-   "text": "Seven-time Formula One champion Michael Schumacher suffers a massive head injury while skiing in the French Alps.",
-   "url": "https://en.wikipedia.org/wiki/Formula_One"
-  },
-  {
    "year": 1913,
    "text": "Cecil B. DeMille starts filming Hollywood's first feature film, The Squaw Man.",
    "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
   },
   {
-   "year": 1937,
-   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
-   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+   "year": 1911,
+   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
+   "url": "https://en.wikipedia.org/wiki/Mongolia"
+  },
+  {
+   "year": 1934,
+   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
+   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   }
  ],
  "births": [
   {
-   "year": 1954,
-   "text": "Albrecht Böttcher, German mathematician",
-   "url": "https://en.wikipedia.org/wiki/Albrecht_B%C3%B6ttcher"
+   "year": 1974,
+   "text": "Mekhi Phifer, American actor",
+   "url": "https://en.wikipedia.org/wiki/Mekhi_Phifer"
   },
   {
-   "year": 1960,
-   "text": "Brian A. Hopkins, American author",
-   "url": "https://en.wikipedia.org/wiki/Brian_A._Hopkins"
+   "year": 1961,
+   "text": "Richard Horton, English physician and journalist",
+   "url": "https://en.wikipedia.org/wiki/Richard_Horton_(editor)"
   },
   {
-   "year": 1963,
-   "text": "Des Foy, English rugby player",
-   "url": "https://en.wikipedia.org/wiki/Des_Foy"
+   "year": 1979,
+   "text": "George Parros, American ice hockey player",
+   "url": "https://en.wikipedia.org/wiki/George_Parros"
   }
  ],
  "trivia": [
   {
-   "q": "Of the following months, which has the most amount of days?",
-   "a": "December",
+   "q": "What was the first ever London Underground line to be built?",
+   "a": "Metropolitan Line",
    "w": [
-    "April",
-    "September",
-    "November"
+    "Circle Line",
+    "Bakerloo Line",
+    "Victoria Line"
    ]
   },
   {
-   "q": "When was the website reddit founded ?",
-   "a": "2005",
+   "q": "How many fingers does a single human hand have?",
+   "a": "Four",
    "w": [
-    "2008",
-    "2004",
-    "2006"
+    "Five",
+    "Ten",
+    "Eight"
    ]
   },
   {
-   "q": "What fruit is a traditional ingredient of a Black Forest Gateau?",
-   "a": "Cherries",
+   "q": "What is the profession of Elon Musk's mom, Maye Musk?",
+   "a": "Model",
    "w": [
-    "Apricots",
-    "Raisins",
-    "Apples"
+    "Professor",
+    "Biologist",
+    "Musician"
    ]
   },
   {
-   "q": "What is the largest living species of penguin?",
-   "a": "Emperor",
+   "q": "What is the shape of the toy invented by Hungarian professor Ernő Rubik?",
+   "a": "Cube",
    "w": [
-    "King",
-    "Gentoo",
-    "Adele"
+    "Sphere",
+    "Cylinder",
+    "Pyramid"
    ]
   },
   {
-   "q": "Dry ice is the solid form of what substance?",
-   "a": "Carbon dioxide",
+   "q": "About what percentage of the Earth's surface is water?",
+   "a": "70%",
    "w": [
-    "Nitrogen",
-    "Ammonia",
+    "30%",
+    "50%",
+    "90%"
+   ]
+  },
+  {
+   "q": "Who is the chemical element Curium named after?",
+   "a": "Marie & Pierre Curie",
+   "w": [
+    "The Curiosity Rover",
+    "Curious George",
+    "Stephen Curry"
+   ]
+  },
+  {
+   "q": "Which is the most abundant element in the universe?",
+   "a": "Hydrogen",
+   "w": [
+    "Helium",
+    "Lithium",
     "Oxygen"
    ]
   },
   {
-   "q": "What is the speed of light in a vacuum?",
-   "a": "299,792,458 m/s",
+   "q": "What is the standard atomic weight of a Plutonium nucleus?",
+   "a": "244",
    "w": [
-    "50,461 m/s",
-    "308,215,043 m/s",
-    "751,665,014,151 m/s"
+    "94",
+    "481",
+    "128"
    ]
   },
   {
-   "q": "What is the atomic mass of Carbon?",
-   "a": "12",
+   "q": "What is the capital of Finland?",
+   "a": "Helsinki",
    "w": [
-    "14",
-    "16",
-    "10"
+    "Jabraltar",
+    "Macedonia",
+    "Oslo"
    ]
   },
   {
-   "q": "How many planets make up our Solar System?",
-   "a": "8",
+   "q": "In which country is the city of Rio de Janeiro?",
+   "a": "Brazil",
    "w": [
-    "7",
-    "9",
-    "6"
+    "Peru",
+    "Chile",
+    "Venezuela"
    ]
   },
   {
-   "q": "What is the largest hot desert in the world?",
-   "a": "Sahara",
+   "q": "What is the Capital of the United States?",
+   "a": "Washington, D.C.",
    "w": [
-    "Gobi",
-    "Mojave",
-    "Kalahari"
+    "Los Angelas, CA",
+    "New York City, NY",
+    "Houston, TX"
    ]
   },
   {
-   "q": "What is Russia's second-largest city?",
-   "a": "Saint Petersburg",
+   "q": "Harvard University is located in which city?",
+   "a": "Cambridge",
    "w": [
-    "Minsk",
-    "Nizhny Novgorod",
-    "Vladivostok"
-   ]
-  },
-  {
-   "q": "What is the name of New Zealand's indigenous people?",
-   "a": "Maori",
-   "w": [
-    "Vikings",
-    "Polynesians",
-    "Samoans"
-   ]
-  },
-  {
-   "q": "Which US state is furthest north east?",
-   "a": "Maine",
-   "w": [
+    "Providence",
     "New York",
-    "Georgia",
-    "Florida"
+    "Washington D.C."
    ]
   }
  ],
