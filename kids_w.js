@@ -21,7 +21,9 @@
 .kw-rb small{display:block;font-size:14px;color:#33316b}
 .kw-rb:active{transform:translateY(5px);box-shadow:0 2px 0 #0003}
 .kw-cv{display:block;margin:6px auto;border-radius:14px;touch-action:none;box-shadow:0 6px 0 #0003}
-.kw-dp{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,64px);gap:6px;justify-content:center;margin:10px auto}
+.kw-dp{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:center;margin:6px auto}
+.kw-cw{position:relative;width:fit-content;margin:0 auto}.kw-cw .kw-cv{margin:4px auto}
+.kw-again{position:absolute;left:50%;top:62%;transform:translateX(-50%);min-height:48px;padding:10px 24px;white-space:nowrap}.kw-again:active{transform:translateX(-50%) translateY(4px)}
 .kw-dp button{font:inherit;font-size:28px;border:0;border-radius:18px;background:#fff;box-shadow:0 5px 0 #0003;cursor:pointer;touch-action:manipulation}
 .kw-dp button:active{transform:translateY(4px)}`;
     document.head.appendChild(s);
@@ -153,15 +155,16 @@
   const GC = ['#ff4d4d', '#ff9ff3', '#48dbfb'];
   function maze(b) {
     clearTimers();
-    const COLS = MZ[0].length, ROWS = MZ.length, gsp = { 3: 3.2, 4: 4, 5: 4.8 }[b], ng = b === 3 ? 2 : 3, chase = { 3: .45, 4: .6, 5: .8 }[b];
+    const COLS = MZ[0].length, ROWS = MZ.length, gsp = { 3: 2.8, 4: 3.6, 5: 4.4 }[b], ng = b === 3 ? 2 : 3, chase = { 3: .35, 4: .5, 5: .7 }[b];
     const open = (x, y) => y >= 0 && y < ROWS && x >= 0 && x < COLS && MZ[y][x] !== '#';
     const dot = MZ.map(r => [...r].map(ch => ch === '.')); let left = dot.flat().filter(Boolean).length;
-    app.innerHTML = `<h1>Maze chase 👻</h1><div class="q" id="kw-mz">Eat every dot. Dodge the ghosts!</div><div class="say" id="kw-hud"></div><canvas class="kw-cv" id="kw-cv"></canvas><div class="q" id="kw-mm">Swipe, tap arrows or press arrow keys to start</div>
+    app.innerHTML = `<h1 style="font-size:clamp(22px,6vw,34px);margin:2px">Maze chase 👻</h1><div class="q" id="kw-mz" style="font-size:clamp(15px,4vw,22px);margin:2px 8px">Eat every dot. Dodge the ghosts!</div><div class="say" id="kw-hud" style="font-size:clamp(20px,5vw,28px);margin:2px"></div><div class="kw-cw"><canvas class="kw-cv" id="kw-cv"></canvas><button class="kw-b kw-again" id="kw-again" hidden>Play again</button></div><div class="q" id="kw-mm" style="font-size:clamp(16px,4.5vw,24px);margin:2px 0">Swipe, tap arrows or press arrow keys to start</div>
     <div class="kw-dp"><span></span><button data-d="0,-1" aria-label="up" class="kw-d">▲</button><span></span><button data-d="-1,0" aria-label="left" class="kw-d">◀</button><button data-d="0,1" aria-label="down" class="kw-d">▼</button><button data-d="1,0" aria-label="right" class="kw-d">▶</button></div>`;
     const root = $('#kw-mz'), cv = $('#kw-cv'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio || 1;
-    const W = Math.max(240, Math.min(420, (app.clientWidth || 320) - 16)), cs = W / COLS, H = cs * ROWS;
+    const W = Math.max(200, Math.min(420, (app.clientWidth || 320) - 16, (innerHeight - 290) * 15 / 13)), cs = W / COLS, H = cs * ROWS;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    let lives = 3, state = 'play', elapsed = 0, want = null, face = 0, p, gh, last = performance.now();
+    if (innerWidth < 700) { const t = app.getBoundingClientRect().top + scrollY - 6; if (t > 0) scrollTo(0, t); }
+    let lives = 3, state = 'play', endAt = 0, elapsed = 0, want = null, face = 0, p, gh, last = performance.now();
     const spawn = () => { p = { x: 7, y: 10, dx: 0, dy: 0, t: 0, sp: 5.5 }; gh = [[7, 6], [6, 6], [8, 6]].slice(0, ng).map((c, i) => ({ x: c[0], y: c[1], dx: 0, dy: 0, t: 0, sp: gsp, delay: 1500 + i * 2200 })); elapsed = 0; want = null; };
     spawn();
     const hud = () => { $('#kw-hud').textContent = '❤️'.repeat(lives) + ' 🟡 ' + left; };
@@ -175,7 +178,7 @@
       }
     };
     const pchoose = e => { if (want && open(e.x + want[0], e.y + want[1])) { e.dx = want[0]; e.dy = want[1]; } else if (!open(e.x + e.dx, e.y + e.dy)) { e.dx = e.dy = 0; } if (e.dx || e.dy) face = Math.atan2(e.dy, e.dx); };
-    const parrive = e => { if (dot[e.y][e.x]) { dot[e.y][e.x] = false; left--; hud(); if (left === 0) { state = 'won'; msg('You ate every dot! 🎉'); win('You ate every dot!'); later(() => maze(b), 2800); } } };
+    const parrive = e => { if (dot[e.y][e.x]) { dot[e.y][e.x] = false; left--; hud(); if (left % 8 === 0) beep([700]); if (left === 0) { state = 'won'; endAt = performance.now() + 600; $('#kw-again').hidden = false; msg('You ate every dot! 🎉'); win('You ate every dot!'); later(() => { if (root.isConnected && state === 'won') maze(b); }, 4000); } } };
     const inRoom = g => g.y >= 5 && g.y <= 6 && g.x >= 6 && g.x <= 8;
     const gchoose = g => {
       let o = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]).filter(d => open(g.x + d[0], g.y + d[1]) && !(d[0] === -g.dx && d[1] === -g.dy && (g.dx || g.dy)));
@@ -198,7 +201,7 @@
       const px = p.x + p.dx * p.t, py = p.y + p.dy * p.t;
       if (!gh.some(g => elapsed >= g.delay && Math.hypot(g.x + g.dx * g.t - px, g.y + g.dy * g.t - py) < 0.7)) return;
       lives--; hud(); beep([250, 180, 120]); state = 'pause';
-      if (lives <= 0) { msg('Game over! Try again…'); later(() => maze(b), 2500); }
+      if (lives <= 0) { state = 'over'; endAt = performance.now() + 600; $('#kw-again').hidden = false; msg('Game over! You lost.'); }
       else { msg('Ouch! ' + lives + (lives === 1 ? ' life' : ' lives') + ' left'); later(() => { spawn(); state = 'play'; msg(''); }, 1100); }
     };
     const draw = now => {
@@ -215,13 +218,16 @@
         ctx.fillStyle = '#fff'; [-.4, .4].forEach(o => { ctx.beginPath(); ctx.arc(x + o * q, y - q * .15, q * .27, 0, 7); ctx.fill(); });
         ctx.fillStyle = '#10163a'; [-.4, .4].forEach(o => { ctx.beginPath(); ctx.arc(x + o * q + Math.sign(p.x - g.x) * q * .1, y - q * .15, q * .13, 0, 7); ctx.fill(); });
       });
+      if (state === 'over' || state === 'won') { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, H / 2 - cs * 1.6, W, cs * 3.2); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold ' + Math.round(cs * 1.1) + 'px sans-serif'; ctx.fillText(state === 'won' ? '🎉 You win!' : 'Game over', W / 2, H / 2 - cs * .5); ctx.font = Math.round(cs * .6) + 'px sans-serif'; ctx.fillText(state === 'won' ? 'You ate every dot' : 'The ghosts got you', W / 2, H / 2 + cs * .4); }
     };
     const iv = setInterval(() => {
       if (!root.isConnected) { clearInterval(iv); return; }
       const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (document.hidden) return; // paused while the tab is hidden
       if (state === 'play') { elapsed += dt * 1000; move(p, dt, pchoose, parrive); if (state === 'play') { gh.forEach(g => { if (elapsed >= g.delay) move(g, dt, gchoose, () => {}); }); hit(); } }
       draw(now);
     }, 16); timers.push(iv);
+    $('#kw-again').onclick = () => { if (performance.now() > endAt) maze(b); };
     hud(); draw(last);
     app.querySelectorAll('.kw-d').forEach(bt => { const d = bt.dataset.d.split(',').map(Number); bt.addEventListener('pointerdown', e => { e.preventDefault(); setWant(d[0], d[1]); }); bt.addEventListener('click', () => setWant(d[0], d[1])); });
     let sx = null, sy = null;

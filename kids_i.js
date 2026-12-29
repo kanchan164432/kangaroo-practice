@@ -38,14 +38,18 @@
     const pool = safe.length ? safe : ok, w = c => 4 - Math.abs(c - 3);
     const best = Math.max(...pool.map(w)); return pick(pool.filter(c => w(c) >= best - (Math.random() < .3 ? 1 : 0)));
   }
+  let c4two = false;
   function connect4() {
-    clearTimers(); const b = Array(R * C).fill(0); let busy = false, over = false;
-    app.innerHTML = `<div id="ki-c4"><h1>Connect 4 🔴</h1><div class="q">Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}">${n}</button>`).join('')}</div><div class="ki-b" id="ki-bd" style="grid-template-columns:repeat(7,1fr)">${b.map(() => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">Your turn 🔴</div></div>`;
+    clearTimers(); const b = Array(R * C).fill(0); let busy = false, over = false, turn = 1; const two = c4two, nm = ['', two ? 'Player 1 🔴' : 'You 🔴', two ? 'Player 2 🟡' : 'Computer 🟡'];
+    app.innerHTML = `<div id="ki-c4"><h1>Connect 4 🔴</h1><div class="items"><button class="pill ${two ? '' : 'on'}" data-m="0">🤖 vs Computer</button><button class="pill ${two ? 'on' : ''}" data-m="1">👥 2 players</button></div><div class="q">Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}">${n}</button>`).join('')}</div><div class="ki-b" id="ki-bd" style="grid-template-columns:repeat(7,1fr)">${b.map(() => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">${two ? 'Player 1 🔴 turn' : 'Your turn 🔴'}</div></div>`;
+    app.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { c4two = x.dataset.m === '1'; connect4(); });
     const cells = app.querySelectorAll('.ki-c'), say = t => $('#ki-s').textContent = t;
     const paint = () => b.forEach((p, i) => cells[i].style.background = p === 1 ? '#e03131' : p === 2 ? '#fcc419' : '#fff');
     const finish = () => { const w = c4win(b); if (!w && b.some(x => !x)) return false; over = true; w && w.forEach(i => cells[i].style.outline = '4px solid #2b8a3e');
-      if (w && b[w[0]] === 1) { say('You win! 🎉'); win('You win!'); later(connect4, 2600); } else { say(w ? 'Computer wins. Try again!' : 'A draw!'); later(connect4, 2600); } return true; };
-    const play = c => { if (busy || over || b[c]) return; c4drop(b, c, 1); beep([400]); paint(); if (finish()) return; busy = true; say('Thinking... 🟡');
+      if (w && (two || b[w[0]] === 1)) { const p = b[w[0]]; say(two ? nm[p] + ' wins! 🎉' : 'You win! 🎉'); win(two ? nm[p] + ' wins!' : 'You win!'); later(connect4, 2600); } else { say(w ? 'Computer wins. Try again!' : 'A draw!'); later(connect4, 2600); } return true; };
+    const play = c => { if (busy || over || b[c]) return; c4drop(b, c, turn); beep([turn === 1 ? 400 : 300]); paint(); if (finish()) return;
+      if (two) { turn = 3 - turn; say(nm[turn] + ' turn'); return; }
+      busy = true; say('Thinking... 🟡');
       later(() => { c4drop(b, c4ai(b), 2); beep([300]); paint(); busy = false; if (!finish()) say('Your turn 🔴'); }, 600); };
     app.querySelectorAll('.ki-col').forEach(x => x.onclick = () => play(+x.dataset.c));
     onKeys('ki-c4', e => { if (/^[1-7]$/.test(e.key)) play(+e.key - 1); });

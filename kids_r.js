@@ -249,11 +249,12 @@
   `;
   document.head.appendChild(css);
 
-  let diff = 1, keyFn = null; // 0 easy, 1 medium, 2 hard (shared by the four games)
+  const two = { m: 0, x: 0, n: 0 }; let diff = 1, keyFn = null; // 0 easy, 1 medium, 2 hard (shared by the four games)
   const DN = ['Easy', 'Medium', 'Hard'];
   const dkey = k => k.length === 1 ? ({ e: 0, m: 1, h: 2 })[k.toLowerCase()] : undefined;
-  const head = (id, title, rule) => `<div class="kr-wrap" id="${id}"><h1>${title}</h1><div class="kr-pills">${DN.map((n, i) => `<button class="pill kr-d ${i === diff ? 'on' : ''}" data-d="${i}">${n}</button>`).join('')}</div><div class="kr-rule">${rule}</div>`;
-  const bindDiff = fn => app.querySelectorAll('.kr-d').forEach(b => b.onclick = () => { diff = +b.dataset.d; fn(); });
+  const head = (id, title, rule, key) => `<div class="kr-wrap" id="${id}"><h1>${title}</h1><div class="kr-pills">${DN.map((n, i) => `<button class="pill kr-d ${i === diff && !(key && two[key]) ? 'on' : ''}" data-d="${i}">${n}</button>`).join('')}${key ? `<button class="pill kr-2 ${two[key] ? 'on' : ''}">👥 2 players</button>` : ''}</div><div class="kr-rule">${rule}</div>`;
+  const bindDiff = (fn, key) => { app.querySelectorAll('.kr-d').forEach(b => b.onclick = () => { diff = +b.dataset.d; if (key) two[key] = 0; fn(); }); const t = $('.kr-2'); if (t) t.onclick = () => { two[key] = 1; fn(); }; };
+  const pkey = (k, key, fn) => { if (k === '2') { two[key] = 1; fn(); return true; } const d = dkey(k); if (d !== undefined) { diff = d; two[key] = 0; fn(); return true; } return false; };
   const again = () => '<button class="go kr-sm kr-again">Play again (Enter)</button>';
   function navTo(pts, cur, key, ok) { // nearest point in the pressed arrow direction
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key]; let best = -1, bs = 1e9;
@@ -272,34 +273,35 @@
     clearTimers(); if (keyFn) removeEventListener('keydown', keyFn);
     const ID = 'kr-m'; let b, turn, busy, over, cur;
     const T = (fn, ms) => timers.push(setTimeout(() => { if ($('#' + ID)) fn(); }, ms));
-    app.innerHTML = head(ID, 'Mancala 🪨', 'Pick one of your pits (bottom row) and sow its seeds anti-clockwise, one in each pit. Finish in your store for an extra turn. Finish in an empty pit of yours to capture the seeds opposite!') + '<div class="kr-mb" id="kr-mb"></div><div class="kr-st" id="kr-ms"></div><div id="kr-me"></div></div>';
-    bindDiff(mancala);
+    app.innerHTML = head(ID, 'Mancala 🪨', 'Pick one of your pits (bottom row) and sow its seeds anti-clockwise, one in each pit. Finish in your store for an extra turn. Finish in an empty pit of yours to capture the seeds opposite!', 'm') + '<div class="kr-mb" id="kr-mb"></div><div class="kr-st" id="kr-ms"></div><div id="kr-me"></div></div>';
+    bindDiff(mancala, 'm'); const tw = () => two.m, PN = ['Player 1', 'Player 2'];
     const say = t => $('#kr-ms').innerHTML = t;
     function draw(bd, flash) {
-      const mine = turn === 0 && !busy && !over;
+      const mine = turn === 0 && !busy && !over, hu = i => tw() || i < 6;
       const pit = (i, h, row, col) => { const n = bd[i], inner = `<span>${n}</span><span class="kr-seeds">${'<i></i>'.repeat(Math.min(n, 10))}</span>`, cl = 'kr-pit' + (h && mine && cur === i ? ' cur' : '') + (flash === i ? ' hi' : '') + (n === 0 ? ' mt' : ''), pos = `style="grid-row:${row};grid-column:${col}"`;
-        return h ? `<button class="${cl}" ${pos} data-p="${i}" aria-label="Your pit ${i + 1}, ${n} seeds">${inner}</button>` : `<div class="${cl}" ${pos}>${inner}</div>`; };
-      let h = `<div class="kr-store ${flash === 13 ? 'hi' : ''}" style="grid-column:1">🤖<span>${bd[13]}</span><small>Computer</small></div><div class="kr-store ${flash === 6 ? 'hi' : ''}" style="grid-column:8">🙂<span>${bd[6]}</span><small>You</small></div>`;
-      for (let k = 0; k < 6; k++) h += pit(12 - k, false, 1, k + 2) + pit(k, true, 2, k + 2);
+        return h && hu(i) ? `<button class="${cl}" ${pos} data-p="${i}" aria-label="Your pit ${i + 1}, ${n} seeds">${inner}</button>` : `<div class="${cl}" ${pos}>${inner}</div>`; };
+      let h = `<div class="kr-store ${flash === 13 ? 'hi' : ''}" style="grid-column:1">${tw() ? '🙋' : '🤖'}<span>${bd[13]}</span><small>${tw() ? 'Player 2' : 'Computer'}</small></div><div class="kr-store ${flash === 6 ? 'hi' : ''}" style="grid-column:8">🙂<span>${bd[6]}</span><small>${tw() ? 'Player 1' : 'You'}</small></div>`;
+      for (let k = 0; k < 6; k++) h += pit(12 - k, true, 1, k + 2) + pit(k, true, 2, k + 2);
       $('#kr-mb').innerHTML = h;
     }
     function nearest(dir) { let i = cur; for (let k = 0; k < 6; k++) { i += dir; if (i < 0 || i > 5) return cur; if (b[i] > 0) return i; } return cur; }
     function start() {
       b = MK.init(); turn = 0; busy = false; over = false; cur = 2; $('#kr-me').innerHTML = ''; draw(b);
-      say('Your turn: tap a pit on the bottom row (or press 1 to 6, or arrows and Enter).');
+      say(tw() ? 'Player 1: tap a pit on the bottom row. Player 2 uses the top row. Keys 1 to 6 pick a pit.' : 'Your turn: tap a pit on the bottom row (or press 1 to 6, or arrows and Enter).');
       $('#kr-mb').onclick = e => { const t = e.target.closest('[data-p]'); if (t) tryPlay(+t.dataset.p); };
     }
-    function tryPlay(i) { if (busy || over || turn !== 0) return; if (!b[i]) return say('That pit is empty. Pick another one.'); cur = i; run(0, i); }
+    function tryPlay(i) { if (busy || over || (turn !== 0 && !tw())) return; if (!MK.own(turn, i)) return say(`It is ${PN[turn]}'s turn: use your own row.`); if (!b[i]) return say('That pit is empty. Pick another one.'); if (turn === 0) cur = i; run(turn, i); }
     function run(p, pit) {
       busy = true; const r = MK.play(b, p, pit), d = b.slice(), st = p ? 13 : 6; let k = 0; d[pit] = 0; draw(d, pit);
-      say(p ? '🤖 Computer is sowing…' : 'Sowing…');
+      say(p && !tw() ? '🤖 Computer is sowing…' : 'Sowing…');
       const step = () => {
         if (k < r.path.length) { const q = r.path[k++]; d[q]++; beep([260 + k * 45]); draw(d, q); T(step, 280); return; }
-        if (r.cap) { say(p ? '🤖 Capture! The computer takes your seeds.' : '🎉 Capture! You take the seeds opposite!'); beep([523, 659, 784]); d[r.cap.pit] = 0; d[r.cap.opp] = 0; d[st] += r.cap.n; draw(d, st); T(done, 900); } else done();
+        if (r.cap) { say(tw() ? `🎉 Capture! ${PN[p]} takes the seeds opposite!` : p ? '🤖 Capture! The computer takes your seeds.' : '🎉 Capture! You take the seeds opposite!'); beep([523, 659, 784]); d[r.cap.pit] = 0; d[r.cap.opp] = 0; d[st] += r.cap.n; draw(d, st); T(done, 900); } else done();
       };
       const done = () => {
         b = r.b; if (r.over) { draw(b); return end(); }
         turn = r.extra ? p : 1 - p; busy = false; draw(b, r.extra ? st : undefined);
+        if (tw()) { if (turn === 0 && b[cur] === 0) { const n = nearest(1); cur = n !== cur ? n : nearest(-1); } draw(b, r.extra ? st : undefined); return say(r.extra ? `⭐ Extra turn! ${PN[turn]}, pick again.` : `${PN[turn]}'s turn.`); }
         if (turn === 0) { if (b[cur] === 0) { const n = nearest(1); cur = n !== cur ? n : nearest(-1); } draw(b, r.extra ? st : undefined); say(r.extra ? '⭐ Extra turn! Pick again.' : 'Your turn.'); }
         else { say(r.extra ? '🤖 The computer gets an extra turn…' : '🤖 Computer is thinking…'); busy = true; T(() => run(1, mAi(b, 1, diff)), 900); }
       };
@@ -307,14 +309,15 @@
     }
     function end() {
       over = true; busy = false; const a = b[6], c = b[13]; draw(b);
-      say(`Game over! Leftover seeds go to their owner's store.<br>${a > c ? `🏆 You win ${a} to ${c}!` : a < c ? `🤖 The computer wins ${c} to ${a}. Try again!` : `🤝 A draw, ${a} each!`}`);
+      say(tw() ? `Game over! Leftover seeds go to their owner's store.<br>${a === c ? `🤝 A draw, ${a} each!` : `🏆 ${a > c ? 'Player 1' : 'Player 2'} wins ${Math.max(a, c)} to ${Math.min(a, c)}!`}` : `Game over! Leftover seeds go to their owner's store.<br>${a > c ? `🏆 You win ${a} to ${c}!` : a < c ? `🤖 The computer wins ${c} to ${a}. Try again!` : `🤝 A draw, ${a} each!`}`);
       $('#kr-me').innerHTML = again(); $('.kr-again').onclick = start;
-      if (a > c) win('You win at Mancala!'); else beep([330, 262, 196]);
+      if (tw() ? a !== c : a > c) win(tw() ? (a > c ? 'Player 1 wins at Mancala!' : 'Player 2 wins at Mancala!') : 'You win at Mancala!'); else beep([330, 262, 196]);
     }
     setKey(ID, e => {
-      const k = e.key, d = dkey(k); if (d !== undefined) { diff = d; return mancala(); }
+      const k = e.key; if (pkey(k, 'm', mancala)) return;
       if (over) { if (k === 'Enter' || k === ' ') start(); return; }
-      if (turn !== 0 || busy) return;
+      if (busy || (turn !== 0 && !tw())) return;
+      if (turn === 1 && /^[1-6]$/.test(k)) return tryPlay(13 - +k); if (turn === 1) return;
       if (k === 'ArrowLeft') { cur = nearest(-1); draw(b); } else if (k === 'ArrowRight') { cur = nearest(1); draw(b); }
       else if (k === 'Enter' || k === ' ') tryPlay(cur); else if (/^[1-6]$/.test(k)) tryPlay(+k - 1);
     });
@@ -396,43 +399,43 @@
     clearTimers(); if (keyFn) removeEventListener('keydown', keyFn);
     const ID = 'kr-x', S = 50, M = 25; let s, turn, busy, over, cur, last;
     const T = (fn, ms) => timers.push(setTimeout(() => { if ($('#' + ID)) fn(); }, ms));
-    app.innerHTML = head(ID, 'Dots and Boxes 🔲', 'Take turns drawing one line between two dots. Close the 4th side of a box to win it and go again! Most boxes wins.') + '<div id="kr-xs"></div><div class="kr-st" id="kr-xm"></div><div id="kr-xe"></div></div>';
-    bindDiff(dotsBoxes);
+    app.innerHTML = head(ID, 'Dots and Boxes 🔲', 'Take turns drawing one line between two dots. Close the 4th side of a box to win it and go again! Most boxes wins.', 'x') + '<div id="kr-xs"></div><div class="kr-st" id="kr-xm"></div><div id="kr-xe"></div></div>';
+    bindDiff(dotsBoxes, 'x'); const tw = () => two.x;
     const mid = e => e < 30 ? [(e % 5) + .5, Math.floor(e / 5)] : [(e - 30) % 6, Math.floor((e - 30) / 6) + .5];
     const ends = e => { const [x, y] = mid(e); return e < 30 ? [x - .5, y, x + .5, y] : [x, y - .5, x, y + .5]; };
     const ln = (e, st, w, extra = '') => { const [a, b, c, d] = ends(e); return `<line x1="${M + S * a}" y1="${M + S * b}" x2="${M + S * c}" y2="${M + S * d}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`; };
     const COLP = ['', '#1971c2', '#e03131'];
     function draw() {
       let h = '<svg class="kr-svg" id="kr-xsvg" viewBox="0 0 300 300" role="img" aria-label="Dots and boxes board">';
-      for (let b = 0; b < 25; b++) if (s.own[b]) { const r = Math.floor(b / 5), c = b % 5; h += `<rect x="${M + S * c + 3}" y="${M + S * r + 3}" width="${S - 6}" height="${S - 6}" rx="6" fill="${s.own[b] === 1 ? '#d0ebff' : '#ffe3e3'}"/><text x="${M + S * c + S / 2}" y="${M + S * r + S / 2 + 8}" font-size="22" text-anchor="middle">${s.own[b] === 1 ? '🙂' : '🤖'}</text>`; }
+      for (let b = 0; b < 25; b++) if (s.own[b]) { const r = Math.floor(b / 5), c = b % 5; h += `<rect x="${M + S * c + 3}" y="${M + S * r + 3}" width="${S - 6}" height="${S - 6}" rx="6" fill="${s.own[b] === 1 ? '#d0ebff' : '#ffe3e3'}"/><text x="${M + S * c + S / 2}" y="${M + S * r + S / 2 + 8}" font-size="22" text-anchor="middle">${s.own[b] === 1 ? '🙂' : tw() ? '😎' : '🤖'}</text>`; }
       for (let e = 0; e < 60; e++) if (!s.e[e]) h += ln(e, '#ced4da', 3, 'stroke-dasharray="2 6"');
       for (let e = 0; e < 60; e++) if (s.e[e]) h += ln(e, COLP[s.e[e]], e === last ? 8 : 6);
-      if (!over && turn === 1 && !busy && !s.e[cur]) h += ln(cur, '#37b24d', 9, 'opacity=".65"');
+      if (!over && (turn === 1 || tw()) && !busy && !s.e[cur]) h += ln(cur, '#37b24d', 9, 'opacity=".65"');
       for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) h += `<circle cx="${M + S * c}" cy="${M + S * r}" r="5" fill="#343a40"/>`;
       if (!over) for (let e = 0; e < 60; e++) if (!s.e[e]) h += ln(e, 'transparent', 24, `class="kr-hit" data-e="${e}"`);
       $('#kr-xs').innerHTML = h + '</svg>';
       $('#kr-xsvg').onclick = ev => { const t = ev.target.dataset && ev.target.dataset.e; if (t !== undefined && t !== '') human(+t); };
-      if (!over) $('#kr-xm').innerHTML = `<span style="color:${COLP[1]}">🙂 You ${s.sc[1]}</span> &nbsp;–&nbsp; <span style="color:${COLP[2]}">🤖 Computer ${s.sc[2]}</span><br>${turn === 1 ? 'Your turn: tap a dotted line (or arrows + Enter).' : '🤖 Computer is thinking…'}`;
+      if (!over) $('#kr-xm').innerHTML = `<span style="color:${COLP[1]}">${tw() ? '🙂 Player 1' : '🙂 You'} ${s.sc[1]}</span> &nbsp;–&nbsp; <span style="color:${COLP[2]}">${tw() ? '😎 Player 2' : '🤖 Computer'} ${s.sc[2]}</span><br>${tw() ? `Player ${turn}'s turn: tap a dotted line (or arrows + Enter).` : turn === 1 ? 'Your turn: tap a dotted line (or arrows + Enter).' : '🤖 Computer is thinking…'}`;
     }
     function fixCursor() { if (s.e[cur]) { const f = dbFree(s); cur = f.find(e => e > cur) ?? f[0] ?? cur; } }
     function newGame() { s = dbNew(); turn = 1; busy = false; over = false; cur = 12; last = -1; $('#kr-xe').innerHTML = ''; draw(); }
     function after(got, p) {
       if (dbDone(s)) return end();
-      if (got.length) { beep([523, 659]); fixCursor(); draw(); if (p === 2) T(comp, 800); return; }
-      turn = 3 - p; beep([p === 1 ? 330 : 262]); busy = turn === 2; fixCursor(); draw(); if (turn === 2) T(comp, 800);
+      if (got.length) { beep([523, 659]); fixCursor(); draw(); if (p === 2 && !tw()) T(comp, 800); return; }
+      turn = 3 - p; beep([p === 1 ? 330 : 262]); busy = !tw() && turn === 2; fixCursor(); draw(); if (busy) T(comp, 800);
     }
-    function human(e) { if (busy || over || turn !== 1 || s.e[e]) return; cur = e; last = e; after(dbMove(s, e, 1), 1); }
+    function human(e) { if (busy || over || (turn !== 1 && !tw()) || s.e[e]) return; cur = e; last = e; after(dbMove(s, e, turn), turn); }
     function comp() { const e = dbAi(s, diff); last = e; after(dbMove(s, e, 2), 2); }
     function end() {
       over = true; busy = false; draw(); const a = s.sc[1], c = s.sc[2];
-      $('#kr-xm').innerHTML = `Game over: You ${a}, Computer ${c}<br>${a > c ? '🏆 You win!' : a < c ? '🤖 The computer wins. Try again!' : '🤝 A draw!'}`;
+      $('#kr-xm').innerHTML = tw() ? `Game over: Player 1 ${a}, Player 2 ${c}<br>${a > c ? '🏆 Player 1 wins!' : a < c ? '🏆 Player 2 wins!' : '🤝 A draw!'}` : `Game over: You ${a}, Computer ${c}<br>${a > c ? '🏆 You win!' : a < c ? '🤖 The computer wins. Try again!' : '🤝 A draw!'}`;
       $('#kr-xe').innerHTML = again(); $('.kr-again').onclick = newGame;
-      if (a > c) win('You win at Dots and Boxes!'); else beep([330, 262, 196]);
+      if (tw() ? a !== c : a > c) win(tw() ? `Player ${a > c ? 1 : 2} wins at Dots and Boxes!` : 'You win at Dots and Boxes!'); else beep([330, 262, 196]);
     }
     setKey(ID, e => {
-      const k = e.key, d = dkey(k); if (d !== undefined) { diff = d; return dotsBoxes(); }
+      const k = e.key; if (pkey(k, 'x', dotsBoxes)) return;
       if (over) { if (k === 'Enter' || k === ' ') newGame(); return; }
-      if (turn !== 1 || busy) return;
+      if ((turn !== 1 && !tw()) || busy) return;
       if (k.startsWith('Arrow')) { const free = dbFree(s), n = navTo(free.map(mid), Math.max(0, free.indexOf(cur)), k); if (n >= 0) { cur = free[n]; draw(); } }
       else if (k === 'Enter' || k === ' ') human(cur);
     });
@@ -444,8 +447,8 @@
     clearTimers(); if (keyFn) removeEventListener('keydown', keyFn);
     const ID = 'kr-n'; let s, mode, sel, cur, busy, lastTo, msg;
     const T = (fn, ms) => timers.push(setTimeout(() => { if ($('#' + ID)) fn(); }, ms));
-    app.innerHTML = head(ID, "Nine Men's Morris", 'Place your 9 pieces, then slide them along the lines. Three in a row is a mill: remove an enemy piece! Reduce the enemy to 2 pieces or block them to win. With 3 pieces left you can fly!') + '<div id="kr-ns"></div><div class="kr-st" id="kr-nm"></div><div id="kr-ne"></div></div>';
-    bindDiff(morris);
+    app.innerHTML = head(ID, "Nine Men's Morris", 'Place your 9 pieces, then slide them along the lines. Three in a row is a mill: remove an enemy piece! Reduce the enemy to 2 pieces or block them to win. With 3 pieces left you can fly!', 'n') + '<div id="kr-ns"></div><div class="kr-st" id="kr-nm"></div><div id="kr-ne"></div></div>';
+    bindDiff(morris, 'n'); const tw = () => two.n, who = p => tw() ? `Player ${p}` : p === 1 ? 'You' : 'Computer';
     const X = u => 25 + 50 * u, COLP = ['', '#e03131', '#1971c2'], over = () => s.over !== 0;
     function draw() {
       let h = '<svg class="kr-svg" id="kr-nsvg" viewBox="0 0 350 350" role="img" aria-label="Nine Men\'s Morris board">';
@@ -457,33 +460,34 @@
         h += p ? `<circle cx="${x}" cy="${y}" r="15" fill="${COLP[p]}" stroke="${sel === i ? '#fcc419' : '#fff'}" stroke-width="${sel === i ? 6 : 3}"/>${lastTo === i ? `<circle cx="${x}" cy="${y}" r="5" fill="#fff"/>` : ''}` : `<circle cx="${x}" cy="${y}" r="7" fill="#adb5bd"/>`;
         if (tg.includes(i)) h += `<circle cx="${x}" cy="${y}" r="10" fill="#51cf66"/>`;
         if (rm.includes(i)) h += `<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="#e03131" stroke-width="3" stroke-dasharray="5 4"/>`;
-        if (i === cur && !over() && s.turn === 1 && !busy) h += `<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#12b886" stroke-width="4"/>`;
+        if (i === cur && !over() && (s.turn === 1 || tw()) && !busy) h += `<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#12b886" stroke-width="4"/>`;
         h += `<circle class="kr-pt" cx="${x}" cy="${y}" r="22" fill="transparent" data-pt="${i}"/>`;
       }
       $('#kr-ns').innerHTML = h + '</svg>';
       $('#kr-nsvg').onclick = e => { const t = e.target.dataset && e.target.dataset.pt; if (t !== undefined && t !== '') click(+t); };
-      const hand = p => `${p === 1 ? '🔴 You' : '🔵 Computer'}: ${s.hand[p]} to place, ${nmCount(s, p)} on board`;
+      const hand = p => `${p === 1 ? '🔴 ' : '🔵 '}${who(p)}: ${s.hand[p]} to place, ${nmCount(s, p)} on board`;
       $('#kr-nm').innerHTML = `<div style="font-size:clamp(12px,3.4vw,15px);font-weight:700">${hand(1)}<br>${hand(2)}</div>${msg || ''}`;
     }
     const say = t => { msg = t; draw(); };
-    function newGame() { s = nmNew(); mode = 'play'; sel = -1; cur = 1; busy = false; lastTo = -1; $('#kr-ne').innerHTML = ''; say('Your turn: tap an empty point to place a piece.'); }
+    function newGame() { s = nmNew(); mode = 'play'; sel = -1; cur = 1; busy = false; lastTo = -1; $('#kr-ne').innerHTML = ''; say(tw() ? 'Player 1 (🔴): tap an empty point to place a piece.' : 'Your turn: tap an empty point to place a piece.'); }
     function click(i) {
-      if (busy || over() || s.turn !== 1) return; cur = i;
-      if (mode === 'rem') { if (nmRemovable(s).includes(i)) { s.b[i] = 0; beep([600, 400]); return endTurn(true); } return say('Tap one of the glowing computer pieces to remove it.'); }
-      const ph = nmPhase(s, 1);
+      if (busy || over() || (s.turn !== 1 && !tw())) return; cur = i; const me = s.turn, mc = me === 1 ? 'red' : 'blue';
+      if (mode === 'rem') { if (nmRemovable(s).includes(i)) { s.b[i] = 0; beep([600, 400]); return endTurn(true); } return say(`Tap one of the glowing ${tw() ? mc === 'red' ? 'blue' : 'red' : 'computer'} pieces to remove it.`); }
+      const ph = nmPhase(s, me);
       if (ph === 'place') { if (s.b[i]) return say('That point is taken. Pick an empty one.'); lastTo = i; return after(nmStep(s, -1, i), true); }
-      if (s.b[i] === 1) { sel = sel === i ? -1 : i; return say(sel >= 0 && !nmTargets(s, i).length ? 'That piece is blocked. Pick another.' : sel >= 0 ? (ph === 'fly' ? '🕊️ You can fly! Tap any empty point.' : 'Now tap a green point.') : 'Your turn: pick a piece to move.'); }
+      if (s.b[i] === me) { sel = sel === i ? -1 : i; return say(sel >= 0 && !nmTargets(s, i).length ? 'That piece is blocked. Pick another.' : sel >= 0 ? (ph === 'fly' ? '🕊️ You can fly! Tap any empty point.' : 'Now tap a green point.') : 'Your turn: pick a piece to move.'); }
       if (sel >= 0 && nmTargets(s, sel).includes(i)) { const f = sel; sel = -1; lastTo = i; return after(nmStep(s, f, i), false); }
-      say(ph === 'fly' ? 'Pick one of your red pieces, then any empty point.' : 'Pick one of your red pieces, then a green point next to it.');
+      say(ph === 'fly' ? `Pick one of your ${mc} pieces, then any empty point.` : `Pick one of your ${mc} pieces, then a green point next to it.`);
     }
     function after(mill, placed) {
-      if (mill && nmRemovable(s).length) { mode = 'rem'; beep([523, 659, 784]); return say('🎉 Mill! Tap a glowing computer piece to remove it.'); }
+      if (mill && nmRemovable(s).length) { mode = 'rem'; beep([523, 659, 784]); return say(tw() ? `🎉 Mill! ${who(s.turn)}: tap a glowing ${s.turn === 1 ? 'blue' : 'red'} piece to remove it.` : '🎉 Mill! Tap a glowing computer piece to remove it.'); }
       endTurn(placed);
     }
     function endTurn(reset) {
       nmEnd(s, reset); mode = 'play'; sel = -1; if (over()) return fin();
-      busy = s.turn === 2;
-      if (busy) { say('🤖 Computer is thinking…'); T(comp, 900); }
+      busy = !tw() && s.turn === 2;
+      if (tw()) say(`${who(s.turn)} (${s.turn === 1 ? '🔴' : '🔵'}): ${nmPhase(s, s.turn) === 'place' ? 'tap an empty point to place a piece.' : nmPhase(s, s.turn) === 'fly' ? 'only 3 pieces, you can fly! Pick a piece, then any empty point.' : 'pick a piece to move.'}`);
+      else if (busy) { say('🤖 Computer is thinking…'); T(comp, 900); }
       else say(nmPhase(s, 1) === 'place' ? 'Your turn: tap an empty point to place a piece.' : nmPhase(s, 1) === 'fly' ? '🕊️ Only 3 pieces: you can fly! Pick a piece, then any empty point.' : 'Your turn: pick a piece to move.');
     }
     function comp() {
@@ -494,14 +498,14 @@
     }
     function fin() {
       busy = false; const w = s.over;
-      msg = w === 1 ? '🏆 You win!' : w === 2 ? '🤖 The computer wins. Try again!' : '🤝 A draw: 50 turns without a capture.'; draw();
+      msg = tw() ? (w === 3 ? '🤝 A draw: 50 turns without a capture.' : `🏆 Player ${w} wins!`) : w === 1 ? '🏆 You win!' : w === 2 ? '🤖 The computer wins. Try again!' : '🤝 A draw: 50 turns without a capture.'; draw();
       $('#kr-ne').innerHTML = again(); $('.kr-again').onclick = newGame;
-      if (w === 1) win("You win at Nine Men's Morris!"); else if (w === 2) beep([330, 262, 196]);
+      if (tw() ? w !== 3 : w === 1) win(tw() ? `Player ${w} wins at Nine Men's Morris!` : "You win at Nine Men's Morris!"); else if (w === 2) beep([330, 262, 196]);
     }
     setKey(ID, e => {
-      const k = e.key, d = dkey(k); if (d !== undefined) { diff = d; return morris(); }
+      const k = e.key; if (pkey(k, 'n', morris)) return;
       if (over()) { if (k === 'Enter' || k === ' ') newGame(); return; }
-      if (busy || s.turn !== 1) return;
+      if (busy || (s.turn !== 1 && !tw())) return;
       if (k.startsWith('Arrow')) { const n = navTo(NM_XY, cur, k); if (n >= 0) { cur = n; draw(); } }
       else if (k === 'Enter' || k === ' ') click(cur); else if (k === 'Backspace') { sel = -1; say('Your turn.'); }
     });

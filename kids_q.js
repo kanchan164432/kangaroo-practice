@@ -25,12 +25,13 @@
   `;
   document.head.appendChild(css);
 
-  const LV = ['Easy', 'Medium', 'Hard'], lvl = { ch: 1, dk: 1, gm: 1 };
+  const LV = ['Easy', 'Medium', 'Hard'], lvl = { ch: 1, dk: 1, gm: 1 }, two = { ch: false, dk: false, gm: false };
   let keyFn = null;
-  function lvBar(k) { return `<div class="kq-lv">${LV.map((n, i) => `<button class="pill ${i === lvl[k] ? 'on' : ''}" data-l="${i}">${i + 1} ${n}</button>`).join('')}</div>`; }
+  function lvBar(k) { return `<div class="kq-lv">${two[k] ? '' : LV.map((n, i) => `<button class="pill ${i === lvl[k] ? 'on' : ''}" data-l="${i}">${i + 1} ${n}</button>`).join('')}<button class="pill ${two[k] ? 'on' : ''}" data-t="1">👥 2 players</button></div>`; }
   function frame(id, k, title, rule, restart) {
     app.innerHTML = `<div class="kq-wrap" id="${id}"><h1>${title}</h1>${lvBar(k)}<div class="kq-st" id="${id}-st"></div><div class="kq-bd" id="${id}-bd"></div><button class="go" id="${id}-again" style="font-size:clamp(16px,4.5vw,22px);padding:8px 18px">New game (N)</button><div class="kq-rule">${rule}</div></div>`;
     app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { lvl[k] = +b.dataset.l; restart(); });
+    app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { two[k] = !two[k]; restart(); });
     $('#' + id + '-again').onclick = restart;
   }
   // One keydown listener per game entry; it removes itself when the game is no longer on screen.
@@ -180,7 +181,7 @@
     clearTimers(); const T = mkT('kq-ch'); let g, sel = -1, targets = [], cur = 52, kb = false, busy = false;
     function newGame() {
       clearTimers(); const pos = startPos(); g = { pos, hist: [chKey(pos)], last: null, over: false, msg: '', moves: legal(pos, false), chk: false }; sel = -1; targets = []; busy = false;
-      frame('kq-ch', 'ch', 'Chess ♟️', 'You are white (bottom). Tap a piece, then a green dot. Keys: arrows move, Enter or Space picks, N = new game, 1 2 3 = level. A pawn reaching the end becomes a queen.', newGame);
+      frame('kq-ch', 'ch', 'Chess ♟️', (two.ch ? 'Two players share this screen: White (bottom) moves first, then Black. ' : 'You are white (bottom). ') + 'Tap a piece, then a green dot. Keys: arrows move, Enter or Space picks, N = new game, 1 2 3 = level. A pawn reaching the end becomes a queen.', newGame);
       $('#kq-ch-bd').onclick = e => { const c = e.target.closest('.kq-c'); if (c) { kb = false; click(+c.dataset.q); } };
       draw();
     }
@@ -193,13 +194,13 @@
         h += `<div class="${cl.join(' ')}" data-q="${i}" role="button" aria-label="${FILES[i & 7]}${8 - (i >> 3)}"><span class="${v > 0 ? 'kq-w' : 'kq-k'}">${v ? GL[Math.abs(v)] + '\uFE0E' : ''}</span></div>`;
       }
       $('#kq-ch-bd').innerHTML = h + '</div>';
-      $('#kq-ch-st').textContent = g.over ? g.msg : busy ? '🤖 Computer is thinking…' : g.chk ? 'Check! Save your king. Your move.' : 'Your move (white)';
+      $('#kq-ch-st').textContent = g.over ? g.msg : busy ? '🤖 Computer is thinking…' : two.ch ? (g.pos.side > 0 ? 'Player 1 (white)' : 'Player 2 (black)') + (g.chk ? ': Check! Save your king.' : ': your move') : g.chk ? 'Check! Save your king. Your move.' : 'Your move (white)';
     }
     function click(i) {
-      if (g.over || busy || g.pos.side !== 1) return;
+      if (g.over || busy || (!two.ch && g.pos.side !== 1)) return;
       const m = targets.find(x => x.t === i);
       if (m) return play(m);
-      const v = g.pos.b[i]; if (v > 0 && g.moves.some(x => x.f === i)) { sel = i; targets = g.moves.filter(x => x.f === i); } else { sel = -1; targets = []; }
+      const v = g.pos.b[i]; if (v * g.pos.side > 0 && g.moves.some(x => x.f === i)) { sel = i; targets = g.moves.filter(x => x.f === i); } else { sel = -1; targets = []; }
       draw();
     }
     function play(m) {
@@ -210,10 +211,10 @@
       if (end) {
         g.over = true; busy = false;
         const human = g.pos.side === -1;
-        g.msg = end === 'mate' ? (human ? '🏆 Checkmate! You win!' : '🤖 Checkmate. The computer wins this time!') : '🤝 Draw (' + { stale: 'stalemate', fifty: '50 moves', insuf: 'not enough pieces', rep: 'same position 3 times' }[end] + ')';
-        draw(); if (end === 'mate' && human) win('Checkmate! You beat the computer!'); return;
+        g.msg = end === 'mate' ? (two.ch ? '🏆 Checkmate! ' + (human ? 'Player 1 (white)' : 'Player 2 (black)') + ' wins!' : human ? '🏆 Checkmate! You win!' : '🤖 Checkmate. The computer wins this time!') : '🤝 Draw (' + { stale: 'stalemate', fifty: '50 moves', insuf: 'not enough pieces', rep: 'same position 3 times' }[end] + ')';
+        draw(); if (end === 'mate' && (human || two.ch)) win(two.ch ? (human ? 'Player 1' : 'Player 2') + ' wins by checkmate!' : 'Checkmate! You beat the computer!'); return;
       }
-      if (g.pos.side === -1) { busy = true; draw(); T(() => { if (!g.over) play(chPick(g.pos, lvl.ch)); }, 80); } else { busy = false; draw(); }
+      if (g.pos.side === -1 && !two.ch) { busy = true; draw(); T(() => { if (!g.over) play(chPick(g.pos, lvl.ch)); }, 80); } else { busy = false; draw(); }
     }
     keys('kq-ch', e => {
       const d = DIR[e.key], k = e.key;
@@ -287,10 +288,10 @@
   // ==/ENGINE==
 
   function checkers() {
-    clearTimers(); const T = mkT('kq-dk'); let b, pre, last, over, msg, busy, cur = 45, kb = false, np, moves;
+    clearTimers(); const T = mkT('kq-dk'); let b, pre, last, over, msg, busy, cur = 45, kb = false, np, moves, turnSide = 1;
     function newGame() {
-      clearTimers(); b = dkStart(); pre = []; last = []; over = false; msg = ''; busy = false; np = 0; moves = dkGen(b, 1);
-      frame('kq-dk', 'dk', 'Checkers 🔴', 'You are red (bottom) and go first. Jump over dark pieces: you MUST capture when you can, and keep jumping. Reach the far end to get a king (👑 moves both ways). Keys: arrows, Enter or Space, N = new game.', newGame);
+      clearTimers(); b = dkStart(); pre = []; last = []; over = false; msg = ''; busy = false; np = 0; turnSide = 1; moves = dkGen(b, 1);
+      frame('kq-dk', 'dk', 'Checkers 🔴', (two.dk ? 'Two players share this screen: Player 1 is red (bottom) and goes first, Player 2 is black. ' : 'You are red (bottom) and go first. ') + 'Jump over dark pieces: you MUST capture when you can, and keep jumping. Reach the far end to get a king (👑 moves both ways). Keys: arrows, Enter or Space, N = new game.', newGame);
       $('#kq-dk-bd').onclick = e => { const c = e.target.closest('.kq-c'); if (c) { kb = false; click(+c.dataset.q); } };
       draw();
     }
@@ -303,23 +304,23 @@
         h += `<div class="${cl.join(' ')}" data-q="${i}">${v ? `<i class="kq-pc ${v > 0 ? 'h' : 'c'}">${Math.abs(v) === 2 ? '♚\uFE0E' : ''}</i>` : ''}</div>`;
       }
       $('#kq-dk-bd').innerHTML = h + '</div>';
-      $('#kq-dk-st').textContent = over ? msg : busy ? '🤖 Computer is thinking…' : (moves[0] && moves[0].caps.length ? 'You must jump! Your move.' : 'Your move (red)');
+      $('#kq-dk-st').textContent = over ? msg : busy ? '🤖 Computer is thinking…' : two.dk ? (moves[0] && moves[0].caps.length ? 'Must jump! ' : '') + (turnSide === 1 ? 'Player 1 (red)' : 'Player 2 (black)') + ': your move' : (moves[0] && moves[0].caps.length ? 'You must jump! Your move.' : 'Your move (red)');
     }
     function click(i) {
       if (over || busy) return;
       if (!pre.length) { if (moves.some(m => m.path[0] === i)) pre = [i]; return draw(); }
       if (cands().some(m => m.path[pre.length] === i)) {
         pre.push(i); const done = cands().find(m => m.path.length === pre.length);
-        if (done) return apply(done, 1); return draw();
+        if (done) return apply(done, turnSide); return draw();
       }
       pre = pre.length === 1 && i !== pre[0] && moves.some(m => m.path[0] === i) ? [i] : []; draw();
     }
     function apply(m, who) { // who = side that moves
       const man = Math.abs(b[m.path[0]]) === 1; b = dkApply(b, m); last = m.path; pre = []; np = (man || m.caps.length) ? 0 : np + 1; beep([m.caps.length ? 300 : 440]);
-      moves = dkGen(b, -who);
-      if (!moves.length) { over = true; msg = who === 1 ? '🏆 You win! The computer cannot move!' : '🤖 The computer wins this time!'; draw(); if (who === 1) win('You win at checkers!'); return; }
+      moves = dkGen(b, -who); turnSide = -who;
+      if (!moves.length) { over = true; msg = two.dk ? '🏆 ' + (who === 1 ? 'Player 1 (red)' : 'Player 2 (black)') + ' wins! No moves left for the other side.' : who === 1 ? '🏆 You win! The computer cannot move!' : '🤖 The computer wins this time!'; draw(); if (who === 1 || two.dk) win(two.dk ? (who === 1 ? 'Player 1' : 'Player 2') + ' wins at checkers!' : 'You win at checkers!'); return; }
       if (np >= 80) { over = true; msg = '🤝 Draw (no progress for 40 moves each)'; draw(); return; }
-      if (who === 1) { busy = true; draw(); T(() => { if (!over) apply(dkPick(b, lvl.dk, -1), -1); }, 120); } else { busy = false; draw(); }
+      if (who === 1 && !two.dk) { busy = true; draw(); T(() => { if (!over) apply(dkPick(b, lvl.dk, -1), -1); }, 120); } else { busy = false; draw(); }
     }
     keys('kq-dk', e => {
       const d = DIR[e.key], k = e.key;
@@ -377,10 +378,10 @@
   // ==/ENGINE==
 
   function gomoku() {
-    clearTimers(); const T = mkT('kq-gm'); let b, last, over, msg, busy, line, cur = 84, kb = false;
+    clearTimers(); const T = mkT('kq-gm'); let b, last, over, msg, busy, line, cur = 84, kb = false, pl = 1;
     function newGame() {
-      clearTimers(); b = new Int8Array(GN * GN); last = -1; over = false; msg = ''; busy = false; line = null;
-      frame('kq-gm', 'gm', 'Gomoku ⚫⚪', 'You are black and go first. Get five stones in a row (across, down or diagonal) before the computer does. Keys: arrows move, Enter or Space places a stone, N = new game.', newGame);
+      clearTimers(); b = new Int8Array(GN * GN); last = -1; over = false; msg = ''; busy = false; line = null; pl = 1;
+      frame('kq-gm', 'gm', 'Gomoku ⚫⚪', (two.gm ? 'Two players share this screen: Player 1 is black and goes first, Player 2 is white. ' : 'You are black and go first. ') + 'Get five stones in a row (across, down or diagonal)' + (two.gm ? '.' : ' before the computer does.') + ' Keys: arrows move, Enter or Space places a stone, N = new game.', newGame);
       $('#kq-gm-bd').onclick = e => { const s = $('#kq-gm-bd svg'); if (!s) return; const rc = s.getBoundingClientRect(), c = Math.floor((e.clientX - rc.left) / rc.width * GN), r = Math.floor((e.clientY - rc.top) / rc.height * GN); if (r >= 0 && r < GN && c >= 0 && c < GN) { kb = false; click(r * GN + c); } };
       draw();
     }
@@ -392,14 +393,15 @@
       if (line) for (const i of line) s += `<circle cx="${(i % GN) + .5}" cy="${((i / GN) | 0) + .5}" r=".5" fill="none" stroke="#e03131" stroke-width=".1"/>`;
       if (kb) s += `<rect x="${(cur % GN) + .06}" y="${((cur / GN) | 0) + .06}" width=".88" height=".88" fill="none" stroke="#1971c2" stroke-width=".1"/>`;
       $('#kq-gm-bd').innerHTML = s + '</svg>';
-      $('#kq-gm-st').textContent = over ? msg : busy ? '🤖 Computer is thinking…' : 'Your move (black ⚫)';
+      $('#kq-gm-st').textContent = over ? msg : busy ? '🤖 Computer is thinking…' : two.gm ? (pl > 0 ? 'Player 1 (black ⚫): your move' : 'Player 2 (white ⚪): your move') : 'Your move (black ⚫)';
     }
     function place(i, p) {
       b[i] = p; last = i; beep([p > 0 ? 440 : 330]); const w = gmWin(b, i, p);
-      if (w || !b.includes(0)) { over = true; busy = false; line = w; msg = w ? (p > 0 ? '🏆 Five in a row! You win!' : '🤖 The computer made five. It wins this time!') : '🤝 Draw: the board is full'; draw(); if (w && p > 0) win('Five in a row! You win!'); return; }
+      if (w || !b.includes(0)) { over = true; busy = false; line = w; msg = w ? (two.gm ? '🏆 Five in a row! ' + (p > 0 ? 'Player 1 (black)' : 'Player 2 (white)') + ' wins!' : p > 0 ? '🏆 Five in a row! You win!' : '🤖 The computer made five. It wins this time!') : '🤝 Draw: the board is full'; draw(); if (w && (p > 0 || two.gm)) win(two.gm ? (p > 0 ? 'Player 1' : 'Player 2') + ' wins!' : 'Five in a row! You win!'); return; }
+      if (two.gm) { pl = -p; draw(); return; }
       if (p > 0) { busy = true; draw(); T(() => { if (!over) place(gmPick(b, lvl.gm, -1), -1); }, 150); } else { busy = false; draw(); }
     }
-    function click(i) { if (over || busy || b[i]) return; place(i, 1); }
+    function click(i) { if (over || busy || b[i]) return; place(i, pl); }
     keys('kq-gm', e => {
       const d = DIR[e.key], k = e.key;
       if (d) { kb = true; cur = Math.max(0, Math.min(GN - 1, ((cur / GN) | 0) + d[0])) * GN + Math.max(0, Math.min(GN - 1, (cur % GN) + d[1])); draw(); }

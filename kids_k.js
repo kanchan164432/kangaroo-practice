@@ -368,33 +368,38 @@
     for (const m of ms) { const v = -oSearch(oPlay(b, m, -1), 1, d - 1, -1e9, 1e9); if (v > bv) { bv = v; best = [m]; } else if (v === bv) best.push(m); }
     return pick(best);
   }
-  let otLv = 1;
+  let otLv = 1; const two = () => otLv === 3, pn = t => t === 1 ? 'Player 1 ⚫' : 'Player 2 ⚪';
   function othello() {
     clearTimers();
-    app.innerHTML = `<h1>Othello ⚫⚪</h1><div class="q" style="${SM}">You are black and go first. Play on a dotted square so you trap white discs in a line; they flip to black. Most discs wins. Keys: arrows move, Enter or Space places.</div><div id="kk-ot"></div>`;
+    app.innerHTML = `<h1>Othello ⚫⚪</h1><div class="q" style="${SM}">You are black and go first (or pick 👥 2 players: Player 1 is black, Player 2 white). Play on a dotted square so you trap white discs in a line; they flip to black. Most discs wins. Keys: arrows move, Enter or Space places.</div><div id="kk-ot"></div>`;
     const host = root('kk-ot'); let b, turn, cur, over, last, note;
-    const start = () => { clearTimers(); b = Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1; turn = 1; cur = 19; over = false; last = -1; note = 'Your move'; step(); };
+    const start = () => { clearTimers(); b = Array(64).fill(0); b[27] = b[36] = -1; b[28] = b[35] = 1; turn = 1; cur = 19; over = false; last = -1; note = two() ? "Player 1's move" : 'Your move'; step(); };
     const count = () => [b.filter(v => v === 1).length, b.filter(v => v === -1).length];
     const draw = () => {
-      const lg = turn === 1 && !over ? new Set(oMoves(b, 1)) : new Set(), [k, w] = count();
-      host.innerHTML = ''; host.appendChild(levelBar(['Easy', 'Medium', 'Hard'], otLv, i => { otLv = i; start(); }));
+      const lg = (turn === 1 || (two() && turn === -1)) && !over ? new Set(oMoves(b, turn)) : new Set(), [k, w] = count();
+      host.innerHTML = ''; host.appendChild(levelBar(['Easy', 'Medium', 'Hard', '👥 2 players'], otLv, i => { otLv = i; start(); }));
       const m = document.createElement('div'); m.className = 'kk-msg'; m.textContent = `⚫ ${k}   ⚪ ${w}  ·  ${note}`; host.appendChild(m);
       const bd = document.createElement('div'); bd.className = 'kk-ob';
       for (let i = 0; i < 64; i++) { const c = document.createElement('div'); c.className = 'kk-oc' + (lg.has(i) ? ' lg' : '') + (i === cur ? ' cur' : '') + (i === last ? ' last' : ''); if (b[i]) c.innerHTML = `<div class="kk-d ${b[i] === 1 ? 'k' : 'w'}"></div>`; c.onclick = () => { cur = i; place(); }; bd.appendChild(c); }
       host.appendChild(bd); host.appendChild(btns([['🆕 New game', start]]));
     };
     const place = () => {
-      if (turn !== 1 || over) return draw();
-      if (oFlips(b, cur, 1).length) { b = oPlay(b, cur, 1); last = cur; turn = -1; note = 'Computer thinks…'; step(); } else { note = 'Play on a dotted square'; draw(); }
+      if ((turn !== 1 && !two()) || over) return draw();
+      if (oFlips(b, cur, turn).length) { b = oPlay(b, cur, turn); last = cur; turn = -turn; note = two() ? pn(turn) + "'s move" : 'Computer thinks…'; step(); } else { note = 'Play on a dotted square'; draw(); }
     };
     const finish = () => {
-      over = true; const [k, w] = count(); note = k > w ? 'You win! 🎉' : k < w ? 'Computer wins. Try again!' : 'A draw!'; draw();
-      if (k > w) { win('You beat the computer!'); timers.push(setTimeout(start, 3000)); }
+      over = true; const [k, w] = count(); note = two() ? (k > w ? 'Player 1 (⚫) wins! 🎉' : k < w ? 'Player 2 (⚪) wins! 🎉' : 'A draw!') : k > w ? 'You win! 🎉' : k < w ? 'Computer wins. Try again!' : 'A draw!'; draw();
+      if (two() ? k !== w : k > w) { win(two() ? (k > w ? 'Player 1 wins!' : 'Player 2 wins!') : 'You beat the computer!'); timers.push(setTimeout(start, 3000)); }
     };
     const step = () => {
       if (!root('kk-ot')) return; draw();
       const pm = oMoves(b, 1), am = oMoves(b, -1);
       if (!pm.length && !am.length) return finish();
+      if (two()) {
+        if (turn === 1 && !pm.length) { note = pn(1) + ' has no move: pass'; draw(); turn = -1; timers.push(setTimeout(step, 1000)); return; }
+        if (turn === -1 && !am.length) { note = pn(-1) + ' has no move: pass'; draw(); turn = 1; timers.push(setTimeout(step, 1000)); return; }
+        return;
+      }
       if (turn === 1 && !pm.length) { note = 'You have no move: pass'; draw(); turn = -1; timers.push(setTimeout(step, 1000)); return; }
       if (turn === -1 && !am.length) { note = 'Computer has no move. Your turn'; turn = 1; return step(); }
       if (turn === -1) timers.push(setTimeout(() => { const m = oAI(b, otLv); b = oPlay(b, m, -1); last = m; turn = 1; note = 'Your move'; step(); }, 600));

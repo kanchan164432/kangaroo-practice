@@ -83,17 +83,26 @@
   const findMove = (b, m) => { for (const L of LINES) { const v = L.map(i => b[i]); if (v.filter(c => c === m).length === 2 && v.includes(null)) return L[v.indexOf(null)]; } return -1; };
   const aiMove = b => { const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); let m = findMove(b, 'O'); if (m < 0) m = findMove(b, 'X');
     if (m < 0 || Math.random() < 0.25) m = Math.random() < 0.3 ? pick(free) : (b[4] ? pick([0, 2, 6, 8].filter(i => !b[i]).concat(free)) : 4); return free.includes(m) ? m : pick(free); };
+  let ttt2 = false;
   function tictactoe() {
-    clearTimers(); const b = Array(9).fill(null); let lock = false, over = false;
+    clearTimers(); const b = Array(9).fill(null); let lock = false, over = false, turn = 'X';
+    const nm = m => m === 'X' ? 'Player 1' : 'Player 2';
     const draw = () => app.querySelectorAll('.kh-c').forEach((c, i) => { c.textContent = b[i] === 'X' ? '❌' : b[i] === 'O' ? '⭕' : ''; });
+    const say = t => { const e = $('#kh-tm'); if (e) e.textContent = t; };
     const end = () => { const w = winner(b); if (!w) return false; over = true; draw();
-      if (w === 'X') win('You beat the computer!'); else { $('#kh-tm').textContent = w === 'O' ? 'The computer won. Try again!' : "It's a draw!"; beep([300, 250]); }
+      if (ttt2) { if (w === 'draw') { say("It's a draw!"); beep([300, 250]); } else win(nm(w) + ' wins!'); }
+      else if (w === 'X') win('You beat the computer!'); else { say(w === 'O' ? 'The computer won. Try again!' : "It's a draw!"); beep([300, 250]); }
       later(tictactoe, 2500); return true; };
-    const play = i => { if (lock || over || b[i]) return; b[i] = 'X'; draw(); if (end()) return; lock = true;
+    const play = i => { if (lock || over || b[i]) return;
+      if (ttt2) { b[i] = turn; draw(); if (end()) return; turn = turn === 'X' ? 'O' : 'X'; say(nm(turn) + "'s turn " + (turn === 'X' ? '❌' : '⭕')); return; }
+      b[i] = 'X'; draw(); if (end()) return; lock = true;
       later(() => { b[aiMove(b)] = 'O'; lock = false; draw(); end(); }, 500); };
-    app.innerHTML = `<div id="kh-tt"><div class="q">You are ❌. Get 3 in a row! Tap a box or press keys 1 to 9.</div><div class="say" id="kh-tm">&nbsp;</div>
+    app.innerHTML = `<div id="kh-tt"><div class="q">${ttt2 ? '❌ Player 1 and ⭕ Player 2 take turns.' : 'You are ❌.'} Get 3 in a row! Tap a box or press keys 1 to 9.</div>
+      <div><button class="pill${ttt2 ? '' : ' on'}" id="kh-m1">🤖 vs computer</button> <button class="pill${ttt2 ? ' on' : ''}" id="kh-m2">👥 2 players</button></div>
+      <div class="say" id="kh-tm">${ttt2 ? "Player 1's turn ❌" : '&nbsp;'}</div>
       <div class="kh-board kh-ttt">${b.map((_, i) => `<button class="kh-c" data-c="${i}" aria-label="Box ${i + 1}"></button>`).join('')}</div></div>`;
     app.querySelectorAll('.kh-c').forEach(c => c.onclick = () => play(+c.dataset.c));
+    $('#kh-m1').onclick = () => { ttt2 = false; tictactoe(); }; $('#kh-m2').onclick = () => { ttt2 = true; tictactoe(); };
     onKey('kh-tt', e => { if (/^[1-9]$/.test(e.key)) play(+e.key - 1); });
   }
 

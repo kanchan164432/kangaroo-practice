@@ -1,6 +1,7 @@
 /* kids_x.js: Carrom (board games) and Cricket (bands 2-5). Prefix kx- */
 (function () {
   const reg = (b, e) => { (window.KG = window.KG || {})[b] = ((window.KG || {})[b] || []).concat([e]); };
+  function fit() { if (innerWidth < 700) { const t = app.getBoundingClientRect().top + scrollY - 6; if (t > 0) scrollTo(0, t); } }
   function css() {
     if (document.getElementById('kx-style')) return;
     const s = document.createElement('style'); s.id = 'kx-style';
@@ -138,7 +139,7 @@
   // ---------------- CARROM ----------------
   let cDiff = 1;
   function carrom() {
-    clearTimers(); css();
+    clearTimers(); css(); fit();
     const G = newG(); let mode = 'aim', aim = 0, sx = 200, meter = null, drag = null, msg = '', over = false;
     G.st = true;
     app.innerHTML = '<div class="card kx-box" id="kx-cr" style="--kxa:1"><div class="q">🎯 Carrom: pocket all 9 ⚪ first!</div>'
@@ -147,7 +148,7 @@
       + '<div class="kx-row"><span>Slide striker</span><input type="range" id="kx-sl" min="70" max="330" value="200" aria-label="Slide striker"></div>'
       + '<div class="kx-pmw"><div id="kx-pm"></div></div>'
       + '<div class="kx-row"><button class="pill" id="kx-l" aria-label="Aim left">◀</button><button class="go" id="kx-sh">🎯 Shoot</button><button class="pill" id="kx-r" aria-label="Aim right">▶</button></div>'
-      + '<div class="txt">Slide the striker, then drag back from it like a slingshot and let go. Keys: ◀ ▶ aim, A/D slide, Space = start power, Space again = shoot.</div></div>';
+      + '<div class="kx-row"><button class="go" id="kx-again" hidden>Play again</button></div><div class="txt">Slide the striker, then drag back from it like a slingshot and let go. Keys: ◀ ▶ aim, A/D slide, Space = start power, Space again = shoot.</div></div>';
     const root = $('#kx-cr'), cv = $('#kx-cv'), cx = cv.getContext('2d'), st = $('#kx-st'), pm = $('#kx-pm'), sl = $('#kx-sl'), sh = $('#kx-sh');
     cx.scale(2, 2);
     const sfree = () => strikerFree(G, sx, 340);
@@ -173,8 +174,8 @@
       G.items = G.items.filter(o => o.t !== 's'); const side = G.turn, r = resolve(G); msg = r.msg;
       if (r.winner) {
         over = true; mode = 'over'; G.st = false;
-        if (r.winner === 'w') { msg = '🏆 You win!'; win('You win the carrom!'); } else msg = '🤖 Computer wins. Try again!';
-        timers.push(setTimeout(carrom, 3200)); status(); return;
+        if (r.winner === 'w') { msg = '🏆 You win!'; win('You win the carrom!'); } else { msg = '🤖 Computer wins. You lost, try again!'; beep([250, 180, 120]); }
+        $('#kx-again').hidden = false; status(); return;
       }
       if (r.extra && !msg) msg = side === 'w' ? 'Pocketed! Shoot again.' : 'Computer shoots again.';
       nextTurn();
@@ -195,7 +196,7 @@
       if (!meter) { meter = { t0: performance.now() }; sh.textContent = '🔥 Fire now!'; }
       else doFire(Math.max(0.15, 0.5 - 0.5 * Math.cos((performance.now() - meter.t0) / 450)));
     };
-    sh.onclick = shootKey;
+    sh.onclick = shootKey; $('#kx-again').onclick = carrom;
     $('#kx-l').onclick = () => { aim = Math.max(-1.3, aim - 0.05); };
     $('#kx-r').onclick = () => { aim = Math.min(1.3, aim + 0.05); };
     $('#kx-df').onclick = e => { const d = e.target.getAttribute && e.target.getAttribute('data-d'); if (d !== null && d !== undefined) { cDiff = +d; carrom(); } };
@@ -227,10 +228,12 @@
         }
       }
     }
+    let pk0 = 0;
     (function frame(now) {
       if (!root.isConnected) return;
+      if (document.hidden) { requestAnimationFrame(frame); return; }
       if (meter) pm.style.width = Math.round((0.5 - 0.5 * Math.cos((now - meter.t0) / 450)) * 100) + '%'; else if (drag) pm.style.width = Math.round(drag.pow * 100) + '%'; else pm.style.width = '0';
-      if (mode === 'roll' && !stepWorld(G)) endShot();
+      if (mode === 'roll') { const mv = stepWorld(G); if (G.ev.length > pk0) { beep([G.ev[G.ev.length - 1] === 's' ? 200 : 450]); pk0 = G.ev.length; } if (!mv) { pk0 = 0; endShot(); } }
       draw(); requestAnimationFrame(frame);
     })(performance.now());
     status();
@@ -238,11 +241,11 @@
 
   // ---------------- CRICKET ----------------
   function cricket(band) {
-    clearTimers(); css();
+    clearTimers(); css(); fit();
     const P = CK[band], target = P.tg[0] + rnd(P.tg[1]);
     let runs = 0, wk = 0, balls = 0, state = 'idle', msg = '', dl = null, hit = null, batT = -1e9, nextAt = 0;
     app.innerHTML = '<div class="card kx-box" id="kx-ck" style="--kxa:1.333"><div class="q">🏏 Cricket: chase ' + target + ' in 2 overs!</div><div class="kx-st" id="kx-st"></div>'
-      + '<canvas id="kx-cv2" width="800" height="600"></canvas><div class="kx-row"><button class="go" id="kx-hit">🏏 HIT!</button></div>'
+      + '<canvas id="kx-cv2" width="800" height="600"></canvas><div class="kx-row"><button class="go" id="kx-hit">🏏 HIT!</button><button class="go" id="kx-again2" hidden>Play again</button></div>'
       + '<div class="txt">Tap the pitch, press HIT or Space when the ball is inside the glowing ring. Perfect timing = 6!</div></div>';
     const root = $('#kx-ck'), cv = $('#kx-cv2'), cx = cv.getContext('2d'), st = $('#kx-st'); cx.scale(2, 2);
     const stat = () => { st.textContent = 'Runs ' + runs + '/' + wk + ' · Target ' + target + ' · Balls left ' + (12 - balls); };
@@ -255,9 +258,9 @@
       balls++; runs += res.r || 0; if (res.out) wk++; msg = res.t; state = 'res'; hit = null;
       if (res.r > 0 || res.caught) hit = { t0: now, dir: e < 0 ? -1 : 1, r: res.r || 0, p: pos(0.9, dl) };
       stat();
-      if (runs >= target) { state = 'done'; msg += ' You won!'; timers.push(setTimeout(() => win('You chased it down!'), 600), setTimeout(() => cricket(band), 3200)); return; }
-      if (wk >= P.w || balls >= 12) { state = 'done'; msg += wk >= P.w ? ' All out! Try again.' : ' Overs over! Try again.'; timers.push(setTimeout(() => cricket(band), 3400)); return; }
-      nextAt = now + 1500;
+      if (runs >= target) { state = 'done'; msg += ' You won!'; beep([600, 800, 1000]); timers.push(setTimeout(() => win('You chased it down!'), 600), setTimeout(() => { if (root.isConnected) cricket(band); }, 4500)); $('#kx-again2').hidden = false; return; }
+      if (wk >= P.w || balls >= 12) { state = 'done'; msg += wk >= P.w ? ' All out! You lost.' : ' Overs over! You lost.'; beep([250, 180, 120]); $('#kx-again2').hidden = false; return; }
+      beep(res.out ? [220, 160] : res.r >= 4 ? [600, 800] : res.r > 0 ? [450] : [300]); nextAt = now + 1500;
     }
     function bat() {
       const now = performance.now();
@@ -266,6 +269,7 @@
       batT = now; const e = (now - dl.t0) / 1000 - dl.tHit; finish(judge(e, P.h), now, e);
     }
     $('#kx-hit').onpointerdown = e => { e.preventDefault(); bat(); };
+    $('#kx-again2').onclick = () => cricket(band);
     cv.onpointerdown = e => { e.preventDefault(); bat(); };
     function key(e) {
       if (!root.isConnected) { window.removeEventListener('keydown', key); return; }
@@ -290,8 +294,11 @@
       if (msg) { c.font = 'bold 24px sans-serif'; c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(10, 120, 380, 40); c.fillStyle = '#fff'; c.fillText(msg, 200, 148); }
       if (state === 'idle') { c.font = 'bold 22px sans-serif'; c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 4; c.strokeText('Tap to start!', 200, 190); c.fillText('Tap to start!', 200, 190); }
     }
+    let lastF = performance.now();
     (function frame(now) {
       if (!root.isConnected) return;
+      const gap = now - lastF; lastF = now;
+      if (gap > 200) { if (dl) dl.t0 += gap; nextAt += gap; if (hit) hit.t0 += gap; } // tab was hidden: freeze the ball
       if (state === 'run' && now >= dl.t0) state = 'fly';
       if (state === 'fly' && (now - dl.t0) / 1000 >= dl.T) finish({ out: true, t: 'Bowled! OUT 😱' }, now, 1);
       if (state === 'res' && now >= nextAt) bowl(now);

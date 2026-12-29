@@ -25,7 +25,7 @@
     const h = e => { if (!$('#kt-root')) { removeEventListener('keydown', h); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; fn(e); };
     K.h = h; addEventListener('keydown', h);
   }
-  const LV = ['Easy', 'Medium', 'Hard'], LC = ['#2f9e44', '#f08c00', '#e03131'];
+  const LV = ['Easy', 'Medium', 'Hard', '👥 2 players'], LC = ['#2f9e44', '#f08c00', '#e03131', '#1971c2'];
   const lvBtns = () => '<div class="kt-row">' + LV.map((n, i) => `<button class="go kt-btn" data-lv="${i}" style="background:${LC[i]}">${i + 1}. ${n}</button>`).join('') + '</div>';
   function lvWire(start) { app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => start(+b.dataset.lv)); }
 
@@ -70,24 +70,24 @@
 
   function hexGame() {
     clearTimers();
-    let b, cur, over, busy, last, win1, lvl = 1;
+    let b, cur, over, busy, last, win1, lvl = 1, tp = false, turn = 1;
     const S3 = 1.7320508, cx = (r, c) => S3 * (c + r / 2) + 1.9, cy = r => 1.5 * r + 1.9;
     const vx = (r, c, k) => [cx(r, c) + Math.cos((60 * k + 30) * Math.PI / 180), cy(r) + Math.sin((60 * k + 30) * Math.PI / 180)];
     const pts = (r, c, ks) => ks.map(k => vx(r, c, k).map(n => n.toFixed(2)).join(',')).join(' ');
     function setup() {
-      app.innerHTML = `<div class="kt-wrap" id="kt-root"><h1>Hex ⬡</h1><div class="q">You are 🔵 and join the LEFT side to the RIGHT side. The computer 🔴 joins TOP to BOTTOM. First to connect wins, no draws!</div>${lvBtns()}<div class="kt-rule">Press 1, 2 or 3. In the game: arrow keys move, Enter or Space places a stone.</div></div>`;
-      lvWire(play); K(e => { if (/^[1-3]$/.test(e.key)) play(+e.key - 1); });
+      app.innerHTML = `<div class="kt-wrap" id="kt-root"><h1>Hex ⬡</h1><div class="q">You are 🔵 and join the LEFT side to the RIGHT side. The computer 🔴 joins TOP to BOTTOM. First to connect wins, no draws! Pick 👥 2 players to share the screen: Player 1 is 🔵, Player 2 is 🔴.</div>${lvBtns()}<div class="kt-rule">Press 1, 2, 3 or 4. In the game: arrow keys move, Enter or Space places a stone.</div></div>`;
+      lvWire(play); K(e => { if (/^[1-4]$/.test(e.key)) play(+e.key - 1); });
     }
     function play(l) {
-      lvl = l; b = new Uint8Array(HN * HN); cur = 60; over = false; busy = false; last = -1; win1 = null;
-      app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-hex" id="kt-hex" viewBox="0 0 29.7 17.9" role="img" aria-label="Hex board"></svg><div class="kt-rule">🔵 you: left to right. 🔴 computer (${LV[lvl]}): top to bottom. Arrows + Enter, or tap.</div><div id="kt-end"></div></div>`;
+      tp = l === 3; turn = 1; lvl = tp ? 1 : l; b = new Uint8Array(HN * HN); cur = 60; over = false; busy = false; last = -1; win1 = null;
+      app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-hex" id="kt-hex" viewBox="0 0 29.7 17.9" role="img" aria-label="Hex board"></svg><div class="kt-rule">${tp ? '🔵 Player 1: left to right. 🔴 Player 2: top to bottom.' : `🔵 you: left to right. 🔴 computer (${LV[lvl]}): top to bottom.`} Arrows + Enter, or tap.</div><div id="kt-end"></div></div>`;
       $('#kt-hex').onclick = e => { const g = e.target.closest('[data-h]'); if (g) tryPlay(+g.dataset.h); };
       K(e => {
         const k = e.key, d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[k];
         if (d) { e.preventDefault(); const r = Math.max(0, Math.min(HN - 1, Math.floor(cur / HN) + d[0])), c = Math.max(0, Math.min(HN - 1, cur % HN + d[1])); cur = r * HN + c; draw(); }
         else if (isGo(e)) { e.preventDefault(); if (over) setup(); else tryPlay(cur); }
       });
-      draw(); status('Your move 🔵');
+      draw(); status(tp ? 'Player 1 🔵: your move' : 'Your move 🔵');
     }
     const status = t => { const s = $('#kt-st'); if (s) s.innerHTML = t; };
     function draw() {
@@ -106,6 +106,7 @@
     }
     function tryPlay(i) {
       if (over || busy || b[i]) return;
+      if (tp) { b[i] = turn; last = i; beep([turn === 1 ? 440 : 330]); const q = hexPath(b, turn); if (q) { win1 = q; return finish(turn); } turn = 3 - turn; draw(); return status(turn === 1 ? 'Player 1 🔵: your move' : 'Player 2 🔴: your move'); }
       b[i] = 1; last = i; beep([440]); const p = hexPath(b, 1);
       if (p) { win1 = p; return finish(1); }
       busy = true; draw(); status('Computer is thinking... 🤔');
@@ -113,9 +114,9 @@
     }
     function finish(w) {
       over = true; busy = false; draw();
-      status(w === 1 ? '🏆 You connected! You win!' : '🔴 The computer connected. Good game!');
+      status(tp ? `🏆 Player ${w} ${w === 1 ? '🔵' : '🔴'} connected! Player ${w} wins!` : w === 1 ? '🏆 You connected! You win!' : '🔴 The computer connected. Good game!');
       $('#kt-end').innerHTML = '<button class="go kt-btn" id="kt-again">Play again (Space)</button>'; $('#kt-again').onclick = setup;
-      if (w === 1) win('You win at Hex! Hooray!'); else beep([330, 262, 196]);
+      if (tp) win(`Player ${w} wins at Hex! Hooray!`); else if (w === 1) win('You win at Hex! Hooray!'); else beep([330, 262, 196]);
     }
     setup();
   }
@@ -192,37 +193,37 @@
 
   function foxGame() {
     clearTimers();
-    let side = 'f', lvl = 1, s, sel, cur, busy, over, msg;
+    let side = 'f', lvl = 1, s, sel, cur, busy, over, msg, tp = false;
     const pos = i => [Math.floor(i / 7), i % 7];
     function setup() {
       app.innerHTML = `<div class="kt-wrap" id="kt-root"><h1>Fox and Geese 🦊</h1><div class="q">One 🦊 fox against 13 🦆 geese. Geese walk forward or sideways; the fox walks and jumps over a goose to eat it. Geese win by trapping the fox. The fox wins by eating ${FCAP} geese or slipping past them all.</div>
       <div class="kt-row"><button class="pill ${side === 'f' ? 'on' : ''}" data-sd="f" style="font-size:20px">F: I am the Fox 🦊</button><button class="pill ${side === 'g' ? 'on' : ''}" data-sd="g" style="font-size:20px">G: I am the Geese 🦆</button></div>
-      ${lvBtns()}<div class="kt-rule">Pick a side with F or G, then press 1, 2 or 3 to start. Arrow keys move, Enter or Space selects.</div></div>`;
+      ${lvBtns()}<div class="kt-rule">Pick a side with F or G, then press 1, 2 or 3 to start (4 = 👥 2 players: Player 1 is the 🦊 fox, Player 2 the 🦆 geese). Arrow keys move, Enter or Space selects.</div></div>`;
       app.querySelectorAll('[data-sd]').forEach(x => x.onclick = () => { side = x.dataset.sd; setup(); }); lvWire(play);
-      K(e => { const k = e.key.toLowerCase(); if (k === 'f' || k === 'g') { side = k; setup(); } else if (/^[1-3]$/.test(k)) play(+k - 1); });
+      K(e => { const k = e.key.toLowerCase(); if (k === 'f' || k === 'g') { side = k; setup(); } else if (/^[1-4]$/.test(k)) play(+k - 1); });
     }
     function play(l) {
-      lvl = l; s = foxNew(); sel = null; cur = side === 'f' ? 24 : 38; busy = false; over = false; msg = '';
-      app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-fg" id="kt-fg" viewBox="0 0 7 7" role="img" aria-label="Fox and geese board"></svg><div class="kt-row"><span class="kt-pl" id="kt-info"></span></div><div class="kt-rule">${side === 'f' ? 'You are the 🦊 fox: tap a green spot to move, a red spot is a jump that eats a goose.' : 'You are the geese 🦆: tap a goose, then a green spot. Geese cannot go back. Trap the fox!'} Computer: ${LV[lvl]}.</div><div id="kt-end"></div></div>`;
+      tp = l === 3; lvl = tp ? 1 : l; s = foxNew(); sel = null; cur = tp || side === 'f' ? 24 : 38; busy = false; over = false; msg = '';
+      app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-fg" id="kt-fg" viewBox="0 0 7 7" role="img" aria-label="Fox and geese board"></svg><div class="kt-row"><span class="kt-pl" id="kt-info"></span></div><div class="kt-rule">${tp ? 'Player 1 is the 🦊 fox (tap a green spot, red = jump that eats a goose). Player 2 is the geese 🦆 (tap a goose, then a green spot; no going back).' : side === 'f' ? 'You are the 🦊 fox: tap a green spot to move, a red spot is a jump that eats a goose.' : 'You are the geese 🦆: tap a goose, then a green spot. Geese cannot go back. Trap the fox!'}${tp ? '' : ' Computer: ' + LV[lvl] + '.'}</div><div id="kt-end"></div></div>`;
       $('#kt-fg').onclick = e => { const g = e.target.closest('[data-f]'); if (g) act(+g.dataset.f); };
       K(e => {
         const d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
         if (d) { e.preventDefault(); let [r, c] = pos(cur); do { r += d[0]; c += d[1]; } while (r >= 0 && r < 7 && c >= 0 && c < 7 && !fValid(r, c)); if (fValid(r, c)) cur = r * 7 + c; draw(); }
         else if (isGo(e)) { e.preventDefault(); if (over) setup(); else act(cur); }
       });
-      refresh(); if (s.turn !== side) cpu();
+      refresh(); if (!tp && s.turn !== side) cpu();
     }
-    const mine = () => s.turn === side;
+    const cs = () => tp ? s.turn : side, mine = () => tp || s.turn === side;
     function act(i) {
       if (over || busy || !mine()) return;
       const ms = foxLegal(s);
-      if (side === 'g' && sel !== null) { const m = ms.find(x => x.f === sel && x.t === i); if (m) return move(m); }
-      if (side === 'f') { const m = ms.find(x => x.t === i); if (m) return move(m); }
-      sel = side === 'g' && s.b[i] === 1 && ms.some(x => x.f === i) ? i : null; refresh();
+      if (cs() === 'g' && sel !== null) { const m = ms.find(x => x.f === sel && x.t === i); if (m) return move(m); }
+      if (cs() === 'f') { const m = ms.find(x => x.t === i); if (m) return move(m); }
+      sel = cs() === 'g' && s.b[i] === 1 && ms.some(x => x.f === i) ? i : null; refresh();
     }
     function move(m) {
       const ate = m.x >= 0; beep(ate ? [220, 180] : [440]); s = foxApply(s, m); sel = null; msg = ate ? '🦊 Gulp! A goose was eaten!' : '';
-      cur = m.t; refresh(); if (!end()) cpu();
+      cur = m.t; refresh(); if (!end() && !tp) cpu();
     }
     function cpu() {
       busy = true; refresh();
@@ -231,18 +232,18 @@
     function end() {
       const r = foxResult(s); if (!r) return false;
       over = true; refresh();
-      const humanWon = (r === 'fox' && side === 'f') || (r === 'geese' && side === 'g');
-      $('#kt-st').innerHTML = r === 'draw' ? '🤝 Draw: nobody is making progress.' : r === 'geese' ? (humanWon ? '🏆 You trapped the fox! Geese win!' : '🪤 The fox is trapped. The geese win!') : (humanWon ? (s.cap >= FCAP ? '🏆 You ate ' + FCAP + ' geese! You win!' : '🏆 The fox got away! You win!') : (s.cap >= FCAP ? '🦊 The fox ate ' + FCAP + ' geese. The fox wins!' : '🦊 The fox got away. The fox wins!'));
+      const humanWon = tp ? r !== 'draw' : (r === 'fox' && side === 'f') || (r === 'geese' && side === 'g');
+      $('#kt-st').innerHTML = tp && r !== 'draw' ? (r === 'fox' ? '🏆 Player 1 (🦊 fox) wins! ' + (s.cap >= FCAP ? 'Ate ' + FCAP + ' geese.' : 'The fox got away.') : '🏆 Player 2 (🦆 geese) wins! The fox is trapped.') : r === 'draw' ? '🤝 Draw: nobody is making progress.' : r === 'geese' ? (humanWon ? '🏆 You trapped the fox! Geese win!' : '🪤 The fox is trapped. The geese win!') : (humanWon ? (s.cap >= FCAP ? '🏆 You ate ' + FCAP + ' geese! You win!' : '🏆 The fox got away! You win!') : (s.cap >= FCAP ? '🦊 The fox ate ' + FCAP + ' geese. The fox wins!' : '🦊 The fox got away. The fox wins!'));
       $('#kt-end').innerHTML = '<button class="go kt-btn" id="kt-again">Play again (Space)</button>'; $('#kt-again').onclick = setup;
-      if (humanWon) win('You win at Fox and Geese! Hooray!'); else beep([330, 262, 196]);
+      if (humanWon) win(tp ? (r === 'fox' ? 'Player 1 wins at Fox and Geese!' : 'Player 2 wins at Fox and Geese!') : 'You win at Fox and Geese! Hooray!'); else beep([330, 262, 196]);
       return true;
     }
-    function refresh() { draw(); if (over) return; $('#kt-st').innerHTML = msg + (busy ? ' Computer is thinking... 🤔' : mine() ? (side === 'f' ? ' Your move, fox 🦊' : ' Your move, geese 🦆') : ''); }
+    function refresh() { draw(); if (over) return; $('#kt-st').innerHTML = msg + (busy ? ' Computer is thinking... 🤔' : mine() ? (tp ? (s.turn === 'f' ? ' Player 1: move the fox 🦊' : ' Player 2: move a goose 🦆') : side === 'f' ? ' Your move, fox 🦊' : ' Your move, geese 🦆') : ''); }
     function draw() {
       let h = '';
       for (const i of FCELLS) { const [r, c] = pos(i); if (fValid(r, c + 1)) h += `<line x1="${c + .5}" y1="${r + .5}" x2="${c + 1.5}" y2="${r + .5}" stroke="#74c0fc" stroke-width=".06"/>`; if (fValid(r + 1, c)) h += `<line x1="${c + .5}" y1="${r + .5}" x2="${c + .5}" y2="${r + 1.5}" stroke="#74c0fc" stroke-width=".06"/>`; }
-      const tg = !over && mine() ? foxLegal(s).filter(m => side === 'f' || sel === m.f) : [], tgt = new Map(tg.map(m => [m.t, m]));
-      const srcs = new Set(side === 'g' && sel === null && !over && mine() ? foxLegal(s).map(m => m.f) : []);
+      const tg = !over && mine() ? foxLegal(s).filter(m => cs() === 'f' || sel === m.f) : [], tgt = new Map(tg.map(m => [m.t, m]));
+      const srcs = new Set(cs() === 'g' && sel === null && !over && mine() ? foxLegal(s).map(m => m.f) : []);
       for (const i of FCELLS) {
         const [r, c] = pos(i), x = c + .5, y = r + .5, v = s.b[i], m = tgt.get(i);
         h += `<g data-f="${i}"><circle cx="${x}" cy="${y}" r=".4" fill="${m ? (m.x >= 0 ? '#ffc9c9' : '#b2f2bb') : '#fff'}" stroke="${m ? (m.x >= 0 ? '#e03131' : '#2f9e44') : '#a5d8ff'}" stroke-width="${m ? .09 : .04}"/>`;
@@ -365,25 +366,27 @@
 
   function bgGame() {
     clearTimers();
-    let lvl = 1, st, stage, dice = [], R, hist, sel, kbi, memo, who, msg;
+    let lvl = 1, st, stage, dice = [], R, hist, sel, kbi, memo, who, msg, tp = false, cp = 0;
     const SQ = '⚀⚁⚂⚃⚄⚅', rd = () => 1 + rnd(6);
-    const srcId = m => m.f === 25 ? 'bar' : m.f, dstId = m => m.t === 0 ? 'off' : m.t;
+    const srcId = m => m.f === 25 ? 'bar' : cp ? 25 - m.f : m.f, dstId = m => m.t === 0 ? 'off' : cp ? 25 - m.t : m.t, PN = p => p ? 'Player 2 🔴' : tp ? 'Player 1 ⚪' : 'You';
     function setup() {
       stage = 'setup';
-      app.innerHTML = `<div class="kt-wrap" id="kt-root"><h1>Backgammon 🎲</h1><div class="q">You are ⚪ and move your 15 checkers from the top left, around the board, to your home (bottom right), then bear them off. The computer 🔴 goes the other way. Hit a lone checker to send it to the bar! First to bear off all 15 wins.</div>${lvBtns()}<div class="kt-rule">Press 1, 2 or 3. Space rolls the dice. Left and right arrows choose a checker or a spot, Enter confirms, Backspace undoes.</div></div>`;
-      lvWire(start); K(e => { if (/^[1-3]$/.test(e.key)) start(+e.key - 1); });
+      app.innerHTML = `<div class="kt-wrap" id="kt-root"><h1>Backgammon 🎲</h1><div class="q">You are ⚪ and move your 15 checkers from the top left, around the board, to your home (bottom right), then bear them off. The computer 🔴 goes the other way. Hit a lone checker to send it to the bar! First to bear off all 15 wins. Pick 👥 2 players to take turns on this screen.</div>${lvBtns()}<div class="kt-rule">Press 1, 2, 3 or 4. Space rolls the dice. Left and right arrows choose a checker or a spot, Enter confirms, Backspace undoes.</div></div>`;
+      lvWire(start); K(e => { if (/^[1-4]$/.test(e.key)) start(+e.key - 1); });
     }
     function start(l) {
-      lvl = l; st = bgNew(); dice = []; R = []; hist = []; sel = null; kbi = 0; memo = new Map(); msg = '';
+      tp = l === 3; cp = 0; lvl = tp ? 1 : l; st = bgNew(); dice = []; R = []; hist = []; sel = null; kbi = 0; memo = new Map(); msg = '';
       app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-bgb" id="kt-bg" viewBox="0 0 14.8 12" role="img" aria-label="Backgammon board"></svg>
-      <div id="kt-dice" style="min-height:70px"></div><div class="kt-row" id="kt-btns"></div><div class="kt-rule">⚪ you move down to the bottom right. 🔴 ${LV[lvl]} computer. Lone checkers (blots) are easy to hit!</div><div id="kt-end"></div></div>`;
+      <div id="kt-dice" style="min-height:70px"></div><div class="kt-row" id="kt-btns"></div><div class="kt-rule">${tp ? '⚪ Player 1 moves down to the bottom right. 🔴 Player 2 moves the other way, up to the top left, using the same numbers (point 1 is the home for the player whose turn it is).' : `⚪ you move down to the bottom right. 🔴 ${LV[lvl]} computer.`} Lone checkers (blots) are easy to hit!</div><div id="kt-end"></div></div>`;
       $('#kt-bg').onclick = e => { const g = e.target.closest('[data-pt]'); if (g) { const v = g.dataset.pt; click(v === 'bar' || v === 'off' ? v : +v); } };
       K(key);
+      if (tp) { stage = 'roll'; msg = 'Player 1 ⚪ goes first. '; return draw(); }
       let a, b; do { a = rd(); b = rd(); } while (a === b);
       msg = `Opening roll: you ${a}, computer ${b}. `; stage = 'cpu'; who = a > b ? 0 : 1; dice = who === 0 ? [a, b] : [b, a];
       draw(); T(() => beginTurn(who, dice), 1500);
     }
-    const nx = () => bgNext(st, 0, R, memo);
+    const nx = () => bgNext(st, cp, R, memo);
+    const nextP = note => { cp = 1 - cp; who = cp; stage = 'roll'; dice = []; msg = (note || '') + ' ' + PN(cp) + ': roll!'; draw(); };
     const rank = x => x === 'bar' ? 99 : x === 'off' ? -1 : x;
     function lists() { const m = nx(); return sel === null ? [...new Set(m.map(srcId))].sort((a, b) => rank(b) - rank(a)) : [...new Set(m.filter(x => srcId(x) === sel).map(dstId))].sort((a, b) => rank(b) - rank(a)); }
     function key(e) {
@@ -399,12 +402,13 @@
     }
     function roll() {
       if (stage !== 'roll') return; stage = 'rolling'; draw();
-      let n = 0; const tick = () => { const d = $('#kt-dice'); if (d) d.innerHTML = `<span class="kt-d spin">${SQ[rnd(6)]}</span><span class="kt-d spin">${SQ[rnd(6)]}</span>`; beep([300 + rnd(300)]); if (++n < 7) T(tick, 70); else beginTurn(0, [rd(), rd()]); }; tick();
+      let n = 0; const tick = () => { const d = $('#kt-dice'); if (d) d.innerHTML = `<span class="kt-d spin">${SQ[rnd(6)]}</span><span class="kt-d spin">${SQ[rnd(6)]}</span>`; beep([300 + rnd(300)]); if (++n < 7) T(tick, 70); else beginTurn(cp, [rd(), rd()]); }; tick();
     }
     function beginTurn(p, d) {
       dice = d; R = bgDice(d); hist = []; sel = null; kbi = 0; memo = new Map(); who = p;
-      if (p === 0) {
-        if (!nx().length) { msg = 'You rolled ' + d.join(' and ') + ': no legal move. Pass.'; stage = 'cpu'; draw(); return T(cpuTurn, 1500); }
+      if (tp || p === 0) {
+        cp = p;
+        if (!nx().length) { const note = PN(cp) + ' rolled ' + d.join(' and ') + ': no legal move. Pass.'; msg = note; stage = 'cpu'; draw(); return T(tp ? () => nextP(note) : cpuTurn, 1500); }
         stage = 'move'; msg = ''; draw();
       } else { stage = 'cpu'; draw(); T(cpuMove, 500); }
     }
@@ -416,10 +420,10 @@
       sel = null; draw();
     }
     function play(m) {
-      hist.push({ st, R }); const hit = m.t > 0 && bgOpp(st, 0, m.t) === 1; st = bgApply(st, 0, m); R = without(R, R.indexOf(m.d)); sel = null; kbi = 0; beep(hit ? [200, 150] : [440]);
-      msg = hit ? '💥 You hit a checker!' : '';
-      if (st.off[0] === 15) return over(0);
-      if (!nx().length) { stage = 'cpu'; draw(); return T(cpuTurn, 800); }
+      hist.push({ st, R }); const hit = m.t > 0 && bgOpp(st, cp, m.t) === 1; st = bgApply(st, cp, m); R = without(R, R.indexOf(m.d)); sel = null; kbi = 0; beep(hit ? [200, 150] : [440]);
+      msg = hit ? (tp ? '💥 ' + PN(cp) + ' hit a checker!' : '💥 You hit a checker!') : '';
+      if (st.off[cp] === 15) return over(cp);
+      if (!nx().length) { stage = 'cpu'; draw(); return T(tp ? () => nextP(msg) : cpuTurn, 800); }
       draw();
     }
     function undo() { if (!hist.length) return; ({ st, R } = hist.pop()); sel = null; kbi = 0; msg = ''; draw(); }
@@ -434,9 +438,9 @@
     }
     function over(p) {
       stage = 'end'; sel = null; const gam = st.off[1 - p] === 0 ? ' (a gammon!)' : '';
-      msg = p === 0 ? '🏆 You bore off all 15! You win' + gam + '!' : '🔴 The computer won' + gam + '. Good game!';
+      msg = tp ? '🏆 ' + PN(p) + ' bore off all 15! ' + PN(p) + ' wins' + gam + '!' : p === 0 ? '🏆 You bore off all 15! You win' + gam + '!' : '🔴 The computer won' + gam + '. Good game!';
       draw(); $('#kt-end').innerHTML = '<button class="go kt-btn" id="kt-again">Play again (Space)</button>'; $('#kt-again').onclick = setup;
-      if (p === 0) win('You win at Backgammon! Hooray!'); else beep([330, 262, 196]);
+      if (tp) win('Player ' + (p + 1) + ' wins at Backgammon! Hooray!'); else if (p === 0) win('You win at Backgammon! Hooray!'); else beep([330, 262, 196]);
     }
     const colX = n => n <= 6 ? 13 - n : n <= 12 ? 12 - n : n <= 18 ? n - 13 : n - 12;
     const stackXY = (n, j) => { const x = colX(n) + .5; return n >= 13 ? [x, .46 + j * .92] : [x, 11.54 - j * .92]; };
@@ -450,24 +454,24 @@
         const v = st.pts[n - 1], c = Math.abs(v); if (!c) continue;
         for (let j = 0; j < Math.min(c, 5); j++) { const [x, y] = stackXY(n, j); s += `<circle cx="${x}" cy="${y}" r=".43" fill="${v > 0 ? '#f8f9fa' : '#e03131'}" stroke="${v > 0 ? '#495057' : '#5c0f0f'}" stroke-width=".08"/>`; }
         if (c > 5) { const [x, y] = stackXY(n, 4); s += `<text x="${x}" y="${y + .17}" font-size=".5" font-weight="700" text-anchor="middle" fill="${v > 0 ? '#212529' : '#fff'}">${c}</text>`; }
-        if (v > 0 && src.has(n)) { const [x, y] = stackXY(n, Math.min(c, 5) - 1); s += `<circle cx="${x}" cy="${y}" r=".5" fill="none" stroke="${sel === n ? '#f59f00' : '#2f9e44'}" stroke-width=".12"/>`; }
+        if ((cp ? v < 0 : v > 0) && src.has(n)) { const [x, y] = stackXY(n, Math.min(c, 5) - 1); s += `<circle cx="${x}" cy="${y}" r=".5" fill="none" stroke="${sel === n ? '#f59f00' : '#2f9e44'}" stroke-width=".12"/>`; }
       }
       for (let j = 0; j < Math.min(st.bar[0], 4); j++) s += `<circle cx="6.5" cy="${7.5 + j * .92}" r=".43" fill="#f8f9fa" stroke="#495057" stroke-width=".08"/>`;
       for (let j = 0; j < Math.min(st.bar[1], 4); j++) s += `<circle cx="6.5" cy="${4.5 - j * .92}" r=".43" fill="#e03131" stroke="#5c0f0f" stroke-width=".08"/>`;
       if (st.bar[0] > 4) s += `<text x="6.5" y="11.4" font-size=".5" text-anchor="middle">${st.bar[0]}</text>`;
-      if (src.has('bar') && st.bar[0]) s += `<rect x="6.05" y="6.9" width=".9" height="${.3 + Math.min(st.bar[0], 4) * .92}" fill="none" stroke="${sel === 'bar' ? '#f59f00' : '#2f9e44'}" stroke-width=".12"/>`;
+      if (src.has('bar') && st.bar[cp]) s += `<rect x="6.05" y="${cp ? 5.1 - (.3 + Math.min(st.bar[1], 4) * .92) : 6.9}" width=".9" height="${.3 + Math.min(st.bar[cp], 4) * .92}" fill="none" stroke="${sel === 'bar' ? '#f59f00' : '#2f9e44'}" stroke-width=".12"/>`;
       s += `<rect x="13.1" y="0" width="1.6" height="12" rx=".2" fill="${dst.has('off') ? '#b2f2bb' : '#dee2e6'}" stroke="#6b4423" stroke-width=".08"/><text x="13.9" y="6.6" font-size=".42" text-anchor="middle" fill="#495057">OFF</text>`;
       for (let j = 0; j < st.off[0]; j++) s += `<rect x="13.3" y="${11.7 - j * .3}" width="1.2" height=".24" fill="#f8f9fa" stroke="#495057" stroke-width=".05"/>`;
       for (let j = 0; j < st.off[1]; j++) s += `<rect x="13.3" y="${.1 + j * .3}" width="1.2" height=".24" fill="#e03131" stroke="#5c0f0f" stroke-width=".05"/>`;
       for (const n of dst) if (n !== 'off') { const c = Math.abs(st.pts[n - 1]), [x, y] = stackXY(n, Math.min(c, 5)); s += `<circle cx="${x}" cy="${Math.max(.5, Math.min(11.5, y))}" r=".3" fill="#40c057" opacity=".9"/>`; }
-      if (focus !== null) { const f = focus === 'bar' ? '<rect x="6" y="6" width="1" height="6"' : focus === 'off' ? '<rect x="13.1" y="6" width="1.6" height="6"' : `<rect x="${colX(focus)}" y="${focus >= 13 ? 0 : 7}" width="1" height="5"`; s += f + ' fill="none" stroke="#212529" stroke-width=".1" stroke-dasharray=".25 .15"/>'; }
+      if (focus !== null) { const f = focus === 'bar' ? `<rect x="6" y="${cp ? 0 : 6}" width="1" height="6"` : focus === 'off' ? `<rect x="13.1" y="${cp ? 0 : 6}" width="1.6" height="6"` : `<rect x="${colX(focus)}" y="${focus >= 13 ? 0 : 7}" width="1" height="5"`; s += f + ' fill="none" stroke="#212529" stroke-width=".1" stroke-dasharray=".25 .15"/>'; }
       for (let n = 1; n <= 24; n++) s += `<rect data-pt="${n}" x="${colX(n)}" y="${n >= 13 ? 0 : 7}" width="1" height="5" fill="transparent"/>`;
       s += '<rect data-pt="bar" x="6" y="0" width="1" height="12" fill="transparent"/><rect data-pt="off" x="13.1" y="0" width="1.6" height="12" fill="transparent"/>';
       $('#kt-bg').innerHTML = s;
-      const total = bgDice(dice).length, used = stage === 'move' ? total - R.length : (stage === 'cpu' && who === 0 ? total : 0);
+      const total = bgDice(dice).length, used = stage === 'move' ? total - R.length : (stage === 'cpu' && (tp || who === 0) ? total : 0);
       if (stage !== 'rolling') $('#kt-dice').innerHTML = dice.length ? bgDice(dice).map((d, i) => `<span class="kt-d ${i < used ? 'used' : ''}">${SQ[d - 1]}</span>`).join('') : '';
-      sx.innerHTML = msg + ' ' + (stage === 'move' ? (sel === null ? 'Pick a checker to move.' : 'Now pick where it goes.') : stage === 'cpu' ? '🔴 Computer...' : '');
-      $('#kt-btns').innerHTML = stage === 'roll' ? '<button class="go kt-btn" id="kt-roll">Roll 🎲 (Space)</button>' : stage === 'move' ? '<button class="pill" id="kt-undo">↩ Undo (Backspace)</button>' : '';
+      sx.innerHTML = msg + ' ' + (stage === 'move' ? (tp ? PN(cp) + ': ' : '') + (sel === null ? 'Pick a checker to move.' : 'Now pick where it goes.') : stage === 'cpu' ? (tp ? '' : '🔴 Computer...') : '');
+      $('#kt-btns').innerHTML = stage === 'roll' ? `<button class="go kt-btn" id="kt-roll">${tp ? PN(cp) + ': ' : ''}Roll 🎲 (Space)</button>` : stage === 'move' ? '<button class="pill" id="kt-undo">↩ Undo (Backspace)</button>' : '';
       const r = $('#kt-roll'); if (r) r.onclick = roll; const u = $('#kt-undo'); if (u) u.onclick = undo;
     }
     setup();
