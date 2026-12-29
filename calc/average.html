@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Average Calculator: Mean, Median, Mode | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Average Calculator: Mean, Median, Mode | Kangaroo Corner"><meta property="og:description" content="Free average calculator. Paste a list of numbers to get the mean, median, mode, range, sum and count, with the sorted list and steps shown."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/calc/average.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Free average calculator. Paste a list of numbers to get the mean, median, mode, range, sum and count, with the sorted list and steps shown.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/calc/average.html">
+<link rel="stylesheet" href="../site.css">
+<style>
+.calc{background:#fff;border-radius:16px;padding:6px 16px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.calc h2{margin-top:.6em}
+.f{display:block;margin:10px 0}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys .pill{min-width:48px;min-height:48px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pills a.pill{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:.95em}
+.res{background:#f4f6ff;border-radius:14px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.res .ans{font-size:clamp(22px,6vw,32px);font-weight:800;color:#364fc7;line-height:1.25}
+.res h3{margin:.8em 0 .2em}
+.res ul.det{padding-left:20px;margin:.5em 0}
+.res ol.steps{padding-left:22px}.res ol.steps li{margin:6px 0}
+.calc h3{margin:1em 0 .3em}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.95em;margin:4px 0 0}
+.crumb a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:#364fc7;font-weight:600}
+.crumb span[aria-hidden]{color:#888}
+.ex{background:#fff;border-radius:14px;padding:4px 16px 12px;box-shadow:0 2px 8px #0002;margin:12px 0;overflow-wrap:anywhere}
+.ex h3{margin:.8em 0 .3em}
+details.faq{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0002;margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:6px 0;color:#364fc7}
+details.faq p{margin:0 0 14px}
+.oc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.oc a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:24px;background:#e9ecff;color:#364fc7;text-decoration:none;font-weight:600}
+.oc a:hover,.oc a:focus{background:#5f7dff;color:#fff}
+pre.w{background:#f4f6ff;border-radius:10px;padding:10px 12px;overflow-x:auto;max-width:100%;font-size:.95em;margin:.5em 0}
+@media print{.pills,.oc{display:none}.calc{box-shadow:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Average calculator","url":"https://kangaroo.kanchankumari.com/calc/average.html","description":"Free average calculator. Paste a list of numbers to get the mean, median, mode, range, sum and count, with the sorted list and steps shown.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Kangaroo Corner","url":"https://kangaroo.kanchankumari.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kangaroo.kanchankumari.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://kangaroo.kanchankumari.com/tools.html"},{"@type":"ListItem","position":3,"name":"Average calculator","item":"https://kangaroo.kanchankumari.com/calc/average.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between mean, median and mode?","acceptedAnswer":{"@type":"Answer","text":"The mean shares the total equally, the median is the middle value, and the mode is the most common value. They can all be different for the same data."}},{"@type":"Question","name":"Can a list have no mode?","acceptedAnswer":{"@type":"Answer","text":"Yes. If every value appears the same number of times, for example 1, 2, 3, there is no single most common value. The calculator reports this instead of guessing."}},{"@type":"Question","name":"Which average should I use for test scores?","acceptedAnswer":{"@type":"Answer","text":"The mean is the usual choice. If a few scores are very different from the rest, the median gives a fairer picture of the middle."}},{"@type":"Question","name":"How do I enter fractions?","acceptedAnswer":{"@type":"Answer","text":"Convert them to decimals first. For example type 0.5 instead of 1/2."}},{"@type":"Question","name":"Is there a limit to how many numbers I can enter?","acceptedAnswer":{"@type":"Answer","text":"Long lists work, but the page is meant for homework-sized data. Very large data sets are better handled in a spreadsheet."}}]}]}</script>
+</head>
+<body>
+<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a><a href="../index.html#maths">🏆 Maths Club</a></header>
+<main class="sm">
+<nav class="crumb noprint" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../tools.html">Tools &amp; Calculators</a><span aria-hidden="true">›</span><span aria-current="page">Average calculator</span></nav>
+<h1>📊 Average calculator</h1>
+<p class="lead">Paste or type a list of numbers and get the mean, median, mode, range, sum and count in one go.</p>
+<section id="c-average" data-calc="average" class="calc">
+<h2>Try it</h2>
+<div class="cbox"></div>
+</section>
+<noscript><p class="bad-t">This calculator needs JavaScript. Please turn it on in your browser.</p></noscript>
+<h2>About this calculator</h2>
+<p>When someone says &quot;the average&quot; they usually mean the mean, but the median and the mode answer different questions. This page gives you all of them side by side so you can see how they differ for the same list.</p>
+<p>Separate your numbers with spaces, commas or new lines. Decimals and negative numbers are fine.</p>
+<h2>How it works</h2>
+<p>The mean is the sum divided by the count. The median is the middle value of the sorted list, or the mean of the two middle values when the count is even. The mode is the most frequent value, and a list can have more than one mode or none at all. The range is the largest value minus the smallest.</p>
+<p>The tool sorts your list first and works in exact decimals, so 0.1 + 0.2 comes out as 0.3 and not 0.30000000000000004.</p>
+<h2>Worked examples</h2>
+<div class="ex"><h3>The list 3, 7, 7, 2, 9, 4</h3><p>Sorted: 2, 3, 4, 7, 7, 9. Sum = 32 and there are 6 numbers, so the mean is 32/6 = <strong>5.33</strong> (to 2 decimals). With an even count the median is the mean of the two middle values, 4 and 7: (4 + 7) / 2 = <strong>5.5</strong>. The mode is <strong>7</strong>, because it appears twice. The range is 9 - 2 = <strong>7</strong>.</p></div>
+<div class="ex"><h3>When the mean misleads: 10, 20, 90</h3><p>Mean = (10 + 20 + 90) / 3 = <strong>40</strong>, but the median is <strong>20</strong>. The one large value pulls the mean up, so the median describes a typical value better here.</p></div>
+<div class="ex"><h3>An odd count: 12, 15, 15, 18, 20</h3><p>Five numbers, already sorted, so the median is the middle one, the 3rd: <strong>15</strong>. The sum is 80, so the mean is <strong>16</strong>. The mode is <strong>15</strong> and the range is 8.</p></div>
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>What is the difference between mean, median and mode?</summary><p>The mean shares the total equally, the median is the middle value, and the mode is the most common value. They can all be different for the same data.</p></details>
+<details class="faq"><summary>Can a list have no mode?</summary><p>Yes. If every value appears the same number of times, for example 1, 2, 3, there is no single most common value. The calculator reports this instead of guessing.</p></details>
+<details class="faq"><summary>Which average should I use for test scores?</summary><p>The mean is the usual choice. If a few scores are very different from the rest, the median gives a fairer picture of the middle.</p></details>
+<details class="faq"><summary>How do I enter fractions?</summary><p>Convert them to decimals first. For example type 0.5 instead of 1/2.</p></details>
+<details class="faq"><summary>Is there a limit to how many numbers I can enter?</summary><p>Long lists work, but the page is meant for homework-sized data. Very large data sets are better handled in a spreadsheet.</p></details>
+<h2>Other calculators</h2>
+<ul class="oc"><li><a href="fractions.html">🍕 Fractions</a></li><li><a href="percentages.html">％ Percentages</a></li><li><a href="units.html">📏 Unit converter</a></li><li><a href="gcd-lcm.html">🔢 GCD and LCM</a></li><li><a href="shapes.html">📐 Area and perimeter</a></li><li><a href="dates.html">📅 Time and date</a></li><li><a href="interest.html">💰 Interest</a></li><li><a href="ratio.html">⚖️ Ratio</a></li><li><a href="bases.html">💾 Number bases</a></li><li><a href="roman.html">🏛️ Roman numerals</a></li><li><a href="quadratic.html">📈 Quadratic equations</a></li><li><a href="scientific.html">🧮 Scientific calculator</a></li></ul>
+<p class="muted">See all of them on the <a href="../tools.html">Tools &amp; Calculators</a> page, or go back to the <a href="../index.html">Kangaroo Corner home page</a>. Everything runs in your browser and nothing you type is sent anywhere.</p>
+</main>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<script src="../tools.js"></script>
+<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="../translate-widget.js"></script></body></html>

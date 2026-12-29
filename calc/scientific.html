@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online Scientific Calculator with Steps | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Online Scientific Calculator with Steps | Kangaroo Corner"><meta property="og:description" content="Free online scientific calculator. Type a whole expression with brackets, powers, roots, trig and logs. Degrees or radians. No code is run."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/calc/scientific.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Free online scientific calculator. Type a whole expression with brackets, powers, roots, trig and logs. Degrees or radians. No code is run.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/calc/scientific.html">
+<link rel="stylesheet" href="../site.css">
+<style>
+.calc{background:#fff;border-radius:16px;padding:6px 16px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.calc h2{margin-top:.6em}
+.f{display:block;margin:10px 0}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys .pill{min-width:48px;min-height:48px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pills a.pill{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:.95em}
+.res{background:#f4f6ff;border-radius:14px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.res .ans{font-size:clamp(22px,6vw,32px);font-weight:800;color:#364fc7;line-height:1.25}
+.res h3{margin:.8em 0 .2em}
+.res ul.det{padding-left:20px;margin:.5em 0}
+.res ol.steps{padding-left:22px}.res ol.steps li{margin:6px 0}
+.calc h3{margin:1em 0 .3em}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.95em;margin:4px 0 0}
+.crumb a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:#364fc7;font-weight:600}
+.crumb span[aria-hidden]{color:#888}
+.ex{background:#fff;border-radius:14px;padding:4px 16px 12px;box-shadow:0 2px 8px #0002;margin:12px 0;overflow-wrap:anywhere}
+.ex h3{margin:.8em 0 .3em}
+details.faq{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0002;margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:6px 0;color:#364fc7}
+details.faq p{margin:0 0 14px}
+.oc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.oc a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:24px;background:#e9ecff;color:#364fc7;text-decoration:none;font-weight:600}
+.oc a:hover,.oc a:focus{background:#5f7dff;color:#fff}
+pre.w{background:#f4f6ff;border-radius:10px;padding:10px 12px;overflow-x:auto;max-width:100%;font-size:.95em;margin:.5em 0}
+@media print{.pills,.oc{display:none}.calc{box-shadow:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Scientific calculator","url":"https://kangaroo.kanchankumari.com/calc/scientific.html","description":"Free online scientific calculator. Type a whole expression with brackets, powers, roots, trig and logs. Degrees or radians. No code is run.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Kangaroo Corner","url":"https://kangaroo.kanchankumari.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kangaroo.kanchankumari.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://kangaroo.kanchankumari.com/tools.html"},{"@type":"ListItem","position":3,"name":"Scientific calculator","item":"https://kangaroo.kanchankumari.com/calc/scientific.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my trig answer odd?","acceptedAnswer":{"@type":"Answer","text":"Check the angle setting. Degrees and radians give very different results for the same number."}},{"@type":"Question","name":"Is it safe to type anything in?","acceptedAnswer":{"@type":"Answer","text":"Yes. The calculator reads your expression with its own parser and does not run it as code."}},{"@type":"Question","name":"How many digits does it show?","acceptedAnswer":{"@type":"Answer","text":"About 12 significant digits, which hides tiny floating-point noise, so 0.1 + 0.2 shows as 0.3."}},{"@type":"Question","name":"How do I use percent?","acceptedAnswer":{"@type":"Answer","text":"A percent sign divides by 100, so 50% is 0.5. To take 20% of 80, type 20% * 80."}},{"@type":"Question","name":"What does ans do?","acceptedAnswer":{"@type":"Answer","text":"It stands for your last result, so you can build on it without retyping."}}]}]}</script>
+</head>
+<body>
+<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a><a href="../index.html#maths">🏆 Maths Club</a></header>
+<main class="sm">
+<nav class="crumb noprint" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../tools.html">Tools &amp; Calculators</a><span aria-hidden="true">›</span><span aria-current="page">Scientific calculator</span></nav>
+<h1>🧮 Scientific calculator</h1>
+<p class="lead">Type a whole calculation the way you would write it, with brackets, powers, roots, trig and logs, and see it evaluated.</p>
+<section id="c-scientific" data-calc="scientific" class="calc">
+<h2>Try it</h2>
+<div class="cbox"></div>
+</section>
+<noscript><p class="bad-t">This calculator needs JavaScript. Please turn it on in your browser.</p></noscript>
+<h2>About this calculator</h2>
+<p>Instead of pressing keys one at a time, you type the full expression and the calculator works it out following the correct order of operations. That makes it easy to spot a typing mistake before you trust the answer.</p>
+<p>Use the buttons under the box for brackets, powers and functions, or type them directly. The word ans brings back your previous result.</p>
+<h2>How it works</h2>
+<p>Order of operations: brackets first, then powers and factorials, then multiplication and division, then addition and subtraction. A minus sign in front of a power applies after the power, so -2^2 is -4, while (-2)^2 is 4.</p>
+<p>Functions available include sqrt, cbrt, sin, cos, tan, asin, acos, atan, ln, log (base 10), log2, exp, abs, floor, ceil, round, min and max, plus constants pi and e. The page uses its own small expression reader and never runs what you type as program code.</p>
+<h2>Worked examples</h2>
+<div class="ex"><h3>2 * (3 + 4)^2 / 7</h3><p>Brackets: 3 + 4 = 7. Power: 7² = 49. Then 2 x 49 = 98, and 98 / 7 = <strong>14</strong>.</p></div>
+<div class="ex"><h3>sqrt(144) + 5!</h3><p>sqrt(144) = 12. 5! = 5 x 4 x 3 x 2 x 1 = 120. Sum: <strong>132</strong>.</p></div>
+<div class="ex"><h3>sin(30) in degrees mode</h3><p>The sine of 30 degrees is <strong>0.5</strong>. In radians mode, sin(30) is a different number, because 30 radians is about 1718.9 degrees.</p></div>
+<div class="ex"><h3>-2^2 versus (-2)^2</h3><p>-2^2 is <strong>-4</strong> because the power is done first. (-2)^2 is <strong>4</strong>.</p></div>
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Why is my trig answer odd?</summary><p>Check the angle setting. Degrees and radians give very different results for the same number.</p></details>
+<details class="faq"><summary>Is it safe to type anything in?</summary><p>Yes. The calculator reads your expression with its own parser and does not run it as code.</p></details>
+<details class="faq"><summary>How many digits does it show?</summary><p>About 12 significant digits, which hides tiny floating-point noise, so 0.1 + 0.2 shows as 0.3.</p></details>
+<details class="faq"><summary>How do I use percent?</summary><p>A percent sign divides by 100, so 50% is 0.5. To take 20% of 80, type 20% * 80.</p></details>
+<details class="faq"><summary>What does ans do?</summary><p>It stands for your last result, so you can build on it without retyping.</p></details>
+<h2>Other calculators</h2>
+<ul class="oc"><li><a href="fractions.html">🍕 Fractions</a></li><li><a href="percentages.html">％ Percentages</a></li><li><a href="units.html">📏 Unit converter</a></li><li><a href="average.html">📊 Average</a></li><li><a href="gcd-lcm.html">🔢 GCD and LCM</a></li><li><a href="shapes.html">📐 Area and perimeter</a></li><li><a href="dates.html">📅 Time and date</a></li><li><a href="interest.html">💰 Interest</a></li><li><a href="ratio.html">⚖️ Ratio</a></li><li><a href="bases.html">💾 Number bases</a></li><li><a href="roman.html">🏛️ Roman numerals</a></li><li><a href="quadratic.html">📈 Quadratic equations</a></li></ul>
+<p class="muted">See all of them on the <a href="../tools.html">Tools &amp; Calculators</a> page, or go back to the <a href="../index.html">Kangaroo Corner home page</a>. Everything runs in your browser and nothing you type is sent anywhere.</p>
+</main>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<script src="../tools.js"></script>
+<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="../translate-widget.js"></script></body></html>

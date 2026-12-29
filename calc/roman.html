@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roman Numeral Converter, 1 to 3999 | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Roman Numeral Converter, 1 to 3999 | Kangaroo Corner"><meta property="og:description" content="Free Roman numeral converter for 1 to 3999. Turn numbers into Roman numerals and back, with the rule for each part explained."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/calc/roman.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Free Roman numeral converter for 1 to 3999. Turn numbers into Roman numerals and back, with the rule for each part explained.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/calc/roman.html">
+<link rel="stylesheet" href="../site.css">
+<style>
+.calc{background:#fff;border-radius:16px;padding:6px 16px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.calc h2{margin-top:.6em}
+.f{display:block;margin:10px 0}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys .pill{min-width:48px;min-height:48px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pills a.pill{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:.95em}
+.res{background:#f4f6ff;border-radius:14px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.res .ans{font-size:clamp(22px,6vw,32px);font-weight:800;color:#364fc7;line-height:1.25}
+.res h3{margin:.8em 0 .2em}
+.res ul.det{padding-left:20px;margin:.5em 0}
+.res ol.steps{padding-left:22px}.res ol.steps li{margin:6px 0}
+.calc h3{margin:1em 0 .3em}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.95em;margin:4px 0 0}
+.crumb a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:#364fc7;font-weight:600}
+.crumb span[aria-hidden]{color:#888}
+.ex{background:#fff;border-radius:14px;padding:4px 16px 12px;box-shadow:0 2px 8px #0002;margin:12px 0;overflow-wrap:anywhere}
+.ex h3{margin:.8em 0 .3em}
+details.faq{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0002;margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:6px 0;color:#364fc7}
+details.faq p{margin:0 0 14px}
+.oc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.oc a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:24px;background:#e9ecff;color:#364fc7;text-decoration:none;font-weight:600}
+.oc a:hover,.oc a:focus{background:#5f7dff;color:#fff}
+pre.w{background:#f4f6ff;border-radius:10px;padding:10px 12px;overflow-x:auto;max-width:100%;font-size:.95em;margin:.5em 0}
+@media print{.pills,.oc{display:none}.calc{box-shadow:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Roman numeral converter","url":"https://kangaroo.kanchankumari.com/calc/roman.html","description":"Free Roman numeral converter for 1 to 3999. Turn numbers into Roman numerals and back, with the rule for each part explained.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Kangaroo Corner","url":"https://kangaroo.kanchankumari.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kangaroo.kanchankumari.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://kangaroo.kanchankumari.com/tools.html"},{"@type":"ListItem","position":3,"name":"Roman numeral converter","item":"https://kangaroo.kanchankumari.com/calc/roman.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does the converter stop at 3999?","acceptedAnswer":{"@type":"Answer","text":"Standard Roman numerals have no letter for 5000 and no accepted way to write 4000, so 3999 (MMMCMXCIX) is the largest."}},{"@type":"Question","name":"Is there a Roman numeral for zero?","acceptedAnswer":{"@type":"Answer","text":"No. The Romans did not use zero as a number in this system."}},{"@type":"Question","name":"Is IIII ever correct?","acceptedAnswer":{"@type":"Answer","text":"You sometimes see IIII on clock faces, but standard modern writing uses IV. The converter explains this."}},{"@type":"Question","name":"Can I subtract any smaller letter from a larger one?","acceptedAnswer":{"@type":"Answer","text":"No. Only I, X and C can be subtracted, and only from the next two bigger letters. So IC for 99 is not standard; use XCIX."}},{"@type":"Question","name":"Does lower case work?","acceptedAnswer":{"@type":"Answer","text":"Yes. Type xlviii or XLVIII and you get the same answer."}}]}]}</script>
+</head>
+<body>
+<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a><a href="../index.html#maths">🏆 Maths Club</a></header>
+<main class="sm">
+<nav class="crumb noprint" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../tools.html">Tools &amp; Calculators</a><span aria-hidden="true">›</span><span aria-current="page">Roman numeral converter</span></nav>
+<h1>🏛️ Roman numeral converter</h1>
+<p class="lead">Turn a number from 1 to 3999 into Roman numerals, or type a Roman numeral to see its value.</p>
+<section id="c-roman" data-calc="roman" class="calc">
+<h2>Try it</h2>
+<div class="cbox"></div>
+</section>
+<noscript><p class="bad-t">This calculator needs JavaScript. Please turn it on in your browser.</p></noscript>
+<h2>About this calculator</h2>
+<p>You meet Roman numerals on clock faces, film copyright dates, book chapters and sports events such as the Super Bowl. Reading them is easy once you know the seven letters and one subtraction rule.</p>
+<p>This converter works in both directions and says why a numeral is not standard, for example IIII or VX.</p>
+<h2>How it works</h2>
+<p>The letters are I = 1, V = 5, X = 10, L = 50, C = 100, D = 500 and M = 1000. Read left to right adding values, except when a smaller letter comes before a larger one, in which case it is subtracted: IV = 4, IX = 9, XL = 40, XC = 90, CD = 400, CM = 900.</p>
+<p>To write a number, split it into thousands, hundreds, tens and ones and write each part, so the standard form never repeats a letter more than three times in a row. The largest number in this standard system is 3999 (MMMCMXCIX).</p>
+<h2>Worked examples</h2>
+<div class="ex"><h3>1994 as Roman numerals</h3><p>1000 = M, 900 = CM, 90 = XC, 4 = IV. Joined: <strong>MCMXCIV</strong>.</p></div>
+<div class="ex"><h3>2025 as Roman numerals</h3><p>2000 = MM, 20 = XX, 5 = V. Joined: <strong>MMXXV</strong>.</p></div>
+<div class="ex"><h3>XLVIII back to a number</h3><p>XL = 40 (X before L is subtracted), V = 5, III = 3. Total 40 + 5 + 3 = <strong>48</strong>. Check: XLVIII.</p></div>
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Why does the converter stop at 3999?</summary><p>Standard Roman numerals have no letter for 5000 and no accepted way to write 4000, so 3999 (MMMCMXCIX) is the largest.</p></details>
+<details class="faq"><summary>Is there a Roman numeral for zero?</summary><p>No. The Romans did not use zero as a number in this system.</p></details>
+<details class="faq"><summary>Is IIII ever correct?</summary><p>You sometimes see IIII on clock faces, but standard modern writing uses IV. The converter explains this.</p></details>
+<details class="faq"><summary>Can I subtract any smaller letter from a larger one?</summary><p>No. Only I, X and C can be subtracted, and only from the next two bigger letters. So IC for 99 is not standard; use XCIX.</p></details>
+<details class="faq"><summary>Does lower case work?</summary><p>Yes. Type xlviii or XLVIII and you get the same answer.</p></details>
+<h2>Other calculators</h2>
+<ul class="oc"><li><a href="fractions.html">🍕 Fractions</a></li><li><a href="percentages.html">％ Percentages</a></li><li><a href="units.html">📏 Unit converter</a></li><li><a href="average.html">📊 Average</a></li><li><a href="gcd-lcm.html">🔢 GCD and LCM</a></li><li><a href="shapes.html">📐 Area and perimeter</a></li><li><a href="dates.html">📅 Time and date</a></li><li><a href="interest.html">💰 Interest</a></li><li><a href="ratio.html">⚖️ Ratio</a></li><li><a href="bases.html">💾 Number bases</a></li><li><a href="quadratic.html">📈 Quadratic equations</a></li><li><a href="scientific.html">🧮 Scientific calculator</a></li></ul>
+<p class="muted">See all of them on the <a href="../tools.html">Tools &amp; Calculators</a> page, or go back to the <a href="../index.html">Kangaroo Corner home page</a>. Everything runs in your browser and nothing you type is sent anywhere.</p>
+</main>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<script src="../tools.js"></script>
+<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="../translate-widget.js"></script></body></html>

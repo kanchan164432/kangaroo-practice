@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quadratic Equation Solver with Steps | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Quadratic Equation Solver with Steps | Kangaroo Corner"><meta property="og:description" content="Free quadratic equation solver. Enter a, b and c to get the discriminant, real or complex roots, and the vertex of the parabola with steps."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/calc/quadratic.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Free quadratic equation solver. Enter a, b and c to get the discriminant, real or complex roots, and the vertex of the parabola with steps.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/calc/quadratic.html">
+<link rel="stylesheet" href="../site.css">
+<style>
+.calc{background:#fff;border-radius:16px;padding:6px 16px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.calc h2{margin-top:.6em}
+.f{display:block;margin:10px 0}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys .pill{min-width:48px;min-height:48px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pills a.pill{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:.95em}
+.res{background:#f4f6ff;border-radius:14px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.res .ans{font-size:clamp(22px,6vw,32px);font-weight:800;color:#364fc7;line-height:1.25}
+.res h3{margin:.8em 0 .2em}
+.res ul.det{padding-left:20px;margin:.5em 0}
+.res ol.steps{padding-left:22px}.res ol.steps li{margin:6px 0}
+.calc h3{margin:1em 0 .3em}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.95em;margin:4px 0 0}
+.crumb a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:#364fc7;font-weight:600}
+.crumb span[aria-hidden]{color:#888}
+.ex{background:#fff;border-radius:14px;padding:4px 16px 12px;box-shadow:0 2px 8px #0002;margin:12px 0;overflow-wrap:anywhere}
+.ex h3{margin:.8em 0 .3em}
+details.faq{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0002;margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:6px 0;color:#364fc7}
+details.faq p{margin:0 0 14px}
+.oc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.oc a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:24px;background:#e9ecff;color:#364fc7;text-decoration:none;font-weight:600}
+.oc a:hover,.oc a:focus{background:#5f7dff;color:#fff}
+pre.w{background:#f4f6ff;border-radius:10px;padding:10px 12px;overflow-x:auto;max-width:100%;font-size:.95em;margin:.5em 0}
+@media print{.pills,.oc{display:none}.calc{box-shadow:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Quadratic equation solver","url":"https://kangaroo.kanchankumari.com/calc/quadratic.html","description":"Free quadratic equation solver. Enter a, b and c to get the discriminant, real or complex roots, and the vertex of the parabola with steps.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Kangaroo Corner","url":"https://kangaroo.kanchankumari.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kangaroo.kanchankumari.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://kangaroo.kanchankumari.com/tools.html"},{"@type":"ListItem","position":3,"name":"Quadratic equation solver","item":"https://kangaroo.kanchankumari.com/calc/quadratic.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if a is 0?","acceptedAnswer":{"@type":"Answer","text":"Then the equation is not quadratic, because there is no x² term. It is a straight-line equation, bx + c = 0, and the calculator tells you so."}},{"@type":"Question","name":"What does a negative discriminant mean?","acceptedAnswer":{"@type":"Answer","text":"The parabola never crosses the x-axis, so there are no real solutions. The solutions are complex numbers that come as a matching pair."}},{"@type":"Question","name":"Why are some answers exact fractions?","acceptedAnswer":{"@type":"Answer","text":"When the discriminant is a perfect square, the roots are rational numbers, and the solver shows them exactly."}},{"@type":"Question","name":"What is the vertex?","acceptedAnswer":{"@type":"Answer","text":"It is the lowest point of a parabola that opens upwards, or the highest point of one that opens downwards."}},{"@type":"Question","name":"Can I check my answer?","acceptedAnswer":{"@type":"Answer","text":"Yes. Put each root back into ax² + bx + c. If the result is 0, it is correct."}}]}]}</script>
+</head>
+<body>
+<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a><a href="../index.html#maths">🏆 Maths Club</a></header>
+<main class="sm">
+<nav class="crumb noprint" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../tools.html">Tools &amp; Calculators</a><span aria-hidden="true">›</span><span aria-current="page">Quadratic equation solver</span></nav>
+<h1>📈 Quadratic equation solver</h1>
+<p class="lead">Enter a, b and c for ax² + bx + c = 0 and get the discriminant, both roots (real or complex) and the vertex.</p>
+<section id="c-quadratic" data-calc="quadratic" class="calc">
+<h2>Try it</h2>
+<div class="cbox"></div>
+</section>
+<noscript><p class="bad-t">This calculator needs JavaScript. Please turn it on in your browser.</p></noscript>
+<h2>About this calculator</h2>
+<p>Quadratic equations describe the path of a thrown ball, the shape of a satellite dish and many area problems. Solving one means finding the values of x that make the expression equal to zero.</p>
+<p>The solver always shows the discriminant first, because that single number tells you what kind of answers to expect before you calculate them.</p>
+<h2>How it works</h2>
+<p>The quadratic formula is x = (-b ± √(b² - 4ac)) / 2a. The part inside the root, D = b² - 4ac, is the discriminant. If D is positive there are two different real roots; if D is zero there is one repeated root; if D is negative there are two complex roots containing i, where i² = -1.</p>
+<p>The graph of the equation is a parabola with its turning point (vertex) at x = -b / 2a. Substitute that x back into the equation to get the height of the vertex.</p>
+<h2>Worked examples</h2>
+<div class="ex"><h3>x² - 3x + 2 = 0</h3><p>D = (-3)² - 4(1)(2) = 1. Roots: (3 ± 1) / 2, so <strong>x = 2</strong> and <strong>x = 1</strong>. Vertex at x = 1.5, y = -0.25.</p></div>
+<div class="ex"><h3>2x² - 4x - 6 = 0</h3><p>D = (-4)² - 4(2)(-6) = 16 + 48 = 64. √64 = 8. Roots: (4 ± 8) / 4, so <strong>x = 3</strong> and <strong>x = -1</strong>.</p></div>
+<div class="ex"><h3>x² + 2x + 5 = 0 (complex roots)</h3><p>D = 2² - 4(1)(5) = -16. Negative, so no real roots. √-16 = 4i, giving x = (-2 ± 4i) / 2 = <strong>-1 ± 2i</strong>.</p></div>
+<div class="ex"><h3>x² - 6x + 9 = 0 (repeated root)</h3><p>D = (-6)² - 4(1)(9) = 0. One repeated root: x = 6 / 2 = <strong>3</strong>. The vertex touches the x-axis there.</p></div>
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>What if a is 0?</summary><p>Then the equation is not quadratic, because there is no x² term. It is a straight-line equation, bx + c = 0, and the calculator tells you so.</p></details>
+<details class="faq"><summary>What does a negative discriminant mean?</summary><p>The parabola never crosses the x-axis, so there are no real solutions. The solutions are complex numbers that come as a matching pair.</p></details>
+<details class="faq"><summary>Why are some answers exact fractions?</summary><p>When the discriminant is a perfect square, the roots are rational numbers, and the solver shows them exactly.</p></details>
+<details class="faq"><summary>What is the vertex?</summary><p>It is the lowest point of a parabola that opens upwards, or the highest point of one that opens downwards.</p></details>
+<details class="faq"><summary>Can I check my answer?</summary><p>Yes. Put each root back into ax² + bx + c. If the result is 0, it is correct.</p></details>
+<h2>Other calculators</h2>
+<ul class="oc"><li><a href="fractions.html">🍕 Fractions</a></li><li><a href="percentages.html">％ Percentages</a></li><li><a href="units.html">📏 Unit converter</a></li><li><a href="average.html">📊 Average</a></li><li><a href="gcd-lcm.html">🔢 GCD and LCM</a></li><li><a href="shapes.html">📐 Area and perimeter</a></li><li><a href="dates.html">📅 Time and date</a></li><li><a href="interest.html">💰 Interest</a></li><li><a href="ratio.html">⚖️ Ratio</a></li><li><a href="bases.html">💾 Number bases</a></li><li><a href="roman.html">🏛️ Roman numerals</a></li><li><a href="scientific.html">🧮 Scientific calculator</a></li></ul>
+<p class="muted">See all of them on the <a href="../tools.html">Tools &amp; Calculators</a> page, or go back to the <a href="../index.html">Kangaroo Corner home page</a>. Everything runs in your browser and nothing you type is sent anywhere.</p>
+</main>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<script src="../tools.js"></script>
+<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="../translate-widget.js"></script></body></html>

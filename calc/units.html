@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit Converter: Length, Weight, Temperature | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Unit Converter: Length, Weight, Temperature | Kangaroo Corner"><meta property="og:description" content="Free unit converter for length, weight, volume, speed, area and temperature. Metric and US units, with the conversion factor shown."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/calc/units.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Free unit converter for length, weight, volume, speed, area and temperature. Metric and US units, with the conversion factor shown.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/calc/units.html">
+<link rel="stylesheet" href="../site.css">
+<style>
+.calc{background:#fff;border-radius:16px;padding:6px 16px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.calc h2{margin-top:.6em}
+.f{display:block;margin:10px 0}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys .pill{min-width:48px;min-height:48px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pills a.pill{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:.95em}
+.res{background:#f4f6ff;border-radius:14px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.res .ans{font-size:clamp(22px,6vw,32px);font-weight:800;color:#364fc7;line-height:1.25}
+.res h3{margin:.8em 0 .2em}
+.res ul.det{padding-left:20px;margin:.5em 0}
+.res ol.steps{padding-left:22px}.res ol.steps li{margin:6px 0}
+.calc h3{margin:1em 0 .3em}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.95em;margin:4px 0 0}
+.crumb a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:#364fc7;font-weight:600}
+.crumb span[aria-hidden]{color:#888}
+.ex{background:#fff;border-radius:14px;padding:4px 16px 12px;box-shadow:0 2px 8px #0002;margin:12px 0;overflow-wrap:anywhere}
+.ex h3{margin:.8em 0 .3em}
+details.faq{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0002;margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:6px 0;color:#364fc7}
+details.faq p{margin:0 0 14px}
+.oc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.oc a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:24px;background:#e9ecff;color:#364fc7;text-decoration:none;font-weight:600}
+.oc a:hover,.oc a:focus{background:#5f7dff;color:#fff}
+pre.w{background:#f4f6ff;border-radius:10px;padding:10px 12px;overflow-x:auto;max-width:100%;font-size:.95em;margin:.5em 0}
+@media print{.pills,.oc{display:none}.calc{box-shadow:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Unit converter","url":"https://kangaroo.kanchankumari.com/calc/units.html","description":"Free unit converter for length, weight, volume, speed, area and temperature. Metric and US units, with the conversion factor shown.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Kangaroo Corner","url":"https://kangaroo.kanchankumari.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kangaroo.kanchankumari.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://kangaroo.kanchankumari.com/tools.html"},{"@type":"ListItem","position":3,"name":"Unit converter","item":"https://kangaroo.kanchankumari.com/calc/units.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are the conversion factors exact?","acceptedAnswer":{"@type":"Answer","text":"The international inch, foot, yard, mile and pound are defined exactly in metric terms (for example 1 inch = 25.4 mm). Others, like the US gallon, are also exact by definition. Results are rounded only when displayed."}},{"@type":"Question","name":"Is a US gallon the same as a UK gallon?","acceptedAnswer":{"@type":"Answer","text":"No. This tool uses the US gallon, which is 3.785411784 litres. The UK (imperial) gallon is bigger, so do not mix them."}},{"@type":"Question","name":"Why is temperature handled separately?","acceptedAnswer":{"@type":"Answer","text":"Celsius and Fahrenheit have different zero points as well as different sized degrees, so you must add or subtract an offset, not only multiply."}},{"@type":"Question","name":"What is a knot?","acceptedAnswer":{"@type":"Answer","text":"A knot is one nautical mile per hour. A nautical mile is exactly 1852 metres, so one knot is 463/900 metres per second."}},{"@type":"Question","name":"Can I convert between two different groups, like metres to kilograms?","acceptedAnswer":{"@type":"Answer","text":"No. Units only convert inside the same group, because they measure different things."}}]}]}</script>
+</head>
+<body>
+<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a><a href="../index.html#maths">🏆 Maths Club</a></header>
+<main class="sm">
+<nav class="crumb noprint" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../tools.html">Tools &amp; Calculators</a><span aria-hidden="true">›</span><span aria-current="page">Unit converter</span></nav>
+<h1>📏 Unit converter</h1>
+<p class="lead">Convert between metric and US units for length, weight, volume, speed, area and temperature, and see the value in every other unit too.</p>
+<section id="c-units" data-calc="units" class="calc">
+<h2>Try it</h2>
+<div class="cbox"></div>
+</section>
+<noscript><p class="bad-t">This calculator needs JavaScript. Please turn it on in your browser.</p></noscript>
+<h2>About this calculator</h2>
+<p>Recipes, road signs, science homework and online shopping all use different units. This converter covers six groups: length, weight, volume, speed, area and temperature, and shows the factor it used so you can do the same by hand.</p>
+<p>Use the swap button to flip the direction, and scroll down in the result to see your value in all the other units of that group.</p>
+<h2>How it works</h2>
+<p>Each unit is stored as an exact multiple of one base unit for its group. For length that is the metre, for weight the kilogram, for volume the litre, for speed metres per second and for area the square metre. To convert, multiply by the factor of the unit you have and divide by the factor of the unit you want.</p>
+<p>Temperature is different because the scales start at different zeros, so it uses formulas: F = C x 9/5 + 32 and K = C + 273.15. Volumes use US customary units for gallons, cups and fluid ounces.</p>
+<h2>Worked examples</h2>
+<div class="ex"><h3>A marathon in kilometres</h3><p>1 mile is exactly 1.609344 km. A marathon is 26.2 miles, so 26.2 x 1.609344 = <strong>42.16 km</strong> (to 2 decimals).</p></div>
+<div class="ex"><h3>72 km/h in metres per second</h3><p>1 km/h = 1000 m / 3600 s = 5/18 m/s. So 72 x 5/18 = <strong>20 m/s</strong>.</p></div>
+<div class="ex"><h3>100 degrees Fahrenheit in Celsius</h3><p>Reverse the formula: C = (F - 32) x 5/9 = (100 - 32) x 5/9 = 68 x 5/9 = <strong>37.78 °C</strong> (to 2 decimals).</p></div>
+<div class="ex"><h3>150 pounds in kilograms</h3><p>1 lb is exactly 0.45359237 kg, so 150 x 0.45359237 = <strong>68.04 kg</strong> (to 2 decimals).</p></div>
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Are the conversion factors exact?</summary><p>The international inch, foot, yard, mile and pound are defined exactly in metric terms (for example 1 inch = 25.4 mm). Others, like the US gallon, are also exact by definition. Results are rounded only when displayed.</p></details>
+<details class="faq"><summary>Is a US gallon the same as a UK gallon?</summary><p>No. This tool uses the US gallon, which is 3.785411784 litres. The UK (imperial) gallon is bigger, so do not mix them.</p></details>
+<details class="faq"><summary>Why is temperature handled separately?</summary><p>Celsius and Fahrenheit have different zero points as well as different sized degrees, so you must add or subtract an offset, not only multiply.</p></details>
+<details class="faq"><summary>What is a knot?</summary><p>A knot is one nautical mile per hour. A nautical mile is exactly 1852 metres, so one knot is 463/900 metres per second.</p></details>
+<details class="faq"><summary>Can I convert between two different groups, like metres to kilograms?</summary><p>No. Units only convert inside the same group, because they measure different things.</p></details>
+<h2>Other calculators</h2>
+<ul class="oc"><li><a href="fractions.html">🍕 Fractions</a></li><li><a href="percentages.html">％ Percentages</a></li><li><a href="average.html">📊 Average</a></li><li><a href="gcd-lcm.html">🔢 GCD and LCM</a></li><li><a href="shapes.html">📐 Area and perimeter</a></li><li><a href="dates.html">📅 Time and date</a></li><li><a href="interest.html">💰 Interest</a></li><li><a href="ratio.html">⚖️ Ratio</a></li><li><a href="bases.html">💾 Number bases</a></li><li><a href="roman.html">🏛️ Roman numerals</a></li><li><a href="quadratic.html">📈 Quadratic equations</a></li><li><a href="scientific.html">🧮 Scientific calculator</a></li></ul>
+<p class="muted">See all of them on the <a href="../tools.html">Tools &amp; Calculators</a> page, or go back to the <a href="../index.html">Kangaroo Corner home page</a>. Everything runs in your browser and nothing you type is sent anywhere.</p>
+</main>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<script src="../tools.js"></script>
+<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="../translate-widget.js"></script></body></html>

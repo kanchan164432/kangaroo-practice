@@ -168,4 +168,17 @@
     hm.addEventListener('click', () => { if (was) { was = false; ageMenu(); } }); }
 
   ageMenu();
+
+  // Deep link from the game pages: kids.html#play=<band>|<game name> (url-encoded) opens that game straight away.
+  // If the game is not found, nothing happens and the normal age menu stays on screen.
+  const deepLink = () => {
+    try {
+      const m = /^#play=(.+)$/.exec(location.hash);
+      if (!m) return;
+      const v = decodeURIComponent(m[1]), i = v.indexOf('|'), b = i > 0 ? +v.slice(0, i) : NaN, g = byKey[key(b, clean(v.slice(i + 1)))];
+      if (g) open(g);
+    } catch (e) {}
+  };
+  deepLink();
+  addEventListener('hashchange', deepLink);
 })();

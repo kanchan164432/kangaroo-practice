@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GCD and LCM Calculator with Prime Factors | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="GCD and LCM Calculator with Prime Factors | Kangaroo Corner"><meta property="og:description" content="Free GCD (HCF) and LCM calculator for up to 8 whole numbers. Shows prime factorisation and Euclid's algorithm step by step."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/calc/gcd-lcm.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Free GCD (HCF) and LCM calculator for up to 8 whole numbers. Shows prime factorisation and Euclid's algorithm step by step.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/calc/gcd-lcm.html">
+<link rel="stylesheet" href="../site.css">
+<style>
+.calc{background:#fff;border-radius:16px;padding:6px 16px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.calc h2{margin-top:.6em}
+.f{display:block;margin:10px 0}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys .pill{min-width:48px;min-height:48px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pills a.pill{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:.95em}
+.res{background:#f4f6ff;border-radius:14px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.res .ans{font-size:clamp(22px,6vw,32px);font-weight:800;color:#364fc7;line-height:1.25}
+.res h3{margin:.8em 0 .2em}
+.res ul.det{padding-left:20px;margin:.5em 0}
+.res ol.steps{padding-left:22px}.res ol.steps li{margin:6px 0}
+.calc h3{margin:1em 0 .3em}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.95em;margin:4px 0 0}
+.crumb a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:#364fc7;font-weight:600}
+.crumb span[aria-hidden]{color:#888}
+.ex{background:#fff;border-radius:14px;padding:4px 16px 12px;box-shadow:0 2px 8px #0002;margin:12px 0;overflow-wrap:anywhere}
+.ex h3{margin:.8em 0 .3em}
+details.faq{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0002;margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:6px 0;color:#364fc7}
+details.faq p{margin:0 0 14px}
+.oc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.oc a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:24px;background:#e9ecff;color:#364fc7;text-decoration:none;font-weight:600}
+.oc a:hover,.oc a:focus{background:#5f7dff;color:#fff}
+pre.w{background:#f4f6ff;border-radius:10px;padding:10px 12px;overflow-x:auto;max-width:100%;font-size:.95em;margin:.5em 0}
+@media print{.pills,.oc{display:none}.calc{box-shadow:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"GCD and LCM calculator","url":"https://kangaroo.kanchankumari.com/calc/gcd-lcm.html","description":"Free GCD (HCF) and LCM calculator for up to 8 whole numbers. Shows prime factorisation and Euclid's algorithm step by step.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Kangaroo Corner","url":"https://kangaroo.kanchankumari.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kangaroo.kanchankumari.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://kangaroo.kanchankumari.com/tools.html"},{"@type":"ListItem","position":3,"name":"GCD and LCM calculator","item":"https://kangaroo.kanchankumari.com/calc/gcd-lcm.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are GCD, GCF and HCF the same thing?","acceptedAnswer":{"@type":"Answer","text":"Yes. Greatest common divisor, greatest common factor and highest common factor are three names for the same number."}},{"@type":"Question","name":"What is the GCD of two numbers with no shared factor?","acceptedAnswer":{"@type":"Answer","text":"It is 1. Such numbers are called coprime, for example 8 and 15."}},{"@type":"Question","name":"How is the LCM used to add fractions?","acceptedAnswer":{"@type":"Answer","text":"The LCM of the bottom numbers is the smallest common denominator, so it keeps the numbers in your sum as small as possible."}},{"@type":"Question","name":"How big can the numbers be?","acceptedAnswer":{"@type":"Answer","text":"Up to one trillion. Factoring bigger numbers by trial division would be too slow in a browser."}},{"@type":"Question","name":"Why does the LCM sometimes get huge?","acceptedAnswer":{"@type":"Answer","text":"It must be a multiple of every number, so with several large numbers that share few primes it can grow quickly."}}]}]}</script>
+</head>
+<body>
+<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a><a href="../index.html#maths">🏆 Maths Club</a></header>
+<main class="sm">
+<nav class="crumb noprint" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../tools.html">Tools &amp; Calculators</a><span aria-hidden="true">›</span><span aria-current="page">GCD and LCM calculator</span></nav>
+<h1>🔢 GCD and LCM calculator</h1>
+<p class="lead">Enter two to eight whole numbers to get the greatest common divisor (also called HCF) and the least common multiple, with prime factors.</p>
+<section id="c-gcd-lcm" data-calc="gcd-lcm" class="calc">
+<h2>Try it</h2>
+<div class="cbox"></div>
+</section>
+<noscript><p class="bad-t">This calculator needs JavaScript. Please turn it on in your browser.</p></noscript>
+<h2>About this calculator</h2>
+<p>The greatest common divisor is the biggest number that divides all your numbers exactly. The least common multiple is the smallest number that all of them divide into. They are the two tools behind simplifying and adding fractions.</p>
+<p>This calculator names both with their other titles (GCD is also GCF or HCF) and shows two different ways of finding them so you can follow the method taught in your class.</p>
+<h2>How it works</h2>
+<p>Prime method: break every number into primes. The GCD takes the primes common to all numbers, each to its lowest power. The LCM takes every prime that appears, each to its highest power.</p>
+<p>Euclid's method for two numbers: divide the bigger by the smaller, replace the bigger with the smaller and the smaller with the remainder, and repeat until the remainder is 0. The last non-zero remainder is the GCD. The LCM then follows from LCM = (a x b) / GCD.</p>
+<h2>Worked examples</h2>
+<div class="ex"><h3>Prime factors of 84 and 126</h3><p>84 = 2 x 2 x 3 x 7 and 126 = 2 x 3 x 3 x 7. The primes in common are 2, 3 and 7, each taken once, so GCD = 2 x 3 x 7 = <strong>42</strong>. For the LCM take the highest power of every prime: 84 = 2² x 3 x 7 and 126 = 2 x 3² x 7, so LCM = 2² x 3² x 7 = <strong>252</strong>.</p></div>
+<div class="ex"><h3>Euclid's method on 252 and 105</h3><pre class="w">252 = 2 x 105 + 42
+105 = 2 x 42 + 21
+42 = 2 x 21 + 0</pre><p>The last non-zero remainder is <strong>21</strong>, so GCD(252, 105) = 21. Then LCM = 252 x 105 / 21 = <strong>1260</strong>.</p></div>
+<div class="ex"><h3>Three numbers: 12, 18 and 30</h3><p>GCD(12, 18) = 6, then GCD(6, 30) = <strong>6</strong>. LCM(12, 18) = 36, then LCM(36, 30) = <strong>180</strong>.</p></div>
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Are GCD, GCF and HCF the same thing?</summary><p>Yes. Greatest common divisor, greatest common factor and highest common factor are three names for the same number.</p></details>
+<details class="faq"><summary>What is the GCD of two numbers with no shared factor?</summary><p>It is 1. Such numbers are called coprime, for example 8 and 15.</p></details>
+<details class="faq"><summary>How is the LCM used to add fractions?</summary><p>The LCM of the bottom numbers is the smallest common denominator, so it keeps the numbers in your sum as small as possible.</p></details>
+<details class="faq"><summary>How big can the numbers be?</summary><p>Up to one trillion. Factoring bigger numbers by trial division would be too slow in a browser.</p></details>
+<details class="faq"><summary>Why does the LCM sometimes get huge?</summary><p>It must be a multiple of every number, so with several large numbers that share few primes it can grow quickly.</p></details>
+<h2>Other calculators</h2>
+<ul class="oc"><li><a href="fractions.html">🍕 Fractions</a></li><li><a href="percentages.html">％ Percentages</a></li><li><a href="units.html">📏 Unit converter</a></li><li><a href="average.html">📊 Average</a></li><li><a href="shapes.html">📐 Area and perimeter</a></li><li><a href="dates.html">📅 Time and date</a></li><li><a href="interest.html">💰 Interest</a></li><li><a href="ratio.html">⚖️ Ratio</a></li><li><a href="bases.html">💾 Number bases</a></li><li><a href="roman.html">🏛️ Roman numerals</a></li><li><a href="quadratic.html">📈 Quadratic equations</a></li><li><a href="scientific.html">🧮 Scientific calculator</a></li></ul>
+<p class="muted">See all of them on the <a href="../tools.html">Tools &amp; Calculators</a> page, or go back to the <a href="../index.html">Kangaroo Corner home page</a>. Everything runs in your browser and nothing you type is sent anywhere.</p>
+</main>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<script src="../tools.js"></script>
+<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="../translate-widget.js"></script></body></html>

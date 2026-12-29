@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Date Calculator: Days Between Dates and Age | Kangaroo Corner</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="Date Calculator: Days Between Dates and Age | Kangaroo Corner"><meta property="og:description" content="Free date calculator. Count days between two dates, add or subtract days, find an exact age and the gap between two clock times."><meta property="og:type" content="website"><meta property="og:url" content="https://kangaroo.kanchankumari.com/calc/dates.html"><meta property="og:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kangaroo.kanchankumari.com/og-image.png?v=2">
+<meta name="description" content="Free date calculator. Count days between two dates, add or subtract days, find an exact age and the gap between two clock times.">
+<link rel="canonical" href="https://kangaroo.kanchankumari.com/calc/dates.html">
+<link rel="stylesheet" href="../site.css">
+<style>
+.calc{background:#fff;border-radius:16px;padding:6px 16px 16px;box-shadow:0 2px 8px #0002;margin:12px 0}
+.calc h2{margin-top:.6em}
+.f{display:block;margin:10px 0}
+.f span{display:block;font-weight:600;margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;min-height:48px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.keys .pill{min-width:48px;min-height:48px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pills a.pill{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:.95em}
+.res{background:#f4f6ff;border-radius:14px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.res .ans{font-size:clamp(22px,6vw,32px);font-weight:800;color:#364fc7;line-height:1.25}
+.res h3{margin:.8em 0 .2em}
+.res ul.det{padding-left:20px;margin:.5em 0}
+.res ol.steps{padding-left:22px}.res ol.steps li{margin:6px 0}
+.calc h3{margin:1em 0 .3em}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.95em;margin:4px 0 0}
+.crumb a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px;color:#364fc7;font-weight:600}
+.crumb span[aria-hidden]{color:#888}
+.ex{background:#fff;border-radius:14px;padding:4px 16px 12px;box-shadow:0 2px 8px #0002;margin:12px 0;overflow-wrap:anywhere}
+.ex h3{margin:.8em 0 .3em}
+details.faq{background:#fff;border-radius:14px;box-shadow:0 2px 8px #0002;margin:10px 0;padding:0 16px}
+details.faq summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center;padding:6px 0;color:#364fc7}
+details.faq p{margin:0 0 14px}
+.oc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}
+.oc a{display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:24px;background:#e9ecff;color:#364fc7;text-decoration:none;font-weight:600}
+.oc a:hover,.oc a:focus{background:#5f7dff;color:#fff}
+pre.w{background:#f4f6ff;border-radius:10px;padding:10px 12px;overflow-x:auto;max-width:100%;font-size:.95em;margin:.5em 0}
+@media print{.pills,.oc{display:none}.calc{box-shadow:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Time and date calculator","url":"https://kangaroo.kanchankumari.com/calc/dates.html","description":"Free date calculator. Count days between two dates, add or subtract days, find an exact age and the gap between two clock times.","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","isAccessibleForFree":true,"inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Kangaroo Corner","url":"https://kangaroo.kanchankumari.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://kangaroo.kanchankumari.com/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://kangaroo.kanchankumari.com/tools.html"},{"@type":"ListItem","position":3,"name":"Time and date calculator","item":"https://kangaroo.kanchankumari.com/calc/dates.html"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does the day count include the end date?","acceptedAnswer":{"@type":"Answer","text":"By default the end date is not counted, so 1 to 2 January is 1 day. Switch the option to include it if you want both ends counted."}},{"@type":"Question","name":"How is age worked out?","acceptedAnswer":{"@type":"Answer","text":"It counts whole years from the birth date, then whole months, then days, and also tells you how many days remain until the next birthday."}},{"@type":"Question","name":"What about people born on 29 February?","acceptedAnswer":{"@type":"Answer","text":"Birthdays on 29 February are a special case. The calculator counts whole months first and uses the last day of a month when the exact day does not exist, which is a common convention."}},{"@type":"Question","name":"Does it know about time zones or daylight saving?","acceptedAnswer":{"@type":"Answer","text":"No. It works with calendar dates and clock times only, so it is not suitable for flight times across zones."}},{"@type":"Question","name":"Can it count only working days?","acceptedAnswer":{"@type":"Answer","text":"Not yet. It counts every calendar day, including weekends and holidays."}}]}]}</script>
+</head>
+<body>
+<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a><a href="../index.html#maths">🏆 Maths Club</a></header>
+<main class="sm">
+<nav class="crumb noprint" aria-label="Breadcrumb"><a href="../index.html">Home</a><span aria-hidden="true">›</span><a href="../tools.html">Tools &amp; Calculators</a><span aria-hidden="true">›</span><span aria-current="page">Time and date calculator</span></nav>
+<h1>📅 Time and date calculator</h1>
+<p class="lead">Count the days between two dates, add or subtract days, work out an exact age, or find how long it is between two times of day.</p>
+<section id="c-dates" data-calc="dates" class="calc">
+<h2>Try it</h2>
+<div class="cbox"></div>
+</section>
+<noscript><p class="bad-t">This calculator needs JavaScript. Please turn it on in your browser.</p></noscript>
+<h2>About this calculator</h2>
+<p>How many days until the holiday? What date is 100 days from now? How old is someone today, in years, months and days? This page answers those and a few more calendar questions.</p>
+<p>It also has two clock tools: the time between a start and end time, and adding or subtracting hours and minutes. Everything uses plain calendar dates and does not involve time zones.</p>
+<h2>How it works</h2>
+<p>Each date is turned into a running day count, so the days between two dates is simply one count minus the other. This takes leap years into account: a year is a leap year if it divides by 4, except century years, which must divide by 400.</p>
+<p>For years, months and days, whole months are counted first. If the target day does not exist in a month (such as 31 February), the last day of that month is used. Clock times are stored as minutes after midnight and wrap around past midnight.</p>
+<h2>Worked examples</h2>
+<div class="ex"><h3>1 January to 25 December 2025</h3><p>The two dates are in the same non-leap year. The gap is <strong>358 days</strong> (counting from the start date but not including the end date).</p></div>
+<div class="ex"><h3>100 days after 1 January 2025</h3><p>Adding 100 days gives <strong>2025-04-11</strong>.</p></div>
+<div class="ex"><h3>Time between 09:30 and 17:45</h3><p>17:45 is 1065 minutes after midnight and 09:30 is 570. The difference is 495 minutes, which is <strong>8 hours 15 minutes</strong>.</p></div>
+<div class="ex"><h3>Is a year a leap year?</h3><p>1900: not leap; 2000: leap; 2024: leap; 2100: not leap. Century years are leap only when divisible by 400.</p></div>
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Does the day count include the end date?</summary><p>By default the end date is not counted, so 1 to 2 January is 1 day. Switch the option to include it if you want both ends counted.</p></details>
+<details class="faq"><summary>How is age worked out?</summary><p>It counts whole years from the birth date, then whole months, then days, and also tells you how many days remain until the next birthday.</p></details>
+<details class="faq"><summary>What about people born on 29 February?</summary><p>Birthdays on 29 February are a special case. The calculator counts whole months first and uses the last day of a month when the exact day does not exist, which is a common convention.</p></details>
+<details class="faq"><summary>Does it know about time zones or daylight saving?</summary><p>No. It works with calendar dates and clock times only, so it is not suitable for flight times across zones.</p></details>
+<details class="faq"><summary>Can it count only working days?</summary><p>Not yet. It counts every calendar day, including weekends and holidays.</p></details>
+<h2>Other calculators</h2>
+<ul class="oc"><li><a href="fractions.html">🍕 Fractions</a></li><li><a href="percentages.html">％ Percentages</a></li><li><a href="units.html">📏 Unit converter</a></li><li><a href="average.html">📊 Average</a></li><li><a href="gcd-lcm.html">🔢 GCD and LCM</a></li><li><a href="shapes.html">📐 Area and perimeter</a></li><li><a href="interest.html">💰 Interest</a></li><li><a href="ratio.html">⚖️ Ratio</a></li><li><a href="bases.html">💾 Number bases</a></li><li><a href="roman.html">🏛️ Roman numerals</a></li><li><a href="quadratic.html">📈 Quadratic equations</a></li><li><a href="scientific.html">🧮 Scientific calculator</a></li></ul>
+<p class="muted">See all of them on the <a href="../tools.html">Tools &amp; Calculators</a> page, or go back to the <a href="../index.html">Kangaroo Corner home page</a>. Everything runs in your browser and nothing you type is sent anywhere.</p>
+</main>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<script src="../tools.js"></script>
+<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="../translate-widget.js"></script></body></html>
