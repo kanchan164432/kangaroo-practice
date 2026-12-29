@@ -42,19 +42,17 @@ function lockedView(level = 1) {
     if (!hs || !(hs in window.USERS)) { msg.textContent = 'That code was not recognised, or it has been disabled.'; return; }
     localStorage.setItem(KEY, JSON.stringify({ id: hs.slice(0, 16), hash: hs })); route();
   }
-  const demo = [4, 12, 20, 23].map(n => paperQs(level, 1).find(q => q.n === n)).filter(Boolean);
   show(
-    h('div', { class: 'card' }, h('h2', {}, 'Kangaroo-style maths practice'),
-      h('p', {}, 'Contest-style papers for school grades 1 to 12: 17 papers per level, with 24 questions each, and 4 practice sets for every paper so each idea is practised again with new numbers. Try a few questions free below.')),
-    h('div', { class: 'card' }, h('h3', {}, 'Try some questions free'),
-      h('div', { class: 'row tabs' }, ...window.LEVELS.map(l => h('button', { class: l.id === level ? 'p' : 's', onclick: () => lockedView(l.id) }, `${l.name} · ${l.grades.replace('Grades ', 'Gr ')}`)))),
-    ...demo.map(demoCard),
-    h('div', { class: 'card' }, h('h3', {}, 'Want the full set? Get a login code'),
-      h('ol', {}, h('li', {}, `Pay ${c.price} by Zelle or Venmo to `, h('b', {}, c.zelle), '.'),
-        h('li', {}, 'After paying, text ', h('b', {}, c.textNumber), ' with your first name and, if you want the code by email, your email address.'),
-        h('li', {}, 'You will receive your login code by text (or email). Type it below. That is all you need to log in.')),
-      h('p', { class: 'muted' }, 'One code is for one student only. If a code is shared and used by more than one person, it may be disabled.')),
-    h('div', { class: 'card' }, h('h3', {}, 'Already have a code?'), h('form', { onsubmit: login }, code, msg, h('button', { class: 'p' }, 'Log in'))));
+    h('div', { class: 'card' }, h('h2', {}, 'Maths Challenge Club'),
+      h('p', {}, 'This practice area is private. It is open only to the site owner right now.'),
+      h('p', { class: 'muted' }, 'Looking for something to do? Try the free games and tools on the home page.'), h('a', { href: '#' }, '← Back to home')),
+    h('div', { class: 'card' }, h('h3', {}, 'Owner login'), h('form', { onsubmit: login }, code, msg, h('button', { class: 'p' }, 'Log in'))));
+}
+
+const isOwner = s => !!s && window.USERS[s.hash] === 'Owner demo';
+function closedView() {
+  show(h('div', { class: 'card' }, h('h2', {}, 'Maths Challenge Club'), h('p', {}, 'The practice area is closed to this login. It is not open to the public.'),
+    h('a', { href: '#' }, '← Back to home')));
 }
 
 const prepQ = q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; };
@@ -167,7 +165,7 @@ function savedView(s) {
 
 // ---- Site hub: the home page. Add a section by adding one line to SECTIONS. ----
 const SECTIONS = [
-  { icon: '🦘', title: 'Kangaroo Maths Challenge', text: 'Contest-style maths practice for grades 1 to 12: 17 papers per level, practice sets, rough-work pad. Try free questions.', href: '#maths', cta: 'Start practising', bg: 'linear-gradient(135deg,#1c7ed6,#5f3dc4)' },
+  { icon: '🧮', title: 'Maths Challenge Club', text: 'Private maths practice area. Members only.', href: '#maths', cta: 'Member login', bg: 'linear-gradient(135deg,#1c7ed6,#5f3dc4)' },
   { icon: '🎮', title: 'Fun Zone', text: 'Over 100 free games for every age, 0 to 99: puzzles, rockets, Ludo, Chess, Tetris and more. No login.', href: 'kids.html', cta: 'Play now', bg: 'linear-gradient(135deg,#ff6b6b,#ff9f43 50%,#e8590c)' },
   { icon: '📚', title: 'Study corner', text: 'Quick lessons, flash cards and quizzes to learn something new each day.', soon: true, bg: 'linear-gradient(135deg,#12b886,#0b7285)' },
   { icon: '🧩', title: 'Brain challenges', text: 'A new puzzle every day to test your thinking.', soon: true, bg: 'linear-gradient(135deg,#f08c00,#c2255c)' },
@@ -179,7 +177,7 @@ function hubView(s) {
     h('span', { style: 'display:inline-block;background:#fff;color:#333;font-weight:800;border-radius:30px;padding:9px 24px' }, x.soon ? 'Coming soon' : x.cta + ' ▶'));
   show(h('div', { style: 'text-align:center;margin:6px 0 18px' }, h('h1', { style: 'margin:0;font-size:clamp(28px,7vw,44px)' }, 'Learn, play and have fun 🦘'),
       h('p', { class: 'muted', style: 'font-size:clamp(16px,4vw,20px);margin:6px 0' }, 'Maths challenges, study help and free games for every age.')),
-    s ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
+    isOwner(s) ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
     h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px' }, ...SECTIONS.map(card)));
 }
 
@@ -190,6 +188,7 @@ async function route() {
   const [page, arg] = location.hash.slice(1).split('/');
   if (!page) { app.classList.remove('wide'); return hubView(s); }
   if (!s) return lockedView();
+  if (!isOwner(s)) return closedView();
   app.classList.remove('wide');
   if (page === 'saved') return savedView(s);
   if (page === 'q') { const q = findQ(location.hash.slice(3)); if (q) return levelView(s, q.level, q.paper || undefined, q.id, q.set || 0); }
