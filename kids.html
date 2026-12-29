@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prakrit's Fun Zone</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",system-ui,sans-serif;background:linear-gradient(#bfe9ff,#fff6c9);min-height:100vh;color:#33316b;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px}
+header button{font-size:30px;width:60px;height:60px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 0 #0002;cursor:pointer}
+#stars{font-size:26px;background:#fff;border-radius:30px;padding:8px 18px;box-shadow:0 4px 0 #0002}
+h1{margin:6px 12px;text-align:center;font-size:clamp(28px,6vw,48px)}
+.wrap{max-width:860px;margin:0 auto;padding:0 12px 40px;text-align:center}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:18px}
+.big{font:inherit;font-size:clamp(24px,5vw,36px);border:0;border-radius:28px;padding:26px 10px;color:#fff;box-shadow:0 8px 0 #0003;cursor:pointer;transition:transform .1s}
+.big:active{transform:translateY(6px);box-shadow:0 2px 0 #0003}
+.big small{display:block;font-size:.55em;opacity:.95;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px;margin-top:14px}
+.tile{font:inherit;font-size:40px;font-weight:700;border:0;border-radius:22px;aspect-ratio:1;color:#fff;box-shadow:0 6px 0 #0003;cursor:pointer}
+.tile:active{transform:translateY(5px);box-shadow:0 1px 0 #0003}
+.card{background:#fff;border-radius:34px;padding:18px 12px;margin-top:12px;box-shadow:0 8px 0 #0002;cursor:pointer}
+.huge{font-size:clamp(90px,26vw,190px);font-weight:800;line-height:1}
+.pic{font-size:clamp(70px,20vw,140px);line-height:1.1;animation:wiggle 1.4s ease-in-out infinite}
+.word{font-size:clamp(26px,6vw,44px);margin:6px 0 10px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.nav button{font:inherit;font-size:34px;border:0;border-radius:24px;padding:12px 28px;background:#ffb84d;box-shadow:0 6px 0 #0003;cursor:pointer}
+.items{font-size:clamp(34px,9vw,60px);line-height:1.25;min-height:90px}
+.items span{display:inline-block;animation:pop .35s ease-out}
+.choices{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.choices .tile{width:clamp(80px,24vw,130px);font-size:clamp(40px,10vw,60px)}
+.q{font-size:clamp(24px,5vw,38px);margin:8px 0}
+.shake{animation:shake .4s}
+.fall{position:fixed;top:-60px;font-size:34px;z-index:9;pointer-events:none;animation:fall 2s linear forwards}
+
+.ani{font-size:clamp(46px,13vw,70px);background:#fff;aspect-ratio:1;border:0;border-radius:24px;box-shadow:0 6px 0 #0003;cursor:pointer}
+.ani:active{transform:translateY(5px)}
+.sky{position:relative;height:min(62vh,480px);margin-top:10px;background:linear-gradient(#8fd3ff,#e8f8ff);border-radius:30px;overflow:hidden}
+.bal{position:absolute;width:clamp(64px,17vw,96px);height:clamp(78px,21vw,118px);border-radius:50% 50% 50% 50%/45% 45% 55% 55%;border:0;font:inherit;font-size:clamp(28px,8vw,44px);font-weight:700;color:#fff;box-shadow:inset -8px -8px 0 #0002;cursor:pointer;animation:bob 2.2s ease-in-out infinite}
+.bal.gone{animation:burst .3s forwards}
+.say{font-size:clamp(28px,7vw,48px);font-weight:700;color:#e8590c;margin:6px 0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes burst{to{transform:scale(1.8);opacity:0}}
+
+.road{background:#555;border-radius:20px;padding:10px 0;margin:12px 0;position:relative;overflow:hidden}
+.lane{position:relative;height:clamp(60px,16vw,90px);border-bottom:4px dashed #fff8}
+.lane:last-child{border:0}
+.lane i{position:absolute;top:0;font-style:normal;font-size:clamp(46px,13vw,76px);transform:scaleX(-1);transition:left .15s linear}
+.flag{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;font-size:44px;width:50px;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/20px 20px;border-radius:6px;opacity:.9}
+.go{font:inherit;font-size:clamp(34px,9vw,54px);border:0;border-radius:40px;padding:18px 44px;background:#1dd1a1;color:#fff;box-shadow:0 8px 0 #0003;cursor:pointer}
+.go:active{transform:translateY(6px);box-shadow:0 2px 0 #0003}
+.rails{background:linear-gradient(#bde6a3,#bde6a3);border-bottom:10px solid #8b5a2b;border-radius:20px;overflow:hidden;height:clamp(130px,34vw,190px);margin:12px 0;position:relative}
+.train{position:absolute;bottom:6px;left:2%;white-space:nowrap;font-size:clamp(44px,12vw,72px);transition:left 3s ease-in-out}
+.train span{display:inline-block;position:relative;transform:scaleX(-1)}
+.train b{position:absolute;left:50%;top:-6px;transform:translateX(-50%) scaleX(-1);font-size:.5em}
+@keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head>
+<body>
+<header><button id="home" aria-label="Home">🏠</button><div id="stars">⭐ 0</div><button id="snd" aria-label="Sound">🔊</button></header>
+<div class="wrap" id="app"></div>
+<script>
+const WORDS = [['A','Apple','🍎'],['B','Ball','⚽'],['C','Cat','🐱'],['D','Dog','🐶'],['E','Elephant','🐘'],['F','Fish','🐟'],['G','Grapes','🍇'],['H','Horse','🐴'],['I','Ice cream','🍦'],['J','Juice','🧃'],['K','Kite','🪁'],['L','Lion','🦁'],['M','Moon','🌙'],['N','Nest','🪺'],['O','Orange','🍊'],['P','Pizza','🍕'],['Q','Queen','👑'],['R','Rainbow','🌈'],['S','Sun','☀️'],['T','Tiger','🐯'],['U','Umbrella','☂️'],['V','Van','🚐'],['W','Whale','🐳'],['X','X-ray bones','🦴'],['Y','Yo-yo','🪀'],['Z','Zebra','🦓']];
+const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const THINGS = ['🍎','🐶','⭐','🐟','🎈','🚗','🐱','🍪','🦋','🌸'];
+const COLORS = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#48dbfb','#5f7dff','#c56cf0','#ff6fb5'];
+const $ = s => document.querySelector(s), app = $('#app');
+let sound = true, stars = +(localStorage.getItem('kids.stars') || 0), timers = [];
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+
+function speak(t, queue) {
+  if (!sound || !('speechSynthesis' in window)) return;
+  if (!queue) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.25; speechSynthesis.speak(u);
+}
+let ac;
+function beep(freqs) {
+  if (!sound) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.13;
+      o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.26); }); } catch (e) {}
+}
+function confetti() {
+  for (let i = 0; i < 26; i++) { const s = document.createElement('span'); s.className = 'fall'; s.textContent = pick(['⭐','🎉','🎈','✨','💖','🌟']);
+    s.style.left = rnd(95) + 'vw'; s.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 2800); }
+}
+function win(msg) { stars++; localStorage.setItem('kids.stars', stars); $('#stars').textContent = '⭐ ' + stars; confetti(); beep([523, 659, 784, 1047]); speak(msg || pick(['Great job!', 'You did it!', 'Hooray!', 'Super!', 'Awesome!'])); }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; speechSynthesis && speechSynthesis.cancel(); }
+$('#stars').textContent = '⭐ ' + stars;
+$('#home').onclick = () => menu();
+$('#snd').onclick = () => { sound = !sound; $('#snd').textContent = sound ? '🔊' : '🔇'; if (!sound) speechSynthesis.cancel(); };
+
+function menu() {
+  clearTimers();
+  app.innerHTML = `<h1>Hi Prakrit! 👋</h1><div class="q">Let's play and learn!</div>
+  <div class="menu">
+   <button class="big" style="background:#ff6b6b" data-go="abc">🔤 ABC<small>Learn the letters</small></button>
+   <button class="big" style="background:#1dd1a1" data-go="nums">🔢 123<small>Learn the numbers</small></button>
+   <button class="big" style="background:#5f7dff" data-go="count">🍎 Count it!<small>How many are there?</small></button>
+   <button class="big" style="background:#c56cf0" data-go="find">🔍 Find it!<small>Find the letter</small></button>
+   <button class="big" style="background:#ff9f43" data-go="animals">🐮 Animals<small>Tap to hear them</small></button>
+   <button class="big" style="background:#e8590c" data-go="who">🐷 Who says that?<small>Guess the animal</small></button>
+   <button class="big" style="background:#ff6fb5" data-go="pop">🎈 Pop it!<small>Pop the number</small></button>
+   <button class="big" style="background:#e03131" data-go="car">🏎️ Car race<small>Tap GO to win!</small></button>
+   <button class="big" style="background:#1971c2" data-go="train">🚂 Train<small>Build and drive it</small></button>
+   <button class="big" style="background:#12b886" data-go="start">🐻 Which animal?<small>Starts with a letter</small></button>
+  </div>`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ abc, nums, count, find, animals, who, pop, start, car, train })[b.dataset.go]());
+  speak("Hi Prakrit! Let's play and learn!");
+}
+function abc() {
+  clearTimers();
+  app.innerHTML = `<h1>ABC 🔤</h1><div class="grid">${WORDS.map((w, i) => `<button class="tile" style="background:${COLORS[i % 8]}" data-i="${i}">${w[0]}${w[0].toLowerCase()}</button>`).join('')}</div>`;
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => letter(+b.dataset.i));
+  speak('Tap a letter!');
+}
+function letter(i) {
+  clearTimers(); i = (i + 26) % 26; const [L, w, e] = WORDS[i];
+  app.innerHTML = `<div class="card" id="c" style="border:8px solid ${COLORS[i % 8]}"><div class="huge" style="color:${COLORS[i % 8]}">${L}${L.toLowerCase()}</div><div class="pic">${e}</div><div class="word">${L} is for ${w}!</div></div>
+  <div class="nav"><button id="pv">◀</button><button id="ab">🔤</button><button id="nx">▶</button></div>`;
+  $('#pv').onclick = () => letter(i - 1); $('#nx').onclick = () => letter(i + 1); $('#ab').onclick = abc;
+  const say = () => { speak(`${L}. ${L} is for ${w}!`); beep([400 + i * 20]); }; $('#c').onclick = say; say();
+}
+function nums() {
+  clearTimers();
+  app.innerHTML = `<h1>123 🔢</h1><div class="grid">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button class="tile" style="background:${COLORS[n % 8]}" data-n="${n}">${n}</button>`).join('')}</div>`;
+  app.querySelectorAll('.tile').forEach(b => b.onclick = () => number(+b.dataset.n));
+  speak('Tap a number!');
+}
+function number(n) {
+  clearTimers(); const t = pick(THINGS);
+  app.innerHTML = `<div class="card" id="c" style="border:8px solid ${COLORS[n % 8]}"><div class="huge" style="color:${COLORS[n % 8]}">${n}</div><div class="items" id="it"></div><div class="word">${NUMW[n]}!</div></div>
+  <div class="nav"><button id="pv">◀</button><button id="ab">🔢</button><button id="nx">▶</button></div>`;
+  $('#pv').onclick = () => number(n === 1 ? 10 : n - 1); $('#nx').onclick = () => number(n === 10 ? 1 : n + 1); $('#ab').onclick = nums;
+  const go = () => { clearTimers(); $('#it').innerHTML = ''; speak(''); for (let k = 1; k <= n; k++) timers.push(setTimeout(() => { const s = document.createElement('span'); s.textContent = t; $('#it').appendChild(s); beep([300 + k * 60]); speak(NUMW[k], true); }, 600 * k)); timers.push(setTimeout(() => speak(NUMW[n] + '!', true), 600 * n + 700)); };
+  $('#c').onclick = go; go();
+}
+function choices(correct, opts, label, onRight) {
+  const box = $('#ch'); box.innerHTML = opts.map((o, i) => `<button class="tile" style="background:${COLORS[(i * 3 + 1) % 8]}">${o}</button>`).join('');
+  box.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    if (b.textContent === String(correct)) { win(); setTimeout(onRight, 1700); }
+    else { b.classList.add('shake'); beep([200, 160]); speak('Try again!'); setTimeout(() => b.classList.remove('shake'), 450); }
+  });
+}
+function count() {
+  clearTimers(); const n = 1 + rnd(10), t = pick(THINGS); let opts = [n]; while (opts.length < 3) { const x = 1 + rnd(10); if (!opts.includes(x)) opts.push(x); }
+  app.innerHTML = `<h1>Count it! 🍎</h1><div class="card" id="c"><div class="items">${Array(n).fill(`<span>${t}</span>`).join('')}</div><div class="q">How many?</div></div><div class="choices" id="ch"></div>`;
+  choices(n, shuffle(opts), '', count); $('#c').onclick = () => speak('How many?'); speak('How many? Count them!');
+}
+function find() {
+  clearTimers(); const i = rnd(26); let opts = [i]; while (opts.length < 4) { const x = rnd(26); if (!opts.includes(x)) opts.push(x); }
+  const L = WORDS[i][0];
+  app.innerHTML = `<h1>Find it! 🔍</h1><div class="card" id="c"><div class="q">Find the letter</div><div class="huge" style="color:#c56cf0">${L}</div></div><div class="choices" id="ch"></div>`;
+  choices(L, shuffle(opts).map(x => WORDS[x][0]), '', find); $('#c').onclick = () => speak('Find the letter ' + L); speak('Find the letter ' + L);
+}
+const ANIMALS = [['Dog','🐶','Woof woof!'],['Cat','🐱','Meow!'],['Cow','🐮','Moo!'],['Pig','🐷','Oink oink!'],['Sheep','🐑','Baa baa!'],['Horse','🐴','Neigh!'],['Duck','🦆','Quack quack!'],['Frog','🐸','Ribbit!'],['Lion','🦁','Roar!'],['Elephant','🐘','Toot toot!'],['Monkey','🐵','Ooh ooh ah ah!'],['Chicken','🐔','Cluck cluck!'],['Bee','🐝','Buzz buzz!'],['Owl','🦉','Hoo hoo!'],['Snake','🐍','Sss sss!'],['Bear','🐻','Grrr!']];
+const INIT = [['Ant','🐜'],['Bear','🐻'],['Cat','🐱'],['Dog','🐶'],['Elephant','🐘'],['Frog','🐸'],['Giraffe','🦒'],['Horse','🐴'],['Lion','🦁'],['Monkey','🐵'],['Pig','🐷'],['Snake','🐍'],['Tiger','🐯'],['Zebra','🦓'],['Fish','🐟'],['Owl','🦉']];
+function animals() {
+  clearTimers();
+  app.innerHTML = `<h1>Animals 🐮</h1><div class="say" id="sy">Tap an animal!</div><div class="grid">${ANIMALS.map((a, i) => `<button class="ani" data-i="${i}">${a[1]}</button>`).join('')}</div>`;
+  app.querySelectorAll('.ani').forEach(b => b.onclick = () => { const a = ANIMALS[+b.dataset.i]; $('#sy').textContent = `${a[0]} says ${a[2]}`; b.style.animation = 'wiggle .5s 3'; setTimeout(() => b.style.animation = '', 1600); beep([500, 700]); speak(`${a[0]} says ${a[2]}`); });
+  speak('Tap an animal!');
+}
+function who() {
+  clearTimers(); const a = pick(ANIMALS); let o = [a]; while (o.length < 3) { const x = pick(ANIMALS); if (!o.includes(x)) o.push(x); }
+  app.innerHTML = `<h1>Who says that? 🐷</h1><div class="card" id="c"><div class="say">${a[2]}</div><div class="q">Who says it? 👂</div></div><div class="choices" id="ch"></div>`;
+  choices(a[1], shuffle(o).map(x => x[1]), '', who); $('#c').onclick = () => speak(a[2]); speak('Who says ' + a[2]);
+}
+function start() {
+  clearTimers(); const a = pick(INIT); let o = [a]; while (o.length < 3) { const x = pick(INIT); if (!o.includes(x) && x[0][0] !== a[0][0] && !o.some(y => y[0][0] === x[0][0])) o.push(x); }
+  const L = a[0][0];
+  app.innerHTML = `<h1>Which animal? 🐻</h1><div class="card" id="c"><div class="q">Tap the animal that starts with</div><div class="huge" style="color:#12b886">${L}</div></div><div class="choices" id="ch"></div>`;
+  choices(a[1], shuffle(o).map(x => x[1]), '', start); $('#c').onclick = () => speak('Which animal starts with ' + L); speak('Which animal starts with ' + L + '?');
+}
+function pop() {
+  clearTimers(); const target = 1 + rnd(10), nums = shuffle([1,2,3,4,5,6,7,8,9,10]);
+  app.innerHTML = `<h1>Pop it! 🎈</h1><div class="say" id="sy">Pop number ${target}!</div><div class="sky" id="sky"></div>`;
+  const sky = $('#sky');
+  nums.forEach((n, i) => { const b = document.createElement('button'); b.className = 'bal'; b.textContent = n; b.style.background = COLORS[i % 8];
+    b.style.left = (4 + (i % 5) * 19) + '%'; b.style.top = (6 + Math.floor(i / 5) * 46) + '%'; b.style.animationDelay = (i * .2) + 's';
+    b.onclick = () => { if (n === target) { b.classList.add('gone'); win('Pop! ' + NUMW[n] + '!'); setTimeout(pop, 1700); } else { b.classList.add('shake'); beep([200, 160]); speak('That is ' + NUMW[n] + '. Try again!'); setTimeout(() => b.classList.remove('shake'), 450); } };
+    sky.appendChild(b); });
+  speak('Pop number ' + NUMW[target] + '!');
+}
+function car() {
+  clearTimers(); let me = 0, pal = 0, over = false;
+  app.innerHTML = `<h1>Car race 🏎️</h1><div class="say" id="sy">Tap GO to drive!</div>
+  <div class="road"><div class="flag"></div><div class="lane"><i id="me" style="left:1%">🚗</i></div><div class="lane"><i id="pal" style="left:1%">🚓</i></div></div>
+  <button class="go" id="go">GO! 🏁</button>`;
+  const place = () => { $('#me').style.left = (1 + me * 0.78) + '%'; $('#pal').style.left = (1 + pal * 0.78) + '%'; };
+  const finish = won => { over = true; clearInterval(iv); $('#sy').textContent = won ? 'You won! 🏆' : 'Good try! Race again!'; if (won) win('You won the race! Hooray!'); else speak('Good try! Race again!'); $('#go').textContent = 'Race again 🔁'; };
+  const iv = setInterval(() => { if (!over) { pal += 0.9 + Math.random() * 0.5; place(); if (pal >= 100) finish(false); } }, 150); timers.push(iv);
+  $('#go').onclick = () => { if (over) return car(); me += 8 + Math.random() * 3; place(); beep([180 + me * 3]); if (me >= 100) finish(true); };
+  speak('Tap go to drive the car!');
+}
+function train() {
+  clearTimers(); let n = 0;
+  const pass = ['🐶','🐱','🐮','🐷','🐑','🐸','🦁','🐵','🐘','🐻'];
+  app.innerHTML = `<h1>Train 🚂</h1><div class="say" id="sy">Add carriages!</div><div class="rails"><div class="train" id="tr"><span id="eng">🚂</span></div></div>
+  <div class="choices"><button class="go" style="background:#ff9f43" id="add">➕ Carriage</button><button class="go" style="background:#1dd1a1" id="drive">🚂 Go!</button></div>`;
+  const tr = $('#tr');
+  $('#eng').onclick = () => { speak('Toot toot!'); beep([500, 500]); };
+  $('#add').onclick = () => { if (n >= 6) { speak('The train is full! Press go!'); return; } n++; const c = document.createElement('span'); c.innerHTML = `🚃<b>${pick(pass)}</b>`; tr.appendChild(c);
+    c.style.animation = 'pop .35s ease-out'; $('#sy').textContent = `${n} carriage${n > 1 ? 's' : ''}!`; beep([350 + n * 50]); speak(NUMW[n] + (n > 1 ? ' carriages!' : ' carriage!')); };
+  $('#drive').onclick = () => { tr.style.transition = 'left 3.2s ease-in'; tr.style.left = '105%'; speak('Choo choo!'); for (let k = 0; k < 8; k++) timers.push(setTimeout(() => beep([220, 260]), k * 380));
+    timers.push(setTimeout(() => { tr.style.transition = 'none'; tr.style.left = '-80%'; void tr.offsetWidth; tr.style.transition = 'left 1.6s ease-out'; tr.style.left = '2%'; win('Hooray! Choo choo!'); }, 3400)); };
+  speak('Add carriages, then press go!');
+}
+menu();
+</script>
+</body></html>

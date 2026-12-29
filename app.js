@@ -53,7 +53,8 @@ function lockedView(level = 1) {
         h('li', {}, 'After paying, text ', h('b', {}, c.textNumber), ' with your first name and, if you want the code by email, your email address.'),
         h('li', {}, 'You will receive your login code by text (or email). Type it below. That is all you need to log in.')),
       h('p', { class: 'muted' }, 'One code is for one student only. If a code is shared and used by more than one person, it may be disabled.')),
-    h('div', { class: 'card' }, h('h3', {}, 'Already have a code?'), h('form', { onsubmit: login }, code, msg, h('button', { class: 'p' }, 'Log in'))));
+    h('div', { class: 'card' }, h('h3', {}, 'Already have a code?'), h('form', { onsubmit: login }, code, msg, h('button', { class: 'p' }, 'Log in'))),
+    h('div', { class: 'card' }, h('h3', {}, 'Little ones (ages 3 to 5)'), h('p', {}, h('a', { href: 'kids.html', target: '_blank', rel: 'noopener' }, 'Open the Kids Fun Zone (ABC, 123, animals, car race, train)'), ' (free, no login).')));
 }
 
 const prepQ = q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; };
