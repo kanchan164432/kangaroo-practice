@@ -184,3 +184,16 @@
   // Friend-play invite links: kids.html#join=<CODE>&g=<game key> (kids_net.js). Opens the game and joins that room.
   if (window.KNet) { const kj = () => KNet.handleHash((b, n) => { const g = byKey[key(b, n)]; if (g) open(g); }); kj(); addEventListener('hashchange', kj); }
 })();
+
+// Full screen button: kids can play without the browser bars. Hidden where the browser cannot do it (iPhone Safari).
+(function () {
+  const de = document.documentElement, nm = document.getElementById('nm');
+  const can = de.requestFullscreen || de.webkitRequestFullscreen;
+  if (!nm || !can) return;
+  const on = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const b = document.createElement('button'); b.id = 'kz-fs'; b.type = 'button';
+  const draw = () => { b.textContent = on() ? '✕' : '⛶'; b.title = on() ? 'Leave full screen (or press Esc)' : 'Full screen'; b.setAttribute('aria-label', on() ? 'Leave full screen' : 'Full screen'); };
+  b.onclick = () => { try { if (on()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { const r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
+  document.addEventListener('fullscreenchange', draw); document.addEventListener('webkitfullscreenchange', draw);
+  draw(); nm.before(b);
+})();
