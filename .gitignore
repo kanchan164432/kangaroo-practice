@@ -1,3 +1,5 @@
 today/
 today_manifest.txt
 .DS_Store
+play-relay/node_modules/
+play-relay/.wrangler/
