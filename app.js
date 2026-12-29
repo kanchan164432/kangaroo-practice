@@ -43,7 +43,7 @@ function lockedView(level = 1) {
     localStorage.setItem(KEY, JSON.stringify({ id: hs.slice(0, 16), hash: hs })); route();
   }
   const demo = [4, 12, 20, 23].map(n => paperQs(level, 1).find(q => q.n === n)).filter(Boolean);
-  show(h('div', { class: 'card', style: 'background:#fff4cc;border:3px solid #ffb84d' }, h('h3', {}, '🧸 Kids Zone (ages 3 to 5)'), h('p', {}, h('a', { href: 'kids.html', target: '_blank', rel: 'noopener', style: 'font-weight:700;font-size:1.1em' }, 'Open the Kids Fun Zone'), ' for ABC, 123, animals, a car race and a train. Free, no login.')),
+  show(h('div', { class: 'card', style: 'background:#fff4cc;border:3px solid #ffb84d' }, h('h3', {}, '🎮 Fun Zone: games for every age (0 to 99)'), h('p', {}, h('a', { href: 'kids.html', target: '_blank', rel: 'noopener', style: 'font-weight:700;font-size:1.1em' }, 'Open the Fun Zone'), ' for puzzles, math, word and rocket games, plus Ludo and Snakes & Ladders. Games for every age, from toddlers to grown-ups. Free, no login.')),
     h('div', { class: 'card' }, h('h2', {}, 'Kangaroo-style maths practice'),
       h('p', {}, 'Contest-style papers for school grades 1 to 12: 17 papers per level, with 24 questions each, and 4 practice sets for every paper so each idea is practised again with new numbers. Try a few questions free below.')),
     h('div', { class: 'card' }, h('h3', {}, 'Try some questions free'),

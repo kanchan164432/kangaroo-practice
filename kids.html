@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Praket's Fun Zone</title>
+<title>Fun Zone</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Marker Felt",system-ui,sans-serif;background:linear-gradient(#bfe9ff,#fff6c9);min-height:100vh;color:#33316b;overflow-x:hidden}
@@ -51,21 +51,29 @@ h1{margin:6px 12px;text-align:center;font-size:clamp(28px,6vw,48px)}
 .train span{display:inline-block;position:relative;transform:scaleX(-1)}
 .train b{position:absolute;left:50%;top:-6px;transform:translateX(-50%) scaleX(-1);font-size:.5em}
 button:focus-visible{outline:6px solid #333;outline-offset:4px}
+#layout{display:flex;max-width:1120px;margin:0 auto;align-items:flex-start}
+#layout .wrap{flex:1;min-width:0}
+#side{flex:0 0 168px;position:sticky;top:8px;display:flex;flex-direction:column;gap:10px;padding:6px 6px 20px 12px}
+#side .age{font:inherit;font-size:21px;font-weight:700;text-align:left;border:0;border-radius:20px;padding:12px 14px;color:#fff;box-shadow:0 5px 0 #0003;cursor:pointer;line-height:1.15}
+#side .age small{display:block;font-size:13px;font-weight:400;opacity:.95}
+#side .age.on{outline:6px solid #33316b;outline-offset:2px;transform:scale(1.04)}
+#side .cap{font-size:14px;font-weight:700;opacity:.7;margin:0 4px}
+@media(max-width:760px){#layout{display:block}#side{position:static;flex-direction:row;overflow-x:auto;padding:4px 10px 10px}#side .age{flex:0 0 auto;font-size:17px;padding:9px 12px}#side .age small,#side .cap{display:none}}
 @keyframes wiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
 @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 </style></head>
 <body>
-<header><button id="home" aria-label="Home">🏠</button><div id="stars">⭐ 0</div><button id="snd" aria-label="Sound">🔊</button></header>
-<div class="wrap" id="app"></div>
+<header><button id="home" aria-label="Home">🏠</button><div id="stars">⭐ 0</div><button id="nm" aria-label="Change name" title="Change name">✏️</button><button id="snd" aria-label="Sound">🔊</button></header>
+<div id="layout"><nav id="side" aria-label="Choose age"></nav><div class="wrap" id="app"></div></div>
 <script>
 const WORDS = [['A','Apple','🍎'],['B','Ball','⚽'],['C','Cat','🐱'],['D','Dog','🐶'],['E','Elephant','🐘'],['F','Fish','🐟'],['G','Grapes','🍇'],['H','Horse','🐴'],['I','Ice cream','🍦'],['J','Juice','🧃'],['K','Kite','🪁'],['L','Lion','🦁'],['M','Moon','🌙'],['N','Nest','🪺'],['O','Orange','🍊'],['P','Pizza','🍕'],['Q','Queen','👑'],['R','Rainbow','🌈'],['S','Sun','☀️'],['T','Tiger','🐯'],['U','Umbrella','☂️'],['V','Van','🚐'],['W','Whale','🐳'],['X','X-ray bones','🦴'],['Y','Yo-yo','🪀'],['Z','Zebra','🦓']];
 const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 const THINGS = ['🍎','🐶','⭐','🐟','🎈','🚗','🐱','🍪','🦋','🌸'];
 const COLORS = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#48dbfb','#5f7dff','#c56cf0','#ff6fb5'];
 const $ = s => document.querySelector(s), app = $('#app');
-let sound = true, stars = +(localStorage.getItem('kids.stars') || 0), timers = [];
+let kidName = (localStorage.getItem('kids.name') || 'Praket').slice(0, 20), sound = true, stars = +(sessionStorage.getItem('kids.stars') || 0), timers = [];
 const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
 const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 
@@ -93,15 +101,15 @@ function confetti() {
   for (let i = 0; i < 26; i++) { const s = document.createElement('span'); s.className = 'fall'; s.textContent = pick(['⭐','🎉','🎈','✨','💖','🌟']);
     s.style.left = rnd(95) + 'vw'; s.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(s); setTimeout(() => s.remove(), 2800); }
 }
-function win(msg) { stars++; localStorage.setItem('kids.stars', stars); $('#stars').textContent = '⭐ ' + stars; confetti(); beep([523, 659, 784, 1047]); speak(msg || pick(['Great job!', 'You did it!', 'Hooray!', 'Super!', 'Awesome!'])); }
+function win(msg) { stars++; sessionStorage.setItem('kids.stars', stars); $('#stars').textContent = '⭐ ' + stars; confetti(); beep([523, 659, 784, 1047]); speak(msg || pick(['Great job!', 'You did it!', 'Hooray!', 'Super!', 'Awesome!'])); }
 function clearTimers() { timers.forEach(clearTimeout); timers = []; speechSynthesis && speechSynthesis.cancel(); }
 $('#stars').textContent = '⭐ ' + stars;
 $('#home').onclick = () => menu();
 $('#snd').onclick = () => { sound = !sound; $('#snd').textContent = sound ? '🔊' : '🔇'; if (!sound) speechSynthesis.cancel(); };
 
 function menu() {
-  clearTimers(); band = 1;
-  app.innerHTML = `<h1>Hi Praket! 👋</h1><div class="q">Let's play and learn!</div>
+  clearTimers(); band = 1; markSide();
+  app.innerHTML = `<h1>Hi ${kidName}! 👋</h1><div class="q">Let's play and learn!</div>
   <div class="menu">
    <button class="big" style="background:#ff6b6b" data-go="abc">🔤 ABC<small>Learn the letters</small></button>
    <button class="big" style="background:#1dd1a1" data-go="nums">🔢 123<small>Learn the numbers</small></button>
@@ -112,10 +120,10 @@ function menu() {
    <button class="big" style="background:#ff6fb5" data-go="pop">🎈 Pop it!<small>Pop the number</small></button>
    <button class="big" style="background:#e03131" data-go="car">🏎️ Car race<small>Tap GO to win!</small></button>
    <button class="big" style="background:#1971c2" data-go="train">🚂 Train<small>Build and drive it</small></button>
-   <button class="big" style="background:#868e96" data-go="age">🎂 Change age<small>Older games</small></button>
    <button class="big" style="background:#12b886" data-go="start">🐻 Which animal?<small>Starts with a letter</small></button>
   </div>`;
-  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ abc, nums, count, find, animals, who, pop, start, car, train, age: ageMenu })[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ abc, nums, count, find, animals, who, pop, start, car, train })[b.dataset.go]());
+  const mm = app.querySelector('.menu'); ((window.KG || {})[1] || []).forEach(g => { const b = document.createElement('button'); b.className = 'big'; b.style.background = g[3]; b.innerHTML = `${g[0]} ${g[1]}<small>${g[2]}</small>`; b.onclick = g[4]; mm.appendChild(b); });
   speak("Let's play and learn!");
 }
 function abc() {
@@ -192,16 +200,22 @@ function pop() {
     sky.appendChild(b); });
   speak('Pop number ' + NUMW[target] + '!');
 }
+let carLevel = 1, lastRace = -1;
+const RACERS = [['🏎️', 'Ferrari', '🚓', 'Police car'], ['🐢', 'Turtle', '🐇', 'Rabbit'], ['🚲', 'Bike', '🛵', 'Scooter'], ['🐎', 'Horse', '🦌', 'Deer'], ['🚀', 'Rocket', '🛸', 'UFO'], ['🚂', 'Train', '🚌', 'Bus'], ['🏃', 'Runner', '🐆', 'Cheetah'], ['⛵', 'Sailboat', '🚤', 'Speedboat']];
 function car() {
-  clearTimers(); let me = 0, pal = 0, over = false;
-  app.innerHTML = `<h1>Car race 🏎️</h1><div class="say" id="sy">Press SPACE to drive!</div><div class="q">⌨️ Press the SPACE bar again and again!</div>
-  <div class="road"><div class="flag"></div><div class="lane"><i id="me" style="left:1%">🚗</i></div><div class="lane"><i id="pal" style="left:1%">🚓</i></div></div>
+  clearTimers(); let me = 0, pal = 0, over = false, nap = 0; let ri; do { ri = rnd(RACERS.length); } while (ri === lastRace); lastRace = ri;
+  const [e1, n1, e2, n2] = RACERS[ri], lv = carLevel, turtle = ri === 1;
+  app.innerHTML = `<h1>Car race 🏎️</h1><div class="say" id="sy">Level ${lv}: ${n1} vs ${n2}</div><div class="q">⌨️ Press the SPACE bar again and again!${turtle ? ' The rabbit takes naps 💤' : ''}</div>
+  <div class="road"><div class="flag"></div><div class="lane"><i id="me" style="left:1%">${e1}</i></div><div class="lane"><i id="pal" style="left:1%">${e2}</i></div></div>
   <button class="go" id="go">GO! 🏁 (SPACE)</button>`;
   const place = () => { $('#me').style.left = (1 + me * 0.78) + '%'; $('#pal').style.left = (1 + pal * 0.78) + '%'; };
-  const finish = won => { over = true; clearInterval(iv); $('#sy').textContent = won ? 'You won! 🏆' : 'Good try! Race again!'; if (won) win('You won the race! Hooray!'); else speak('Good try! Race again!'); $('#go').textContent = 'Race again 🔁 (SPACE)'; };
-  const iv = setInterval(() => { if (!over) { pal += 0.9 + Math.random() * 0.5; place(); if (pal >= 100) finish(false); } }, 150); timers.push(iv);
+  const finish = won => { over = true; clearInterval(iv); if (won) { carLevel = Math.min(lv + 1, 12); $('#sy').textContent = `You won! 🏆 Next: Level ${carLevel}`; win('You won the race! Faster next time!'); $('#go').textContent = `Level ${carLevel} race 🔁 (SPACE)`; } else { $('#sy').textContent = 'Good try! Race again!'; speak('Good try! Race again!'); $('#go').textContent = 'Race again 🔁 (SPACE)'; } };
+  const iv = setInterval(() => { if (over) return;
+    if (turtle) { if (nap > 0) { nap--; $('#pal').textContent = '💤'; } else { $('#pal').textContent = e2; if (Math.random() < 0.04) nap = 8; } }
+    if (!(turtle && nap > 0)) pal += (0.55 + 0.11 * lv + Math.random() * 0.4) * (turtle ? 1.25 : 1);
+    place(); if (pal >= 100) finish(false); }, 150); timers.push(iv);
   $('#go').onclick = () => { if (over) return car(); me += 8 + Math.random() * 3; place(); beep([180 + me * 3]); if (me >= 100) finish(true); };
-  speak('Press the space bar to drive the car!');
+  speak('Press the space bar to drive!');
 }
 function train() {
   clearTimers(); let n = 0;
@@ -243,5 +257,6 @@ addEventListener('keydown', e => {
   if (q('.bal') && /^[0-9]$/.test(k)) { const b = [...document.querySelectorAll('.bal')].find(x => +x.textContent === (k === '0' ? 10 : +k)); if (b) b.click(); }
 });
 </script>
+<script src="config.js"></script><script src="stats.js"></script><script src="kids_a.js"></script><script src="kids_b.js"></script><script src="kids_c.js"></script><script src="kids_d.js"></script><script src="kids_e.js"></script><script src="kids_f.js"></script><script src="kids_g.js"></script><script src="kids_h.js"></script><script src="kids_i.js"></script><script src="kids_j.js"></script><script src="kids_k.js"></script><script src="kids_l.js"></script><script src="kids_m.js"></script><script src="kids_n.js"></script>
 <script src="kids2.js"></script>
 </body></html>

@@ -1,8 +1,6 @@
 // Kids Fun Zone: age picker, games for ages 6-8 and 9-12.
 // Uses helpers from kids.html: app, $, rnd, pick, shuffle, win, speak, beep, COLORS, choices, clearTimers, timers, menu.
 let band = null;   // 1 = ages 3-5, 2 = ages 6-8, 3 = ages 9-12, null = age picker
-const goHome = () => band === 1 ? menu() : band === 2 ? menu68() : band === 3 ? menu912() : ageMenu();
-$('#home').onclick = goHome;
 { const st = document.createElement('style');
   st.textContent = `.pill{font:inherit;font-size:22px;border:0;border-radius:20px;padding:8px 16px;margin:3px;background:#fff;box-shadow:0 4px 0 #0002;cursor:pointer}
 .pill.on{background:#5f7dff;color:#fff}
@@ -14,38 +12,48 @@ $('#home').onclick = goHome;
 .txt{font-size:clamp(24px,5.5vw,36px);line-height:1.3;padding:6px 10px}`;
   document.head.appendChild(st); }
 
+// Age bands. Games come from this file (6-8, 9-12) and from window.KG[band] (kids_a..e.js).
+window.KG = window.KG || {};
+const BANDS = [
+  { id: 0, emoji: '👶', label: '0 to 2', sub: 'Tiny tappers', color: '#ff6fb5', title: 'Ages 0 to 2 👶', hint: 'Tap and bang the keys!' },
+  { id: 1, emoji: '🧸', label: '3 to 5', sub: 'ABC, 123, animals', color: '#ff9f43', title: 'Ages 3 to 5 🧸', hint: '' },
+  { id: 2, emoji: '🚀', label: '6 to 8', sub: 'Math, words, memory', color: '#1971c2', title: 'Ages 6 to 8 🚀', hint: 'Pick a game!' },
+  { id: 3, emoji: '🧠', label: '9 to 12', sub: 'Brain puzzles', color: '#7048e8', title: 'Ages 9 to 12 🧠', hint: 'Brain games and puzzles!' },
+  { id: 4, emoji: '🎓', label: '13 to 14', sub: 'Tough puzzles', color: '#2f9e44', title: 'Ages 13 to 14 🎓', hint: 'Serious puzzles. Think it through!' },
+  { id: 5, emoji: '🏆', label: '15 to 99', sub: 'Puzzles for anyone', color: '#e03131', title: 'Ages 15 to 99 🏆', hint: 'Expert challenges for everyone. Good luck!' },
+  { id: 6, emoji: '🎲', label: 'Board games', sub: 'Ludo, Snakes & Ladders', color: '#0b7285', title: 'Board games 🎲', hint: 'For everyone, any age. Play with friends or the computer!' }];
+const goHome = () => band === null ? ageMenu() : showBand(band);
+$('#home').onclick = goHome;
+{ const side = $('#side'); const sb = b => `<button class="age" data-b="${b.id}" style="background:${b.color}">${b.emoji} ${b.label}<small>${b.sub}</small></button>`;
+  side.innerHTML = '<div class="cap">Pick your age</div>' + BANDS.slice(0, 6).map(sb).join('') + '<div class="cap" style="margin-top:12px">For everyone</div>' + sb(BANDS[6]);
+  side.querySelectorAll('.age').forEach(btn => btn.onclick = () => showBand(+btn.dataset.b)); }
+function markSide() { document.querySelectorAll('#side .age').forEach(b => b.classList.toggle('on', band !== null && +b.dataset.b === band)); }
+function showBand(id) { clearTimers(); if (id === 1) return menu(); const b = BANDS[id]; bandMenu(id, b.title, b.hint, (BASE[id] || []).concat((window.KG || {})[id] || [])); }
 function ageMenu() {
-  clearTimers(); band = null;
-  app.innerHTML = `<h1>Hi Praket! 👋</h1><div class="q">How old are you?</div><div class="menu">
-   <button class="big" style="background:#ff9f43" data-a="1">🧸 3 to 5 years<small>ABC, 123, animals, car, train</small></button>
-   <button class="big" style="background:#1971c2" data-a="2">🚀 6 to 8 years<small>Math, words, memory, clocks</small></button>
-   <button class="big" style="background:#7048e8" data-a="3">🧠 9 to 12 years<small>Brain puzzles and riddles</small></button></div>`;
-  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => [0, menu, menu68, menu912][+b.dataset.a]());
-  speak('Hi Praket! How old are you?');
+  clearTimers(); band = null; markSide();
+  app.innerHTML = `<h1>Hi ${kidName}! 👋</h1><div class="q">How old are you? Pick on the left, or here:</div><div class="menu">${BANDS.map(b => `<button class="big" style="background:${b.color}" data-a="${b.id}">${b.emoji} ${b.label} years<small>${b.sub}</small></button>`).join('')}</div>`;
+  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => showBand(+b.dataset.a));
+  speak('Hi ' + kidName + '! How old are you?');
 }
 function bandMenu(b, title, sub, games) {
-  clearTimers(); band = b;
-  app.innerHTML = `<h1>${title}</h1><div class="q">${sub}</div><div class="menu">${games.map((g, i) => `<button class="big" style="background:${g[3]}" data-k="${i}">${g[0]} ${g[1]}<small>${g[2]}</small></button>`).join('')}<button class="big" style="background:#868e96" data-k="age">🎂 Change age<small>Pick a different age</small></button></div>`;
-  app.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => btn.dataset.k === 'age' ? ageMenu() : games[+btn.dataset.k][4]());
+  clearTimers(); band = b; markSide();
+  app.innerHTML = `<h1>${title}</h1><div class="q">${sub}</div><div class="menu">${games.map((g, i) => `<button class="big" style="background:${g[3]}" data-k="${i}">${g[0]} ${g[1]}<small>${g[2]}</small></button>`).join('')}</div>`;
+  app.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => games[+btn.dataset.k][4]());
 }
-function menu68() {
-  bandMenu(2, 'Ages 6 to 8 🚀', 'Pick a game!', [
+const BASE = { 2: [
     ['➕', 'Math Blast', 'Add and take away', '#e03131', () => { mb = 0; mathBlast(); }],
     ['✖️', 'Times tables', 'Practise your tables', '#f08c00', () => times(0)],
-    ['🔤', 'Spell it', 'Build the word', '#2f9e44', spellIt],
-    ['🧩', 'Patterns', 'What comes next?', '#1971c2', patterns],
-    ['🃏', 'Memory', 'Find the pairs', '#c2255c', memory],
-    ['🕒', 'Clock time', 'What time is it?', '#7048e8', clockGame]]);
-}
-function menu912() {
-  bandMenu(3, 'Ages 9 to 12 🧠', 'Brain games and puzzles!', [
-    ['⚡', 'Mental math', '60 second sprint', '#e03131', sprint],
-    ['🔢', 'Number sequences', 'Find the rule', '#f08c00', sequences],
-    ['🕵️', 'Riddles', 'Think hard!', '#2f9e44', riddles],
-    ['🔐', 'Code breaker', 'Crack the secret code', '#1971c2', codeBreaker],
-    ['🧱', 'Slide puzzle', 'Put 1 to 8 in order', '#c2255c', slide],
-    ['🔡', 'Word scramble', 'Unscramble the word', '#7048e8', wordScramble]]);
-}
+    ['🔤', 'Spell it', 'Build the word', '#2f9e44', () => spellIt()],
+    ['🧩', 'Patterns', 'What comes next?', '#1971c2', () => patterns()],
+    ['🃏', 'Memory', 'Find the pairs', '#c2255c', () => memory()],
+    ['🕒', 'Clock time', 'What time is it?', '#7048e8', () => clockGame()]],
+  3: [
+    ['⚡', 'Mental math', '60 second sprint', '#e03131', () => sprint()],
+    ['🔢', 'Number sequences', 'Find the rule', '#f08c00', () => sequences()],
+    ['🕵️', 'Riddles', 'Think hard!', '#2f9e44', () => riddles()],
+    ['🔐', 'Code breaker', 'Crack the secret code', '#1971c2', () => codeBreaker()],
+    ['🧱', 'Slide puzzle', 'Put 1 to 8 in order', '#c2255c', () => slide()],
+    ['🔡', 'Word scramble', 'Unscramble the word', '#7048e8', () => wordScramble()]] };
 
 // ---------- helpers ----------
 const numOpts = (ans, spread = 6, n = 4) => { const s = new Set([ans]); let g = 0; while (s.size < n && g++ < 400) { const x = ans + rnd(2 * spread + 1) - spread; if (x >= 0 || ans < 0) s.add(x); } for (let x = 0; s.size < n; x++) s.add(ans + 1 + x); return shuffle([...s]); };
@@ -84,7 +92,7 @@ function buildWord(word, hintHtml, strict, again, title) {
   $('#clr').onclick = () => { typed = ''; tiles.forEach(x => { x.disabled = false; x.style.opacity = 1; }); upd(); };
 }
 const SPELL = [['CAT', '🐱'], ['DOG', '🐶'], ['SUN', '☀️'], ['BEE', '🐝'], ['PIG', '🐷'], ['HAT', '🎩'], ['FISH', '🐟'], ['MOON', '🌙'], ['STAR', '⭐'], ['FROG', '🐸'], ['DUCK', '🦆'], ['CAKE', '🎂'], ['TREE', '🌳'], ['BOOK', '📖'], ['BEAR', '🐻'], ['BOAT', '⛵'], ['APPLE', '🍎'], ['HORSE', '🐴'], ['TRAIN', '🚂'], ['HOUSE', '🏠'], ['PIZZA', '🍕'], ['TIGER', '🐯'], ['ROBOT', '🤖'], ['SNAKE', '🐍']];
-function spellIt() { const [w, e] = pick(SPELL); buildWord(w, `<div class="pic" style="animation:none">${e}</div>`, true, spellIt, 'Spell it 🔤'); }
+function spellIt() { const [w, e] = fresh('spell', SPELL); buildWord(w, `<div class="pic" style="animation:none">${e}</div>`, true, spellIt, 'Spell it 🔤'); }
 function patterns() {
   clearTimers(); let shown, ans, opts;
   if (Math.random() < 0.5) {
@@ -214,8 +222,12 @@ function slide() {
     if (d !== undefined) { e.preventDefault(); if (d >= 0) move(d); } };
   addEventListener('keydown', key);
 }
-const WORDS9 = [['ELEPHANT', '🐘 A very big animal with a trunk'], ['PLANET', '🪐 Earth and Mars are these'], ['JUNGLE', '🌴 A thick, hot forest'], ['BICYCLE', '🚲 It has two wheels and pedals'], ['RAINBOW', '🌈 Seen in the sky after rain'], ['DINOSAUR', '🦖 Lived millions of years ago'], ['VOLCANO', '🌋 A mountain that erupts'], ['PYRAMID', '🔺 Ancient tomb in Egypt'], ['ROCKET', '🚀 It flies into space'], ['PENGUIN', '🐧 A bird that cannot fly and loves ice'], ['CASTLE', '🏰 Where a king and queen live'], ['DOLPHIN', '🐬 A clever animal in the sea'], ['MAGNET', '🧲 It pulls iron towards it'], ['GALAXY', '🌌 Billions of stars together'], ['PIRATE', '🏴‍☠️ A sailor who looks for treasure'], ['CAMERA', '📷 It takes photos'], ['TELESCOPE', '🔭 It lets you see faraway stars'], ['KANGAROO', '🦘 It hops and has a pouch']];
-function wordScramble() { const [w, h] = pick(WORDS9); buildWord(w, `<div class="q">${h}</div>`, false, wordScramble, 'Word scramble 🔡'); }
+const WORDS9 = [['ELEPHANT', '🐘 A very big animal with a trunk'], ['PLANET', '🪐 Earth and Mars are these'], ['JUNGLE', '🌴 A thick, hot forest'], ['BICYCLE', '🚲 It has two wheels and pedals'], ['RAINBOW', '🌈 Seen in the sky after rain'], ['DINOSAUR', '🦖 Lived millions of years ago'], ['VOLCANO', '🌋 A mountain that erupts'], ['PYRAMID', '🔺 Ancient tomb in Egypt'], ['ROCKET', '🚀 It flies into space'], ['PENGUIN', '🐧 A bird that cannot fly and loves ice'], ['CASTLE', '🏰 Where a king and queen live'], ['DOLPHIN', '🐬 A clever animal in the sea'], ['MAGNET', '🧲 It pulls iron towards it'], ['GALAXY', '🌌 Billions of stars together'], ['PIRATE', '🏴‍☠️ A sailor who looks for treasure'], ['CAMERA', '📷 It takes photos'], ['TELESCOPE', '🔭 It lets you see faraway stars'], ['KANGAROO', '🦘 It hops and has a pouch'], ['MOUNTAIN', '⛰️ Very high land, snow on top'], ['LIBRARY', '📚 A place full of books'], ['BUTTERFLY', '🦋 Starts as a caterpillar'], ['SUBMARINE', '🛟 A boat that goes under water'], ['HELICOPTER', '🚁 It flies with spinning blades'], ['CROCODILE', '🐊 A green reptile with big teeth'], ['SANDWICH', '🥪 Two slices of bread with filling'], ['UMBRELLA', '☂️ It keeps you dry in the rain'], ['TREASURE', '💰 Pirates bury it'], ['SKELETON', '💀 All the bones in a body'], ['LIGHTHOUSE', '🗼 It guides ships at night'], ['TORNADO', '🌪️ A spinning storm'], ['SCORPION', '🦂 It has a sting in its tail'], ['CHOCOLATE', '🍫 A sweet brown treat'], ['ASTRONAUT', '👩‍🚀 A person who travels to space'], ['GIRAFFE', '🦒 The tallest animal'], ['OCTOPUS', '🐙 Eight arms in the sea'], ['TRACTOR', '🚜 A farm vehicle'], ['ISLAND', '🏝️ Land with water all around'], ['WATERFALL', '💦 Water falling from a cliff'], ['COMPUTER', '💻 You type on it'], ['MICROSCOPE', '🔬 It makes tiny things look big'], ['SNOWMAN', '⛄ Built from snow in winter'], ['HAMBURGER', '🍔 A bun with a patty'], ['FIREFIGHTER', '🚒 Puts out fires'], ['SCOOTER', '🛴 Ride it with one foot pushing'], ['ELEVATOR', '🛗 It takes you up and down in a building'], ['STRAWBERRY', '🍓 A red fruit with seeds outside'], ['PARACHUTE', '🪂 It slows you when you jump from a plane'], ['TRUMPET', '🎺 A brass instrument you blow'], ['CACTUS', '🌵 A prickly desert plant'], ['FLAMINGO', '🦩 A pink bird on one leg'], ['TELEPHONE', '☎️ You talk to far-away friends on it'], ['SCISSORS', '✂️ You cut paper with them'], ['MERMAID', '🧜 Half girl, half fish'], ['DRAGON', '🐉 A fire-breathing creature in stories'], ['BALLOON', '🎈 Filled with air, it floats'], ['PINEAPPLE', '🍍 A spiky tropical fruit'], ['WINDMILL', '🌬️ Its blades turn in the wind'], ['SPACESHIP', '🛸 Travels between planets'], ['HEDGEHOG', '🦔 A small animal covered in spines']];
+// Never repeat a question until every one has been used (the order is remembered on this device).
+function fresh(key, arr) { let d; try { d = JSON.parse(localStorage.getItem('kids.deck.' + key)); } catch (e) { d = null; }
+  if (!Array.isArray(d) || d.some(i => !(i < arr.length))) d = []; if (!d.length) { d = shuffle(arr.map((_, i) => i)); const last = +localStorage.getItem('kids.last.' + key); if (d[d.length - 1] === last && d.length > 1) d.unshift(d.pop()); }
+  const i = d.pop(); localStorage.setItem('kids.deck.' + key, JSON.stringify(d)); localStorage.setItem('kids.last.' + key, i); return arr[i]; }
+function wordScramble() { const [w, h] = fresh('scramble', WORDS9); buildWord(w, `<div class="q">${h}</div>`, false, wordScramble, 'Word scramble 🔡'); }
 
 // ---------- keyboard for the new games ----------
 addEventListener('keydown', e => {
@@ -253,4 +265,37 @@ function find() {
   if (SR) timers.push(setTimeout(() => { if (document.querySelector('#mic') && !micOn) listen(); }, 3800));
 }
 addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && document.querySelector('#mic') && !e.ctrlKey && !e.metaKey) $('#mic').click(); });
+
+// ---- change name, and local play counters ----
+(function () {
+  const setT = () => { document.title = kidName + "'s Fun Zone"; }; setT();
+  $('#nm').onclick = () => { const r = prompt('What is your name? (leave empty to play as Guest)', kidName); if (r === null) return; const v = r.trim().slice(0, 20) || 'Guest'; kidName = v; localStorage.setItem('kids.name', v); setT(); speak('Hi ' + v + '!'); ageMenu(); };
+  const day = new Date().toISOString().slice(0, 10), key = 'kids.stats';
+  const st = JSON.parse(localStorage.getItem(key) || '{"days":{}}'); const d = st.days[day] = st.days[day] || { visits: 0, plays: 0 };
+  if (!sessionStorage.getItem('kids.v')) { d.visits++; sessionStorage.setItem('kids.v', 1); }
+  const save = () => localStorage.setItem(key, JSON.stringify(st)); save();
+  app.addEventListener('click', e => { const b = e.target.closest('.big'); if (b && band !== null) { d.plays++; save(); window.track && window.track('game/' + ((b.firstChild && b.firstChild.textContent) || '').replace(/[^\w ]/g, '').trim().slice(0, 30)); } });
+  if (/[?&]stats/.test(location.search)) { const t = Object.entries(st.days).sort().reverse().slice(0, 14).map(([a, v]) => `${a}: ${v.visits} visits, ${v.plays} games`).join('<br>'); const p = document.createElement('div'); p.style.cssText = 'max-width:520px;margin:20px auto;padding:12px;background:#fff;border-radius:12px;font-size:16px'; p.innerHTML = '<b>This device only</b><br>' + t; document.body.appendChild(p); }
+})();
+
+// ---- score boards: one per game, saved on this device; the name is the player's own choice ----
+(function () {
+  const KEY = 'kids.board'; let cur = null;
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  app.addEventListener('click', e => { const b = e.target.closest('.big'); if (b && band !== null) cur = ((b.firstChild && b.firstChild.textContent) || '').replace(/[^\p{L}\p{N} .'-]/gu, ' ').trim().replace(/\s+/g, ' ').slice(0, 30); });
+  const w0 = win; win = function (m) { w0(m); if (!cur) return; const B = load(), g = B[cur] = B[cur] || {}; g[kidName] = (g[kidName] || 0) + 1; localStorage.setItem(KEY, JSON.stringify(B)); };
+  const hb = document.createElement('button'); hb.id = 'bd'; hb.setAttribute('aria-label', 'Score boards'); hb.title = 'Score boards'; hb.textContent = '🏆'; $('#nm').before(hb);
+  hb.onclick = () => { clearTimers(); const B = load(), names = Object.keys(B);
+    app.innerHTML = '<h1>🏆 Score boards</h1><div class="q">Wins in each game, on this device</div><div id="bd-l"></div>';
+    $('#bd-l').innerHTML = names.length ? names.map(n => `<div class="card" style="cursor:default;margin:10px auto;max-width:460px;text-align:left"><b>${n}</b>${Object.entries(B[n]).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, s], i) => `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${p.replace(/[<>&]/g, '')} — ${s} ⭐</div>`).join('')}</div>`).join('') : '<div class="card" style="cursor:default;max-width:460px;margin:10px auto">Play a game and win to get on the board!</div>'; };
+})();
+
+// ---- mistakes cost a point (ages 6 and up; never below zero; at most one point per second) ----
+(function () {
+  let last = 0;
+  new MutationObserver(ms => { for (const m of ms) { const t = m.target; if (!(t.classList && t.classList.contains('shake')) || (m.oldValue || '').split(' ').includes('shake')) continue;
+    if (band === null || band < 2 || band > 5 || Date.now() - last < 1000 || stars <= 0) continue; last = Date.now(); stars--; sessionStorage.setItem('kids.stars', stars);
+    const s = $('#stars'); s.textContent = '⭐ ' + stars; s.style.transition = 'none'; s.style.background = '#ffc9c9'; setTimeout(() => { s.style.transition = 'background .6s'; s.style.background = ''; }, 60); beep([220]); } })
+    .observe(app, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+})();
 ageMenu();

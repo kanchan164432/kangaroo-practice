@@ -1,0 +1,139 @@
+(function () {
+  const BAND = 2;
+  { const st = document.createElement('style');
+    st.textContent = `.kh-board{display:grid;gap:3px;width:min(92vw,360px);aspect-ratio:1;margin:10px auto;background:#33316b;padding:3px;border-radius:14px}
+.kh-sn{grid-template-columns:repeat(10,1fr)}.kh-sn i{background:#d3f9d8;border-radius:4px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:clamp(12px,4vw,22px)}
+.kh-sn i.b{background:#2f9e44}.kh-sn i.h{background:#087f5b}
+.kh-ttt{grid-template-columns:repeat(3,1fr);gap:8px}
+.kh-c{font:inherit;font-size:clamp(40px,14vw,76px);border:0;border-radius:16px;background:#fff;cursor:pointer;box-shadow:0 4px 0 #0003}
+.kh-pad{font:inherit;font-size:clamp(34px,9vw,52px);color:#fff;border:0;border-radius:26px;width:clamp(100px,34vw,150px);height:clamp(100px,34vw,150px);margin:6px;box-shadow:0 8px 0 #0003;cursor:pointer;opacity:.55;transition:opacity .1s,transform .1s}
+.kh-pad.lit{opacity:1;transform:scale(1.1);filter:brightness(1.25)}
+.kh-dp{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:6px auto}
+.kh-dp .pill{margin:0;padding:8px 0}
+.kh-wd{font-size:clamp(34px,10vw,60px);letter-spacing:.15em;font-weight:700;margin:8px 0}
+.kh-keys{max-width:560px;margin:8px auto}`;
+    document.head.appendChild(st); }
+  const alive = id => !!document.getElementById(id);
+  // one keydown listener per game, removes itself when the game's root is gone
+  const onKey = (id, fn) => { const h = e => { if (!alive(id)) return removeEventListener('keydown', h); if (e.ctrlKey || e.metaKey || e.altKey) return; fn(e); }; addEventListener('keydown', h); };
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const bestGet = () => +(localStorage.getItem('kids.snakebest') || 0);
+
+  // ---------- Snake ----------
+  function snake() {
+    clearTimers();
+    const N = 10, GOAL = 8;
+    const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+    let sn, dir, nd, apple, score, run, over;
+    const put = () => { const free = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!sn.some(p => p[0] === x && p[1] === y)) free.push([x, y]); return pick(free); };
+    const draw = () => {
+      if (!alive('kh-sn')) return;
+      let h = ''; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const i = sn.findIndex(p => p[0] === x && p[1] === y), a = apple[0] === x && apple[1] === y;
+        h += `<i class="${i === 0 ? 'h' : i > 0 ? 'b' : ''}">${a ? '🍎' : i === 0 ? '🐍' : ''}</i>`; }
+      $('#kh-sb').innerHTML = h; $('#kh-ss').textContent = `🍎 ${score} / ${GOAL}   🏆 best ${bestGet()}`;
+    };
+    const reset = () => { sn = [[3, 5], [2, 5]]; dir = nd = [1, 0]; score = 0; run = false; over = false; apple = put(); draw(); };
+    const turn = v => { if (v[0] + dir[0] === 0 && v[1] + dir[1] === 0) return; nd = v; run = true; };
+    const tick = () => {
+      if (!alive('kh-sn') || !run || over) return;
+      dir = nd; const hd = [(sn[0][0] + dir[0] + N) % N, (sn[0][1] + dir[1] + N) % N], eat = hd[0] === apple[0] && hd[1] === apple[1];
+      if ((eat ? sn : sn.slice(0, -1)).some(p => p[0] === hd[0] && p[1] === hd[1])) { over = true; beep([300, 200]); $('#kh-ss').textContent = 'Oops! You bumped yourself. Try again!'; return later(reset, 1800); }
+      sn.unshift(hd); if (!eat) sn.pop();
+      else { score++; beep([660]); if (score > bestGet()) localStorage.setItem('kids.snakebest', score);
+        if (score >= GOAL) { over = true; draw(); win('You ate all the apples!'); return later(reset, 2500); } apple = put(); }
+      draw();
+    };
+    app.innerHTML = `<div id="kh-sn"><div class="q">Eat ${GOAL} apples! Arrow keys (or W A S D) steer the snake. You can go through the walls.</div><div id="kh-ss" class="say"></div>
+      <div class="kh-board kh-sn" id="kh-sb"></div>
+      <div class="kh-dp"><span></span><button class="pill" data-k="ArrowUp">⬆️</button><span></span><button class="pill" data-k="ArrowLeft">⬅️</button><button class="pill" data-k="ArrowDown">⬇️</button><button class="pill" data-k="ArrowRight">➡️</button></div></div>`;
+    app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => turn(D[b.dataset.k]));
+    onKey('kh-sn', e => { const v = D[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (v) { e.preventDefault(); turn(v); } });
+    reset(); timers.push(setInterval(tick, 260));
+  }
+
+  // ---------- Hangman ----------
+  const HW = [['CAT', '🐱'], ['DOG', '🐶'], ['SUN', '☀️'], ['FISH', '🐟'], ['BIRD', '🐦'], ['TREE', '🌳'], ['MOON', '🌙'], ['STAR', '⭐'], ['FROG', '🐸'], ['CAKE', '🎂'], ['BOOK', '📖'], ['SHIP', '🚢'], ['APPLE', '🍎'], ['HORSE', '🐴'], ['TRAIN', '🚂'], ['HOUSE', '🏠'], ['PIZZA', '🍕'], ['ROBOT', '🤖'], ['TIGER', '🐯'], ['BANANA', '🍌'], ['ROCKET', '🚀'], ['FLOWER', '🌸']];
+  function hangman() {
+    clearTimers();
+    const [word, em] = pick(HW), LIVES = 6; let guessed = new Set(), wrong = 0, done = false;
+    const draw = () => {
+      $('#kh-hw').textContent = [...word].map(c => guessed.has(c) ? c : '_').join(' ');
+      $('#kh-hl').textContent = '❤️'.repeat(LIVES - wrong) + '🖤'.repeat(wrong);
+      app.querySelectorAll('[data-l]').forEach(b => { b.disabled = guessed.has(b.dataset.l); b.style.opacity = b.disabled ? .3 : 1; });
+    };
+    const guess = c => {
+      if (done || guessed.has(c)) return; guessed.add(c);
+      if (word.includes(c)) beep([700]); else { wrong++; beep([250]); }
+      draw();
+      if ([...word].every(x => guessed.has(x))) { done = true; win(word.toLowerCase() + '! You saved him!'); later(hangman, 2500); }
+      else if (wrong >= LIVES) { done = true; $('#kh-hw').textContent = [...word].join(' '); $('#kh-hm').textContent = 'The word was ' + word + '. Try the next one!'; later(hangman, 2800); }
+    };
+    app.innerHTML = `<div id="kh-hg"><div class="q">Guess the word! Type letters on the keyboard or tap them.</div><div class="pic">${em}</div><div id="kh-hl" class="items" style="min-height:0"></div>
+      <div class="kh-wd" id="kh-hw"></div><div class="say" id="kh-hm">&nbsp;</div>
+      <div class="kh-keys">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="pill" data-l="${c}">${c}</button>`).join('')}</div></div>`;
+    app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => guess(b.dataset.l));
+    onKey('kh-hg', e => { if (/^[a-z]$/i.test(e.key)) guess(e.key.toUpperCase()); });
+    draw();
+  }
+
+  // ---------- Tic-tac-toe ----------
+  const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  const winner = b => { for (const [x, y, z] of LINES) if (b[x] && b[x] === b[y] && b[y] === b[z]) return b[x]; return b.every(Boolean) ? 'draw' : null; };
+  const findMove = (b, m) => { for (const L of LINES) { const v = L.map(i => b[i]); if (v.filter(c => c === m).length === 2 && v.includes(null)) return L[v.indexOf(null)]; } return -1; };
+  const aiMove = b => { const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); let m = findMove(b, 'O'); if (m < 0) m = findMove(b, 'X');
+    if (m < 0 || Math.random() < 0.25) m = Math.random() < 0.3 ? pick(free) : (b[4] ? pick([0, 2, 6, 8].filter(i => !b[i]).concat(free)) : 4); return free.includes(m) ? m : pick(free); };
+  function tictactoe() {
+    clearTimers(); const b = Array(9).fill(null); let lock = false, over = false;
+    const draw = () => app.querySelectorAll('.kh-c').forEach((c, i) => { c.textContent = b[i] === 'X' ? '❌' : b[i] === 'O' ? '⭕' : ''; });
+    const end = () => { const w = winner(b); if (!w) return false; over = true; draw();
+      if (w === 'X') win('You beat the computer!'); else { $('#kh-tm').textContent = w === 'O' ? 'The computer won. Try again!' : "It's a draw!"; beep([300, 250]); }
+      later(tictactoe, 2500); return true; };
+    const play = i => { if (lock || over || b[i]) return; b[i] = 'X'; draw(); if (end()) return; lock = true;
+      later(() => { b[aiMove(b)] = 'O'; lock = false; draw(); end(); }, 500); };
+    app.innerHTML = `<div id="kh-tt"><div class="q">You are ❌. Get 3 in a row! Tap a box or press keys 1 to 9.</div><div class="say" id="kh-tm">&nbsp;</div>
+      <div class="kh-board kh-ttt">${b.map((_, i) => `<button class="kh-c" data-c="${i}" aria-label="Box ${i + 1}"></button>`).join('')}</div></div>`;
+    app.querySelectorAll('.kh-c').forEach(c => c.onclick = () => play(+c.dataset.c));
+    onKey('kh-tt', e => { if (/^[1-9]$/.test(e.key)) play(+e.key - 1); });
+  }
+
+  // ---------- Colour memory (Simon) ----------
+  function simon() {
+    clearTimers();
+    const PADS = [['#e03131', 392], ['#2f9e44', 523], ['#1971c2', 659], ['#f08c00', 784]], GOAL = 5;
+    let seq = [], idx = 0, turn = false;
+    const flash = i => { const p = $('#kh-p' + i); if (!p) return; p.classList.add('lit'); beep([PADS[i][1]]); later(() => p.classList.remove('lit'), 350); };
+    const show = () => { turn = false; idx = 0; $('#kh-sm').textContent = 'Watch...'; seq.forEach((p, k) => later(() => flash(p), 700 + k * 650));
+      later(() => { turn = true; $('#kh-sm').textContent = 'Your turn! Press 1 2 3 4'; }, 700 + seq.length * 650); };
+    const next = () => { seq.push(rnd(4)); show(); };
+    const press = i => { if (!turn) return; flash(i);
+      if (i !== seq[idx]) { turn = false; $('#kh-sm').textContent = 'Oops! Watch again.'; beep([200]); return later(show, 1200); }
+      if (++idx < seq.length) return;
+      turn = false;
+      if (seq.length >= GOAL) { win('You remembered them all!'); later(simon, 2500); } else { $('#kh-sm').textContent = 'Good!'; later(next, 900); } };
+    app.innerHTML = `<div id="kh-si"><div class="q">Watch the colours light up, then press them in the same order. Keys 1 2 3 4 or tap. Get ${GOAL} in a row!</div><div class="say" id="kh-sm">&nbsp;</div>
+      <div>${PADS.map((p, i) => `<button class="kh-pad" id="kh-p${i}" data-p="${i}" style="background:${p[0]}">${i + 1}</button>`).join('')}</div></div>`;
+    app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => press(+b.dataset.p));
+    onKey('kh-si', e => { if (/^[1-4]$/.test(e.key)) press(+e.key - 1); });
+    later(next, 600);
+  }
+
+  // ---------- Rhyme match ----------
+  const RH = [['cat', 'hat', 'bat', 'mat', 'rat'], ['dog', 'log', 'frog', 'fog'], ['sun', 'run', 'fun', 'bun'], ['bee', 'tree', 'knee', 'three'], ['cake', 'lake', 'snake', 'bake'], ['star', 'car', 'jar', 'far'],
+    ['moon', 'spoon', 'balloon', 'noon'], ['ball', 'wall', 'tall', 'call'], ['ring', 'sing', 'king', 'wing'], ['boat', 'coat', 'goat', 'float'], ['bed', 'red', 'head', 'bread'], ['fish', 'dish', 'wish']];
+  function rhyme() {
+    clearTimers();
+    const g = pick(RH), [w, r] = shuffle(g), others = shuffle(RH.filter(x => x !== g)).slice(0, 3).map(x => pick(x));
+    const opts = shuffle([r].concat(others));
+    app.innerHTML = `<div id="kh-rh"><div class="q">Which word rhymes with</div><div class="huge" style="font-size:clamp(50px,14vw,100px)">${w}</div><div class="q">Pick the word that sounds the same at the end! (keys 1 to 4)</div><div class="choices" id="ch"></div></div>`;
+    choices(r, opts, '', () => alive('kh-rh') && rhyme());
+  }
+
+  (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
+    ['🐍', 'Snake', 'Eat apples, grow long', '#2f9e44', snake],
+    ['🔠', 'Hangman', 'Guess the word', '#7048e8', hangman],
+    ['❌', 'Tic-tac-toe', 'Beat the computer', '#1971c2', tictactoe],
+    ['🎵', 'Colour memory', 'Copy the lights', '#e03131', simon],
+    ['🎤', 'Rhyme match', 'Which word rhymes?', '#c2255c', rhyme],
+  ]);
+})();
