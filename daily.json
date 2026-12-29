@@ -7,136 +7,145 @@
    "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
   },
   {
-   "year": 1845,
-   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
-   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
+   "year": 1937,
+   "text": "The Irish Free State is replaced by a new state called Ireland with the adoption of a new constitution.",
+   "url": "https://en.wikipedia.org/wiki/Irish_Free_State"
+  },
+  {
+   "year": 1911,
+   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
+   "url": "https://en.wikipedia.org/wiki/Mongolia"
   },
   {
    "year": 1989,
-   "text": "The Nikkei 225 for the Tokyo Stock Exchange hits its all-time intra-day high of 38,957.44 and closing high at 38,915.87, serving as the apex of the Japanese asset price bubble.",
-   "url": "https://en.wikipedia.org/wiki/Nikkei_225"
-  },
-  {
-   "year": 1959,
-   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
-   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
+   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
+   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
   }
  ],
  "births": [
+  {
+   "year": 1971,
+   "text": "Um Sang-hyun, South Korean voice actor",
+   "url": "https://en.wikipedia.org/wiki/Um_Sang-hyun"
+  },
   {
    "year": 1998,
    "text": "Victor Osimhen, Nigerian footballer",
    "url": "https://en.wikipedia.org/wiki/Victor_Osimhen"
   },
   {
-   "year": 1974,
-   "text": "Asheru, American rapper and producer",
-   "url": "https://en.wikipedia.org/wiki/Asheru"
-  },
-  {
-   "year": 1984,
-   "text": "Branden Jacobs-Jenkins, American playwright",
-   "url": "https://en.wikipedia.org/wiki/Branden_Jacobs-Jenkins"
+   "year": 1978,
+   "text": "Angelo Taylor, American hurdler and sprinter",
+   "url": "https://en.wikipedia.org/wiki/Angelo_Taylor"
   }
  ],
  "trivia": [
   {
-   "q": "In which cardinal direction does the Sun rise from?",
-   "a": "East",
+   "q": "In a standard Gregorian calendar, how many months begin with the letter 'J'?",
+   "a": "Three",
    "w": [
-    "West",
-    "North",
-    "South"
+    "Four",
+    "Five",
+    "Two"
    ]
   },
   {
-   "q": "What do sailors call the left side of a boat?",
-   "a": "Port",
+   "q": "What do sailors call the front of a boat?",
+   "a": "Bow",
    "w": [
-    "Starboard",
-    "Bow",
-    "Stern"
+    "Stern",
+    "Port",
+    "Starboard"
    ]
   },
   {
-   "q": "In Half-Life, what is the name of the alien that attaches to heads?",
-   "a": "Headcrab",
+   "q": "How many letters are in the English alphabet?",
+   "a": "26",
    "w": [
-    "Bullsquid",
-    "Vortigaunt",
-    "Facehugger"
+    "30",
+    "17",
+    "5"
    ]
   },
   {
-   "q": "What is the largest planet in the Solar System?",
-   "a": "Jupiter",
+   "q": "Which restaurant's mascot is a clown?",
+   "a": "McDonald's",
    "w": [
-    "Saturn",
-    "Earth",
-    "Mars"
+    "Whataburger",
+    "Burger King",
+    "Sonic"
    ]
   },
   {
-   "q": "What produces the green colour of most plant leaves?",
-   "a": "Chlorophyll",
+   "q": "Rhinoplasty is a surgical procedure on what part of the human body?",
+   "a": "Nose",
    "w": [
-    "Light refraction",
-    "Natural pigments",
-    "UV radiation"
+    "Ears",
+    "Chin",
+    "Neck"
    ]
   },
   {
-   "q": "Which is the most abundant element in the universe?",
-   "a": "Hydrogen",
+   "q": "The element involved in making human blood red is which of the following?",
+   "a": "Iron",
    "w": [
-    "Helium",
-    "Lithium",
-    "Oxygen"
+    "Copper",
+    "Iridium",
+    "Cobalt"
    ]
   },
   {
-   "q": "What does LASER stand for?",
-   "a": "Light amplification by stimulated emission of radiation",
+   "q": "How many moons does the Earth have?",
+   "a": "1",
    "w": [
-    "Lite analysing by stereo ecorazer",
-    "Light amplifier by standby energy of radio",
-    "Life antimatter by standing entry of range"
+    "0",
+    "2",
+    "3"
    ]
   },
   {
-   "q": "What is the official language in Liechtenstein?",
-   "a": "German",
+   "q": "What does DNA stand for?",
+   "a": "Deoxyribonucleic Acid",
    "w": [
-    "French",
-    "English",
-    "Italian"
+    "Deoxyribogenetic Acid",
+    "Deoxyribogenetic Atoms",
+    "Detoxic Acid"
    ]
   },
   {
-   "q": "Which of these African regions does *not* directly border the Democratic Republic of The Congo?",
-   "a": "Sudan",
+   "q": "Which Borough is the farthest in the north of New York City?",
+   "a": "Bronx",
    "w": [
-    "Central African Republic",
-    "Tanzania",
-    "Zambia"
+    "Queens",
+    "Brooklyn",
+    "Manhattan"
    ]
   },
   {
-   "q": "What is the capital of Romania?",
-   "a": "Bucharest",
+   "q": "In which country is the city of Rio de Janeiro?",
+   "a": "Brazil",
    "w": [
-    "Bratislava",
-    "Belgrade",
-    "Budapest"
+    "Peru",
+    "Chile",
+    "Venezuela"
    ]
   },
   {
-   "q": "Where was the ancient city of Pompeii?",
-   "a": "Italy",
+   "q": "How many countries does Mexico border?",
+   "a": "3",
    "w": [
-    "East Africa",
-    "South America",
-    "Pompilanus"
+    "2",
+    "4",
+    "1"
+   ]
+  },
+  {
+   "q": "What is the capital of the US State of New York?",
+   "a": "Albany",
+   "w": [
+    "Buffalo",
+    "New York",
+    "Rochester"
    ]
   }
  ],
