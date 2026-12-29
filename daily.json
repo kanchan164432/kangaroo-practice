@@ -2,150 +2,150 @@
  "date": "2026-12-29",
  "history": [
   {
+   "year": 1835,
+   "text": "The Treaty of New Echota is signed, ceding all the lands of the Cherokee east of the Mississippi River to the United States.",
+   "url": "https://en.wikipedia.org/wiki/Treaty_of_New_Echota"
+  },
+  {
    "year": 1845,
-   "text": "The United States annexes the Republic of Texas and admits it as the 28th state.",
-   "url": "https://en.wikipedia.org/wiki/Texas_annexation"
+   "text": "The Republic of Texas was annexed by the United States, becoming the 28th state to be admitted to the Union.",
+   "url": "https://en.wikipedia.org/wiki/Republic_of_Texas"
   },
   {
-   "year": 1911,
-   "text": "Mongolia gains independence from the Qing dynasty, enthroning 8th Jebtsundamba Khutughtu as Khagan of Mongolia.",
-   "url": "https://en.wikipedia.org/wiki/Mongolia"
+   "year": 1930,
+   "text": "Sir Muhammad Iqbal's presidential address in Allahabad introduces the two-nation theory and outlines a vision for the creation of Pakistan.",
+   "url": "https://en.wikipedia.org/wiki/Muhammad_Iqbal"
   },
   {
-   "year": 1913,
-   "text": "Cecil B. DeMille started filming Hollywood's first feature film, The Squaw Man.",
-   "url": "https://en.wikipedia.org/wiki/Cecil_B._DeMille"
-  },
-  {
-   "year": 1959,
-   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
-   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
+   "year": 2006,
+   "text": "The UK settles its Anglo-American loan, post-WWII loan debt.",
+   "url": "https://en.wikipedia.org/wiki/Anglo-American_loan"
   }
  ],
  "births": [
   {
+   "year": 2000,
+   "text": "Julio Rodríguez, Dominican baseball player",
+   "url": "https://en.wikipedia.org/wiki/Julio_Rodr%C3%ADguez"
+  },
+  {
    "year": 1956,
-   "text": "Fred MacAulay, Scottish comedian and radio host",
-   "url": "https://en.wikipedia.org/wiki/Fred_MacAulay"
+   "text": "Zaki Chehab, Lebanese-British journalist",
+   "url": "https://en.wikipedia.org/wiki/Zaki_Chehab"
   },
   {
-   "year": 1975,
-   "text": "Shawn Hatosy, American actor",
-   "url": "https://en.wikipedia.org/wiki/Shawn_Hatosy"
-  },
-  {
-   "year": 1959,
-   "text": "Ann Demeulemeester, Belgian fashion designer",
-   "url": "https://en.wikipedia.org/wiki/Ann_Demeulemeester"
+   "year": 1971,
+   "text": "Mike Pesca, American radio journalist and podcaster",
+   "url": "https://en.wikipedia.org/wiki/Mike_Pesca"
   }
  ],
  "trivia": [
   {
-   "q": "Which of the following presidents is not on Mount Rushmore?",
-   "a": "John F. Kennedy",
+   "q": "How many furlongs are there in a mile?",
+   "a": "Eight",
    "w": [
-    "Theodore Roosevelt",
-    "Abraham Lincoln",
-    "Thomas Jefferson"
+    "Two",
+    "Four",
+    "Six"
    ]
   },
   {
-   "q": "What do sailors call the back of a boat?",
-   "a": "Stern",
+   "q": "In blood typing, the (+) and (-) marker after an A, B, AB, or O is called Rh factor. Which of the following is the source of its discovery?",
+   "a": "Rhesus Monkeys",
    "w": [
-    "Bow",
-    "Starboard",
-    "Port"
+    "Rheumatism Patients",
+    "Red-Haired People",
+    "Rhizomes"
    ]
   },
   {
-   "q": "What is the French word for \"fish\"?",
-   "a": "poisson",
+   "q": "What is the name of the poker hand containing three of a kind and a pair?",
+   "a": "Full House",
    "w": [
-    "fiche",
-    "escargot",
-    "mer"
+    "Flush",
+    "Straight",
+    "High card"
    ]
   },
   {
-   "q": "Which is the capital of Spain?",
-   "a": "Madrid",
+   "q": "In what year did Canada stop producing the penny?",
+   "a": "2012",
    "w": [
-    "Paris",
-    "Barcelona",
-    "Lisboa"
+    "2013",
+    "2011",
+    "2010"
    ]
   },
   {
-   "q": "What name is given to all baby marsupials?",
-   "a": "Joey",
+   "q": "What is an example of a bacterial pathogen?",
+   "a": "Cholera",
    "w": [
-    "Calf",
-    "Pup",
-    "Cub"
+    "Measles",
+    "AIDS",
+    "Ringworm"
    ]
   },
   {
-   "q": "What organelle aids in synthesis of DNA in cells?",
-   "a": "Ribosomes",
+   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
+   "a": "Cat",
    "w": [
-    "Nuclei",
-    "Lysosomes",
-    "Mitochondria"
+    "Dog",
+    "Bat",
+    "Butterfly"
    ]
   },
   {
-   "q": "Human cells typically have how many copies of each gene?",
-   "a": "2",
+   "q": "71% of the Earth's surface is made up of",
+   "a": "Water",
    "w": [
-    "1",
-    "4",
-    "3"
+    "Deserts",
+    "Continents",
+    "Forests"
    ]
   },
   {
-   "q": "Naturally occuring uranium primarily consists of which isotope?",
-   "a": "238",
+   "q": "What is the first element on the periodic table?",
+   "a": "Hydrogen",
    "w": [
-    "235",
-    "239",
-    "233"
+    "Helium",
+    "Oxygen",
+    "Lithium"
    ]
   },
   {
-   "q": "About how many countries are there in the world?",
-   "a": "200",
+   "q": "What is the capital of Finland?",
+   "a": "Helsinki",
    "w": [
-    "100",
-    "300",
-    "500"
+    "Jabraltar",
+    "Macedonia",
+    "Oslo"
    ]
   },
   {
-   "q": "Harvard University is located in which city?",
-   "a": "Cambridge",
+   "q": "What is the capital of Romania?",
+   "a": "Bucharest",
    "w": [
-    "Providence",
-    "New York",
-    "Washington D.C."
+    "Bratislava",
+    "Belgrade",
+    "Budapest"
    ]
   },
   {
-   "q": "The longest shared border in the world can be found between which two nations?",
-   "a": "Canada and the United States",
+   "q": "What is Laos?",
+   "a": "Country",
    "w": [
-    "Chile and Argentina",
-    "Russia and China",
-    "India and Pakistan"
+    "Region",
+    "River",
+    "City"
    ]
   },
   {
-   "q": "How many countries does Mexico border?",
-   "a": "3",
+   "q": "How many federal states does Germany have?",
+   "a": "16",
    "w": [
-    "2",
-    "4",
-    "1"
+    "13",
+    "32",
+    "25"
    ]
   }
  ],
