@@ -49,3 +49,10 @@ const read = () => JSON.parse(fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8'
   }
   console.log('practice sets OK');
 }
+
+// kdf.js fallback gives the same hash as Web Crypto (used on plain HTTP, where crypto.subtle is missing)
+{
+  const assert = require('assert'), k = require('./kdf.js'), e = new TextEncoder();
+  for (const c of ['ABCDEFGHJKLM', '23456789PQRS']) assert.equal(k.pbkdf2(e.encode(c), e.encode('kp-code'), 100000), crypto.pbkdf2Sync(c, 'kp-code', 100000, 32, 'sha256').toString('hex'));
+  console.log('kdf OK');
+}

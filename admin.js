@@ -25,8 +25,7 @@ function loginView(msg) {
 
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => { const b = crypto.getRandomValues(new Uint8Array(12)); let c = ''; for (const x of b) c += ALPHA[x % 32]; return c; };
-async function hashCode(c) { const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: new TextEncoder().encode('kp-code') }, key, 256); return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const hashCode = c => window.KDF.pbkdf2Code(c);
 const fmt = c => c.match(/.{4}/g).join('-');
 
 async function panel(token, note, shownCode) {

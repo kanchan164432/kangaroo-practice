@@ -9,11 +9,7 @@ function h(tag, attrs = {}, ...kids) {
 }
 // One login code per student. codes.js stores only a slow hash of each code, so reading the public file does not reveal any code.
 const normCode = x => x.toUpperCase().replace(/[^A-Z0-9]/g, '');
-async function deriveCode(code) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: new TextEncoder().encode('kp-code') }, key, 256);
-  return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
-}
+const deriveCode = code => window.KDF.pbkdf2Code(code);   // kdf.js: works without crypto.subtle (plain HTTP)
 
 // Deterministic shuffle so the correct answer is not always first.
 function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
