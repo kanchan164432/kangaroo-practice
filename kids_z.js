@@ -185,7 +185,10 @@
   // Friend-play invite links: kids.html#join=<CODE>&g=<game key> (kids_net.js). Opens the game and joins that room.
   if (window.KNet) {
     const opener = (b, n) => { const g = byKey[key(b, n)]; if (g) open(g); };
-    const kj = () => KNet.handleHash(opener);
+    // Ludo with 2 to 4 friends: kids.html#party=new (make a game) or #party=CODE (join)
+    const kp = () => { const m = /^#party=([A-Za-z0-9]{3,4})$/.exec(location.hash); if (!m) return false; opener(6, 'Ludo'); const g = (window.KNetGames || {}).ludo || {}; const v = m[1].toUpperCase(); history.replaceState(null, '', location.pathname + location.search);
+      if (v === 'NEW' && g.partyHome) g.partyHome(); else if (g.partyJoin) g.partyJoin(v); return true; };
+    const kj = () => kp() || KNet.handleHash(opener);
     // a refreshed page that was in a friend game goes back into it (an invite link in the address bar wins)
     if (!kj() && KNet.handleResume) KNet.handleResume(opener);
     addEventListener('hashchange', kj);

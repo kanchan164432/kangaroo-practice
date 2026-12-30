@@ -131,7 +131,7 @@
     const live = () => my === session && root();
     let st = null, disp = null, phase = 'setup', L = [], sel = 0, tokEls = {}, msgEl, turnEl, dieEl, dieBtn, net = null;
     const isHuman = p => net ? true : cfg.types[p] === 'H';
-    const label = p => net ? NAMES[st.colors[p]] + (p === net.me ? ' (You)' : ' (Friend)') : NAMES[st.colors[p]] + (isHuman(p) ? (cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length === 1 ? ' (You)' : ' 🧒') : ' 🤖');
+    const label = p => net ? NAMES[st.colors[p]] + (p === net.me ? ' (You)' : net.party && net.bots.has(p) ? ' 🤖' : ' (Friend)') : NAMES[st.colors[p]] + (isHuman(p) ? (cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length === 1 ? ' (You)' : ' 🧒') : ' 🤖');
     const later = (f, ms) => timers.push(setTimeout(() => { if (live()) f(); }, ms));
     let auto = false;
     const mineNow = () => net ? st.turn === net.me : isHuman(st.turn);
@@ -148,9 +148,9 @@
       if (window.KNet) KNet.leave();
       clearTimers(); my = ++session; phase = 'setup'; net = null;
       app.innerHTML = `<div id="kl-root" class="kl-wrap"><h1>Ludo 🎲</h1><div class="q">How do you want to play?</div>
-        <div class="kl-row kl-modes"><button class="go" id="kl-mc" type="button">🤖 Play the computer</button>${window.KNet ? '<button class="go" id="kl-mf" type="button">👫 Play a friend online</button>' : ''}</div>
+        <div class="kl-row kl-modes"><button class="go" id="kl-mc" type="button">🤖 Play the computer</button>${window.KNet ? '<button class="go" id="kl-mf" type="button">👫 Play a friend online</button><button class="go" id="kl-mg" type="button">👨‍👩‍👧‍👦 Play 2 to 4 friends online</button>' : ''}</div>
         <div class="kl-small">Playing a friend online needs no sign-up and has no chat. You share a short code.</div></div>`;
-      $('#kl-mc').onclick = setup; if (window.KNet) $('#kl-mf').onclick = () => online();
+      $('#kl-mc').onclick = setup; if (window.KNet) { $('#kl-mf').onclick = () => online(); $('#kl-mg').onclick = partyHome; }
     }
     function setup() {
       clearTimers(); my = ++session; phase = 'setup'; net = null;
@@ -176,7 +176,7 @@
     function start(starter, saved) {
       clearTimers(); const my2 = my = ++session;
       auto = false; evs.length = 0; { const lg = document.getElementById('kl-log'); if (lg) lg.innerHTML = ''; }
-      st = newState(net ? [0, 2] : seatColors(cfg.n)); st.turn = net && starter === 1 ? 1 : 0;
+      st = newState(net ? (net.party ? seatColors(net.n) : [0, 2]) : seatColors(cfg.n)); st.turn = net && !net.party && starter === 1 ? 1 : 0;
       if (net) { net.seqOut = 0; net.seqIn = 0; net.inbox = []; }
       if (saved) { net.gameNo = saved.g; net.seqOut = saved.qo; net.seqIn = saved.qi; st.pos = saved.pos.map(a => a.slice()); st.turn = saved.t; st.winner = saved.w; }
       disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
@@ -195,7 +195,7 @@
         g.innerHTML = `<g class="kl-in"><circle r=".62" fill="transparent"/><circle class="kl-body" r=".42" fill="${HEX[c]}" stroke="#fff" stroke-width=".1"/><text y=".18">${t + 1}</text></g>`;
         g.onclick = () => tryMove(p, t); tk.appendChild(g); tokEls[p + '_' + t] = g;
       }));
-      showDie(0); renderTokens(); { const ab = $('#kl-auto'); if (ab) { if (!net && cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length > 1) ab.remove(); else ab.onclick = () => setAuto(!auto); } } $('#kl-new').onclick = net ? () => KNet.leaveGame() : setup; dieBtn.onclick = () => userRoll(true);
+      showDie(0); renderTokens(); { const ab = $('#kl-auto'); if (ab) { if (!net && cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length > 1) ab.remove(); else ab.onclick = () => setAuto(!auto); } } $('#kl-new').onclick = net ? (net.party ? () => { partyClose(true); modeScreen(); } : () => KNet.leaveGame()) : setup; dieBtn.onclick = () => userRoll(true);
       const h = e => {
         if (!root()) return removeEventListener('keydown', h);
         if (e.ctrlKey || e.metaKey || e.altKey || phase === 'setup' || my2 !== session) return;
@@ -234,10 +234,11 @@
       const p = st.turn, c = st.colors[p]; phase = 'roll'; L = []; renderTokens();
       turnEl.style.background = HEX[c]; turnEl.style.color = c === 2 ? '#3a2a00' : '#fff';
       const mine = net ? p === net.me : isHuman(p);
-      turnEl.textContent = DOT[c] + ' ' + label(p) + (net ? (mine ? ': your turn, roll the dice!' : ': waiting for your friend…') : isHuman(p) ? ': roll the dice!' : ' is playing...');
+      turnEl.textContent = DOT[c] + ' ' + label(p) + (net ? (mine ? ': your turn, roll the dice!' : net.party && net.bots.has(p) ? ' is playing...' : ': waiting for your friend…') : isHuman(p) ? ': roll the dice!' : ' is playing...');
       dieEl.style.borderColor = HEX[c];
       dieBtn.classList.toggle('ready', mine); $('#kl-lbl').textContent = mine ? 'Tap the dice' : '';
       if (!isHuman(p)) later(() => roll(false), 800);
+      if (net && net.party && net.host && net.bots.has(p)) later(() => { if (phase === 'roll' && st.turn === p) hostRoll(1 + rnd(6)); }, 800);
       kick(); autoStep();
     }
     function roll(byClick, forced) {
@@ -256,6 +257,7 @@
       const same = L.every(t => st.pos[p][t] === st.pos[p][L[0]]);
       if (!isHuman(p)) { later(() => move(aiPick(st, L, st.roll)), 600); return; }
       if (L.length === 1 || same) { say('Moving...'); later(() => move(L[0]), 500); return; }
+      if (net && net.party && net.bots.has(p)) { phase = 'pick'; renderTokens(); if (net.host) later(() => { if (phase === 'pick' && st.turn === p) hostMove(aiPick(st, L, st.roll)); }, 700); return; }
       phase = 'pick'; sel = 0; renderTokens();
       say(net && st.turn !== net.me ? 'Waiting for your friend to pick a token…' : 'Pick a glowing token (click it or press ' + L.map(t => t + 1).join(', ') + ')'); kick(); autoStep();
     }
@@ -283,8 +285,8 @@
       phase = 'over'; const nm = NAMES[st.colors[p]];
       turnEl.style.background = HEX[st.colors[p]]; turnEl.style.color = st.colors[p] === 2 ? '#3a2a00' : '#fff'; turnEl.textContent = '🏆 ' + nm + ' wins!';
       if (net) {
-        const me = p === net.me; turnEl.textContent = '🏆 ' + nm + (me ? ' wins! 🎉' : ' (your friend) wins!');
-        say(me ? '🎉 You brought all 4 home!' : 'Your friend brought all 4 home. Good game!');
+        const me = p === net.me; turnEl.textContent = '🏆 ' + nm + (me ? ' wins! 🎉' : net.party ? ' wins!' : ' (your friend) wins!');
+        say(me ? '🎉 You brought all 4 home!' : (net.party ? nm : 'Your friend') + ' brought all 4 home. Good game!');
         $('#kl-end').innerHTML = '<button class="go" id="kl-again" type="button">▶ Play again</button>'; $('#kl-again').onclick = playAgain;
         kick();
         if (me) win(nm + ' wins! Great job!');
@@ -304,42 +306,42 @@
     const ia = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi;
     const kick = () => { if (net) later(drain, 30); };
     // Nothing is played here unless it was sent: if the friend is away (refreshing) the host just waits.
-    function hostRoll(v) { if (!KNet.send({ k: 'roll', n: net.seqOut + 1, v, h: posHash(st) })) return; net.seqOut++; roll(false, v); }
-    function hostMove(t) { if (!KNet.send({ k: 'move', n: net.seqOut + 1, t, h: posHash(st) })) return; net.seqOut++; move(t); }
+    function hostRoll(v) { if (!tx({ k: 'roll', n: net.seqOut + 1, v, h: posHash(st) })) return; net.seqOut++; roll(false, v); }
+    function hostMove(t) { if (!tx({ k: 'move', n: net.seqOut + 1, t, h: posHash(st) })) return; net.seqOut++; move(t); }
     // what is kept for a refresh: board, turn, a roll not yet played, event counters (h = 1 for the host)
-    function persist(r) { if (net && st && net.me >= 0) KNet.saveState({ h: net.host ? 1 : 0, g: net.gameNo, qo: net.seqOut, qi: net.seqIn, pos: st.pos, t: st.turn, r: r === undefined ? st.roll : r, w: st.winner }); }
+    function persist(r) { if (net && !net.party && st && net.me >= 0) KNet.saveState({ h: net.host ? 1 : 0, g: net.gameNo, qo: net.seqOut, qi: net.seqIn, pos: st.pos, t: st.turn, r: r === undefined ? st.roll : r, w: st.winner }); }
     const ludoOk = s => !!s && typeof s === 'object' && (s.none === 1 ? s.h === 0 : (s.h === 0 || s.h === 1) && ia(s.g, 0, 1e6) && ia(s.qo, 0, 1e6) && ia(s.qi, 0, 1e6) && ia(s.t, 0, 1) && ia(s.r, 0, 6) && ia(s.w, -1, 1)
       && Array.isArray(s.pos) && s.pos.length === 2 && s.pos.every(a => Array.isArray(a) && a.length === 4 && a.every(x => ia(x, -1, 56))) && (s.w < 0 ? s.pos.every(a => !a.every(x => x === 56)) : s.r === 0 && s.pos[s.w].every(x => x === 56)));
     function hostSnap() { // the joiner is back (or the host came back): send the whole position so both screens agree again
       if (!net || !net.host || !st || phase === 'setup') return;
       if (phase === 'rolling' || phase === 'busy') return later(hostSnap, 200);
-      KNet.send({ k: 'snap', n: net.seqOut, p: st.pos, u: st.turn, r: st.roll, w: st.winner });
+      tx(snapMsg());
     }
     function userRoll(byClick) {
       if (!net) return roll(byClick);
       if (phase !== 'roll' || st.turn !== net.me) return;
       if (net.host) hostRoll(1 + rnd(6));
-      else if (KNet.send({ k: 'req' })) { phase = 'waitroll'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say('Rolling…'); }
+      else if (tx({ k: 'req' }, 0)) { phase = 'waitroll'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say('Rolling…'); }
       else say('Waiting for your friend to be back…');
     }
     function choose(t) {
       if (!net) return move(t);
       if (phase !== 'pick' || st.turn !== net.me || !L.includes(t)) return;
       if (net.host) hostMove(t);
-      else if (KNet.send({ k: 'pick', t })) { phase = 'waitmove'; renderTokens(); say('Moving…'); }
+      else if (tx({ k: 'pick', t }, 0)) { phase = 'waitmove'; renderTokens(); say('Moving…'); }
     }
     function playAgain() {
       if (!net || net.dead) return;
-      if (net.host) { const g = net.gameNo + 1; if (!KNet.send({ k: 'go', s: g % 2 })) return; net.gameNo = g; start(g % 2); }
-      else say(KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Your friend is away. Try again in a moment.');
+      if (net.host) { const g = net.gameNo + 1, s0 = net.party ? 0 : g % 2; if (!tx(net.party ? { k: 'go', s: 0, q: net.q } : { k: 'go', s: s0 })) return; net.gameNo = g; start(s0); }
+      else say(tx({ k: 'again' }, 0) ? 'Asked your friend to start again…' : 'Your friend is away. Try again in a moment.');
     }
     let lastSync = 0;
-    function resync() { net.inbox = []; if (Date.now() - lastSync < 1500) return; lastSync = Date.now(); KNet.send({ k: 'sync' }); }
+    function resync() { net.inbox = []; if (Date.now() - lastSync < 1500) return; lastSync = Date.now(); tx({ k: 'sync' }, 0); }
     function ready(m) { // 'ok' = apply now, 'wait' = state still animating, 'drop' = not valid now
       const busy = phase === 'rolling' || phase === 'busy';
       if (net.host) {
-        if (m.k === 'req') return phase === 'roll' ? (st.turn === 1 ? 'ok' : 'drop') : busy ? 'wait' : 'drop';
-        if (m.k === 'pick') return phase === 'pick' && st.turn === 1 && L.includes(m.t) ? 'ok' : busy ? 'wait' : 'drop';
+        if (m.k === 'req') return phase === 'roll' ? (st.turn === them(m) && !(net.party && net.bots.has(st.turn)) ? 'ok' : 'drop') : busy ? 'wait' : 'drop';
+        if (m.k === 'pick') return phase === 'pick' && st.turn === them(m) && L.includes(m.t) && !(net.party && net.bots.has(st.turn)) ? 'ok' : busy ? 'wait' : 'drop';
         if (m.k === 'again') return phase === 'over' ? 'ok' : 'drop';
         if (m.k === 'sync') return busy ? 'wait' : phase === 'setup' ? 'drop' : 'ok';
         return 'drop';
@@ -353,12 +355,15 @@
         if (m.k === 'req') hostRoll(1 + rnd(6));
         else if (m.k === 'pick') hostMove(m.t);
         else if (m.k === 'again') playAgain();
-        else if (m.k === 'sync') KNet.send({ k: 'snap', n: net.seqOut, p: st.pos, u: st.turn, r: st.roll, w: st.winner });
+        else if (m.k === 'sync') tx(snapMsg(), net.party ? m.f : undefined);
         return;
       }
-      if (m.k === 'go') { net.inbox = []; net.seqIn = 0; start(m.s); return; }
+      if (m.k === 'go') { net.inbox = []; net.seqIn = 0; if (net.party) { if (P) P.started = true; net.q = m.q; net.n = m.q.length; net.me = m.q.indexOf(net.seat); net.bots = new Set(); if (net.me < 0) return; } start(m.s); return; }
       if (m.k === 'snap') {
+        if (net.party && P) P.started = true;
+        if (net.party && m.q) { net.q = m.q; net.n = m.q.length; net.me = m.q.indexOf(net.seat); net.bots = new Set(); for (let i = 0; i < net.n; i++) if (m.b >> i & 1) net.bots.add(i); }
         if (!st || phase === 'setup') start(m.u); // a refreshed joiner that never saw the start
+        else if (net.party) { net.bots = new Set(); for (let i = 0; i < net.n; i++) if (m.b >> i & 1) net.bots.add(i); }
         clearTimers(); { const e = $('#kl-end'); if (e) e.innerHTML = ''; } net.seqIn = m.n; st.pos = m.p.map(a => a.slice()); st.turn = m.u; st.roll = m.r; st.winner = m.w; disp = st.pos.map(a => a.slice()); persist(m.r);
         dieEl.classList.remove('rolling'); L = []; say(''); renderTokens();
         if (st.winner >= 0) return finish(st.winner);
@@ -386,10 +391,135 @@
         if (k === 'pick' && ia(d.t, 0, 3)) return { k, t: d.t };
         return null;
       }
-      if (k === 'go' && ia(d.s, 0, 1)) return { k, s: d.s };
+      if (k === 'go' && ia(d.s, 0, 1)) { if (!net.party) return { k, s: d.s }; return qOk(d.q) ? { k, s: d.s, q: d.q } : null; }
+      if (k === 'snap' && net.party) { if (!qOk(d.q) || !ia(d.n, 0, 1e6) || !ia(d.u, 0, d.q.length - 1) || !ia(d.r, 0, 6) || !ia(d.w, -1, d.q.length - 1) || !ia(d.b, 0, 15) || !Array.isArray(d.p) || d.p.length !== d.q.length || !d.p.every(a => Array.isArray(a) && a.length === 4 && a.every(x => ia(x, -1, 56)))) return null; return d; }
       if ((k === 'roll' && ia(d.v, 1, 6) && ia(d.n, 1, 1e6) && ia(d.h, 0, 1e9 + 7)) || (k === 'move' && ia(d.t, 0, 3) && ia(d.n, 1, 1e6) && ia(d.h, 0, 1e9 + 7))) return d;
       if (k === 'snap' && ia(d.n, 0, 1e6) && ia(d.u, 0, 1) && ia(d.r, 0, 6) && ia(d.w, -1, 1) && Array.isArray(d.p) && d.p.length === 2 && d.p.every(a => Array.isArray(a) && a.length === 4 && a.every(x => ia(x, -1, 56)))) return d;
       return null;
+    }
+
+    // ---------- online play with 2 to 4 friends (a "party" room, relay /party/<code>) ----------
+    // Same plan as above, but the HOST (seat 0) is the referee for everybody. Joiners send {k:'req'} / {k:'pick'} only to the host (to: 0);
+    // the host sends roll / move / snap to all. If a friend's connection is gone for 20 seconds the host plays that colour as a computer.
+    const PARTY = 'wss://kangaroo-play.kanchan164432.workers.dev/party/';
+    const qOk = q => Array.isArray(q) && q.length >= 2 && q.length <= 4 && q.every((x, i) => ia(x, 0, 3) && (i === 0 || x > q[i - 1])) && q[0] === 0;
+    const tx = (d, to) => net.party ? partySend(d, to) : KNet.send(d);
+    const them = m => net.party ? m.pi : 1;
+    function snapMsg() { const m = { k: 'snap', n: net.seqOut, p: st.pos, u: st.turn, r: st.roll, w: st.winner }; if (net.party) { m.q = net.q; m.b = [...net.bots].reduce((a, i) => a | 1 << i, 0); } return m; }
+    let P = null; // the live party connection: { ws, code, seat, n, up, host, ended, ctx }
+    function partySend(d, to) {
+      try { if (P && P.ws && P.ws.readyState === 1) { const o = { t: 'm', d }; if (to !== undefined) o.to = to; P.ws.send(JSON.stringify(o)); return true; } } catch (e) {}
+      return false;
+    }
+    function partyClose(bye) {
+      if (!P) return; const c = P; P = null; c.ended = true; clearTimeout(c.rt); clearInterval(c.watch); (c.botT || []).forEach(clearTimeout);
+      try { if (bye && c.ws.readyState === 1) c.ws.send('{"t":"bye"}'); c.ws.close(); } catch (e) {}
+      if (net && net.party) net.dead = true;
+    }
+    const pcode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = 'Q'; for (let i = 0; i < 3; i++) c += A[rnd(A.length)]; return c; };
+    function partyHome() {
+      if (window.KNet) KNet.leave(); partyClose(true); clearTimers(); my = ++session; phase = 'setup'; net = null;
+      app.innerHTML = `<div id="kl-root" class="kl-wrap"><h1>Ludo 🎲</h1><div class="q">Play with 2 to 4 friends online</div>
+        <div class="kl-small">Each friend uses their own phone or computer. No sign-up and no chat. You share a short code.</div>
+        <div class="kl-row"><button class="go" id="kl-pm" type="button">➕ Make a game</button></div>
+        <div class="kl-row" id="kl-pn" hidden><button class="pill" data-n="2" type="button">2 players</button><button class="pill" data-n="3" type="button">3 players</button><button class="pill" data-n="4" type="button">4 players</button></div>
+        <div class="kl-row"><input id="kl-pc" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Game code" placeholder="CODE" style="font-size:26px;width:5.5em;text-align:center;text-transform:uppercase"><button class="go" id="kl-pj" type="button">🔑 Join</button></div>
+        <div class="kl-small" id="kl-perr" role="status" style="color:#c92a2a"></div>
+        <div class="kl-row"><button class="pill" id="kl-mode" type="button">⬅ Change how to play</button></div></div>`;
+      $('#kl-mode').onclick = modeScreen;
+      $('#kl-pm').onclick = () => { $('#kl-pn').hidden = false; };
+      $('#kl-pn').querySelectorAll('button').forEach(b => b.onclick = () => partyConnect(pcode(), true, +b.dataset.n, 0));
+      $('#kl-pj').onclick = () => { const c = $('#kl-pc').value.trim().toUpperCase(); if (!/^[A-HJ-NP-Z2-9]{4}$/.test(c)) { $('#kl-perr').textContent = 'The code has 4 letters or numbers.'; return; } partyConnect(c, false, 0, 0); };
+    }
+    const perr = txt => { const e = $('#kl-perr'); if (e) e.textContent = txt; };
+    function partyConnect(code, host, n, tries) {
+      partyClose(true); net = { party: true, me: -1, host, seqOut: 0, seqIn: 0, inbox: [], gameNo: 0, dead: false, n: n || 0, q: null, bots: new Set(), seat: host ? 0 : -1 };
+      const ctx = net; let ws;
+      try { ws = new WebSocket(PARTY + code + '?role=' + (host ? 'host&n=' + n : 'join')); } catch (e) { return perr('Could not connect. Check your internet.'); }
+      const c = P = { ws, code, seat: host ? 0 : -1, n, up: [], host, ended: false, ctx, started: false, down: [], botT: [] };
+      const conn = setTimeout(() => { if (!c.ok && !c.ended) { partyClose(false); partyHome(); perr('Could not connect. Check your internet and try again.'); } }, 9000);
+      c.watch = setInterval(() => { if (!root()) partyClose(true); }, 1000);
+      ws.onmessage = ev => { if (P !== c) return; let o; try { o = JSON.parse(ev.data); } catch (e) { return; } onParty(c, o, conn, tries); };
+      ws.onclose = () => { clearTimeout(conn); if (P === c && !c.ended) reconnect(c, 0); };
+      ws.onerror = () => {};
+    }
+    function reconnect(c, k) {
+      if (P !== c || c.ended) return;
+      if (!c.ok) { partyClose(false); partyHome(); perr('Could not connect. Check your internet and try again.'); return; }
+      if (k >= 22) { partyClose(false); net.dead = true; if (phase !== 'over') { phase = 'dead'; say('The connection was lost.'); if (!c.started) partyLobbyMsg('The connection was lost.'); } return; }
+      say('Reconnecting…');
+      c.rt = setTimeout(() => {
+        if (P !== c || c.ended) return; let ws;
+        try { ws = new WebSocket(PARTY + c.code + '?role=' + (c.host ? 'host' : 'join') + '&resume=1&seat=' + c.seat); } catch (e) { return reconnect(c, k + 1); }
+        c.ws = ws; ws.onmessage = ev => { if (P !== c) return; let o; try { o = JSON.parse(ev.data); } catch (e) { return; } onParty(c, o, 0, 0); };
+        ws.onclose = () => { if (P === c && !c.ended) reconnect(c, k + 1); }; ws.onerror = () => {};
+      }, 2000);
+    }
+    const partyLobbyMsg = txt => { const e = $('#kl-pl'); if (e) e.textContent = txt; };
+    function onParty(c, o, conn, tries) {
+      const ctx = c.ctx;
+      if (o.t === 'err') {
+        clearTimeout(conn); const r = o.reason; c.ended = true;
+        if (r === 'code-in-use' && c.host && tries < 6) { partyClose(false); return partyConnect(pcode(), true, c.n, tries + 1); }
+        partyClose(false); if (c.ok) { net.dead = true; return say('The game is not available any more.'); }
+        partyHome(); return perr(r === 'room-full' ? 'That game is full or has already started.' : r === 'no-such-room' ? 'That code does not work. Check it, or ask for a new one.' : 'Could not start. Try again.');
+      }
+      if (o.t === 'hello') {
+        clearTimeout(conn); const first = !c.ok; c.ok = true; c.seat = o.seat; c.n = o.n; c.up = o.up || []; net.seat = o.seat; net.n = o.n;
+        if (first) return partyLobby(c);
+        say(''); // a reconnect: the host sends everybody the board, a friend asks for it
+        if (c.host) { if (c.started) later(hostSnap, 300); } else if (c.started) tx({ k: 'sync' }, 0);
+        return;
+      }
+      if (o.t === 'up') { const was = c.up; c.up = o.up || []; if (!c.started) return partyLobby(c); return partyPresence(c, was); }
+      if (o.t === 'left') { c.ended = true; net.dead = true; clearTimers(); if (phase === 'over') { say('The host left.'); const a = $('#kl-again'); if (a) a.remove(); } else { phase = 'dead'; if (c.started) { say('The host left. The game is over.'); } else partyHome(), perr('The host left.'); } partyClose(false); return; }
+      if (o.t === 'm' && o.d && typeof o.d === 'object') {
+        if (net !== ctx || net.dead) return;
+        const d = o.d, f = o.f;
+        if (!c.started && !(!c.host && (d.k === 'go' || d.k === 'snap'))) return;
+        const m = accept(d); if (!m) return;
+        if (c.host) { m.pi = net.q ? net.q.indexOf(f) : -1; m.f = f; if (m.pi < 0) return; }
+        if (net.inbox.length >= 12) net.inbox.shift();
+        net.inbox.push(m); drain();
+      }
+    }
+    function partyLobby(c) {
+      if (c.started) return;
+      const seats = []; for (let i = 0; i < c.n; i++) seats.push(`<div class="kl-seat" style="border-left:14px solid ${HEX[i]}"><span>${DOT[i]} ${NAMES[i]}${i === c.seat ? ' (You)' : ''}</span><b>${c.up[i] ? '✅ Here' : '⏳ Waiting'}</b></div>`);
+      const cnt = c.up.filter(Boolean).length;
+      app.innerHTML = `<div id="kl-root" class="kl-wrap"><h1>Ludo 🎲</h1>
+        ${c.host ? `<div class="q">Share this code with your friends</div><div style="font-size:clamp(40px,12vw,64px);font-weight:900;letter-spacing:.12em">${c.code}</div>
+        <div class="kl-row"><button class="pill" id="kl-cp" type="button">📋 Copy code</button><button class="pill" id="kl-cl" type="button">🔗 Copy link</button></div>
+        <div class="kl-small">Ask a grown-up before you share links. The code stops working after about 3 hours.</div>` : `<div class="q">You joined game ${c.code}</div><div class="kl-small">Wait for the host to start. You are ${NAMES[c.seat]}.</div>`}
+        <div id="kl-seats">${seats.join('')}</div>
+        <div class="kl-small" id="kl-pl" role="status"></div>
+        <div class="kl-row">${c.host ? `<button class="go" id="kl-ps" type="button" ${cnt < 2 ? 'disabled' : ''}>▶ Start with ${cnt} players</button>` : ''}<button class="pill" id="kl-px" type="button">🚪 Leave</button></div></div>`;
+      $('#kl-px').onclick = () => { partyClose(true); modeScreen(); };
+      if (c.host) {
+        $('#kl-cp').onclick = () => { try { navigator.clipboard.writeText(c.code); partyLobbyMsg('Code copied!'); } catch (e) { partyLobbyMsg('Code: ' + c.code); } };
+        $('#kl-cl').onclick = () => { const u = location.origin + location.pathname.replace(/[^/]*$/, '') + 'kids.html#party=' + c.code; try { navigator.clipboard.writeText(u); partyLobbyMsg('Link copied!'); } catch (e) { partyLobbyMsg(u); } };
+        $('#kl-ps').onclick = () => {
+          const q = []; c.up.forEach((u, i) => { if (u) q.push(i); }); if (q.length < 2) return;
+          try { c.ws.send('{"t":"lock"}'); } catch (e) {}
+          c.started = true; net.q = q; net.n = q.length; net.me = 0; net.host = true; net.gameNo = 0; net.bots = new Set();
+          tx({ k: 'go', s: 0, q }); start(0);
+        };
+      }
+    }
+    function partyPresence(c, was) { // a seat went down or came back during the game
+      if (!net || !net.q) return;
+      net.q.forEach((seat, pi) => {
+        const nowUp = !!c.up[seat], wasUp = !!was[seat]; if (pi === net.me) return;
+        if (nowUp && !wasUp) { clearTimeout(c.down[pi]); if (c.host) { net.bots.delete(pi); later(hostSnap, 400); } say(NAMES[st.colors[pi]] + ' is back!'); }
+        if (!nowUp && wasUp) {
+          say(NAMES[st.colors[pi]] + ' lost the connection…');
+          if (c.host) c.down[pi] = setTimeout(() => {
+            if (P !== c || c.up[seat]) return; net.bots.add(pi); say(NAMES[st.colors[pi]] + ' is away. The computer plays for them.'); hostSnap();
+            if (phase === 'roll' && st.turn === pi) later(() => { if (phase === 'roll' && st.turn === pi) hostRoll(1 + rnd(6)); }, 600);
+            else if (phase === 'pick' && st.turn === pi) later(() => { if (phase === 'pick' && st.turn === pi) hostMove(aiPick(st, L, st.roll)); }, 600);
+          }, 20000);
+        }
+      });
     }
     function online(code, saved) {
       if (!window.KNet) return;
@@ -423,7 +553,7 @@
         KNet.rejoin(o); KNet.saveState(saved); // saved again: leave() in the menu had wiped it
       } else if (code != null) KNet.joinRoom(code, 'ludo', o); else KNet.open('ludo', o);
     }
-    (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: code => online(code), resume: () => { const s = KNet.takeState(); if (ludoOk(s)) online(null, s); } });
+    (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: code => online(code), partyHome: () => partyHome(), partyJoin: code => { partyHome(); const i = $('#kl-pc'); if (i) { i.value = code; $('#kl-pj').click(); } }, resume: () => { const s = KNet.takeState(); if (ludoOk(s)) online(null, s); } });
     modeScreen();
   }
   (window.KNetGames = window.KNetGames || {}).ludo = Object.assign(window.KNetGames.ludo || {}, { name: 'Ludo', emoji: '🎲', band: BAND, join: null });

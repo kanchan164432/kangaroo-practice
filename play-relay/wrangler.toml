@@ -7,6 +7,10 @@ name = "ROOMS"
 class_name = "Room"
 
 [[durable_objects.bindings]]
+name = "PARTIES"
+class_name = "Party"
+
+[[durable_objects.bindings]]
 name = "BOARD"
 class_name = "Board"
 
@@ -25,3 +29,7 @@ new_sqlite_classes = ["Board"]
 [[migrations]]
 tag = "v3"
 new_sqlite_classes = ["Sync"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["Party"]

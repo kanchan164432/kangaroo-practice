@@ -10,6 +10,15 @@ export default {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/board/')) return boardRoute(req, env, url);
     if (url.pathname.startsWith('/sync/')) return syncRoute(req, env, url);
+    const pm = url.pathname.match(/^\/party\/([A-Za-z0-9]{4,6})$/);
+    if (pm) {
+      const pc = pm[1].toUpperCase();
+      if (!CODE.test(pc)) return new Response('bad code', { status: 400 });
+      if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      const po = req.headers.get('Origin');
+      if (po && !ALLOWED.includes(po)) return new Response('forbidden', { status: 403 });
+      return env.PARTIES.get(env.PARTIES.idFromName(pc)).fetch(req);
+    }
     const m = url.pathname.match(/^\/room\/([A-Za-z0-9]{4,6})$/);
     if (!m) return new Response('Kangaroo Corner play relay', { status: 200 });
     const code = m[1].toUpperCase();
@@ -97,6 +106,78 @@ export class Room {
       return;
     }
     if (exp) await this.state.storage.setAlarm(gone ? Math.min(exp, gone.at + GRACE_MS) : exp);
+  }
+}
+
+// A "party" room holds 2 to 4 players (seat 0 is the host). Every message from a seat is copied to the others, tagged with the sender's
+// seat (or only to one seat when "to" is given). It stores nothing about the game, has no chat, and closes after 3 hours.
+export class Party {
+  constructor(state) { this.state = state; }
+  #seat(w) { const t = (this.state.getTags(w) || [])[0]; return t ? +t.slice(1) : -1; }
+  async #up(x) { const n = (await this.state.storage.get('n')) || 2, live = this.state.getWebSockets().filter(w => w !== x), up = []; for (let i = 0; i < n; i++) up.push(live.some(w => this.#seat(w) === i) ? 1 : 0); return up; }
+  async #tell(x) { const up = await this.#up(x), m = JSON.stringify({ t: 'up', up }); for (const w of this.state.getWebSockets()) if (w !== x) try { w.send(m); } catch (e) {} }
+  async fetch(req) {
+    const q = new URL(req.url).searchParams, host = q.get('role') === 'host', resume = q.get('resume') === '1';
+    const pair = new WebSocketPair(), [client, server] = Object.values(pair);
+    const refuse = reason => { server.accept(); server.send(JSON.stringify({ t: 'err', reason })); server.close(1008, reason); return new Response(null, { status: 101, webSocket: client }); };
+    const live = this.state.getWebSockets(), exp = await this.state.storage.get('exp'), ended = await this.state.storage.get('ended');
+    const alive = exp && Date.now() < exp && !ended;
+    let seat;
+    if (resume) {
+      if (!alive) return refuse('no-such-room');
+      const n = (await this.state.storage.get('n')) || 2; seat = +q.get('seat');
+      if (!Number.isInteger(seat) || seat < 0 || seat >= n) return refuse('no-such-room');
+      for (const w of live) if (this.#seat(w) === seat) try { w.close(1000, 'replaced'); } catch (e) {}
+    } else if (host) {
+      if (alive) return refuse('code-in-use');
+      const n = Math.max(2, Math.min(4, +q.get('n') || 2));
+      await this.state.storage.deleteAll();
+      await this.state.storage.put('exp', Date.now() + MAX_AGE_MS); await this.state.storage.put('n', n); await this.state.storage.setAlarm(Date.now() + MAX_AGE_MS);
+      seat = 0;
+    } else {
+      if (!alive) return refuse('no-such-room');
+      if (await this.state.storage.get('locked')) return refuse('room-full');
+      const n = (await this.state.storage.get('n')) || 2;
+      for (let i = 1; i < n; i++) if (!live.some(w => this.#seat(w) === i)) { seat = i; break; }
+      if (seat === undefined) return refuse('room-full');
+    }
+    this.state.acceptWebSocket(server, ['s' + seat]);
+    server.send(JSON.stringify({ t: 'hello', seat, n: (await this.state.storage.get('n')) || 2, up: await this.#up() }));
+    if (seat === 0) await this.state.storage.setAlarm((await this.state.storage.get('exp')) || Date.now() + MAX_AGE_MS);
+    await this.#tell();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  async webSocketMessage(ws, msg) {
+    if (typeof msg !== 'string' || msg.length > MAX_MSG) return;
+    let o; try { o = JSON.parse(msg); } catch (e) { return; }
+    if (!o || typeof o !== 'object') return;
+    const me = this.#seat(ws);
+    if (o.t === 'bye') { try { ws.close(1000, 'bye'); } catch (e) {} if (me === 0) await this.#end(true); else await this.#tell(ws); return; }
+    if (o.t === 'lock') { if (me === 0) await this.state.storage.put('locked', 1); return; }
+    if (o.t !== 'm') return;
+    const out = JSON.stringify({ t: 'm', f: me, d: o.d });
+    if (out.length > MAX_MSG + 30) return;
+    for (const w of this.state.getWebSockets()) { if (w === ws) continue; if (Number.isInteger(o.to) && this.#seat(w) !== o.to) continue; try { w.send(out); } catch (e) {} }
+  }
+  async webSocketClose(ws) { return this.#gone(ws); }
+  async webSocketError(ws) { return this.#gone(ws); }
+  async #gone(ws) {
+    if (await this.state.storage.get('ended')) return;
+    const me = this.#seat(ws), live = this.state.getWebSockets().filter(w => w !== ws);
+    if (live.some(w => this.#seat(w) === me)) return; // this seat already came back
+    await this.#tell(ws);
+    if (me === 0) { const exp = (await this.state.storage.get('exp')) || Date.now(); await this.state.storage.setAlarm(Math.min(exp, Date.now() + GRACE_MS)); }
+  }
+  async #end(explicit) {
+    await this.state.storage.put('ended', 1);
+    for (const w of this.state.getWebSockets()) try { if (explicit) w.send(JSON.stringify({ t: 'left' })); w.close(1000, 'over'); } catch (e) {}
+  }
+  async alarm() {
+    const now = Date.now(), exp = await this.state.storage.get('exp');
+    if (await this.state.storage.get('ended')) return;
+    if (exp && now >= exp) return this.#end(false);
+    if (!this.state.getWebSockets().some(w => this.#seat(w) === 0)) return this.#end(true); // the host did not come back
+    if (exp) await this.state.storage.setAlarm(exp);
   }
 }
 
