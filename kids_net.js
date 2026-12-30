@@ -192,15 +192,27 @@
     const back = c.querySelector('#kn-back'); if (back) back.onclick = () => { leave(); if (O.onBack) O.onBack(); };
     return c;
   }
-  function viewStart(g) {
-    game = g; const c = view(`<h2 id="kn-h" tabindex="-1">👫 Play a friend online</h2>
-      <p class="kn-small">No sign-up. No chat. You share a short code with your friend.</p>
-      <div class="kn-row"><button class="kn-btn big good" id="kn-mk" type="button">🆕 Make a room</button></div>
+  function viewStart(g) { game = g; pendingGame = g; viewFriends(); }
+  function viewFriends(msg) {
+    const list = friendsGet();
+    const rows = list.map(f => `<div class="kn-row"><button class="kn-btn big good" type="button" data-f="${esc(f.code)}">👫 ${f.name ? esc(f.name) + ' · ' : 'Friend · '}${esc(fmt(f.code))}</button><button class="kn-btn alt" type="button" data-x="${esc(f.code)}" aria-label="Take this friend off the list">✖</button></div>`).join('');
+    const c = view(`<h2 id="kn-h" tabindex="-1">👫 Play with friends</h2>
+      ${msg ? '<div class="kn-msg bad" role="alert">' + esc(msg) + '</div>' : ''}
+      ${list.length ? '<p class="kn-small">Your friends. Tap one to play again. No code needed.</p>' + rows : '<p class="kn-small">No sign-up. No chat. Make one room, share its code once, then play any game together. The room stays for a week.</p>'}
+      <div class="kn-row"><button class="kn-btn big${list.length ? '' : ' good'}" id="kn-mk" type="button">🆕 Make a new room</button></div>
       <div class="kn-row"><button class="kn-btn big" id="kn-hv" type="button">🔑 I have a code</button></div>
       <div class="kn-row"><button class="kn-link" id="kn-how" type="button">How does this work?</button><button class="kn-btn alt" id="kn-back" type="button">⬅ Back</button></div>`);
     if (!c) return;
-    c.querySelector('#kn-mk').onclick = () => createRoom(g, O);
+    c.querySelectorAll('[data-f]').forEach(b => { b.onclick = () => resumeFriend(b.dataset.f, O); });
+    c.querySelectorAll('[data-x]').forEach(b => { b.onclick = () => { friendForget(b.dataset.x); viewFriends(); }; });
+    c.querySelector('#kn-mk').onclick = () => createLobby(O);
     c.querySelector('#kn-hv').onclick = () => viewJoin('');
+  }
+  function friendsHub(opts) { if (opts) O = opts; closeModal(); game = ''; pendingGame = ''; viewFriends(); }
+  function viewFriendWait() {
+    const f = friendsGet().find(x => x.code === code);
+    view(`<h2 id="kn-h" tabindex="-1">⏳ Waiting for ${f && f.name ? esc(f.name) : 'your friend'}…</h2><div class="kn-wait" role="status">They need to open Play with friends and tap you in their list. This room stays for a week.</div>
+      <div class="kn-row"><button class="kn-btn alt" id="kn-back" type="button">⬅ Back</button></div>`);
   }
   function viewJoin(msg, val) {
     const c = view(`<h2 id="kn-h" tabindex="-1">🔑 Type your friend’s code</h2>
@@ -213,7 +225,7 @@
     const inp = c.querySelector('#kn-in'), m = c.querySelector('#kn-m'); m.textContent = msg || '';
     inp.addEventListener('keydown', e => e.stopPropagation());
     inp.addEventListener('input', () => { const u = inp.value.toUpperCase(); if (u !== inp.value) inp.value = u; m.textContent = ''; });
-    const go = () => { const n = normalise(inp.value); if (!n.ok) { m.textContent = n.msg; inp.focus(); return; } joinRoom(n.code, game, O); };
+    const go = () => { const n = normalise(inp.value); if (!n.ok) { m.textContent = n.msg; inp.focus(); return; } (n.code[0] === 'Z' ? joinLobby(n.code, O) : joinRoom(n.code, game, O)); };
     c.querySelector('#kn-go').onclick = go;
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   }
@@ -225,7 +237,7 @@
       <div class="kn-row"><button class="kn-btn" id="kn-cc" type="button">📋 Copy code</button><button class="kn-btn" id="kn-cl" type="button">🔗 Copy link</button>${share}</div>
       <div class="kn-msg" id="kn-cm" role="status" aria-live="polite"></div>
       <div class="kn-wait" role="status">⏳ Waiting for your friend…</div>
-      <p class="kn-small">Send the code or the link to your friend. Ask a grown-up before you share links. The code stops working after about 3 hours.</p>
+      <p class="kn-small">Send the code or the link to your friend. Ask a grown-up before you share links. ${lobby ? 'The room stays open for a week, so next time you will not need a code.' : 'The code stops working after about 3 hours.'}</p>
       <div class="kn-row"><button class="kn-link" id="kn-how" type="button">How does this work?</button><button class="kn-btn alt" id="kn-back" type="button">⬅ Cancel</button></div>`);
     if (!c) return;
     const note = t => { const e = c.querySelector('#kn-cm'); if (e) e.textContent = t; };
@@ -249,6 +261,14 @@
     return Promise.resolve(fb());
   }
 
+  // ---------- friends kept for a week (device only): so the same two players never type a code again ----------
+  const FK = 'kids.friends', WEEK = 7 * 864e5; let friendResume = false, pendingGame = '';
+  const myName = () => { try { return (localStorage.getItem('kids.lbname') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12); } catch (e) { return ''; } };
+  const friendsGet = () => { try { const a = JSON.parse(localStorage.getItem(FK) || '[]'); return Array.isArray(a) ? a.filter(f => f && /^[A-HJ-NP-Z2-9]{4}$/.test(f.code || '') && (f.role === 'host' || f.role === 'join') && Date.now() - f.at < WEEK) : []; } catch (e) { return []; } };
+  const friendsPut = a => { try { localStorage.setItem(FK, JSON.stringify(a.slice(0, 12))); } catch (e) {} };
+  function friendSave(c, r) { const a = friendsGet(); if (a.some(f => f.code === c)) return; a.unshift({ code: c, role: r, at: Date.now(), name: '' }); friendsPut(a); }
+  function friendName(c, n) { const a = friendsGet(), f = a.find(x => x.code === c); if (f && n && f.name !== n) { f.name = n; friendsPut(a); } }
+  function friendForget(c) { friendsPut(friendsGet().filter(f => f.code !== c)); }
   // ---------- connection ----------
   // ---------- optional move timer: off by default; it only runs when BOTH players switch it on ----------
   // It is a clock that restarts every time a move goes either way. It never forces a move: at zero it only says "Time's up".
@@ -283,13 +303,13 @@
     peer = hello = ended = false; tmHide(); lobby = false; atts = { mine: '', theirs: '', fired: false }; if (chipEl) { chipEl.remove(); chipEl = null; }
   }
   function gameLeave() { try { if (atts.mine && ws && ws.readyState === 1 && peer) ws.send(JSON.stringify({ t: 'm', d: { k: 'kEnd' } })); } catch (e) {} H = {}; game = ''; atts = { mine: '', theirs: atts.theirs, fired: false }; tmHide(); closeModal(); }
-  function leaveRoom() { lobby = false; leave(); }
-  function leave() { if (lobby && ws && hello) return gameLeave(); try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {} clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; unbanner(); clearSession(); teardown(); H = {}; role = ''; code = ''; closeModal(); }
+  function leaveRoom() { friendForget(code); lobby = false; leave(); }
+  function leave() { if (lobby && ws && hello) return gameLeave(); try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {} clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; friendResume = false; pendingGame = ''; unbanner(); clearSession(); teardown(); H = {}; role = ''; code = ''; closeModal(); }
   function leaveGame() { if (lobby && ws && hello) { gameLeave(); showRoom(); return; } const b = O.onBack; leave(); if (b) b(); }
 
-  function connect(r, c, res) {
+  function connect(r, c, res, keep) {
     teardown(); role = r; code = c;
-    let s; try { s = new WebSocket(RELAY + c + '?role=' + (r === 'host' ? 'host' : 'join') + (res ? '&resume=1' : '')); } catch (e) { return fail('connect'); }
+    let s; try { s = new WebSocket(RELAY + c + '?role=' + (r === 'host' ? 'host' : 'join') + (res ? '&resume=1' : '') + (keep ? '&keep=1' : '')); } catch (e) { return fail('connect'); }
     ws = s;
     tConn = setTimeout(() => { if (ws === s && !hello) fail('timeout'); }, CONNECT_MS);
     s.onmessage = ev => { if (ws === s) fromRelay(ev.data); };
@@ -305,24 +325,27 @@
     if (o.t === 'hello') {
       hello = true; clearTimeout(tConn); tConn = 0; recon = 0;
       tPing = setInterval(() => { try { if (ws && ws.readyState === 1) ws.send('{"t":"ping"}'); } catch (e) {} }, PING_MS);
-      if (o.resumed) { /* back in the same room: wait quietly for the friend, no new screen */ }
+      if (o.resumed) { if (friendResume) viewFriendWait(); /* else: back in the same room, wait quietly for the friend, no new screen */ }
       else if (role === 'host') { viewHost(); tWait = setTimeout(() => { if (!peer) { teardown(); viewError('Nobody joined for a while, so this code was closed. Make a new one.', () => createRoom(game, O)); } }, HOST_WAIT_MS); }
       else viewWaitStart();
     } else if (o.t === 'peer') {
-      peer = true; clearTimeout(tWait); tWait = 0; unbanner(); const wasResuming = resuming, wasFresh = fresh; resuming = false; fresh = false;
+      peer = true; clearTimeout(tWait); tWait = 0; unbanner(); const wasResuming = resuming, wasFresh = fresh, wasFR = friendResume; resuming = false; fresh = false; friendResume = false;
+      if (lobby && wasFR) { lobbyPeer(true); return; }
       if (wasResuming) { saveSession(); tmShow(); if (tmMine) tmRaw(true); const f = wasFresh ? H.resume : H.back; if (f) try { f(role); } catch (e) {} return; }
-      if (lobby) { lobbyPeer(); return; }
+      if (lobby) { lobbyPeer(role === 'host'); return; }
       if (role === 'join') viewWaitStart();
       saveSession(); tmShow(); if (tmMine) tmRaw(true);
       if (H.peer) try { H.peer(role); } catch (e) {}
     } else if (o.t === 'away') {
-      peer = false; banner("📶 Your friend's connection dropped. Waiting for them to come back…", true);
+      peer = false; if (!friendResume) banner("📶 Your friend's connection dropped. Waiting for them to come back…", true);
     } else if (o.t === 'back') {
+      if (lobby && friendResume) { peer = true; friendResume = false; resuming = false; lobbyPeer(); return; }
       peer = true; unbanner(); tmLast = Date.now(); if (tmMine) tmRaw(true); if (H.back) try { H.back(role); } catch (e) {}
     } else if (o.t === 'left') {
       lostFriend('left');
     } else if (o.t === 'err') {
       const why = o.reason; ended = true;
+      if (lobby && friendResume) { friendResume = false; resuming = false; friendForget(code); teardown(); return viewError('That room has closed, so it was taken off your list. Make a new room, or ask your friend for a new code.', () => viewFriends()); }
       if (resuming) { resuming = false; clearSession(); unbanner(); teardown(); return lostFriend('lost'); }
       if (why === 'code-in-use' && role === 'host' && tries < 3) { tries++; return connect('host', genCode(game)); }
       teardown();
@@ -334,6 +357,7 @@
       if (d.k === 'knTimer') { tmIncoming(d); return; }
       if (d.k === 'kAtt') { atts.theirs = typeof d.g === 'string' ? d.g : ''; attCheck(); return; }
       if (d.k === 'kPick') { if (lobby && LH.pick && typeof d.g === 'string') LH.pick(d.g); return; }
+      if (d.k === 'kName') { if (lobby && typeof d.n === 'string') friendName(code, d.n.replace(/[^A-Za-z0-9]/g, '').slice(0, 12)); return; }
       if (d.k === 'kEnd') { const was = atts.mine; atts.theirs = ''; if (lobby && was) friendEndedGame(); return; }
       tmLast = Date.now(); tmZero = 0;
       if (H.msg) try { H.msg(d); } catch (e) {}
@@ -357,6 +381,7 @@
     tRecon = setTimeout(() => { if (ended || !role || !code) return; connect(role, code, true); }, recon === 1 ? 400 : 5000);
   }
   function lostFriend(why) {
+    if (lobby && why === 'left') friendForget(code);
     clearTimeout(tRecon); unbanner(); clearSession(); teardown(); ended = true;
     const r = H.left ? (function () { try { return H.left(why); } catch (e) { return undefined; } })() : undefined;
     if (r === 'quiet') return;
@@ -449,21 +474,23 @@
     chipEl.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9000;min-height:44px;padding:8px 14px;border:2px solid #5f7dff;border-radius:22px;font:700 16px system-ui,sans-serif;background:#fff;color:#33316b;cursor:pointer;box-shadow:0 3px 8px #0003';
     chipEl.onclick = () => showRoom(); document.body.appendChild(chipEl);
   }
-  function lobbyPeer() { LH.pick = key => {
+  function lobbyPeer(auto) { LH.pick = key => {
       const g = ROOMGAMES.find(x => x[0] === key); if (!g) return;
       const m = modal(`<h2>${g[2]} Your friend picked ${esc(g[1])}</h2><p>Do you want to play?</p>
         <div class="kn-row"><button class="kn-btn alt" type="button" id="kn-no">Not now</button><button class="kn-btn good" type="button" data-first="1" id="kn-yes">Play!</button></div>`, 'Friend picked a game', null, { noBackdrop: true });
       m.el.querySelector('#kn-no').onclick = m.close; m.el.querySelector('#kn-yes').onclick = () => { m.close(); if (atts.mine) gameLeave(); openGame(key); };
-    }; showRoom(); }
-  function createLobby(opts) { if (opts) O = opts; closeModal(); game = 'room'; tries = 0; viewConnecting(); connect('host', genCode('room')); lobby = true; }
-  function joinLobby(raw, opts) { if (opts) O = opts; closeModal(); const n = normalise(raw); game = 'room'; if (!n.ok) return viewJoin(n.msg, String(raw || '').slice(0, 14)); viewConnecting(); connect('join', n.code); lobby = true; }
+    }; showRoom(); friendSave(code, role); { const n = myName(); if (n) rawSend({ k: 'kName', n }); }
+    if (pendingGame && auto) { const g = pendingGame; pendingGame = ''; setTimeout(() => { if (lobby && peer) pickGame(g); }, 300); } }
+  function createLobby(opts) { if (opts) O = opts; closeModal(); game = 'room'; tries = 0; friendResume = false; viewConnecting(); connect('host', genCode('room'), false, true); lobby = true; }
+  function resumeFriend(c, opts) { const f = friendsGet().find(x => x.code === c); if (!f) return viewFriends(); if (opts) O = opts; closeModal(); game = 'room'; tries = 0; friendResume = true; resuming = true; fresh = false; recon = 0; viewConnecting(); connect(f.role, f.code, true); lobby = true; role = f.role; code = f.code; }
+  function joinLobby(raw, opts) { if (opts) O = opts; closeModal(); friendResume = false; const n = normalise(raw); game = 'room'; if (!n.ok) return viewJoin(n.msg, String(raw || '').slice(0, 14)); viewConnecting(); connect('join', n.code); lobby = true; }
 
   // ---------- invite links: kids.html#join=CODE&g=ludo ----------
   let suppressAuto = false;
   function handleHash(openByName) {
     try {
       const h = location.hash; opener = openByName;
-      if (/^#room=/.test(h)) { const rc = h.slice(6, 26); history.replaceState(null, '', location.pathname + location.search); const ob = { onBack: () => { location.href = location.pathname; } }; if (rc.toLowerCase() === 'new') createLobby(ob); else joinLobby(rc, ob); return true; }
+      if (/^#room=/.test(h)) { const rc = h.slice(6, 26); history.replaceState(null, '', location.pathname + location.search); const ob = { onBack: () => { location.href = location.pathname; } }; if (rc.toLowerCase() === 'new') createLobby(ob); else if (rc.toLowerCase() === 'hub') friendsHub(ob); else joinLobby(rc, ob); return true; }
       if (!/^#join=/.test(h)) return false;
       const p = new URLSearchParams(h.slice(1)), c = (p.get('join') || '').slice(0, 20), key = (p.get('g') || gameOfCode(c) || 'ludo').toLowerCase();
       const reg = (window.KNetGames || {})[key];
@@ -515,7 +542,7 @@
   });
 
   window.KNet = {
-    open, createRoom, joinRoom, createLobby, joinLobby, leaveRoom, send, leave, leaveGame, explain, handleHash, handleResume, rejoin, takeState, saveState, games, fmt, normalise, clean, gameOfCode,
+    open, createRoom, joinRoom, createLobby, joinLobby, friendsHub, resumeFriend, leaveRoom, send, leave, leaveGame, explain, handleHash, handleResume, rejoin, takeState, saveState, games, fmt, normalise, clean, gameOfCode,
     onPeer: f => { H.peer = f; }, onMessage: f => { H.msg = f; }, onLeft: f => { H.left = f; }, onResume: f => { H.resume = f; }, onFriendBack: f => { H.back = f; },
     get role() { return role; }, get connected() { return !!(ws && peer); }
   };

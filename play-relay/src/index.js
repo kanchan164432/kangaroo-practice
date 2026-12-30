@@ -1,9 +1,9 @@
 // Kangaroo Corner "play with a friend" relay.
 // A room is a Durable Object named by a random code. It holds at most two WebSockets and copies each
-// small JSON message from one to the other. It stores nothing, has no chat, and closes after 3 hours.
+// small JSON message from one to the other. It stores nothing about the game, has no chat, and closes after 3 hours (a "friend room" made with keep=1 stays for 7 days so the same two players can come back without a new code).
 const ALLOWED = ['https://kangaroo.kanchankumari.com', 'http://localhost:8123', 'http://127.0.0.1:8123'];
 const CODE = /^[A-HJ-NP-Z2-9]{4,6}$/; // no 0/O/1/I
-const MAX_MSG = 400, MAX_AGE_MS = 3 * 3600 * 1000, GRACE_MS = 90 * 1000; // how long a room waits for a player to come back
+const MAX_MSG = 400, MAX_AGE_MS = 3 * 3600 * 1000, KEEP_MS = 7 * 24 * 3600 * 1000, /* friend rooms stay for a week */ GRACE_MS = 90 * 1000; // how long a room waits for a player to come back
 
 export default {
   async fetch(req, env) {
@@ -34,7 +34,7 @@ export default {
 export class Room {
   constructor(state) { this.state = state; }
   async fetch(req) {
-    const q = new URL(req.url).searchParams, role = q.get('role') === 'host' ? 'host' : 'join', resume = q.get('resume') === '1';
+    const q = new URL(req.url).searchParams, role = q.get('role') === 'host' ? 'host' : 'join', resume = q.get('resume') === '1', keepQ = q.get('keep') === '1';
     const live = this.state.getWebSockets(), tagOf = w => (this.state.getTags(w) || [])[0];
     const hasHost = live.some(w => tagOf(w) === 'host');
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
@@ -53,8 +53,9 @@ export class Room {
         await this.state.storage.delete('gone'); await this.state.storage.setAlarm(exp);
         server.send(JSON.stringify({ t: 'peer', n: 2 })); for (const w of others) try { w.send(JSON.stringify({ t: 'back' })); } catch (e) {}
       } else { // the other player is away too: keep waiting for them, but not for ever
+        const keep = await this.state.storage.get('keep');
         const g = await this.state.storage.get('gone'), at = g && g.tag === other ? g.at : Date.now();
-        await this.state.storage.put('gone', { tag: other, at }); await this.state.storage.setAlarm(Math.min(exp, at + GRACE_MS));
+        if (keep) { await this.state.storage.setAlarm(exp); } else { await this.state.storage.put('gone', { tag: other, at }); await this.state.storage.setAlarm(Math.min(exp, at + GRACE_MS)); }
         server.send(JSON.stringify({ t: 'away' }));
       }
       return new Response(null, { status: 101, webSocket: client });
@@ -63,7 +64,7 @@ export class Room {
     if (role === 'join' && !hasHost) return refuse('no-such-room');
     if (live.length >= 2) return refuse('room-full');
     if (role === 'host' && exp && Date.now() < exp && !ended) return refuse('code-in-use'); // room still held for a returning host
-    if (role === 'host') { await this.state.storage.deleteAll(); await this.state.storage.put('exp', Date.now() + MAX_AGE_MS); await this.state.storage.setAlarm(Date.now() + MAX_AGE_MS); }
+    if (role === 'host') { const life = keepQ ? KEEP_MS : MAX_AGE_MS; await this.state.storage.deleteAll(); await this.state.storage.put('exp', Date.now() + life); if (keepQ) await this.state.storage.put('keep', 1); await this.state.storage.setAlarm(Date.now() + life); }
     this.state.acceptWebSocket(server, [role]);
     server.send(JSON.stringify({ t: 'hello', role }));
     if (role === 'join') for (const w of this.state.getWebSockets()) try { w.send(JSON.stringify({ t: 'peer', n: 2 })); } catch (e) {}
@@ -92,9 +93,11 @@ export class Room {
     }
     if (await this.state.storage.get('ended')) return;
     // not explicit (page refreshed, phone slept, signal dropped): keep the room for a short while so they can come back
-    const at = Date.now(); await this.state.storage.put('gone', { tag, at });
+    const at = Date.now(), keep = await this.state.storage.get('keep');
     for (const w of others) try { w.send(JSON.stringify({ t: 'away' })); } catch (e) {}
     const exp = (await this.state.storage.get('exp')) || at + GRACE_MS;
+    if (keep) { await this.state.storage.setAlarm(exp); return; } // a friend room waits for its week
+    await this.state.storage.put('gone', { tag, at });
     await this.state.storage.setAlarm(Math.min(exp, at + GRACE_MS));
   }
   async alarm() {

@@ -17,13 +17,31 @@
   .kl-t.sel .kl-body{stroke:#111;stroke-width:.24}
   .kl-t.fin .kl-in{transform:scale(.6)}
   @keyframes kl-pulse{0%,100%{transform:scale(1.05)}50%{transform:scale(1.35)}}
+  .kl-focus{position:fixed;inset:0;width:100vw;height:100%;max-width:none;margin:0;z-index:2147483000;overflow:auto;background:linear-gradient(#cfe8ff,#fdf6d8);display:flex;flex-direction:column;align-items:center;justify-content:center;overscroll-behavior:none;padding:6px;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+  .kl-focus .kl-board{width:min(94vw,60vh)}
+  .kl-focus .kl-log,.kl-focus .kl-small,.kl-focus #kl-auto,.kl-focus #kl-new,.kl-focus #kl-fb,.kl-focus h1{display:none}
+  .kl-focus .kl-die{--s:clamp(54px,12vh,72px);margin:6px}
+  #kl-ub{display:none;position:fixed;right:10px;top:10px;z-index:2147483001;border:0;border-radius:14px;padding:10px 14px;font:800 15px inherit;background:#33316b;color:#fff;opacity:.85;overflow:hidden}
+  .kl-focus #kl-ub{display:block}
+  #kl-ub i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffd43b}
+  #kl-ub.hold i{width:100%;transition:width 1.4s linear}
   .kl-dieb{font:inherit;border:0;background:none;cursor:pointer;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:clamp(15px,4vw,20px);color:#33316b}
-  .kl-die{width:clamp(64px,18vw,84px);aspect-ratio:1;background:#fff;border-radius:16px;border:5px solid #333;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8%;box-shadow:0 5px 0 #0003}
-  .kl-die.rolling{animation:kl-roll .18s linear infinite}
-  .kl-die i{width:70%;height:70%;border-radius:50%;margin:auto;background:transparent}
-  .kl-die i.p{background:#222}
-  .kl-dieb.ready .kl-die{outline:6px solid #ffd43b}
-  @keyframes kl-roll{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.08)}100%{transform:rotate(-12deg)}}
+  .kl-die{--s:clamp(60px,16vw,78px);width:var(--s);height:var(--s);perspective:380px;margin:10px}
+  .kl-cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+  .kl-die.rolling .kl-cube{transition:transform .13s linear}
+  .kl-die.rolling{animation:kl-hop .5s ease-in-out infinite}
+  .kl-f{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#e6e6f0);border:3px solid #333;border-radius:14%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9%;backface-visibility:hidden;box-sizing:border-box}
+  .kl-f i{width:72%;height:72%;border-radius:50%;margin:auto;background:transparent}
+  .kl-f i.p{background:radial-gradient(circle at 35% 35%,#555,#111)}
+  .kl-cube.blank .kl-f i{background:transparent}
+  .kl-f1{transform:translateZ(calc(var(--s)/2))}
+  .kl-f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+  .kl-f2{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+  .kl-f5{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+  .kl-f3{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+  .kl-f4{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+  .kl-dieb.ready .kl-die{filter:drop-shadow(0 0 8px #ffd43b) drop-shadow(0 0 4px #ffd43b)}
+  @keyframes kl-hop{0%,100%{translate:0 0}50%{translate:0 -14px}}
   .kl-log{max-width:480px;margin:2px auto 8px;padding:0 8px;font-size:clamp(13px,3.4vw,16px);text-align:left;list-style:none}.kl-log li{padding:3px 8px;border-radius:8px;margin:2px 0;background:#f1f3f5}.kl-log li:first-child{font-weight:800;background:#fff3bf}.kl-log li.cap{background:#ffe3e3}
   .kl-msg{text-align:center;font-weight:700;min-height:1.5em;font-size:clamp(15px,4vw,20px);margin:4px 0}
   .kl-modes{flex-direction:column}.kl-modes .go{width:100%;max-width:420px;font-size:clamp(22px,6vw,34px);padding:14px 20px;min-height:64px}
@@ -180,7 +198,7 @@
       if (net) { net.seqOut = 0; net.seqIn = 0; net.inbox = []; }
       if (saved) { net.gameNo = saved.g; net.seqOut = saved.qo; net.seqIn = saved.qi; st.pos = saved.pos.map(a => a.slice()); st.turn = saved.t; st.winner = saved.w; }
       disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
-      app.innerHTML = `<div id="kl-root" class="kl-wrap"><div class="kl-turn" id="kl-turn"></div>${boardSvg()}
+      app.innerHTML = `<div id="kl-root" class="kl-wrap"><button class="pill" id="kl-fb" type="button" title="Show only the game and lock it">🎯 Focus on the game</button><button id="kl-ub" type="button" aria-label="Hold to leave focus mode">🔒 Hold to exit<i></i></button><div class="kl-turn" id="kl-turn"></div>${boardSvg()}
         <div class="kl-row"><button class="kl-dieb" id="kl-roll" aria-label="Roll the dice"><div class="kl-die" id="kl-die"></div><span id="kl-lbl"></span></button></div>
         <div class="kl-msg" id="kl-msg" aria-live="polite"></div><ul class="kl-log" id="kl-log" aria-label="What happened"></ul>
         <div class="kl-small">Space or Enter rolls. Keys 1-4 or Left/Right then Enter pick a token.${net ? ' You are ' + NAMES[st.colors[net.me]] + '.' : ''}</div>
@@ -188,6 +206,17 @@
         <div class="kl-row"><button class="pill" id="kl-auto" type="button" aria-pressed="false" title="Let the game roll the dice and move for you">⚡ Auto: off</button></div>
         <div class="kl-row">${net ? '<button class="pill kl-leave" id="kl-new" type="button">🚪 Leave game</button>' : '<button class="pill" id="kl-new">🔄 New game</button>'}</div></div>`;
       msgEl = $('#kl-msg'); turnEl = $('#kl-turn'); dieEl = $('#kl-die'); dieBtn = $('#kl-roll');
+      { const root = $('#kl-root'), fb = $('#kl-fb'), ub = $('#kl-ub'); let ht = 0;
+        const FS = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+        const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const off = () => { root.classList.remove('kl-focus'); ub.classList.remove('hold'); if (isFs()) try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} };
+        const onFs = () => { if (!isFs() && root.classList.contains('kl-focus') && !root.dataset.nofs) off(); };
+        document.addEventListener('fullscreenchange', onFs); document.addEventListener('webkitfullscreenchange', onFs);
+        fb.onclick = () => { root.classList.add('kl-focus'); root.dataset.nofs = ''; delete root.dataset.nofs; if (FS) try { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); if (r && r.catch) r.catch(() => {}); } catch (e) {} };
+        const down = e => { e.preventDefault(); ub.classList.add('hold'); ht = setTimeout(off, 1400); };
+        const up = () => { clearTimeout(ht); ub.classList.remove('hold'); };
+        ub.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => ub.addEventListener(ev, up));
+        ub.addEventListener('contextmenu', e => e.preventDefault()); }
       const tk = $('#kl-tk');
       st.pos.forEach((arr, p) => arr.forEach((_, t) => {
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'kl-t');
@@ -214,8 +243,18 @@
       else if (saved && saved.r > 0) { st.roll = saved.r; showDie(st.roll); phase = 'rolling'; afterRoll(); } // a dice roll was made but not yet played
       else turnStart();
     }
-    function showDie(v) {
-      dieEl.innerHTML = Array.from({ length: 9 }, (_, i) => `<i class="${v && FACES[v - 1].includes(i) ? 'p' : ''}"></i>`).join('');
+    const FACE_ROT = ['', 'rotateY(-90deg)', 'rotateX(-90deg)', 'rotateX(90deg)', 'rotateY(90deg)', 'rotateY(180deg)'];
+    let spin = 0;
+    function showDie(v, tumble) {
+      let cube = dieEl.firstChild;
+      if (!cube || !cube.classList || !cube.classList.contains('kl-cube')) {
+        dieEl.innerHTML = '<div class="kl-cube">' + [1, 2, 3, 4, 5, 6].map(n => `<div class="kl-f kl-f${n}">` + Array.from({ length: 9 }, (_, i) => `<i class="${FACES[n - 1].includes(i) ? 'p' : ''}"></i>`).join('') + '</div>').join('') + '</div>';
+        cube = dieEl.firstChild;
+      }
+      cube.classList.toggle('blank', !v);
+      if (tumble) { spin += 1; cube.style.transform = `rotateX(${spin * 140 + rnd(60)}deg) rotateY(${spin * 190 + rnd(60)}deg) rotateZ(${spin * 40}deg)`; return; }
+      spin = 0;
+      cube.style.transform = 'rotateX(-24deg) rotateY(-30deg) ' + (v ? FACE_ROT[v - 1] : '');
     }
     function renderTokens() {
       const groups = {};
@@ -246,7 +285,7 @@
       phase = 'rolling'; dieBtn.classList.remove('ready'); $('#kl-lbl').textContent = ''; say(''); dieEl.classList.add('rolling'); beep([300, 380]);
       let i = 0; const v = forced || 1 + rnd(6); persist(v);
       const step = () => {
-        if (i++ < 8) { showDie(1 + rnd(6)); later(step, 70); }
+        if (i++ < 9) { showDie(1 + rnd(6), true); later(step, 130); }
         else { dieEl.classList.remove('rolling'); showDie(v); st.roll = v; afterRoll(); }
       };
       step();
