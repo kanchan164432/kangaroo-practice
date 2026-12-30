@@ -2,150 +2,141 @@
  "date": "2026-12-30",
  "history": [
   {
-   "year": 2020,
-   "text": "A large explosion at the airport in the southern Yemeni city of Aden kills at least 22 people and wounds 50.",
-   "url": "https://en.wikipedia.org/wiki/2020_Aden_airport_attack"
-  },
-  {
-   "year": 1902,
-   "text": "The Discovery Expedition under Robert Falcon Scott attains a Farthest South at 82°17′S in Antarctica.",
-   "url": "https://en.wikipedia.org/wiki/Discovery_Expedition"
-  },
-  {
-   "year": 1922,
-   "text": "The Union of Soviet Socialist Republics (USSR) is formed.",
-   "url": "https://en.wikipedia.org/wiki/Soviet_Union"
-  },
-  {
    "year": 1943,
    "text": "Subhas Chandra Bose raises the flag of Indian independence at Port Blair.",
    "url": "https://en.wikipedia.org/wiki/Subhas_Chandra_Bose"
+  },
+  {
+   "year": 999,
+   "text": "In Ireland, the combined forces of Munster and Meath crushed a rebellion by Leinster and Dublin.",
+   "url": "https://en.wikipedia.org/wiki/AD_999"
+  },
+  {
+   "year": 2009,
+   "text": "A segment of the Lanzhou–Zhengzhou–Changsha pipeline ruptures in Shaanxi, China, and approximately 150,000 L (40,000 US gal) of diesel oil flows down the Wei River before finally reaching the Yellow River.",
+   "url": "https://en.wikipedia.org/wiki/Lanzhou%E2%80%93Zhengzhou%E2%80%93Changsha_pipeline"
+  },
+  {
+   "year": 1903,
+   "text": "A fire at the Iroquois Theater in Chicago, Illinois kills at least 605.",
+   "url": "https://en.wikipedia.org/wiki/Iroquois_Theatre_fire"
   }
  ],
  "births": [
   {
-   "year": 1942,
-   "text": "Janko Prunk, Slovenian historian, academic, and politician",
-   "url": "https://en.wikipedia.org/wiki/Janko_Prunk"
+   "year": 1969,
+   "text": "Kersti Kaljulaid, President of Estonia",
+   "url": "https://en.wikipedia.org/wiki/Kersti_Kaljulaid"
   },
   {
-   "year": 1983,
-   "text": "Eddie Edwards, American professional wrestler",
-   "url": "https://en.wikipedia.org/wiki/Eddie_Edwards_(wrestler)"
+   "year": 1978,
+   "text": "Rob Scuderi, American ice hockey player",
+   "url": "https://en.wikipedia.org/wiki/Rob_Scuderi"
   },
   {
-   "year": 1995,
-   "text": "V, South Korean singer",
-   "url": "https://en.wikipedia.org/wiki/V_(singer)"
+   "year": 1982,
+   "text": "Dawan Landry, American football player",
+   "url": "https://en.wikipedia.org/wiki/Dawan_Landry"
   }
  ],
  "trivia": [
   {
-   "q": "What was the first ever London Underground line to be built?",
-   "a": "Metropolitan Line",
+   "q": "What word represents the letter 'T' in the NATO phonetic alphabet?",
+   "a": "Tango",
    "w": [
-    "Circle Line",
-    "Bakerloo Line",
-    "Victoria Line"
+    "Target",
+    "Taxi",
+    "Turkey"
    ]
   },
   {
-   "q": "Which of these colours is NOT featured in the logo for Google?",
-   "a": "Pink",
-   "w": [
-    "Yellow",
-    "Blue",
-    "Green"
-   ]
-  },
-  {
-   "q": "Who was the 1st President of Mexico?",
-   "a": "Guadalupe Victoria",
-   "w": [
-    "Benito Ju rez",
-    "Miguel Hidalgo Y Costilla",
-    "Vicente Guerrero"
-   ]
-  },
-  {
-   "q": "Five dollars is worth how many nickels?",
-   "a": "100",
-   "w": [
-    "50",
-    "25",
-    "69"
-   ]
-  },
-  {
-   "q": "What is the standard SI unit for time?",
-   "a": "Second",
-   "w": [
-    "Minute",
-    "Hour",
-    "Day"
-   ]
-  },
-  {
-   "q": "What is the thin, outermost layer of the Earth?",
-   "a": "Crust",
-   "w": [
-    "Exosphere",
-    "Mantle",
-    "Outer Core"
-   ]
-  },
-  {
-   "q": "What is the atomic mass of Carbon?",
+   "q": "The Flag of the European Union has how many stars on it?",
    "a": "12",
    "w": [
+    "10",
     "14",
-    "16",
-    "10"
+    "16"
    ]
   },
   {
-   "q": "What is the standard SI unit for mass?",
-   "a": "Kilogram",
+   "q": "What planet is not named after a Greek or Roman god?",
+   "a": "Earth",
    "w": [
-    "Tonne",
-    "Pound",
-    "Gram"
+    "Jupiter",
+    "Mars",
+    "Mercury"
    ]
   },
   {
-   "q": "Which city is the capital of the United States of America?",
-   "a": "Washington D.C",
+   "q": "What is the standard SI unit for distance?",
+   "a": "Metre",
    "w": [
-    "Seattle",
-    "Albany",
-    "Los Angeles"
+    "Angstrom",
+    "Foot",
+    "Fathom"
    ]
   },
   {
-   "q": "Which of these African countries list \"Spanish\" as an official language?",
-   "a": "Equatorial Guinea",
+   "q": "Which of the following blood vessels carries deoxygenated blood?",
+   "a": "Pulmonary Artery",
    "w": [
-    "Guinea",
-    "Cameroon",
-    "Angola"
+    "Pulmonary Vein",
+    "Aorta",
+    "Coronary Artery"
    ]
   },
   {
-   "q": "Which of the following European languages is classified as a \"language isolate?\"",
-   "a": "Basque",
+   "q": "What name is given to all baby marsupials?",
+   "a": "Joey",
    "w": [
-    "Galician",
-    "Maltese",
-    "Hungarian"
+    "Calf",
+    "Pup",
+    "Cub"
    ]
   },
   {
-   "q": "Guyana is in which continent?",
-   "a": "South America",
+   "q": "What is the primary addictive substance found in tobacco?",
+   "a": "Nicotine",
    "w": [
-    "Africa",
-    "North America",
-    "Asia"
+    "Cathinone",
+    "Ephedrine",
+    "Glaucine"
+   ]
+  },
+  {
+   "q": "Which country does Austria not border?",
+   "a": "France",
+   "w": [
+    "Slovenia",
+    "Switzerland",
+    "Slovakia"
+   ]
+  },
+  {
+   "q": "What is the largest country in the world ?",
+   "a": "Russian Federation",
+   "w": [
+    "China",
+    "Canada",
+    "Brazil"
+   ]
+  },
+  {
+   "q": "Which US state is nicknamed \"The Golden State\"?",
+   "a": "California",
+   "w": [
+    "Florida",
+    "New Mexico",
+    "Alaska"
+   ]
+  },
+  {
+   "q": "What is the capital of Romania?",
+   "a": "Bucharest",
+   "w": [
+    "Bratislava",
+    "Belgrade",
+    "Budapest"
    ]
   }
  ],
