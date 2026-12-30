@@ -5,7 +5,7 @@
   var active = '';   // which keyboard game is showing
   function show(id) { active = id; }
   [['t9', 'sn'], ['t10', 'tf'], ['t11', 'si'], ['t12', 'wm']].forEach(function (p) { $(p[0]).addEventListener('click', function () { show(p[1]); }); });
-  ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't13'].forEach(function (t) { $(t).addEventListener('click', function () { active = ''; }); });
+  ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't13', 't14'].forEach(function (t) { $(t).addEventListener('click', function () { active = ''; }); });
   var swipe = function (el, cb) {
     var x0, y0; el.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
     el.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; cb(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); });
@@ -31,7 +31,7 @@
     if (n[0] === food[0] && n[1] === food[1]) { sc++; $('sns').textContent = sc; if (sc % 5 === 0) A.reward(); place(); clearInterval(st); st = setInterval(sstep, Math.max(60, 140 - sc * 3)); } else snake.pop();
     sdraw();
   }
-  function send() { clearInterval(st); running = false; var t = 'Game over! You ate ' + sc + '.'; if (sc > sb) { sb = sc; A.sv('arc.snake', sb); $('snb').textContent = sb; t += ' New best!'; } $('snm').textContent = t; $('sng').textContent = 'Play again'; sdraw(); }
+  function send() { clearInterval(st); running = false; if (sc > 0) A.win('Snake'); var t = 'Game over! You ate ' + sc + '.'; if (sc > sb) { sb = sc; A.sv('arc.snake', sb); $('snb').textContent = sb; t += ' New best!'; } $('snm').textContent = t; $('sng').textContent = 'Play again'; sdraw(); }
   function sstart() { snake = [[8, 8], [7, 8], [6, 8]]; dir = ndir = 'R'; sc = 0; $('sns').textContent = 0; place(); running = true; $('snm').textContent = 'Go!'; $('sng').textContent = 'Restart'; clearInterval(st); st = setInterval(sstep, 140); sdraw(); }
   $('sng').onclick = sstart; document.querySelectorAll('[data-sn]').forEach(function (b) { b.onclick = function () { sdir(b.dataset.sn); }; });
   swipe($('snc'), sdir); sdraw();
@@ -68,7 +68,7 @@
   function play() { accept = false; $('sim').textContent = 'Watch…'; tmr.forEach(clearTimeout); tmr = []; seq.forEach(function (s, k) { tmr.push(setTimeout(function () { flash(s); }, 600 + k * 600)); }); tmr.push(setTimeout(function () { accept = true; pi = 0; $('sim').textContent = 'Your turn!'; }, 600 + seq.length * 600)); }
   function press(i) {
     if (!accept) return; flash(i);
-    if (i !== seq[pi]) { accept = false; var t = 'Wrong pad! You reached round ' + sround + '.'; if (sround > sib) { sib = sround; A.sv('arc.simon', sib); $('sib').textContent = sib; t += ' New best!'; } $('sim').textContent = t; $('sig').textContent = 'Play again'; return; }
+    if (i !== seq[pi]) { accept = false; if (sround > 0) A.win('Simon'); var t = 'Wrong pad! You reached round ' + sround + '.'; if (sround > sib) { sib = sround; A.sv('arc.simon', sib); $('sib').textContent = sib; t += ' New best!'; } $('sim').textContent = t; $('sig').textContent = 'Play again'; return; }
     pi++; if (pi === seq.length) { sround++; $('sis').textContent = sround; A.reward(); seq.push(A.rnd(4)); accept = false; tmr.push(setTimeout(play, 900)); }
   }
   $('sig').onclick = function () { tmr.forEach(clearTimeout); seq = [A.rnd(4)]; sround = 0; $('sis').textContent = 0; $('sig').textContent = 'Restart'; play(); };
@@ -79,7 +79,7 @@
   $('wmb').textContent = wb;
   for (var k = 0; k < 9; k++) (function (n) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Hole ' + (n + 1)); b.onclick = function () { if (!wrun || wup !== n) return; wscore++; wup = -1; b.textContent = '💥'; $('wms').textContent = wscore; if (wscore % 5 === 0) A.reward(); }; holes.push(b); $('wg').appendChild(b); })(k);
   function pop() { if (!wrun) return; if (wup >= 0) holes[wup].textContent = ''; wup = A.rnd(9); holes[wup].textContent = '🐹'; clearTimeout(wmo); wmo = setTimeout(pop, Math.max(380, 800 - wscore * 12)); }
-  function wend() { wrun = false; clearInterval(wti); clearTimeout(wmo); holes.forEach(function (b) { b.textContent = ''; }); wup = -1; var t = 'Time is up! You whacked ' + wscore + '.'; if (wscore > wb) { wb = wscore; A.sv('arc.mole', wb); $('wmb').textContent = wb; t += ' New best!'; } $('wmm').textContent = t; $('wmg').textContent = 'Play again'; }
+  function wend() { wrun = false; clearInterval(wti); clearTimeout(wmo); holes.forEach(function (b) { b.textContent = ''; }); wup = -1; if (wscore > 0) A.win('Whack-a-Mole'); var t = 'Time is up! You whacked ' + wscore + '.'; if (wscore > wb) { wb = wscore; A.sv('arc.mole', wb); $('wmb').textContent = wb; t += ' New best!'; } $('wmm').textContent = t; $('wmg').textContent = 'Play again'; }
   $('wmg').onclick = function () { clearInterval(wti); clearTimeout(wmo); wscore = 0; wleft = 30; $('wms').textContent = 0; $('wmt').textContent = 30; wrun = true; $('wmm').textContent = 'Go!'; $('wmg').textContent = 'Restart'; pop(); wti = setInterval(function () { wleft--; $('wmt').textContent = wleft; if (wleft <= 0) wend(); }, 1000); };
   A.stops.push(function () { if (wrun) wend(); });
 })();

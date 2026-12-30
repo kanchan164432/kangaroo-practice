@@ -16,7 +16,7 @@
       b.onclick = function () {
         if (c.used || typed.length >= cw[1].length) return; c.used = true; typed.push(c.ch); sdraw();
         if (typed.length === cw[1].length) {
-          if (typed.join('') === cw[1]) { sc++; sk++; $('sps').textContent = sc; $('spk').textContent = sk; if (sc > sb) { sb = sc; A.sv('arc.spell', sb); $('spb').textContent = sb; } $('spm').textContent = '✓ ' + cw[1] + '!'; A.reward(); setTimeout(snext, 900); }
+          if (typed.join('') === cw[1]) { A.win('Spelling'); sc++; sk++; $('sps').textContent = sc; $('spk').textContent = sk; if (sc > sb) { sb = sc; A.sv('arc.spell', sb); $('spb').textContent = sb; } $('spm').textContent = '✓ ' + cw[1] + '!'; A.reward(); setTimeout(snext, 900); }
           else { sk = 0; $('spk').textContent = 0; $('spm').textContent = 'Not quite. Try again!'; setTimeout(function () { typed = []; order.forEach(function (o) { o.used = false; }); sdraw(); }, 900); }
         }
       };
@@ -49,7 +49,7 @@
     if (n > END) { $('drm').textContent = name + ' rolled ' + d + ' but needs an exact roll to finish.'; n = pos[who]; }
     else { pos[who] = n; $('drm').textContent = name + ' rolled ' + d + '.'; if (n === pos[1 - who] && n !== END && n > 0) { pos[1 - who] = 0; $('drm').textContent += ' ' + (who ? 'You were sent back to the start!' : 'You sent the computer back to the start! 🎉'); if (!who) A.reward(); } }
     board();
-    if (pos[who] === END) { over = true; wins[who]++; A.sv('arc.dice', wins); $('drw').textContent = wins[0]; $('drc').textContent = wins[1]; $('drm').textContent = who ? 'The computer won this time. Try again!' : 'You won the race! 🏆'; if (!who) A.reward(); return false; }
+    if (pos[who] === END) { over = true; if (!who) A.win('Dice Race'); wins[who]++; A.sv('arc.dice', wins); $('drw').textContent = wins[0]; $('drc').textContent = wins[1]; $('drm').textContent = who ? 'The computer won this time. Try again!' : 'You won the race! 🏆'; if (!who) A.reward(); return false; }
     return d === 6;
   }
   function cpu() {
@@ -75,7 +75,7 @@
     if (ok) { bs++; $('bbs').textContent = bs; $('bbm').textContent = 'SWISH! 🎉'; A.reward(); } else $('bbm').textContent = 'Missed! Try the next one.';
     setTimeout(function () {
       bshot = false;
-      if (bn >= 10) { var t = 'Game over! You scored ' + bs + ' of 10.'; if (bs > bbest) { bbest = bs; A.sv('arc.hoops', bbest); $('bbbest').textContent = bbest; t += ' New best!'; } $('bbm').textContent = t; return; }
+      if (bn >= 10) { if (bs > 0) A.win('Basketball'); var t = 'Game over! You scored ' + bs + ' of 10.'; if (bs > bbest) { bbest = bs; A.sv('arc.hoops', bbest); $('bbbest').textContent = bbest; t += ' New best!'; } $('bbm').textContent = t; return; }
       $('bba').textContent = '🏀'; zone(); bstart();
     }, 1000);
   };

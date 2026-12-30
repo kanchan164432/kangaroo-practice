@@ -45,7 +45,7 @@
     if (d < 10) result('hit', 6); else if (d < 22) result('hit', 4); else if (d < 38) result('hit', 2); else if (d < 60) result('hit', 1); else result('bowled');
   }
   function endOver() {
-    over = true; cb = null; msgT = ''; var t = 'Over finished! You scored ' + runs + ' runs.';
+    over = true; cb = null; msgT = ''; if (runs > 0) A.win('Cricket'); var t = 'Over finished! You scored ' + runs + ' runs.';
     if (runs > cbest) { cbest = runs; A.sv('arc.cricket', cbest); $('crbest').textContent = cbest; t += ' New best!'; }
     $('crm').textContent = t; $('crn').textContent = 'Play another over';
   }
@@ -67,7 +67,7 @@
   }
   function kend() {
     run = false; cancelAnimationFrame(kraf); kraf = 0;
-    var t = 'Game over! You caught ' + caught + '.'; if (caught > kbest) { kbest = caught; A.sv('arc.catch', kbest); $('cabest').textContent = kbest; t += ' New best!'; }
+    if (caught > 0) A.win('Catch'); var t = 'Game over! You caught ' + caught + '.'; if (caught > kbest) { kbest = caught; A.sv('arc.catch', kbest); $('cabest').textContent = kbest; t += ' New best!'; }
     $('cam').textContent = t; $('cag').textContent = 'Play again';
   }
   function kstep(t) {
@@ -110,7 +110,7 @@
         moves++; $('mem1').textContent = moves;
         if (first.e === e) {
           first.b.className = b.className = 'done'; first = null; pairs++; $('mem2').textContent = pairs; A.reward();
-          if (pairs === 8) { var t = 'You found them all in ' + moves + ' moves!'; if (!mbest || moves < mbest) { mbest = moves; A.sv('arc.memory', mbest); $('membest').textContent = mbest; t += ' New best!'; } $('mem3').textContent = t; }
+          if (pairs === 8) { A.win('Memory'); var t = 'You found them all in ' + moves + ' moves!'; if (!mbest || moves < mbest) { mbest = moves; A.sv('arc.memory', mbest); $('membest').textContent = mbest; t += ' New best!'; } $('mem3').textContent = t; }
         } else {
           lock = true; var f = first; first = null;
           setTimeout(function () { f.b.textContent = b.textContent = '❓'; f.b.className = b.className = ''; lock = false; }, 800);

@@ -41,7 +41,7 @@ canvas{max-width:100%;border-radius:14px;border:3px solid #7b1fa2;background:#e8
 <main class="sm" id="main">
 <h1>🕹️ Brain Arcade</h1>
 <p class="lead">Quick games to train your brain. Every right answer earns a star, a clap and a "Good job!". Pick a game.</p>
-<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" type="button">🔢 Maths Mastery</button><button role="tab" id="t2" aria-selected="false" type="button">🪔 Hindi Letters</button><button role="tab" id="t3" aria-selected="false" type="button">🏏 Cricket</button><button role="tab" id="t4" aria-selected="false" type="button">🧺 Catch</button><button role="tab" id="t5" aria-selected="false" type="button">🃏 Memory</button><button role="tab" id="t6" aria-selected="false" type="button">🔤 Spelling</button><button role="tab" id="t7" aria-selected="false" type="button">🎲 Dice Race</button><button role="tab" id="t8" aria-selected="false" type="button">🏀 Basketball</button><button role="tab" id="t9" aria-selected="false" type="button">🐍 Snake</button><button role="tab" id="t10" aria-selected="false" type="button">🔢 2048</button><button role="tab" id="t11" aria-selected="false" type="button">🎵 Simon</button><button role="tab" id="t12" aria-selected="false" type="button">🔨 Whack-a-Mole</button><button role="tab" id="t13" aria-selected="false" type="button">🕹️ Classics</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" type="button">🔢 Maths Mastery</button><button role="tab" id="t2" aria-selected="false" type="button">🪔 Hindi Letters</button><button role="tab" id="t3" aria-selected="false" type="button">🏏 Cricket</button><button role="tab" id="t4" aria-selected="false" type="button">🧺 Catch</button><button role="tab" id="t5" aria-selected="false" type="button">🃏 Memory</button><button role="tab" id="t6" aria-selected="false" type="button">🔤 Spelling</button><button role="tab" id="t7" aria-selected="false" type="button">🎲 Dice Race</button><button role="tab" id="t8" aria-selected="false" type="button">🏀 Basketball</button><button role="tab" id="t9" aria-selected="false" type="button">🐍 Snake</button><button role="tab" id="t10" aria-selected="false" type="button">🔢 2048</button><button role="tab" id="t11" aria-selected="false" type="button">🎵 Simon</button><button role="tab" id="t12" aria-selected="false" type="button">🔨 Whack-a-Mole</button><button role="tab" id="t13" aria-selected="false" type="button">🕹️ Classics</button><button role="tab" id="t14" aria-selected="false" type="button">🥇 Leaderboard</button></div>
 
 <section class="gp" id="ma">
 <div class="ops" role="group" aria-label="Choose a kind of sum"><button type="button" data-op="x" aria-pressed="true">× Times</button><button type="button" data-op="+" aria-pressed="false">+ Add</button><button type="button" data-op="-" aria-pressed="false">− Take away</button></div>
@@ -143,6 +143,15 @@ canvas{max-width:100%;border-radius:14px;border:3px solid #7b1fa2;background:#e8
 <a class="clk" href="kids.html#play=3%7CPong">🏓 Pong</a>
 <a class="clk" href="kids.html#play=3%7CDino%20runner">🦖 Dino runner</a>
 </div></section>
+<section class="gp" id="lb" hidden>
+<h2>🥇 Arcade leaderboard</h2>
+<p id="lbwho"></p>
+<label for="lbsel" style="display:block;margin:6px 0">Choose a game:</label>
+<select id="lbsel" style="font-size:18px;min-height:48px;max-width:100%"></select>
+<div id="lblist" style="margin:10px 0"></div>
+<p style="font-size:14px">A finished game, or a right answer in the quiz games, adds 1 to your count. You pick a nickname once (not your real name). Only a random id, the nickname and your counts are sent.</p>
+</section>
+
 
 <p class="muted" style="text-align:center">Progress and stars are saved on this device only. The 🔊 button needs a Hindi voice on your device; if you hear nothing, the letter and its sound are still shown.</p>
 <h2>Keep learning</h2>
@@ -164,9 +173,9 @@ function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function circle(el,pct,col){el.style.background='radial-gradient(closest-side,#fff 79%,transparent 80% 100%),conic-gradient('+col+' '+pct+'%,#e0e0e0 0)'}
 
 /* tabs */
-var IDS=['ma','hi','cr','ca','me','sp','dr','bb','sn','tf','si','wm','cl'];window.ARC={stops:[]};
+var IDS=['ma','hi','cr','ca','me','sp','dr','bb','sn','tf','si','wm','cl','lb'];window.ARC={stops:[]};
 function tab(n){IDS.forEach(function(id,i){$(id).hidden=i+1!==n;$('t'+(i+1)).setAttribute('aria-selected',i+1===n)});if(n!==1)stopM();window.ARC.stops.forEach(function(f){f()})}
-for(var ti=1;ti<=13;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
+for(var ti=1;ti<=14;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
 window.ARC.reward=reward;window.ARC.rnd=rnd;window.ARC.shuf=shuf;window.ARC.ls=ls;window.ARC.sv=sv;
 /* ---- maths ---- *//* ---- maths ---- */
 var op='x',mem=ls('arc.math',{}),score=0,streak=0,best=ls('arc.mbest',0),run=false,cur,tm,left;
@@ -179,7 +188,7 @@ function pick(){var f=facts(),w=[],t=0;f.forEach(function(k){var x=(mem[k]||0)>=
 function stopM(){run=false;clearInterval(tm);$('mi').disabled=true;$('mgo').textContent='Start'}
 function nextQ(){cur=pick();$('mq').textContent=lab(cur)+' = ?';$('mi').value='';$('mi').focus();left=100;$('tfill').style.width='100%';clearInterval(tm);tm=setInterval(function(){left-=1;$('tfill').style.width=left+'%';if(left<=0){clearInterval(tm);miss('Time is up! '+lab(cur)+' = '+ans(cur))}},100)}
 function miss(t){mem[cur]=0;sv('arc.math',mem);streak=0;$('mk').textContent=0;$('mm').textContent=t;mast();clearInterval(tm);setTimeout(function(){if(run)nextQ()},1400)}
-function check(){if(!run||$('mi').value==='')return;var v=+$('mi').value;clearInterval(tm);if(v===ans(cur)){mem[cur]=Math.min(2,(mem[cur]||0)+1);sv('arc.math',mem);score++;streak++;$('ms').textContent=score;$('mk').textContent=streak;if(score>best){best=score;sv('arc.mbest',best);$('mb').textContent=best}$('mm').textContent='\u2713 Correct!';reward();mast();setTimeout(function(){if(run)nextQ()},700)}else miss('Not quite. '+lab(cur)+' = '+ans(cur))}
+function check(){if(!run||$('mi').value==='')return;var v=+$('mi').value;clearInterval(tm);if(v===ans(cur)){mem[cur]=Math.min(2,(mem[cur]||0)+1);sv('arc.math',mem);score++;streak++;$('ms').textContent=score;$('mk').textContent=streak;if(score>best){best=score;sv('arc.mbest',best);$('mb').textContent=best}$('mm').textContent='\u2713 Correct!';reward();ARC.win('Maths Mastery');mast();setTimeout(function(){if(run)nextQ()},700)}else miss('Not quite. '+lab(cur)+' = '+ans(cur))}
 $('mgo').onclick=function(){if(run){stopM();$('mm').textContent='Stopped. Press Start to play again.';return}run=true;score=0;streak=0;$('ms').textContent=0;$('mk').textContent=0;$('mi').disabled=false;$('mgo').textContent='Stop';$('mm').textContent='';nextQ()};
 $('mi').addEventListener('keydown',function(e){if(e.key==='Enter')check()});$('mi').addEventListener('input',function(){if(run&&cur&&String($('mi').value).length>=String(ans(cur)).length&&$('mi').value!=='')check()});
 document.querySelectorAll('[data-op]').forEach(function(b){b.onclick=function(){op=b.dataset.op;document.querySelectorAll('[data-op]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});stopM();$('mq').textContent='Ready?';mast()}});
@@ -195,7 +204,7 @@ function say(){try{if(!('speechSynthesis' in window))return;speechSynthesis.canc
 function hnext(){hlock=false;$('hm').textContent='';var p=pool(),w=[],t=0;p.forEach(function(x){var k=(hm[x[0]]||0)>=2?1:5;w.push(k);t+=k});var r=Math.random()*t,i=0;for(;i<p.length-1;i++){r-=w[i];if(r<0)break}hcur=p[i];$('hch').textContent=hcur[0];
 var o=[hcur[1]];shuf(p.slice()).forEach(function(x){if(o.length<4&&o.indexOf(x[1])<0)o.push(x[1])});shuf(o);var box=$('ho');box.textContent='';
 o.forEach(function(s){var b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=function(){if(hlock)return;hlock=true;var ok=s===hcur[1];b.className=ok?'right':'wrong';
-if(ok){hm[hcur[0]]=Math.min(2,(hm[hcur[0]]||0)+1);hs++;hk++;reward();$('hm').textContent='\u2713 Yes!'}else{hm[hcur[0]]=0;hk=0;[].forEach.call(box.children,function(x){if(x.textContent===hcur[1])x.className='right'});$('hm').textContent='It sounds like '+hcur[1]+'.'}
+if(ok){hm[hcur[0]]=Math.min(2,(hm[hcur[0]]||0)+1);hs++;hk++;reward();ARC.win('Hindi Letters');$('hm').textContent='\u2713 Yes!'}else{hm[hcur[0]]=0;hk=0;[].forEach.call(box.children,function(x){if(x.textContent===hcur[1])x.className='right'});$('hm').textContent='It sounds like '+hcur[1]+'.'}
 sv('arc.hindi',hm);$('hs').textContent=hs;$('hk').textContent=hk;hmast();setTimeout(hnext,ok?800:1700)};box.appendChild(b)});say()}
 $('hsp').onclick=say;
 document.querySelectorAll('[data-set]').forEach(function(b){b.onclick=function(){set=b.dataset.set;document.querySelectorAll('[data-set]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});hmast();hnext()}});
@@ -203,6 +212,6 @@ $('hre').onclick=function(){if(confirm('Clear your Hindi mastery on this device?
 hmast();hnext();
 })();
 </script>
-<script src="arcade2.js"></script><script src="arcade3.js"></script><script src="arcade4.js"></script>
+<script src="arcade2.js"></script><script src="arcade3.js"></script><script src="arcade4.js"></script><script src="arcade_board.js"></script>
 <script src="config.js"></script><script src="stats.js"></script>
 <script src="translate-widget.js"></script></body></html>
