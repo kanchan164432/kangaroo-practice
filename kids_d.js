@@ -193,7 +193,7 @@
   }
   // ---------------------------------------------------------------- 6. minesweeper
   let msLevel = 0;
-  const MSL = [{ n: 'Easy', N: 9, M: 10, cs: 'clamp(32px,9.5vw,48px)' }, { n: 'Medium', N: 12, M: 28, cs: 'clamp(25px,7.4vw,40px)' }, { n: 'Hard', N: 16, M: 55, cs: 'clamp(19px,5.4vw,34px)' }];
+  const MSL = [{ n: 'Easy', N: 9, M: 10, cs: 'min(48px,calc((100vw - 52px) / 9 - 4px))' }, { n: 'Medium', N: 12, M: 28, cs: 'min(40px,calc((100vw - 52px) / 12 - 4px))' }, { n: 'Hard', N: 16, M: 55, cs: 'min(34px,calc((100vw - 52px) / 16 - 4px))' }];
   function mines() {
     const N = MSL[msLevel].N, M = MSL[msLevel].M, NN = N * N, nb = i => { const r = Math.floor(i / N), c = i % N, o = []; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const rr = r + y, cc = c + x; if ((y || x) && rr >= 0 && rr < N && cc >= 0 && cc < N) o.push(rr * N + cc); } return o; };
     clearTimers(); let mine = null, cnt = [], open = Array(NN).fill(0), flag = Array(NN).fill(0), over = false, fm = false, cur = Math.floor(NN / 2), t0 = 0, tEnd = 0, tInt = 0;
