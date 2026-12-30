@@ -27,7 +27,8 @@
 
   // ---------- curated lists ----------
   const POPULAR = ['5|Sudoku', '6|Chess', '6|Ludo', '3|Tetris', '2|Match 3', '5|Match 3', '6|Carrom', '2|Cricket', '3|Flappy', '4|2048', '2|Snake', '6|Connect Four', '3|Maze chase', '1|Car race', '1|Roller coaster', '6|Snakes and Ladders'];
-  const NEW = ['Tetris', 'Flappy', 'Breakout', 'Pong', 'Dino runner', 'Match 3', 'Solitaire', 'Jigsaw', 'Spot the difference', 'Colouring', 'Flags quiz', 'Rock paper scissors', 'Maze chase', 'Carrom', 'Cricket'];
+  const ORIG = ['Minesweeper Tide', 'Snake Maths', 'Memory Dash', 'Cricket Quiz Over', 'Word Ladder Race', '2048 Gravity', 'Mole Mirror', 'Daily Mashup'];
+  const NEW = [...ORIG, 'Tetris', 'Flappy', 'Breakout', 'Pong', 'Dino runner', 'Match 3', 'Solitaire', 'Jigsaw', 'Spot the difference', 'Colouring', 'Flags quiz', 'Rock paper scissors', 'Maze chase', 'Carrom', 'Cricket'];
 
   // ---------- stats / stickers / streak ----------
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -68,6 +69,12 @@
   // ---------- styles ----------
   const st = document.createElement('style');
   st.textContent = `
+  .kz-mq{overflow:hidden;border-radius:14px;background:linear-gradient(90deg,#5f3dc4,#1c7ed6);color:#fff;margin:10px 0;padding:8px 0;white-space:nowrap}
+  .kz-mqi{display:inline-block;animation:kzmq 38s linear infinite}.kz-mq:hover .kz-mqi{animation-play-state:paused}
+  .kz-mqs{font-weight:800;margin:0 18px}.kz-mq button{border:0;background:rgba(255,255,255,.22);color:#fff;font:inherit;font-weight:700;border-radius:999px;padding:4px 12px;margin:0 6px;cursor:pointer}
+  @keyframes kzmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .kz-pop{position:fixed;right:-340px;top:38%;z-index:60;width:230px;text-align:left;border:0;border-radius:16px 0 0 16px;background:#5f3dc4;color:#fff;padding:12px 14px;font:inherit;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;opacity:0;transition:right .6s,opacity .8s}
+  .kz-pop.on{right:0;opacity:1}.kz-pop b{font-size:1.05em}.kz-pop small{display:block;opacity:.85;margin-top:3px}
   header{flex-wrap:wrap;justify-content:center}
   @media(max-width:700px){header{padding:6px 8px;gap:6px}header button{width:46px!important;height:46px!important;font-size:22px!important}header #site{height:46px!important;font-size:15px!important;padding:0 11px!important}#stars{font-size:18px!important;min-width:52px}}
   .kz{max-width:760px;margin:14px auto;text-align:left}
@@ -105,7 +112,9 @@
     const nw = VIS().filter(g => NEW.includes(g.name) && g.b >= 1);
     const seen = new Set(), news = nw.filter(g => !seen.has(g.name) && seen.add(g.name));
     const box = document.createElement('div'); box.className = 'kz';
-    box.innerHTML = `<input class="kz-search" id="kz-q" type="search" placeholder="🔍 Search ${VIS().length} games..." aria-label="Search games" autocomplete="off">
+    const orig = ORIG.map(n => VIS().find(g => g.name === n)).filter(Boolean);
+    const mq = orig.length ? `<div class="kz-mq" aria-label="New games you will not find anywhere else"><div class="kz-mqi">${[0, 1].map(() => '<span class="kz-mqs">🆕 New games you will not find anywhere else!</span>' + orig.map(g => `<button type="button" data-g="${esc(g.k)}">${g.em} ${esc(g.name)}</button>`).join('')).join('')}</div></div>` : '';
+    box.innerHTML = `${mq}<input class="kz-search" id="kz-q" type="search" placeholder="🔍 Search ${VIS().length} games..." aria-label="Search games" autocomplete="off">
       <div id="kz-res"></div>
       <div id="kz-main">
       <button class="kz-daily" data-g="${esc(dg.k)}" style="margin-top:12px"><span class="e">${done ? '✅' : '🎯'}</span><div><b>Daily challenge: ${dg.em} ${esc(dg.name)}</b><small>${done ? 'Done today! Come back tomorrow.' : 'Win it today to grow your streak.'} ${sk ? '🔥 ' + sk + ' day streak' : ''}</small></div></button>
@@ -114,6 +123,10 @@
       <h3>🆕 New games</h3><div class="kz-row">${news.map(g => chip(g)).join('')}</div>
       </div>`;
     app.querySelector('.menu').after(box); wire(box);
+    if (orig.length && !sessionStorage.getItem('kz.newpop')) { sessionStorage.setItem('kz.newpop', '1');
+      const p = document.createElement('button'); p.type = 'button'; p.className = 'kz-pop'; p.innerHTML = '🆕 <b>Try our new games!</b><small>' + esc(orig[0].name) + ', ' + esc(orig[1] ? orig[1].name : '') + ' and more</small>';
+      p.onclick = () => { p.remove(); open(orig[Math.floor(Math.random() * orig.length)]); };
+      document.body.appendChild(p); setTimeout(() => p.classList.add('on'), 1200); setTimeout(() => { p.classList.remove('on'); setTimeout(() => p.remove(), 900); }, 9000); }
     const q = box.querySelector('#kz-q'), res = box.querySelector('#kz-res'), main = box.querySelector('#kz-main');
     q.oninput = () => { const v = q.value.trim().toLowerCase();
       if (!v) { res.innerHTML = ''; main.style.display = ''; return; }

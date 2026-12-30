@@ -210,4 +210,5 @@ C['Slingshot Planets'] = ['arcade', 'Launch a probe so the pull of the planets b
 C['Drop and Bounce'] = ['puzzle', 'Place a few ramps, bumpers and fans, press Release and steer the falling ball into the green goal.', null, ['Follow the ball with your finger: where will it go after each item?', 'You only have the items shown, so use each one well.', 'Tap a placed item to pick it up and try again.']];
 C['Gravity Runner'] = ['arcade', 'Run along the floor and flip gravity to the ceiling and back to dodge spikes and blocks. It gets faster the further you go.', null, ['Look ahead, not at your feet.', 'Flip early and calmly rather than at the last moment.', 'Your best distance is saved, so try to beat it.']];
 C['Tower Balance'] = ['puzzle', 'Stack falling shapes into the tallest tower you can. If the weight is not over what supports it, the tower topples.', null, ['Put wide, flat pieces low and keep the weight centred.', 'Rotate a piece before you drop it.', 'Your best height is saved.']];
+Object.assign(C, require('./gen-game-new.js').C);
 module.exports = C;

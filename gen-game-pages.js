@@ -26,7 +26,7 @@ function loadGames() {
     console: { log() {}, warn() {}, error() {} }, setTimeout() {}, setInterval() {}, clearTimeout() {}, clearInterval() {}, requestAnimationFrame() {}, addEventListener() {},
     matchMedia: () => D, speechSynthesis: D, Math, Date, JSON, Array, Object, String, Number, Set, Map };
   Object.assign(win, ctx); win.window = win; vm.createContext(ctx);
-  fs.readdirSync(ROOT).filter(f => /^kids_[a-y]\.js$/.test(f)).sort().forEach(f => {
+  fs.readdirSync(ROOT).filter(f => /^kids_([a-y]|new)\.js$/.test(f)).sort().forEach(f => {
     try { vm.runInContext(rd(f), ctx, { filename: f, timeout: 3000 }); } catch (e) { throw new Error('could not load ' + f + ': ' + e.message); } });
   const list = [];
   const add = (b, e, n, s) => list.push({ band: b, emoji: String(e).trim(), name: String(n).trim(), sub: String(s).trim() });
