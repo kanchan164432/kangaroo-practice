@@ -124,7 +124,7 @@ function build(write) {
 `;
   const foot = `
 </main>
-<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
+<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../popular.html">Most played</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
 <script src="search-index.js"></script><script src="gamesearch.js"></script><script src="../config.js"></script><script src="../stats.js"></script>
 <script src="../translate-widget.js"></script></body></html>
 `;
@@ -265,7 +265,7 @@ ${bandHtml}
 <p>Quick skill games from the Brain Arcade: maths, letters, memory and reflexes.</p>
 <ul class="links">${ARC.map(a => `<li><a href="${a.slug}.html"><span class="em" aria-hidden="true">${a.emoji}</span><span>${esc(a.name)}<small>${esc(a.type)}</small></span></a></li>`).join('')}</ul>
 <h2>Other things to do here</h2>
-<p class="nav2"><a href="../kids.html">Fun Zone home</a> <a href="../study.html">Study: flash cards and quizzes</a> <a href="../tools.html">Online calculators</a> <a href="../coding.html">Coding</a> <a href="../index.html">Kangaroo Corner home</a></p>` + foot;
+<p class="nav2"><a href="../kids.html">Fun Zone home</a> <a href="../study.html">Study: flash cards and quizzes</a> <a href="../tools.html">Online calculators</a> <a href="../coding.html">Coding</a> <a href="../popular.html">Most played games</a> <a href="../index.html">Kangaroo Corner home</a></p>` + foot;
   return { files, list };
 }
 

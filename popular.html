@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard: Games Played and Time Spent | Kangaroo Corner</title>
+<meta name="description" content="How many times each Kangaroo Corner game was played today, this week, this month, this year and all time.">
+<meta name="theme-color" content="#5f7dff"><link rel="canonical" href="https://kangaroo.kanchankumari.com/popular.html">
+<link rel="stylesheet" href="site.css">
+<style>
+.pp{max-width:980px;margin:0 auto;padding:14px}.pp input{width:100%;box-sizing:border-box;min-height:48px;font-size:1.05em;padding:8px 14px;border:2px solid #5f7dff;border-radius:14px;margin:8px 0}
+.pp table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px #0002}.pp th,.pp td{padding:8px 10px;text-align:right}.pp th:first-child,.pp td:first-child{text-align:left}
+.pp th{background:#e9ecff;color:#2b3a8c;cursor:pointer;user-select:none;position:sticky;top:0}.pp tr:nth-child(even) td{background:#f7f8ff}.pp small{color:#666}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.sum div{background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 6px #0002;text-align:center}.sum b{display:block;font-size:1.6em;color:#2b3a8c}
+</style></head>
+<body>
+<header class="sh"><a class="brand" href="index.html">🦘 Kangaroo Corner</a><a href="kids.html">🎮 Fun Zone</a><a href="arcade.html">🧠 Brain Arcade</a><a href="games/index.html">All games</a></header>
+<main class="pp" id="main">
+<h1>📊 Dashboard: games played and time spent</h1>
+<p class="row"><button class="pill" data-m="plays" aria-pressed="true" type="button">🎮 Times played</button> <button class="pill" data-m="spent" aria-pressed="false" type="button">⏱ Time spent</button> <select id="f" aria-label="Show"><option value="all">Games and pages</option><option value="game">Games only</option><option value="page">Pages only</option></select></p>
+<p id="intro">Each time someone opens a game it is counted, even if the same person plays it many times.</p>
+<p><small>Only the game or page name, the day and the count or seconds are stored: no names, no accounts. Days are counted in UTC.</small></p>
+<div class="sum" id="sum" aria-live="polite"></div>
+<input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
+<div style="overflow-x:auto"><table id="t"><thead><tr><th data-k="name">Game</th><th data-k="d">Today</th><th data-k="w">7 days</th><th data-k="m">30 days</th><th data-k="y">1 year</th><th data-k="a">All time</th></tr></thead><tbody><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
+<p><small id="note"></small></p>
+</main>
+<div class="sf"><a href="index.html">All sections</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a></div>
+<script>
+(function(){
+var API='https://kangaroo-play.kanchan164432.workers.dev/board/',AGE=['ages 0-2','ages 3-5','ages 6-8','ages 9-12','ages 13-99','ages 13-99','board games'],D={plays:[],spent:[]},mode='plays',key='a',dir=-1,tb=document.querySelector('tbody');
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function label(g){var i=g.lastIndexOf('/'),n=g.slice(0,i),b=g.slice(i+1);if(n==='Arcade')return{name:'Brain Arcade: '+b.replace(/-/g,' '),sub:'game'};if(n==='Page')return{name:'Page: '+b,sub:'page'};return{name:n,sub:AGE[+b]||''}}
+function fmt(n){if(mode==='plays')return String(n);if(n<60)return n+' s';var m=Math.floor(n/60);if(m<60)return m+' min';var h=Math.floor(m/60);return h+' h '+(m%60)+' min'}
+function draw(){var q=document.getElementById('q').value.trim().toLowerCase(),f=document.getElementById('f').value,r=D[mode].filter(function(x){return (x.name+' '+x.sub).toLowerCase().indexOf(q)>-1&&(f==='all'||(f==='page')===(x.sub==='page'))});
+r.sort(function(a,b){return key==='name'?dir*(a.name<b.name?-1:1)*-1:dir*(a[key]-b[key])});
+tb.innerHTML=r.length?r.map(function(x){return '<tr><td>'+esc(x.name)+' <small>'+esc(x.sub)+'</small></td><td>'+fmt(x.d)+'</td><td>'+fmt(x.w)+'</td><td>'+fmt(x.m)+'</td><td>'+fmt(x.y)+'</td><td><b>'+fmt(x.a)+'</b></td></tr>'}).join(''):'<tr><td colspan="6">Nothing recorded yet.</td></tr>';
+var t={d:0,w:0,m:0,y:0,a:0},s=0;r.forEach(function(x){['d','w','m','y','a'].forEach(function(k){t[k]+=x[k]});if(!s||x.since<s)s=x.since});
+document.getElementById('sum').innerHTML=[['Today',t.d],['7 days',t.w],['30 days',t.m],['1 year',t.y],['All time',t.a]].map(function(c){return '<div><b>'+fmt(c[1])+'</b>'+c[0]+'</div>'}).join('');
+document.getElementById('note').textContent=s?'Counting started on '+new Date(s*864e5).toISOString().slice(0,10)+'. Totals above cover the rows shown.':''}
+function conv(j){return (j.rows||[]).map(function(x){var l=label(x.game);return{name:l.name,sub:l.sub,d:x.d,w:x.w,m:x.m,y:x.y,a:x.a,since:x.since}})}
+function load(m){fetch(API+m).then(function(r){return r.json()}).then(function(j){D[m]=conv(j);draw()}).catch(function(){tb.innerHTML='<tr><td colspan="6">The numbers could not be loaded. Please try again later.</td></tr>'})}
+document.querySelectorAll('th').forEach(function(h){h.onclick=function(){var k=h.dataset.k;if(key===k)dir=-dir;else{key=k;dir=-1}draw()}});
+document.getElementById('q').oninput=draw;document.getElementById('f').onchange=draw;
+document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});document.getElementById('intro').textContent=mode==='plays'?'Each time someone opens a game it is counted, even if the same person plays it many times.':'Time people spent on screen and active (touching, clicking or typing) in each game or page.';draw()}});
+load('plays');load('spent');
+})();
+</script>
+<script src="config.js"></script><script src="stats.js"></script></body></html>

@@ -185,10 +185,11 @@
     let urlKey = '';
     const urlFor = g => {
       const h = location.hash, keep = /^#(join|party|room)=/.test(h);
-      if (!g) { if (urlKey && /^#play=/.test(h)) history.replaceState(null, '', location.pathname + location.search); urlKey = ''; return; }
-      urlKey = g.k; if (keep) return;
+      if (!g) { if (urlKey && /^#play=/.test(h)) history.replaceState(null, '', location.pathname + location.search); urlKey = ''; if (window.KSpend) KSpend.set(null); return; }
+      urlKey = g.k; if (window.KSpend) KSpend.set(g.name + '/' + g.b); if (keep) return;
       const want = '#play=' + encodeURIComponent(g.b + '|' + g.name);
       if (h !== want) { try { history.pushState(null, '', location.pathname + location.search + want); } catch (e) {} }
+      try { if (window.KPlay) KPlay(g.name + '/' + g.b); } catch (e) {}
       try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: '/play/' + g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + g.b, title: g.name }); } catch (e) {}
     };
     const upd = () => {
@@ -206,6 +207,9 @@
         wire(rel); rel.querySelector('#kz-rh').onclick = () => { shut = !shut; rel.classList.toggle('shut', shut); rel.querySelector('h3 span').textContent = shut ? '▾' : '▴'; };
       }
       rel.classList.toggle('shut', shut); };
+    // another round of the same game (New game, Play again, restart buttons) counts as another play
+    app.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (!b || !urlKey || !window.KPlay) return;
+      if (/new game|play again|again|restart|replay|new round|try again|next game|🔄|🔁/i.test(b.textContent)) { const g = byKey[urlKey]; if (g) KPlay(g.name + '/' + g.b); } });
     new MutationObserver(upd).observe(app, { childList: true }); document.addEventListener('click', () => setTimeout(upd, 60)); }
 
   ageMenu();

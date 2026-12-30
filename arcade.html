@@ -175,7 +175,7 @@ function circle(el,pct,col){el.style.background='radial-gradient(closest-side,#f
 /* tabs */
 var IDS=['ma','hi','cr','ca','me','sp','dr','bb','sn','tf','si','wm','cl','lb'];window.ARC={stops:[]};
 function tab(n){IDS.forEach(function(id,i){$(id).hidden=i+1!==n;$('t'+(i+1)).setAttribute('aria-selected',i+1===n)});if(n!==1)stopM();window.ARC.stops.forEach(function(f){f()});urlTab(n)}
-var lastTab=0;function urlTab(n){var k=null;for(var x in HS)if(HS[x]===n)k=x;if(!k||n===lastTab)return;lastTab=n;try{if(location.hash!=='#'+k)history.pushState(null,'',location.pathname+location.search+'#'+k);if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'/arcade/'+k,title:'Brain Arcade: '+k})}catch(e){}}
+var lastTab=0;function urlTab(n){var k=null;for(var x in HS)if(HS[x]===n)k=x;if(!k||n===lastTab)return;lastTab=n;try{if(location.hash!=='#'+k)history.pushState(null,'',location.pathname+location.search+'#'+k);if(window.KPlay)KPlay('Arcade/'+k);if(window.KSpend)KSpend.set('Arcade/'+k);if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'/arcade/'+k,title:'Brain Arcade: '+k})}catch(e){}}
 for(var ti=1;ti<=14;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
 var HS={maths:1,hindi:2,cricket:3,catch:4,memory:5,spelling:6,'dice-race':7,basketball:8,snake:9,'2048':10,simon:11,'whack-a-mole':12,classics:13,leaderboard:14};
 function hashTab(){var h=(location.hash||'').slice(1);if(HS[h])tab(HS[h])}

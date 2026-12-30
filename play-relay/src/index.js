@@ -220,9 +220,11 @@ async function boardRoute(req, env, url) {
 }
 export class Board {
   constructor(state) {
-    this.sql = state.storage.sql; this.hits = new Map();
+    this.sql = state.storage.sql; this.hits = new Map(); this.phits = new Map(); this.shits = new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, name TEXT NOT NULL, made INTEGER, last INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS wins (pid TEXT, game TEXT, n INTEGER, PRIMARY KEY (pid, game))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS plays (game TEXT, day INTEGER, n INTEGER, PRIMARY KEY (game, day))'); // how many times each game was opened per UTC day; no player information
+    this.sql.exec('CREATE TABLE IF NOT EXISTS spent (game TEXT, day INTEGER, secs INTEGER, PRIMARY KEY (game, day))'); // seconds spent per game or page per UTC day; no player information
     this.sql.exec('CREATE TABLE IF NOT EXISTS times (pid TEXT, game TEXT, ms INTEGER, PRIMARY KEY (pid, game))'); // best (fastest) time per player per game
   }
   json(o, status) { return new Response(JSON.stringify(o), { status: status || 200 }); }
@@ -255,6 +257,36 @@ export class Board {
       const old = this.sql.exec('SELECT ms FROM times WHERE pid=? AND game=?', b.id, b.game).toArray()[0];
       const best = !old || b.ms < old.ms; if (best) this.sql.exec('INSERT INTO times (pid,game,ms) VALUES (?,?,?) ON CONFLICT(pid,game) DO UPDATE SET ms=excluded.ms', b.id, b.game, b.ms);
       return this.json({ ok: 1, best, name: row.name });
+    }
+    if (req.method === 'POST' && p === '/board/play') {
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { return this.json({ err: 'bad' }, 400); }
+      if (!b || !GAME.test(b.game || '')) return this.json({ err: 'bad' }, 400);
+      const ip = req.headers.get('x-ip') || '?', h = (this.phits.get(ip) || []).filter(t => now - t < 60000);
+      if (h.length >= 40) return this.json({ err: 'slow' }, 429); h.push(now); this.phits.set(ip, h); if (this.phits.size > 5000) this.phits.clear();
+      const known = this.sql.exec('SELECT 1 AS x FROM plays WHERE game=? LIMIT 1', b.game).toArray().length;
+      if (!known && this.sql.exec('SELECT COUNT(DISTINCT game) AS c FROM plays').toArray()[0].c >= 600) return this.json({ err: 'bad' }, 400);
+      this.sql.exec('INSERT INTO plays (game,day,n) VALUES (?,?,1) ON CONFLICT(game,day) DO UPDATE SET n=n+1', b.game, Math.floor(now / 86400000));
+      return this.json({ ok: 1 });
+    }
+    if (req.method === 'POST' && p === '/board/spend') {
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { return this.json({ err: 'bad' }, 400); }
+      if (!b || !GAME.test(b.game || '') || !Number.isInteger(b.secs) || b.secs < 1 || b.secs > 120) return this.json({ err: 'bad' }, 400);
+      const ip = req.headers.get('x-ip') || '?', h = (this.shits.get(ip) || []).filter(t => now - t < 60000);
+      if (h.length >= 30) return this.json({ err: 'slow' }, 429); h.push(now); this.shits.set(ip, h); if (this.shits.size > 5000) this.shits.clear();
+      const known = this.sql.exec('SELECT 1 AS x FROM spent WHERE game=? LIMIT 1', b.game).toArray().length;
+      if (!known && this.sql.exec('SELECT COUNT(DISTINCT game) AS c FROM spent').toArray()[0].c >= 900) return this.json({ err: 'bad' }, 400);
+      this.sql.exec('INSERT INTO spent (game,day,secs) VALUES (?,?,?) ON CONFLICT(game,day) DO UPDATE SET secs=secs+excluded.secs', b.game, Math.floor(now / 86400000), b.secs);
+      return this.json({ ok: 1 });
+    }
+    if (req.method === 'GET' && p === '/board/spent') {
+      const d = Math.floor(now / 86400000);
+      const rows = this.sql.exec('SELECT game, SUM(CASE WHEN day>=? THEN secs ELSE 0 END) AS d, SUM(CASE WHEN day>=? THEN secs ELSE 0 END) AS w, SUM(CASE WHEN day>=? THEN secs ELSE 0 END) AS m, SUM(CASE WHEN day>=? THEN secs ELSE 0 END) AS y, SUM(secs) AS a, MIN(day) AS since FROM spent GROUP BY game ORDER BY a DESC LIMIT 1000', d, d - 6, d - 29, d - 364).toArray();
+      return this.json({ rows, now });
+    }
+    if (req.method === 'GET' && p === '/board/plays') { // per game: opened today, in the last 7 / 30 / 365 days, and all time (days are UTC)
+      const d = Math.floor(now / 86400000);
+      const rows = this.sql.exec('SELECT game, SUM(CASE WHEN day>=? THEN n ELSE 0 END) AS d, SUM(CASE WHEN day>=? THEN n ELSE 0 END) AS w, SUM(CASE WHEN day>=? THEN n ELSE 0 END) AS m, SUM(CASE WHEN day>=? THEN n ELSE 0 END) AS y, SUM(n) AS a, MIN(day) AS since FROM plays GROUP BY game ORDER BY a DESC LIMIT 700', d, d - 6, d - 29, d - 364).toArray();
+      return this.json({ rows, now });
     }
     if (req.method === 'GET' && p === '/board/games') {
       return this.json({ rows: this.sql.exec('SELECT game, SUM(n) AS n FROM wins GROUP BY game ORDER BY n DESC LIMIT 200').toArray() });
@@ -302,7 +334,7 @@ const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')
 export class Sync {
   constructor(state, env) {
     this.codesUrl = (env && env.CODES_URL) || SITE_CODES; // CODES_URL is only set for local tests
-    this.sql = state.storage.sql; this.hits = new Map(); this.codes = null; this.codesAt = 0; this.key = null;
+    this.sql = state.storage.sql; this.hits = new Map(); this.phits = new Map(); this.codes = null; this.codesAt = 0; this.key = null;
     this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS prog (id TEXT PRIMARY KEY, p TEXT, log TEXT, upd INTEGER)');
   }

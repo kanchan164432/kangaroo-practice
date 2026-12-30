@@ -281,6 +281,7 @@ function hubView(s) {
     isMember(s) ? h('p', { style: 'text-align:center' }, h('a', { href: '#maths', style: 'font-weight:800' }, '👋 Welcome back! Continue your practice →')) : '',
     h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px' }, ...SECTIONS.map(card)),
     h('p', { style: 'text-align:center;margin:16px 0 0' }, h('a', { href: '#maths', style: 'display:inline-block;background:#fff;color:#5f3dc4;font-weight:800;border-radius:30px;padding:10px 22px;text-decoration:none;box-shadow:0 3px 0 #0002' }, '🏆 Maths Challenge Club (members only) ▶')),
+    h('p', { style: 'text-align:center;margin:10px 0 0' }, h('a', { href: 'popular.html', style: 'display:inline-block;background:#fff;color:#2b3a8c;font-weight:800;border-radius:30px;padding:10px 22px;text-decoration:none;box-shadow:0 2px 8px #0002' }, '📊 Dashboard: games played and time spent')),
     todayBox());
 }
 

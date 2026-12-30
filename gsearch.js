@@ -17,6 +17,9 @@ r.innerHTML=m.length?m.slice(0,30).map(function(g){return '<li><a href="'+g[4]+'
 i.addEventListener('input',go);i.addEventListener('keydown',function(e){if(e.key==='Enter'){var a=r.querySelector('a');if(a){a.click()}}if(e.key==='Escape')close()});load(function(){})}
 b.onclick=open;document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 
+/* Play counter: counts each time a game is opened, every time, even by the same player (no names, no ids). Shown on popular.html. */
+window.KPlay=function(key){try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;
+fetch('https://kangaroo-play.kanchan164432.workers.dev/board/play',{method:'POST',body:JSON.stringify({game:key}),keepalive:true}).catch(function(){})}catch(e){}};
 /* Zoom: make the game bigger or smaller (saved on this device). Applies to the game area on the Fun Zone and Brain Arcade. */
 var T=document.getElementById('app')||document.getElementById('main');
 if(T){var L=[1,1.25,1.5,1.75,2,2.5],z=0;try{z=Math.max(0,Math.min(L.length-1,+localStorage.getItem('kids.zoom')||0))}catch(e){}

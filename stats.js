@@ -28,3 +28,24 @@
   };
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
+
+// Time spent: seconds on screen and active (touch, mouse or key in the last minute) are added up per game or per page and sent to the play counter
+// every 30 seconds. Only the game or page name and the seconds are sent. KSpend.set(name) says which game is open; set(null) goes back to the page.
+(function () {
+  window.KSpend = { set: function () {} };
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  const path = location.pathname.replace(/^\//, '').replace(/\.html$/, '').replace(/\/index$/, '').toLowerCase();
+  if (/^admin/.test(path)) return;
+  const pageKey = ('Page/' + (path || 'home')).replace(/[^a-z0-9\/-]/g, '-').slice(0, 34);
+  let key = null, acc = 0, act = Date.now();
+  const touch = () => { act = Date.now(); };
+  ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'scroll'].forEach(e => addEventListener(e, touch, { passive: true, capture: true }));
+  const flush = () => {
+    const secs = Math.min(120, Math.round(acc)); if (secs < 1) return; acc = 0;
+    try { fetch('https://kangaroo-play.kanchan164432.workers.dev/board/spend', { method: 'POST', body: JSON.stringify({ game: key || pageKey, secs }), keepalive: true }).catch(() => {}); } catch (e) {}
+  };
+  setInterval(() => { if (!document.hidden && Date.now() - act < 60000) acc += 5; }, 5000);
+  setInterval(flush, 30000);
+  addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  window.KSpend = { set: function (k) { flush(); key = k || null; } };
+})();
