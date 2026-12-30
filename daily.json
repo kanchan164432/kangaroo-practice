@@ -2,150 +2,141 @@
  "date": "2026-12-30",
  "history": [
   {
-   "year": 1922,
-   "text": "The Union of Soviet Socialist Republics (USSR) is formed.",
-   "url": "https://en.wikipedia.org/wiki/Soviet_Union"
+   "year": 1816,
+   "text": "The Treaty of St. Louis between the United States and the united Ottawa, Ojibwa, and Potawatomi Indian tribes is proclaimed.",
+   "url": "https://en.wikipedia.org/wiki/Treaty_of_St._Louis_(1816)"
   },
   {
-   "year": 1996,
-   "text": "Proposed budget cuts by Benjamin Netanyahu spark protests from 250,000 workers who shut down services across Israel.",
-   "url": "https://en.wikipedia.org/wiki/Benjamin_Netanyahu"
+   "year": 2009,
+   "text": "Due to a rupture of the Lanzhou–Zhengzhou–Changsha pipeline in Shaanxi, China, caused approximately 150,000 l (40,000 US gal) of diesel oil flowed down the Wei River before finally reaching the Yellow River six days later.",
+   "url": "https://en.wikipedia.org/wiki/Lanzhou%E2%80%93Zhengzhou%E2%80%93Changsha_pipeline"
   },
   {
-   "year": 1944,
-   "text": "King George II of Greece declares a regency, leaving the throne vacant.",
-   "url": "https://en.wikipedia.org/wiki/George_II_of_Greece"
+   "year": 2009,
+   "text": "Pro-government counter-demonstrators held rallies (pictured) in several Iranian cities in response to recent anti-government protests on the holy day of Ashura.",
+   "url": "https://en.wikipedia.org/wiki/2009_Iranian_pro-government_rallies"
   },
   {
-   "year": 1936,
-   "text": "The Flint sit-down strike hits General Motors.",
-   "url": "https://en.wikipedia.org/wiki/Flint_sit-down_strike"
+   "year": 1958,
+   "text": "The Guatemalan Air Force fired on Mexican fishing boats that had strayed into Guatemalan territory, triggering an eight-month conflict.",
+   "url": "https://en.wikipedia.org/wiki/Guatemalan_Air_Force"
   }
  ],
  "births": [
   {
-   "year": 1989,
-   "text": "Ryan Sheckler, American skateboarder and entrepreneur",
-   "url": "https://en.wikipedia.org/wiki/Ryan_Sheckler"
+   "year": 1992,
+   "text": "Ryan Tunnicliffe, English footballer",
+   "url": "https://en.wikipedia.org/wiki/Ryan_Tunnicliffe"
   },
   {
-   "year": 1973,
-   "text": "Ato Boldon, Trinidadian runner, sportscaster, and politician",
-   "url": "https://en.wikipedia.org/wiki/Ato_Boldon"
+   "year": 1983,
+   "text": "Nick Symmonds, American runner",
+   "url": "https://en.wikipedia.org/wiki/Nick_Symmonds"
   },
   {
-   "year": 1976,
-   "text": "Kastro, American rapper",
-   "url": "https://en.wikipedia.org/wiki/Kastro_(rapper)"
+   "year": 1986,
+   "text": "Ellie Goulding, English singer-songwriter and producer",
+   "url": "https://en.wikipedia.org/wiki/Ellie_Goulding"
   }
  ],
  "trivia": [
   {
-   "q": "Which type of cutlery is most suited for eating soup?",
-   "a": "Spoon",
+   "q": "What is the nickname of the US state of California?",
+   "a": "Golden State",
    "w": [
-    "Fork",
-    "Knife",
-    "Chopsticks"
+    "Sunshine State",
+    "Bay State",
+    "Treasure State"
    ]
   },
   {
-   "q": "In the English language, what is the name of the \"&\" character?",
-   "a": "Ampersand",
+   "q": "Who is the author of Jurassic Park?",
+   "a": "Michael Crichton",
    "w": [
-    "Eightslash",
-    "And Sign",
-    "Obelus"
+    "Peter Benchley",
+    "Chuck Paluhniuk",
+    "Irvine Welsh"
    ]
   },
   {
-   "q": "In a standard Gregorian calendar, how many months begin with the letter 'J'?",
-   "a": "Three",
+   "q": "What is the famous Papa John's last name?",
+   "a": "Schnatter",
    "w": [
-    "Four",
-    "Five",
-    "Two"
+    "Chowder",
+    "Williams",
+    "ANDERSON"
    ]
   },
   {
-   "q": "Trypophobia is the fear of",
-   "a": "groups of holes",
+   "q": "Which of these bones is hardest to break?",
+   "a": "Femur",
    "w": [
-    "swimming in deep water",
-    "public speaking",
-    "eating too much"
+    "Cranium",
+    "Humerus",
+    "Tibia"
    ]
   },
   {
-   "q": "Who discovered the Law of Gravity?",
-   "a": "Sir Isaac Newton",
+   "q": "What is the common name of the chemical compound \"dihydrogen monoxide\"?",
+   "a": "Water",
    "w": [
-    "Galileo Galilei",
-    "Charles Darwin",
-    "Albert Einstein"
+    "Methane",
+    "Ammonia",
+    "Laughing Gas"
    ]
   },
   {
-   "q": "How many moons does the Earth have?",
-   "a": "1",
+   "q": "The medical term for the belly button is which of the following?",
+   "a": "Umbilicus",
    "w": [
-    "0",
-    "2",
-    "3"
+    "Nevus",
+    "Nares",
+    "Paxillus"
    ]
   },
   {
-   "q": "What name is given to all baby marsupials?",
-   "a": "Joey",
+   "q": "Which of the following blood vessels carries deoxygenated blood?",
+   "a": "Pulmonary Artery",
    "w": [
-    "Calf",
-    "Pup",
-    "Cub"
+    "Pulmonary Vein",
+    "Aorta",
+    "Coronary Artery"
    ]
   },
   {
-   "q": "What lies at the center of our galaxy?",
-   "a": "A black hole",
+   "q": "What is the Capital of the United States?",
+   "a": "Washington, D.C.",
    "w": [
-    "A wormhole",
-    "A supernova",
-    "A quasar"
+    "Los Angelas, CA",
+    "New York City, NY",
+    "Houston, TX"
    ]
   },
   {
-   "q": "In which Indian city can the Taj Mahal be found?",
-   "a": "Agra",
+   "q": "What is the largest country in the world ?",
+   "a": "Russian Federation",
    "w": [
-    "Mumbai",
-    "Faridabad",
-    "Thane"
+    "China",
+    "Canada",
+    "Brazil"
    ]
   },
   {
-   "q": "What is the Polish city known to Germans as Danzig?",
-   "a": "Gdańsk",
+   "q": "What is the capital of Scotland?",
+   "a": "Edinburgh",
    "w": [
-    "Warsaw",
-    "Zakopane",
-    "Poznań"
+    "Glasgow",
+    "Dundee",
+    "London"
    ]
   },
   {
-   "q": "How many time zones does China have?",
-   "a": "1",
+   "q": "Where was the ancient city of Pompeii?",
+   "a": "Italy",
    "w": [
-    "3",
-    "4",
-    "2"
-   ]
-  },
-  {
-   "q": "The longest shared border in the world can be found between which two nations?",
-   "a": "Canada and the United States",
-   "w": [
-    "Chile and Argentina",
-    "Russia and China",
-    "India and Pakistan"
+    "East Africa",
+    "South America",
+    "Pompilanus"
    ]
   }
  ],
