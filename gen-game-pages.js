@@ -113,17 +113,19 @@ function build(write) {
 .links a:hover,.links a:focus{box-shadow:0 3px 10px #0004}
 .links small{display:block;font-weight:400;color:#555;font-size:.82em}.links .em{font-size:26px;line-height:1}
 .ladder li,.dl li{margin:.4em 0}.faq h3{font-size:1.05em;margin:.9em 0 .2em}.faq p{margin:.2em 0}.parent{background:#f4f6ff;border-left:5px solid #5f7dff;padding:8px 12px;border-radius:8px}
+.gsw{max-width:860px;margin:10px auto 0;padding:0 14px}.gsl{display:block;font-weight:700;margin-bottom:4px}.gsw input{width:100%;box-sizing:border-box;min-height:48px;font-size:1.05em;padding:8px 14px;border:2px solid #5f7dff;border-radius:14px}
 .nav2 a{display:inline-flex;align-items:center;min-height:48px;margin-right:14px}
 </style>
 <script type="application/ld+json">${JSON.stringify(o.ld)}</script></head>
 <body>
 <header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a></header>
+<div class="gsw"><label class="gsl" for="gs">🔍 Search all games</label><input id="gs" type="search" placeholder="Type a game, like chess or snake" autocomplete="off"><ul class="links" id="gsr" aria-live="polite"></ul></div>
 <main class="sm" id="main">
 `;
   const foot = `
 </main>
 <div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
-<script src="../config.js"></script><script src="../stats.js"></script>
+<script src="search-index.js"></script><script src="gamesearch.js"></script><script src="../config.js"></script><script src="../stats.js"></script>
 <script src="../translate-widget.js"></script></body></html>
 `;
   const crumbLd = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) });
@@ -201,10 +203,46 @@ ${otherHtml}<h2>Similar games</h2>
     g.title = title; g.desc = desc;
   });
 
+  // ---------- Brain Arcade pages ----------
+  const ARC = require('./gen-arcade-data.js').map(a => ({ slug: 'arcade-' + a[0], name: a[1], emoji: a[2], tab: a[3], type: a[4], intro: a[5], how: a[6], tips: a[7], parent: a[8], faq: a[9], hash: a[0] }));
+  ARC.forEach((a, ai) => {
+    a.path = 'games/' + a.slug + '.html'; a.url = SITE + a.path; a.link = '../arcade.html#' + a.hash;
+    const title = `${a.name}: free Brain Arcade game | Kangaroo Corner`, desc = `Play ${a.name} free online. ${a.intro.replace(/\.$/, '')}. No ads, no sign-up.`.slice(0, 158);
+    const sim = ARC.filter(x => x !== a).sort((x, y) => (x.type === a.type ? -1 : 0) - (y.type === a.type ? -1 : 0) || ((ARC.indexOf(x) - ai + 12) % 12) - ((ARC.indexOf(y) - ai + 12) % 12)).slice(0, 4);
+    const faqLd = { '@type': 'FAQPage', mainEntity: a.faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) };
+    const game = { '@type': 'VideoGame', '@id': a.url + '#game', name: a.name, description: a.intro, url: a.url, image: SITE + 'og-image.png?v=2', inLanguage: 'en', isAccessibleForFree: true, gamePlatform: 'Web browser', publisher: { '@type': 'Organization', name: 'Kangaroo Corner', url: SITE }, potentialAction: { '@type': 'PlayAction', target: SITE + 'arcade.html#' + a.hash } };
+    const ld = { '@context': 'https://schema.org', '@graph': [game, faqLd, crumbLd([['Kangaroo Corner', SITE], ['All games', SITE + 'games/index.html'], [a.name, a.url]])] };
+    files[a.path] = head({ title, desc, url: a.url, ld }) + `<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">All games</a> › <span aria-current="page">${esc(a.name)}</span></nav>
+<h1>${a.emoji} ${esc(a.name)}</h1>
+<p class="lead">${esc(a.intro)}</p>
+<a class="play" href="${a.link}" aria-label="Play ${esc(a.name)} now">▶ Play now</a>
+<noscript><p class="bad-t">The game needs JavaScript. Please turn it on in your browser.</p></noscript>
+<ul class="facts" aria-label="Game facts"><li>Brain Arcade</li><li>${esc(a.type)}</li><li>Free, no sign-up</li></ul>
+
+<h2>How to play ${esc(a.name)}</h2>
+<p>${esc(a.how)}</p>
+
+<h2>Tips</h2>
+<ul class="tips">${a.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+<p class="parent"><strong>Parents:</strong> ${esc(a.parent)}</p>
+
+<h2>Questions about ${esc(a.name)}</h2>
+<div class="faq">${a.faq.map(q => `<h3>${esc(q[0])}</h3><p>${esc(q[1])}</p>`).join('')}</div>
+
+<h2>More Brain Arcade games</h2>
+<ul class="links">${sim.map(x => `<li><a href="${x.slug}.html"><span class="em" aria-hidden="true">${x.emoji}</span><span>${esc(x.name)}<small>${esc(x.type)}</small></span></a></li>`).join('')}</ul>
+
+<h2>More to explore</h2>
+<p class="nav2"><a href="index.html">All games</a> <a href="../arcade.html">Brain Arcade home</a> <a href="../kids.html">Fun Zone</a> <a href="../index.html">Kangaroo Corner home</a></p>
+<p class="muted">Your scores stay on this device only. Nothing is sent anywhere when you play.</p>` + foot;
+  });
+  const total = list.length + ARC.length;
+  files['games/search-index.js'] = 'window.GAME_INDEX=' + JSON.stringify(list.map(g => [g.name, g.emoji, g.slug + '.html', AGE_SHORT[g.band] + ': ' + g.sub]).concat(ARC.map(a => [a.name, a.emoji, a.slug + '.html', 'Brain Arcade: ' + a.type]))) + ';\n';
+
   // ---------- index ----------
   const idxUrl = SITE + 'games/index.html';
-  const idxTitle = `All Fun Zone Games: ${list.length} Free Online Games | Kangaroo Corner`;
-  const idxDesc = `Browse all ${list.length} free Fun Zone games by age: toddler play, early learning, maths, puzzles, arcade and board games. No ads and no sign-up.`;
+  const idxTitle = `All Fun Zone Games: ${total} Free Online Games | Kangaroo Corner`;
+  const idxDesc = `Browse all ${total} free games by age, including the Brain Arcade: toddler play, early learning, maths, puzzles, arcade and board games. No ads and no sign-up.`;
   const idxLd = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': idxUrl + '#page', name: 'All Fun Zone games', url: idxUrl, description: idxDesc, inLanguage: 'en', isAccessibleForFree: true,
       mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: g.url, name: g.name })) } },
@@ -218,11 +256,14 @@ ${otherHtml}<h2>Similar games</h2>
   const jump = BANDS.map(b => `<a class="pill" style="display:inline-flex;align-items:center;min-height:48px;text-decoration:none" href="#${BSLUG[b.id]}">${esc(b.id === 6 ? 'Board games' : AGE_SHORT[b.id].replace('ages ', ''))}</a>`).join(' ');
   files['games/index.html'] = head({ title: idxTitle, desc: idxDesc, url: idxUrl, ld: idxLd }) + `<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="../kids.html">Fun Zone</a> › <span aria-current="page">All games</span></nav>
 <h1>🎮 All Fun Zone games</h1>
-<p class="lead">${list.length} free games for every age, from tap-and-play for toddlers to chess and calculus puzzles. Pick an age group, open a game page to read how it works, then press Play now.</p>
+<p class="lead">${total} free games for every age, from tap-and-play for toddlers to chess and calculus puzzles. Pick an age group, open a game page to read how it works, then press Play now.</p>
 <p><a class="play" href="../kids.html">▶ Open the Fun Zone</a></p>
 <p class="row" aria-label="Jump to an age group">${jump}</p>
 <p>Each game has its own page with the rules in plain words and a few tips. Playing happens inside the Fun Zone, so scores, stars and stickers are saved together in your own browser. There are no adverts, nothing to buy and no account to make.</p>
 ${bandHtml}
+<h2 id="arcade">Brain Arcade <span class="muted">(${ARC.length} games)</span></h2>
+<p>Quick skill games from the Brain Arcade: maths, letters, memory and reflexes.</p>
+<ul class="links">${ARC.map(a => `<li><a href="${a.slug}.html"><span class="em" aria-hidden="true">${a.emoji}</span><span>${esc(a.name)}<small>${esc(a.type)}</small></span></a></li>`).join('')}</ul>
 <h2>Other things to do here</h2>
 <p class="nav2"><a href="../kids.html">Fun Zone home</a> <a href="../study.html">Study: flash cards and quizzes</a> <a href="../tools.html">Online calculators</a> <a href="../coding.html">Coding</a> <a href="../index.html">Kangaroo Corner home</a></p>` + foot;
   return { files, list };

@@ -168,6 +168,19 @@
     hm.addEventListener('click', () => { was = band !== null && !!app.querySelector('.menu .big') && !app.querySelector('.kz'); }, true);
     hm.addEventListener('click', () => { if (was) { was = false; ageMenu(); } }); }
 
+  // Related games: while a game is open, a strip under it offers a few other games to jump to.
+  { const rel = document.createElement('div'); rel.id = 'kz-rel'; rel.style.cssText = 'max-width:900px;margin:14px auto;padding:0 12px';
+    document.getElementById('layout').after(rel); let last = '';
+    const upd = () => {
+      const g = band !== null && window.curGame ? byKey[key(band, clean(window.curGame))] : null;
+      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { rel.innerHTML = ''; last = ''; return; }
+      if (last === g.k && rel.firstChild) return; last = g.k;
+      const v = VIS(), i = REG.indexOf(g), pick = [];
+      [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].forEach(d => { const x = REG[i + d]; if (x && (x.hid || x.b === 5)) return; if (x && x.name !== g.name && pick.length < 4) pick.push(x); });
+      for (let d = 1; pick.length < 6 && d < 60; d++) { const x = v[(i * 7 + d * 11) % v.length]; if (x && x !== g && x.name !== g.name && !pick.includes(x)) pick.push(x); }
+      rel.innerHTML = `<h3 style="margin:6px 0">🎮 More games like this</h3><div class="kz-row">${pick.map(x => chip(x)).join('')}</div><p style="margin:6px 0"><a href="games/index.html">Search all games</a></p>`; wire(rel); };
+    new MutationObserver(upd).observe(app, { childList: true }); document.addEventListener('click', () => setTimeout(upd, 60)); }
+
   ageMenu();
 
   // Deep link from the game pages: kids.html#play=<band>|<game name> (url-encoded) opens that game straight away.

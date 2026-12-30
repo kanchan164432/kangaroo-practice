@@ -176,6 +176,9 @@ function circle(el,pct,col){el.style.background='radial-gradient(closest-side,#f
 var IDS=['ma','hi','cr','ca','me','sp','dr','bb','sn','tf','si','wm','cl','lb'];window.ARC={stops:[]};
 function tab(n){IDS.forEach(function(id,i){$(id).hidden=i+1!==n;$('t'+(i+1)).setAttribute('aria-selected',i+1===n)});if(n!==1)stopM();window.ARC.stops.forEach(function(f){f()})}
 for(var ti=1;ti<=14;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
+var HS={maths:1,hindi:2,cricket:3,catch:4,memory:5,spelling:6,'dice-race':7,basketball:8,snake:9,'2048':10,simon:11,'whack-a-mole':12,leaderboard:14};
+function hashTab(){var h=(location.hash||'').slice(1);if(HS[h])tab(HS[h])}
+window.addEventListener('hashchange',hashTab);setTimeout(hashTab,0);
 window.ARC.reward=reward;window.ARC.rnd=rnd;window.ARC.shuf=shuf;window.ARC.ls=ls;window.ARC.sv=sv;
 /* ---- maths ---- *//* ---- maths ---- */
 var op='x',mem=ls('arc.math',{}),score=0,streak=0,best=ls('arc.mbest',0),run=false,cur,tm,left;
