@@ -223,6 +223,7 @@ export class Board {
     this.sql = state.storage.sql; this.hits = new Map();
     this.sql.exec('CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, name TEXT NOT NULL, made INTEGER, last INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS wins (pid TEXT, game TEXT, n INTEGER, PRIMARY KEY (pid, game))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS times (pid TEXT, game TEXT, ms INTEGER, PRIMARY KEY (pid, game))'); // best (fastest) time per player per game
   }
   json(o, status) { return new Response(JSON.stringify(o), { status: status || 200 }); }
   async fetch(req) {
@@ -238,6 +239,22 @@ export class Board {
       if (g) { if (!GAME.test(g)) return this.json({ rows: [] }); rows = this.sql.exec('SELECT p.name AS name, w.n AS n FROM wins w JOIN players p ON p.id=w.pid WHERE w.game=? ORDER BY w.n DESC, p.made ASC LIMIT 20', g).toArray(); }
       else rows = this.sql.exec('SELECT p.name AS name, SUM(w.n) AS n FROM wins w JOIN players p ON p.id=w.pid GROUP BY w.pid ORDER BY n DESC, p.made ASC LIMIT 20').toArray();
       return this.json({ rows });
+    }
+    if (req.method === 'GET' && p === '/board/times') {
+      const g = url.searchParams.get('game') || ''; if (!GAME.test(g)) return this.json({ rows: [] });
+      return this.json({ rows: this.sql.exec('SELECT p.name AS name, t.ms AS ms FROM times t JOIN players p ON p.id=t.pid WHERE t.game=? ORDER BY t.ms ASC, p.made ASC LIMIT 20', g).toArray() });
+    }
+    if (req.method === 'POST' && p === '/board/time') {
+      let b; try { b = JSON.parse(await req.text()); } catch (e) { return this.json({ err: 'bad' }, 400); }
+      if (!b || !PID.test(b.id || '') || !GAME.test(b.game || '') || !Number.isInteger(b.ms) || b.ms < 1500 || b.ms > 86400000) return this.json({ err: 'bad' }, 400);
+      const ip = req.headers.get('x-ip') || '?', h = (this.hits.get(ip) || []).filter(t => now - t < 60000);
+      if (h.length >= 60) return this.json({ err: 'slow' }, 429); h.push(now); this.hits.set(ip, h);
+      const row = this.sql.exec('SELECT name FROM players WHERE id=?', b.id).toArray()[0]; if (!row) return this.json({ err: 'name' }, 400);
+      const known = this.sql.exec('SELECT 1 AS x FROM times WHERE game=? LIMIT 1', b.game).toArray().length;
+      if (!known && this.sql.exec('SELECT COUNT(DISTINCT game) AS c FROM times').toArray()[0].c >= 50) return this.json({ err: 'bad' }, 400);
+      const old = this.sql.exec('SELECT ms FROM times WHERE pid=? AND game=?', b.id, b.game).toArray()[0];
+      const best = !old || b.ms < old.ms; if (best) this.sql.exec('INSERT INTO times (pid,game,ms) VALUES (?,?,?) ON CONFLICT(pid,game) DO UPDATE SET ms=excluded.ms', b.id, b.game, b.ms);
+      return this.json({ ok: 1, best, name: row.name });
     }
     if (req.method === 'GET' && p === '/board/games') {
       return this.json({ rows: this.sql.exec('SELECT game, SUM(n) AS n FROM wins GROUP BY game ORDER BY n DESC LIMIT 200').toArray() });

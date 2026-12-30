@@ -31,13 +31,18 @@
     save.onclick = () => {
       msg.textContent = ''; save.disabled = true;
       jfetch('win', { id: pid, game: g, name: inp.value }).then(({ s, j }) => {
-        if (j && j.ok || (j && j.name)) { name = j.name; LS.set('kids.lbname', name); closePrompt(); toast('🏆 Saved as ' + name + '!'); }
+        if (j && j.ok || (j && j.name)) { name = j.name; LS.set('kids.lbname', name); closePrompt(); toast('🏆 Saved as ' + name + '!'); if (pendT) { const t = pendT; pendT = null; setTimeout(() => postTime(t.g, t.ms), 1500); } }
         else { save.disabled = false; msg.textContent = j && j.err === 'name' ? 'Please pick a different nickname (2 to 12 letters or numbers, kind words only).' : 'Could not save right now. Try again later.'; }
       }).catch(() => { save.disabled = false; msg.textContent = 'Could not reach the leaderboard. Check your internet.'; });
     };
     row.append(save, no); d.append(inp, msg, row); document.body.appendChild(d); setTimeout(() => { try { inp.select(); } catch (e) {} }, 50);
   }
 
+  // ---------- fastest times (Minesweeper): the best time per player per level ----------
+  const fmtT = ms => { const t = Math.round(ms / 100) / 10, m = Math.floor(t / 60); return (m ? m + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '.' + Math.round((t % 1) * 10) : t.toFixed(1) + 's'); };
+  let pendT = null;
+  const postTime = (g, ms) => jfetch('time', { id: pid, game: g, ms }).then(({ j }) => { if (j && j.ok) toast(j.best ? '⏱ New best time: ' + fmtT(ms) + '!' : '⏱ ' + fmtT(ms) + ' (your best is faster)'); }).catch(() => {});
+  window.KBoard = { fmt: fmtT, time: (g, ms) => { if (!Number.isInteger(ms) || ms < 1500) return; if (name) postTime(g, ms); else pendT = { g, ms }; } };
   const w0 = win;
   win = function (m) {
     w0(m);
@@ -70,6 +75,15 @@
     s.onchange = () => show(s.value);
     jfetch('games').then(({ j }) => { ((j && j.rows) || []).forEach(r => { const o = el('option', '', r.game.replace('/', ' · ') + ' (' + r.n + ')'); o.value = r.game; s.appendChild(o); }); if (sel) { s.value = sel; if (s.value !== sel) s.value = ''; show(s.value); } }).catch(() => {});
     show('');
+    const tw = el('div', 'text-align:left;margin:18px 0'); tw.appendChild(el('h2', 'text-align:center;margin:8px 0', '⏱ Fastest Minesweeper'));
+    const tr = el('div', 'display:flex;gap:8px;justify-content:center;margin-bottom:6px'), tl = el('div', ''); tw.append(tr, tl); wrap.appendChild(tw);
+    const showT = lv => { tl.textContent = 'Loading…'; Array.from(tr.children).forEach(b => { b.style.background = b.textContent === lv ? '#ffd43b' : ''; });
+      jfetch('times?game=' + encodeURIComponent('Minesweeper ' + lv)).then(({ j }) => { tl.textContent = ''; const rows = (j && j.rows) || [];
+        if (!rows.length) { tl.appendChild(el('div', 'text-align:center;padding:12px', 'No times yet. Clear the board to be first!')); return; }
+        rows.forEach((r, i) => { const d = el('div', 'padding:8px 12px;margin:5px 0;border-radius:12px;background:' + (r.name === name ? '#fff3bf' : '#f1f3f5') + ';font-size:18px;display:flex;justify-content:space-between'); d.appendChild(el('span', '', (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + ' ' + r.name)); d.appendChild(el('b', '', fmtT(r.ms))); tl.appendChild(d); });
+      }).catch(() => { tl.textContent = 'Could not reach the leaderboard. Check your internet.'; }); };
+    ['Easy', 'Medium', 'Hard'].forEach(lv => { const b = el('button', 'font:700 16px system-ui;min-height:44px;padding:0 16px;border-radius:14px;border:2px solid #adb5bd;background:#fff;cursor:pointer', lv); b.type = 'button'; b.onclick = () => showT(lv); tr.appendChild(b); });
+    showT(/Minesweeper (Easy|Medium|Hard)/.test(sel || '') ? RegExp.$1 : 'Easy');
     if (sel) { /* chosen once the list of games arrives */ }
   }
   const hb = document.createElement('button'); hb.id = 'lb'; hb.type = 'button'; hb.title = 'Leaderboard'; hb.setAttribute('aria-label', 'Leaderboard'); hb.textContent = '🥇';

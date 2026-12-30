@@ -196,8 +196,8 @@
   const MSL = [{ n: 'Easy', N: 9, M: 10, cs: 'clamp(32px,9.5vw,48px)' }, { n: 'Medium', N: 12, M: 28, cs: 'clamp(25px,7.4vw,40px)' }, { n: 'Hard', N: 16, M: 55, cs: 'clamp(19px,5.4vw,34px)' }];
   function mines() {
     const N = MSL[msLevel].N, M = MSL[msLevel].M, NN = N * N, nb = i => { const r = Math.floor(i / N), c = i % N, o = []; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const rr = r + y, cc = c + x; if ((y || x) && rr >= 0 && rr < N && cc >= 0 && cc < N) o.push(rr * N + cc); } return o; };
-    clearTimers(); let mine = null, cnt = [], open = Array(NN).fill(0), flag = Array(NN).fill(0), over = false, fm = false, cur = Math.floor(NN / 2);
-    app.innerHTML = `<div id="kd-msr"><h1>Minesweeper 💣</h1><div class="kd-ins">Open every safe square. A number = mines touching it. Right-click, F key or 🚩 mode puts a flag. Arrows move, Space opens.</div><div class="kd-row" id="kd-msl">${MSL.map((l, i) => `<button class="pill" data-l="${i}" type="button" style="${i === msLevel ? 'background:#ffd43b' : ''}">${l.n}</button>`).join(' ')}</div><div class="kd-sm" id="kd-msi"></div><div class="kd-g kd-ms" id="kd-msg" style="--cs:${MSL[msLevel].cs};grid-template-columns:repeat(${N},auto)"></div><button class="pill" id="kd-msf">🚩 Flag mode: off</button> <button class="pill" id="kd-msn">🔄 New game</button></div>`;
+    clearTimers(); let mine = null, cnt = [], open = Array(NN).fill(0), flag = Array(NN).fill(0), over = false, fm = false, cur = Math.floor(NN / 2), t0 = 0, tEnd = 0, tInt = 0;
+    app.innerHTML = `<div id="kd-msr"><h1>Minesweeper 💣</h1><div class="kd-ins">Open every safe square. A number = mines touching it. Right-click, F key or 🚩 mode puts a flag. Arrows move, Space opens.</div><div class="kd-row" id="kd-msl">${MSL.map((l, i) => `<button class="pill" data-l="${i}" type="button" style="${i === msLevel ? 'background:#ffd43b' : ''}">${l.n}</button>`).join(' ')}</div><div class="kd-sm" id="kd-msi"></div><div class="kd-sm" id="kd-mst" style="font-weight:800">⏱ 0:00</div><div class="kd-g kd-ms" id="kd-msg" style="--cs:${MSL[msLevel].cs};grid-template-columns:repeat(${N},auto)"></div><button class="pill" id="kd-msf">🚩 Flag mode: off</button> <button class="pill" id="kd-msn">🔄 New game</button></div>`;
     const NC = ['', '#1c7ed6', '#2f9e44', '#e03131', '#5f3dc4', '#c2255c', '#0c8599', '#212529', '#868e96'];
     const draw = () => {
       g('kd-msi').textContent = '💣 ' + (M - flag.reduce((a, b) => a + b, 0)) + (over && mine && !open.every((v, i) => v || mine[i]) ? '   Boom! Press New game' : '');
@@ -207,17 +207,18 @@
         d.onclick = () => { cur = i; act(); }; d.oncontextmenu = e => { e.preventDefault(); cur = i; toggle(); }; g('kd-msg').appendChild(d);
       }
     };
+    const tt = () => { const e = g('kd-mst'); if (!e) { clearInterval(tInt); return; } const ms = (tEnd || Date.now()) - t0, s = Math.floor(ms / 1000); e.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + (tEnd ? '.' + Math.floor((ms % 1000) / 100) : ''); };
     const toggle = () => { if (over || open[cur]) return; flag[cur] ^= 1; beep([440]); draw(); };
     const act = () => {
       if (over) return; if (fm) return toggle(); if (open[cur] || flag[cur]) return;
-      if (!mine) { const ban = new Set([cur, ...nb(cur)]); mine = Array(NN).fill(0); shuffle([...Array(NN).keys()].filter(i => !ban.has(i))).slice(0, M).forEach(i => mine[i] = 1); cnt = mine.map((_, i) => nb(i).filter(j => mine[j]).length); }
-      if (mine[cur]) { over = true; beep([150, 100, 80]); return draw(); }
+      if (!mine) { const ban = new Set([cur, ...nb(cur)]); mine = Array(NN).fill(0); shuffle([...Array(NN).keys()].filter(i => !ban.has(i))).slice(0, M).forEach(i => mine[i] = 1); cnt = mine.map((_, i) => nb(i).filter(j => mine[j]).length); t0 = Date.now(); tInt = setInterval(tt, 250); }
+      if (mine[cur]) { over = true; tEnd = Date.now(); clearInterval(tInt); tt(); beep([150, 100, 80]); return draw(); }
       const q = [cur]; open[cur] = 1; while (q.length) { const i = q.pop(); if (cnt[i] === 0) nb(i).forEach(j => { if (!open[j] && !flag[j]) { open[j] = 1; q.push(j); } }); }
       beep([380]); draw();
-      if (open.reduce((a, b) => a + b, 0) === NN - M) { over = true; g('kd-msi').textContent = '🎉 Cleared!'; win('You cleared the minefield!'); later(mines, 2800); }
+      if (open.reduce((a, b) => a + b, 0) === NN - M) { over = true; tEnd = Date.now(); clearInterval(tInt); tt(); g('kd-msi').textContent = '🎉 Cleared in ' + g('kd-mst').textContent.replace('⏱ ', '') + '!'; if (window.KBoard) KBoard.time('Minesweeper ' + MSL[msLevel].n, tEnd - t0); win('You cleared the minefield!'); later(mines, 2800); }
     };
     const setFm = v => { fm = v; g('kd-msf').textContent = '🚩 Flag mode: ' + (fm ? 'ON' : 'off'); g('kd-msf').style.background = fm ? '#ffd43b' : ''; };
-    g('kd-msf').onclick = () => setFm(!fm); g('kd-msn').onclick = mines; g('kd-msl').querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { msLevel = +b.dataset.l; mines(); }; }); draw();
+    g('kd-msf').onclick = () => setFm(!fm); g('kd-msn').onclick = () => { clearInterval(tInt); mines(); }; g('kd-msl').querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { msLevel = +b.dataset.l; clearInterval(tInt); mines(); }; }); draw();
     bindKey('ms', 'kd-msr', e => {
       if (ARR[e.key]) { e.preventDefault(); const [dr, dc] = ARR[e.key]; cur = Math.max(0, Math.min(N - 1, Math.floor(cur / N) + dr)) * N + Math.max(0, Math.min(N - 1, cur % N + dc)); draw(); }
       else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(); }
