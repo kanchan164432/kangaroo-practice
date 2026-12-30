@@ -2,150 +2,141 @@
  "date": "2026-12-30",
  "history": [
   {
-   "year": 1896,
-   "text": "Canadian ice hockey player Ernie McLea scores the first hat-trick in Stanley Cup play, and the Cup-winning goal as the Montreal Victorias defeat the Winnipeg Victorias 6–5.",
-   "url": "https://en.wikipedia.org/wiki/Ice_hockey"
+   "year": 1906,
+   "text": "The All-India Muslim League is founded in Dacca, East Bengal, British India (later Dhaka, Bangladesh).",
+   "url": "https://en.wikipedia.org/wiki/All-India_Muslim_League"
   },
   {
-   "year": 1927,
-   "text": "The Ginza Line, the first subway line in Asia, opens in Tokyo, Japan.",
-   "url": "https://en.wikipedia.org/wiki/Ginza_Line"
+   "year": 1903,
+   "text": "A fire at the Iroquois Theater in Chicago, Illinois kills at least 605.",
+   "url": "https://en.wikipedia.org/wiki/Iroquois_Theatre_fire"
   },
   {
-   "year": 1148,
-   "text": "A multinational Christian force under Ramon Berenguer IV of Barcelona captures Tortosa from the Almoravids after a siege lasting half a year.",
-   "url": "https://en.wikipedia.org/wiki/Ramon_Berenguer_IV_of_Barcelona"
+   "year": 1958,
+   "text": "The Guatemalan Air Force fired on Mexican fishing boats that had strayed into Guatemalan territory, triggering an eight-month conflict.",
+   "url": "https://en.wikipedia.org/wiki/Guatemalan_Air_Force"
   },
   {
-   "year": 1996,
-   "text": "Proposed budget cuts by Benjamin Netanyahu spark protests from 250,000 workers who shut down services across Israel.",
-   "url": "https://en.wikipedia.org/wiki/Benjamin_Netanyahu"
+   "year": 2009,
+   "text": "Due to a rupture of the Lanzhou–Zhengzhou–Changsha pipeline in Shaanxi, China, caused approximately 150,000 l (40,000 US gal) of diesel oil flowed down the Wei River before finally reaching the Yellow River six days later.",
+   "url": "https://en.wikipedia.org/wiki/Lanzhou%E2%80%93Zhengzhou%E2%80%93Changsha_pipeline"
   }
  ],
  "births": [
   {
-   "year": 1968,
-   "text": "Bryan Burk, American screenwriter and producer",
-   "url": "https://en.wikipedia.org/wiki/Bryan_Burk"
+   "year": 1945,
+   "text": "Lloyd Kaufman, American director, producer, and screenwriter, co-founded Troma Entertainment",
+   "url": "https://en.wikipedia.org/wiki/Lloyd_Kaufman"
   },
   {
-   "year": 1969,
-   "text": "Michelle McGann, American golfer",
-   "url": "https://en.wikipedia.org/wiki/Michelle_McGann"
+   "year": 1950,
+   "text": "Martti Vainio, Finnish runner",
+   "url": "https://en.wikipedia.org/wiki/Martti_Vainio"
   },
   {
-   "year": 1982,
-   "text": "Dawan Landry, American football player",
-   "url": "https://en.wikipedia.org/wiki/Dawan_Landry"
+   "year": 1976,
+   "text": "A. J. Pierzynski, American baseball player and sportscaster",
+   "url": "https://en.wikipedia.org/wiki/A._J._Pierzynski"
   }
  ],
  "trivia": [
   {
-   "q": "If you are caught \"Goldbricking\", what are you doing wrong?",
-   "a": "Slacking",
+   "q": "According to Sherlock Holmes, \"If you eliminate the impossible, whatever remains, however improbable, must be the...\"",
+   "a": "Truth",
    "w": [
-    "Smoking",
-    "Stealing",
-    "Cheating"
+    "Answer",
+    "Cause",
+    "Source"
    ]
   },
   {
-   "q": "What is the Spanish word for \"donkey\"?",
-   "a": "Burro",
+   "q": "What is \"dabbing\"?",
+   "a": "A dance",
    "w": [
-    "Caballo",
-    "Toro",
-    "Perro"
+    "A medical procedure",
+    "A sport",
+    "A language"
    ]
   },
   {
-   "q": "What is H2O?",
-   "a": "Water",
+   "q": "How many letters are there in the English alphabet?",
+   "a": "26",
    "w": [
-    "Oxygen",
-    "Hydrogen",
-    "None"
+    "28",
+    "23",
+    "24"
    ]
   },
   {
-   "q": "Which American-owned brewery led the country in sales by volume in 2015?",
-   "a": "D. G. Yuengling and Son, Inc",
+   "q": "How many laws of thermodynamics are there?",
+   "a": "Four",
    "w": [
-    "Anheuser Busch",
-    "Boston Beer Company",
-    "Miller Coors"
+    "Three",
+    "Two",
+    "Five"
    ]
   },
   {
-   "q": "What does the letter 'S' stand for in 'NASA'?",
-   "a": "Space",
+   "q": "What did Gregory Mendel use to test genetic crossovers?",
+   "a": "Peas",
    "w": [
-    "Science",
-    "Society",
-    "Star"
+    "Cats",
+    "Flowers",
+    "Parrots"
    ]
   },
   {
-   "q": "What is the first element on the periodic table?",
-   "a": "Hydrogen",
+   "q": "How many chromosomes are in your body cells?",
+   "a": "23",
    "w": [
-    "Helium",
-    "Oxygen",
-    "Lithium"
+    "21",
+    "22",
+    "24"
    ]
   },
   {
-   "q": "What organelle aids in synthesis of DNA in cells?",
-   "a": "Ribosomes",
+   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
+   "a": "Cat",
    "w": [
-    "Nuclei",
-    "Lysosomes",
-    "Mitochondria"
+    "Dog",
+    "Bat",
+    "Butterfly"
    ]
   },
   {
-   "q": "What is the standard SI unit for mass?",
-   "a": "Kilogram",
+   "q": "What state is the largest state of the United States of America?",
+   "a": "Alaska",
    "w": [
-    "Tonne",
-    "Pound",
-    "Gram"
+    "California",
+    "Texas",
+    "Washington"
    ]
   },
   {
-   "q": "What is the capital of Indonesia?",
-   "a": "Jakarta",
+   "q": "What is the capital of Spain?",
+   "a": "Madrid",
    "w": [
-    "Bandung",
-    "Medan",
-    "Palembang"
+    "Barcelona",
+    "Sevilla",
+    "Toledo"
    ]
   },
   {
-   "q": "Which of the following Arab countries does NOT have a flag containing only Pan-Arab colours?",
-   "a": "Qatar",
+   "q": "What is the smallest country in the world?",
+   "a": "Vatican City",
    "w": [
-    "Kuwait",
-    "United Arab Emirates",
-    "Jordan"
+    "Maldives",
+    "Monaco",
+    "Malta"
    ]
   },
   {
-   "q": "What is the official language in Liechtenstein?",
-   "a": "German",
+   "q": "How many US states start with the letter K?",
+   "a": "Two",
    "w": [
-    "French",
-    "English",
-    "Italian"
-   ]
-  },
-  {
-   "q": "Which Borough is the farthest in the north of New York City?",
-   "a": "Bronx",
-   "w": [
-    "Queens",
-    "Brooklyn",
-    "Manhattan"
+    "One",
+    "None",
+    "Three"
    ]
   }
  ],
