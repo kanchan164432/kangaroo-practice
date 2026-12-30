@@ -265,7 +265,7 @@ async function familyView(s) {
 const SECTIONS = [
   { icon: '🎮', title: 'Fun Zone', text: 'Over 100 free games for every age, 0 to 99: puzzles, rockets, Ludo, Chess, Tetris and more. No login.', href: 'kids.html', cta: 'Play now', bg: 'linear-gradient(135deg,#ff6b6b,#ff9f43 50%,#e8590c)' },
   { icon: '👫', title: 'Play with Friends', text: 'Play board games with a friend on another device. Share a short code. No sign-up, no chat.', href: 'friends.html', cta: 'Play together', bg: 'linear-gradient(135deg,#fab005,#f76707 60%,#d9480f)' },
-  { icon: '🕹️', title: 'Brain Arcade', text: 'Cricket, basketball, catch, dice race, spelling, memory, timed maths and Hindi letters.', href: 'arcade.html', cta: 'Play arcade', bg: 'linear-gradient(135deg,#9c27b0,#e040fb 60%,#7b1fa2)' },
+  { icon: '🕹️', title: 'Brain Arcade', text: '12 quick skill games: Snake, 2048, Simon, cricket, basketball, whack-a-mole, spelling and more.', href: 'arcade.html', cta: 'Play arcade', bg: 'linear-gradient(135deg,#9c27b0,#e040fb 60%,#7b1fa2)' },
   { icon: '📚', title: 'Study & Science', text: 'Flash cards, quizzes, fractions, the periodic table, planets, animals and more.', href: 'study.html', cta: 'Start learning', bg: 'linear-gradient(135deg,#12b886,#0b7285 60%,#1864ab)' },
   { icon: '🛠️', title: 'Tools & Create', text: 'Calculators, worksheets, typing practice, drawing, music and daily puzzles.', href: 'make.html', cta: 'Open', bg: 'linear-gradient(135deg,#228be6,#1864ab 60%,#c2255c)' },
   { icon: '🤖', title: 'AI & Coding', text: 'Learn to code and build with AI. Short lessons you can run right here.', href: 'coding.html', cta: 'Start coding', bg: 'linear-gradient(135deg,#7048e8,#3b5bdb 60%,#0b7285)' },
