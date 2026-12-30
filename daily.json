@@ -2,123 +2,114 @@
  "date": "2026-12-30",
  "history": [
   {
-   "year": 1816,
-   "text": "The Treaty of St. Louis between the United States and the united Ottawa, Ojibwa, and Potawatomi Indian tribes is proclaimed.",
-   "url": "https://en.wikipedia.org/wiki/Treaty_of_St._Louis_(1816)"
+   "year": 1927,
+   "text": "The Ginza Line, the first subway line in Asia, opens in Tokyo, Japan.",
+   "url": "https://en.wikipedia.org/wiki/Ginza_Line"
   },
   {
-   "year": 2009,
-   "text": "Due to a rupture of the Lanzhou–Zhengzhou–Changsha pipeline in Shaanxi, China, caused approximately 150,000 l (40,000 US gal) of diesel oil flowed down the Wei River before finally reaching the Yellow River six days later.",
-   "url": "https://en.wikipedia.org/wiki/Lanzhou%E2%80%93Zhengzhou%E2%80%93Changsha_pipeline"
+   "year": 1936,
+   "text": "The Flint sit-down strike hits General Motors.",
+   "url": "https://en.wikipedia.org/wiki/Flint_sit-down_strike"
   },
   {
-   "year": 2009,
-   "text": "Pro-government counter-demonstrators held rallies (pictured) in several Iranian cities in response to recent anti-government protests on the holy day of Ashura.",
-   "url": "https://en.wikipedia.org/wiki/2009_Iranian_pro-government_rallies"
+   "year": 1897,
+   "text": "The British Colony of Natal annexes Zululand.",
+   "url": "https://en.wikipedia.org/wiki/Colony_of_Natal"
   },
   {
-   "year": 1958,
-   "text": "The Guatemalan Air Force fired on Mexican fishing boats that had strayed into Guatemalan territory, triggering an eight-month conflict.",
-   "url": "https://en.wikipedia.org/wiki/Guatemalan_Air_Force"
+   "year": 2005,
+   "text": "Tropical Storm Zeta (pictured) became a tropical depression, making it the record-breaking 28th tropical cyclone of the 2005 Atlantic hurricane season, the most active in recorded history until 2020.",
+   "url": "https://en.wikipedia.org/wiki/Tropical_Storm_Zeta"
   }
  ],
  "births": [
   {
-   "year": 1992,
-   "text": "Ryan Tunnicliffe, English footballer",
-   "url": "https://en.wikipedia.org/wiki/Ryan_Tunnicliffe"
-  },
-  {
-   "year": 1983,
-   "text": "Nick Symmonds, American runner",
-   "url": "https://en.wikipedia.org/wiki/Nick_Symmonds"
-  },
-  {
    "year": 1986,
    "text": "Ellie Goulding, English singer-songwriter and producer",
    "url": "https://en.wikipedia.org/wiki/Ellie_Goulding"
+  },
+  {
+   "year": 1984,
+   "text": "Andra Day, American singer and songwriter",
+   "url": "https://en.wikipedia.org/wiki/Andra_Day"
+  },
+  {
+   "year": 1989,
+   "text": "Tyler Anderson, American baseball player",
+   "url": "https://en.wikipedia.org/wiki/Tyler_Anderson"
   }
  ],
  "trivia": [
   {
-   "q": "What is the nickname of the US state of California?",
-   "a": "Golden State",
+   "q": "In which cardinal direction does the Sun rise from?",
+   "a": "East",
    "w": [
-    "Sunshine State",
-    "Bay State",
-    "Treasure State"
+    "West",
+    "North",
+    "South"
    ]
   },
   {
-   "q": "Who is the author of Jurassic Park?",
-   "a": "Michael Crichton",
+   "q": "Which type of cutlery is most suited for eating soup?",
+   "a": "Spoon",
    "w": [
-    "Peter Benchley",
-    "Chuck Paluhniuk",
-    "Irvine Welsh"
+    "Fork",
+    "Knife",
+    "Chopsticks"
    ]
   },
   {
-   "q": "What is the famous Papa John's last name?",
-   "a": "Schnatter",
+   "q": "The New York Times slogan is,  All the News That s Fit to",
+   "a": "Print",
    "w": [
-    "Chowder",
-    "Williams",
-    "ANDERSON"
+    "Digest",
+    "Look",
+    "Read"
    ]
   },
   {
-   "q": "Which of these bones is hardest to break?",
-   "a": "Femur",
+   "q": "Who is the youngest person to receive a Nobel Prize?",
+   "a": "Malala Yousafzai",
    "w": [
-    "Cranium",
-    "Humerus",
-    "Tibia"
+    "Lawrence Bragg",
+    "Werner Heisenberg",
+    "Yasser Arafat"
    ]
   },
   {
-   "q": "What is the common name of the chemical compound \"dihydrogen monoxide\"?",
-   "a": "Water",
+   "q": "Human cells typically have how many copies of each gene?",
+   "a": "2",
    "w": [
-    "Methane",
+    "1",
+    "4",
+    "3"
+   ]
+  },
+  {
+   "q": "Who is the chemical element Curium named after?",
+   "a": "Marie & Pierre Curie",
+   "w": [
+    "The Curiosity Rover",
+    "Curious George",
+    "Stephen Curry"
+   ]
+  },
+  {
+   "q": "The biggest distinction between a eukaryotic cell and a prokaryotic cell is:",
+   "a": "The presence or absence of a nucleus",
+   "w": [
+    "The overall size",
+    "The presence or absence of certain organelles",
+    "The mode of reproduction"
+   ]
+  },
+  {
+   "q": "Dry ice is the solid form of what substance?",
+   "a": "Carbon dioxide",
+   "w": [
+    "Nitrogen",
     "Ammonia",
-    "Laughing Gas"
-   ]
-  },
-  {
-   "q": "The medical term for the belly button is which of the following?",
-   "a": "Umbilicus",
-   "w": [
-    "Nevus",
-    "Nares",
-    "Paxillus"
-   ]
-  },
-  {
-   "q": "Which of the following blood vessels carries deoxygenated blood?",
-   "a": "Pulmonary Artery",
-   "w": [
-    "Pulmonary Vein",
-    "Aorta",
-    "Coronary Artery"
-   ]
-  },
-  {
-   "q": "What is the Capital of the United States?",
-   "a": "Washington, D.C.",
-   "w": [
-    "Los Angelas, CA",
-    "New York City, NY",
-    "Houston, TX"
-   ]
-  },
-  {
-   "q": "What is the largest country in the world ?",
-   "a": "Russian Federation",
-   "w": [
-    "China",
-    "Canada",
-    "Brazil"
+    "Oxygen"
    ]
   },
   {
@@ -131,12 +122,30 @@
    ]
   },
   {
-   "q": "Where was the ancient city of Pompeii?",
-   "a": "Italy",
+   "q": "On which continent does the Andes mountain range lie?",
+   "a": "South America",
    "w": [
-    "East Africa",
-    "South America",
-    "Pompilanus"
+    "Europe",
+    "Asia",
+    "Africa"
+   ]
+  },
+  {
+   "q": "Which of the following countries has a flag featuring a yellow lion wielding a sword on a dark red background?",
+   "a": "Sri Lanka",
+   "w": [
+    "Kiribati",
+    "Scotland",
+    "Bhutan"
+   ]
+  },
+  {
+   "q": "Which of the following Japanese islands is the biggest?",
+   "a": "Honshu",
+   "w": [
+    "Hokkaido",
+    "Shikoku",
+    "Kyushu"
    ]
   }
  ],
