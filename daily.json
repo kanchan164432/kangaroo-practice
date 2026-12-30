@@ -2,19 +2,19 @@
  "date": "2026-12-30",
  "history": [
   {
-   "year": 2005,
-   "text": "Tropical Storm Zeta forms in the open Atlantic Ocean, tying the record for the latest tropical cyclone ever to form in the North Atlantic basin.",
-   "url": "https://en.wikipedia.org/wiki/Tropical_Storm_Zeta"
+   "year": 1940,
+   "text": "The Arroyo Seco Parkway, one of the first freeways built in the U.S., connecting downtown Los Angeles with Pasadena, California, was officially dedicated.",
+   "url": "https://en.wikipedia.org/wiki/Arroyo_Seco_Parkway"
   },
   {
-   "year": 2006,
-   "text": "The Indonesian passenger ferry MV Senopati Nusantara sinks in a storm, resulting in at least 400 deaths.",
-   "url": "https://en.wikipedia.org/wiki/MV_Senopati_Nusantara"
+   "year": 1993,
+   "text": "Israel establishes diplomatic relations with Vatican City and also upgrades to full diplomatic relations with Ireland.",
+   "url": "https://en.wikipedia.org/wiki/Diplomatic_recognition"
   },
   {
    "year": 2009,
-   "text": "Pro-government counter-demonstrators held rallies (pictured) in several Iranian cities in response to recent anti-government protests on the holy day of Ashura.",
-   "url": "https://en.wikipedia.org/wiki/2009_Iranian_pro-government_rallies"
+   "text": "Due to a rupture of the Lanzhou–Zhengzhou–Changsha pipeline in Shaanxi, China, caused approximately 150,000 l (40,000 US gal) of diesel oil flowed down the Wei River before finally reaching the Yellow River six days later.",
+   "url": "https://en.wikipedia.org/wiki/Lanzhou%E2%80%93Zhengzhou%E2%80%93Changsha_pipeline"
   },
   {
    "year": 1996,
@@ -24,14 +24,14 @@
  ],
  "births": [
   {
-   "year": 1945,
-   "text": "Concetta Tomei, American actress",
-   "url": "https://en.wikipedia.org/wiki/Concetta_Tomei"
+   "year": 1985,
+   "text": "Anna Wood, American actress",
+   "url": "https://en.wikipedia.org/wiki/Anna_Wood_(actress)"
   },
   {
-   "year": 1980,
-   "text": "Eliza Dushku, American former actress and producer",
-   "url": "https://en.wikipedia.org/wiki/Eliza_Dushku"
+   "year": 1995,
+   "text": "Igor Shesterkin, Russian hockey goaltender",
+   "url": "https://en.wikipedia.org/wiki/Igor_Shesterkin"
   },
   {
    "year": 1968,
@@ -41,111 +41,111 @@
  ],
  "trivia": [
   {
-   "q": "The drug cartel run by Pablo Escobar originated in which South American city?",
-   "a": "Medell n",
+   "q": "Which country developed the AK-47 assault rifle?",
+   "a": "Soviet Union",
    "w": [
-    "Bogot",
-    "Quito",
-    "Cali"
+    "Iran",
+    "Israel",
+    "Poland"
    ]
   },
   {
-   "q": "What country has had prime ministers named Eden, Major, Peel, Law, Brown and Heath?",
-   "a": "United Kingdom",
+   "q": "How many fingers does a single human hand have?",
+   "a": "Four",
    "w": [
-    "Australia",
-    "New Zealand",
-    "Canada"
-   ]
-  },
-  {
-   "q": "What step in cellular respiration forms ATP?",
-   "a": "Oxidative Phosphorylation",
-   "w": [
-    "Glycolysis",
-    "Pyruvate Oxidation",
-    "Calvin Cycle"
-   ]
-  },
-  {
-   "q": "In a standard Gregorian calendar, how many months begin with the letter 'J'?",
-   "a": "Three",
-   "w": [
-    "Four",
     "Five",
-    "Two"
+    "Ten",
+    "Eight"
    ]
   },
   {
-   "q": "What is the \"powerhouse\" of the Eukaryotic animal cell?",
-   "a": "Mitochondria",
+   "q": "Which restaurant's mascot is a clown?",
+   "a": "McDonald's",
    "w": [
-    "Nucleus",
-    "Chloroplast",
-    "Endoplasmic Reticulum"
+    "Whataburger",
+    "Burger King",
+    "Sonic"
    ]
   },
   {
-   "q": "What is the standard SI unit for temperature?",
-   "a": "Kelvin",
+   "q": "What is the name of the Jewish New Year?",
+   "a": "Rosh Hashanah",
    "w": [
-    "Fahrenheit",
-    "Celsius",
-    "Rankine"
+    "Elul",
+    "New Year",
+    "Succoss"
    ]
   },
   {
-   "q": "What did Gregory Mendel use to test genetic crossovers?",
-   "a": "Peas",
+   "q": "Which of these bones is hardest to break?",
+   "a": "Femur",
    "w": [
-    "Cats",
-    "Flowers",
-    "Parrots"
+    "Cranium",
+    "Humerus",
+    "Tibia"
    ]
   },
   {
-   "q": "What is the chemical symbol for Helium?",
-   "a": "He",
+   "q": "What is the largest planet in the Solar System?",
+   "a": "Jupiter",
    "w": [
-    "H",
-    "Hg",
-    "Hs"
+    "Saturn",
+    "Earth",
+    "Mars"
    ]
   },
   {
-   "q": "What is the capital of Finland?",
-   "a": "Helsinki",
+   "q": "The element involved in making human blood red is which of the following?",
+   "a": "Iron",
    "w": [
-    "Jabraltar",
-    "Macedonia",
-    "Oslo"
+    "Copper",
+    "Iridium",
+    "Cobalt"
    ]
   },
   {
-   "q": "The body of the Egyptian Sphinx was based on which animal?",
-   "a": "Lion",
+   "q": "What is the primary addictive substance found in tobacco?",
+   "a": "Nicotine",
    "w": [
-    "Bull",
-    "Horse",
-    "Dog"
+    "Cathinone",
+    "Ephedrine",
+    "Glaucine"
    ]
   },
   {
-   "q": "What is the capital of Scotland?",
-   "a": "Edinburgh",
+   "q": "What is the capital of Indonesia?",
+   "a": "Jakarta",
    "w": [
-    "Glasgow",
-    "Dundee",
-    "London"
+    "Bandung",
+    "Medan",
+    "Palembang"
    ]
   },
   {
-   "q": "What name was historically used for the Turkish city currently known as Istanbul?",
-   "a": "Constantinople",
+   "q": "Which of the following European languages is classified as a \"language isolate?\"",
+   "a": "Basque",
    "w": [
-    "H davendigar",
-    "S ğ t",
-    "Adrianople"
+    "Galician",
+    "Maltese",
+    "Hungarian"
+   ]
+  },
+  {
+   "q": "What is the largest country in the world?",
+   "a": "Russia",
+   "w": [
+    "Canada",
+    "China",
+    "United States"
+   ]
+  },
+  {
+   "q": "Which of the following languages does NOT use the Latin alphabet?",
+   "a": "Georgian",
+   "w": [
+    "Turkish",
+    "Swahili",
+    "Vietnamese"
    ]
   }
  ],
