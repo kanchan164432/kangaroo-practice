@@ -5,7 +5,7 @@
   var active = '';   // which keyboard game is showing
   function show(id) { active = id; }
   [['t9', 'sn'], ['t10', 'tf'], ['t11', 'si'], ['t12', 'wm']].forEach(function (p) { $(p[0]).addEventListener('click', function () { show(p[1]); }); });
-  ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'].forEach(function (t) { $(t).addEventListener('click', function () { active = ''; }); });
+  ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't13'].forEach(function (t) { $(t).addEventListener('click', function () { active = ''; }); });
   var swipe = function (el, cb) {
     var x0, y0; el.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
     el.addEventListener('pointerup', function (e) { if (x0 == null) return; var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return; cb(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U')); });

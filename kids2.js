@@ -19,19 +19,27 @@ const BANDS = [
   { id: 1, emoji: '🧸', label: '3 to 5', sub: 'ABC, 123, animals', color: '#ff9f43', title: 'Ages 3 to 5 🧸', hint: '' },
   { id: 2, emoji: '🚀', label: '6 to 8', sub: 'Math, words, memory', color: '#1971c2', title: 'Ages 6 to 8 🚀', hint: 'Pick a game!' },
   { id: 3, emoji: '🧠', label: '9 to 12', sub: 'Brain puzzles', color: '#7048e8', title: 'Ages 9 to 12 🧠', hint: 'Brain games and puzzles!' },
-  { id: 4, emoji: '🎓', label: '13 to 14', sub: 'Tough puzzles', color: '#2f9e44', title: 'Ages 13 to 14 🎓', hint: 'Serious puzzles. Think it through!' },
-  { id: 5, emoji: '🏆', label: '15 to 99', sub: 'Puzzles for anyone', color: '#e03131', title: 'Ages 15 to 99 🏆', hint: 'Expert challenges for everyone. Good luck!' },
+  { id: 4, emoji: '🏆', label: '13 to 99', sub: 'Puzzles for anyone', color: '#e03131', title: 'Ages 13 to 99 🏆', hint: 'Tough puzzles and expert challenges. Think it through!' },
+  { id: 5, hide: true, emoji: '🏆', label: '13 to 99', sub: '', color: '#e03131', title: 'Ages 13 to 99 🏆', hint: 'Tough puzzles and expert challenges. Think it through!' },
   { id: 6, emoji: '🎲', label: 'Board games', sub: 'Ludo, Snakes & Ladders', color: '#0b7285', title: 'Board games 🎲', hint: 'For everyone, any age. Play with friends or the computer!' }];
 const goHome = () => band === null ? ageMenu() : showBand(band);
 $('#home').onclick = goHome;
 { const side = $('#side'); const sb = b => `<button class="age" data-b="${b.id}" style="background:${b.color}">${b.emoji} ${b.label}<small>${b.sub}</small></button>`;
-  side.innerHTML = '<div class="cap">Pick your age</div>' + BANDS.slice(0, 6).map(sb).join('') + '<div class="cap" style="margin-top:12px">For everyone</div>' + sb(BANDS[6]);
+  side.innerHTML = '<div class="cap">Pick your age</div>' + BANDS.slice(0, 5).map(sb).join('') + '<div class="cap" style="margin-top:12px">For everyone</div>' + sb(BANDS[6]);
   side.querySelectorAll('.age').forEach(btn => btn.onclick = () => showBand(+btn.dataset.b)); }
-function markSide() { document.querySelectorAll('#side .age').forEach(b => b.classList.toggle('on', band !== null && +b.dataset.b === band)); }
-function showBand(id) { clearTimers(); if (id === 1) return menu(); const b = BANDS[id]; bandMenu(id, b.title, b.hint, (BASE[id] || []).concat((window.KG || {})[id] || [])); }
+function markSide() { document.querySelectorAll('#side .age').forEach(b => b.classList.toggle('on', band !== null && +b.dataset.b === (band === 5 ? 4 : band))); }
+// Fun Zone keeps arcade-style games out of the age menus (they live in Brain Arcade). They stay registered so old links still open them.
+window.FZ_HIDDEN = ['Cricket', 'Snake', 'Whack-a-mole', 'Flappy', 'Breakout', 'Pong', 'Dino runner', 'Tetris', '2048'];
+// Ages 13 to 99 is one menu: bands 4 and 5 share it (ids kept so saved stars and old links keep working).
+function bandGames(id) {
+  const KGx = window.KG || {}, ids = (id === 4 || id === 5) ? [4, 5] : [id], seen = new Set(), out = [];
+  ids.forEach(i => ((BASE[i] || []).concat(KGx[i] || [])).forEach(g => { const n = String(g[1]).trim().toLowerCase(); if (!seen.has(n)) { seen.add(n); out.push(g); } }));
+  return out;
+}
+function showBand(id, all) { clearTimers(); if (id === 1) return menu(); const b = BANDS[id]; bandMenu(id, b.title, b.hint, bandGames(id).filter(g => all || !window.FZ_HIDDEN.includes(String(g[1]).trim()))); }
 function ageMenu() {
   clearTimers(); band = null; markSide();
-  app.innerHTML = `<h1>Hi ${kidName}! 👋</h1><div class="q">How old are you? Pick on the left, or here:</div><div class="menu">${BANDS.map(b => `<button class="big" style="background:${b.color}" data-a="${b.id}">${b.emoji} ${b.label}${b.id === 6 ? '' : ' years'}<small>${b.sub}</small></button>`).join('')}</div>`;
+  app.innerHTML = `<h1>Hi ${kidName}! 👋</h1><div class="q">How old are you? Pick on the left, or here:</div><div class="menu">${BANDS.filter(b => !b.hide).map(b => `<button class="big" style="background:${b.color}" data-a="${b.id}">${b.emoji} ${b.label}${b.id === 6 ? '' : ' years'}<small>${b.sub}</small></button>`).join('')}</div>`;
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => showBand(+b.dataset.a));
   speak('Hi ' + kidName + '! How old are you?');
 }

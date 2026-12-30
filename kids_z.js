@@ -10,16 +10,17 @@
   // ---------- registry of every game ----------
   const REG = [];
   for (let b = 0; b <= 6; b++) {
-    showBand(b);
+    showBand(b, true);
     app.querySelectorAll('.big').forEach(el => {
       const first = (el.firstChild && el.firstChild.textContent) || '', sm = el.querySelector('small');
       const em = (first.match(/^\s*(\p{Extended_Pictographic}\uFE0F?|\S)/u) || [, '🎮'])[1];
       REG.push({ b, name: clean(first), em, sub: sm ? sm.textContent : '', color: el.style.background || '#5f7dff', k: key(b, clean(first)) });
     });
   }
-  const byKey = {}; REG.forEach(g => byKey[g.k] = g);
+  const byKey = {}; REG.forEach(g => { byKey[g.k] = g; g.hid = window.FZ_HIDDEN.includes(g.name); });
+  const VIS = () => REG.filter(g => !g.hid && g.b !== 5);   // band 5 shares the 13 to 99 menu with band 4
   function open(g) {
-    showBand(g.b);
+    showBand(g.b, true);
     const el = [...app.querySelectorAll('.big')].find(x => clean(x.firstChild && x.firstChild.textContent) === g.name);
     if (el) el.click();
   }
@@ -32,7 +33,7 @@
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00') - new Date(a + 'T00:00')) / 864e5);
   const daily = () => { let h = 0; const s = today(); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-    const pool = REG.filter(g => g.b >= 1 && g.b <= 5); return pool[h % pool.length]; };
+    const pool = VIS().filter(g => g.b >= 1 && g.b <= 5); return pool[h % pool.length]; };
   const streakNow = () => { const s = LS('kids.streak', { last: '', n: 0, best: 0 }); return s.last && dayDiff(s.last, today()) <= 1 ? s.n : 0; };
 
   function toast(html) {
@@ -99,12 +100,12 @@
   function decorate() {
     if (band !== null || !app.querySelector('.menu') || app.querySelector('.kz')) return;
     const dg = daily(), dd = LS('kids.daily', { date: '', done: false }), done = dd.date === today() && dd.done, sk = streakNow();
-    const recent = LS('kids.recent', []).map(k => byKey[k]).filter(Boolean).slice(0, 8);
-    const pop = POPULAR.map(k => byKey[k]).filter(Boolean);
-    const nw = REG.filter(g => NEW.includes(g.name) && g.b >= 1);
+    const recent = LS('kids.recent', []).map(k => byKey[k]).filter(g => g && !g.hid).slice(0, 8);
+    const pop = POPULAR.map(k => byKey[k]).filter(g => g && !g.hid);
+    const nw = VIS().filter(g => NEW.includes(g.name) && g.b >= 1);
     const seen = new Set(), news = nw.filter(g => !seen.has(g.name) && seen.add(g.name));
     const box = document.createElement('div'); box.className = 'kz';
-    box.innerHTML = `<input class="kz-search" id="kz-q" type="search" placeholder="🔍 Search ${REG.length} games..." aria-label="Search games" autocomplete="off">
+    box.innerHTML = `<input class="kz-search" id="kz-q" type="search" placeholder="🔍 Search ${VIS().length} games..." aria-label="Search games" autocomplete="off">
       <div id="kz-res"></div>
       <div id="kz-main">
       <button class="kz-daily" data-g="${esc(dg.k)}" style="margin-top:12px"><span class="e">${done ? '✅' : '🎯'}</span><div><b>Daily challenge: ${dg.em} ${esc(dg.name)}</b><small>${done ? 'Done today! Come back tomorrow.' : 'Win it today to grow your streak.'} ${sk ? '🔥 ' + sk + ' day streak' : ''}</small></div></button>
@@ -116,7 +117,7 @@
     const q = box.querySelector('#kz-q'), res = box.querySelector('#kz-res'), main = box.querySelector('#kz-main');
     q.oninput = () => { const v = q.value.trim().toLowerCase();
       if (!v) { res.innerHTML = ''; main.style.display = ''; return; }
-      const hits = REG.filter(g => (g.name + ' ' + g.sub).toLowerCase().includes(v)); main.style.display = 'none';
+      const hits = VIS().filter(g => (g.name + ' ' + g.sub).toLowerCase().includes(v)); main.style.display = 'none';
       res.innerHTML = hits.length ? `<h3>${hits.length} found</h3><div class="kz-grid">${hits.map(g => chip(g, true)).join('')}</div>` : '<h3>No games found. Try another word.</h3>'; wire(res); };
   }
   const age0 = ageMenu; ageMenu = function () { age0(); decorate(); };
@@ -130,9 +131,9 @@
     const n = Object.keys(stk).length;
     const BD = [['🔥 3-day streak', (s.best || 0) >= 3], ['🔥 7-day streak', (s.best || 0) >= 7], ['🔥 30-day streak', (s.best || 0) >= 30], ['🎮 Played 10 games', played >= 10], ['🎮 Played 25 games', played >= 25], ['🎮 Played 50 games', played >= 50], ['🏆 25 stickers', n >= 25], ['🏆 50 stickers', n >= 50], ['🏆 100 stickers', n >= 100]];
     const bx = document.createElement('div'); bx.id = 'kz-book';
-    bx.innerHTML = `<div><h2 style="margin:0">🏅 Sticker book</h2><p style="margin:6px 0"><b>${lv[1]}</b> · ${wins} wins${next ? ' · ' + (next[0] - wins) + ' more for ' + next[1] : ''}<br>${n} of ${REG.length} stickers · best streak ${s.best || 0} days</p>
+    bx.innerHTML = `<div><h2 style="margin:0">🏅 Sticker book</h2><p style="margin:6px 0"><b>${lv[1]}</b> · ${wins} wins${next ? ' · ' + (next[0] - wins) + ' more for ' + next[1] : ''}<br>${n} of ${VIS().length} stickers · best streak ${s.best || 0} days</p>
       <div>${BD.map(b => `<span class="kz-bd ${b[1] ? '' : 'no'}">${b[0]}</span>`).join('')}</div>
-      <div class="kz-st">${REG.map(g => `<span class="${stk[g.k] ? '' : 'no'}" title="${esc(g.name)}"><i>${g.em}</i>${esc(g.name)}</span>`).join('')}</div>
+      <div class="kz-st">${VIS().map(g => `<span class="${stk[g.k] ? '' : 'no'}" title="${esc(g.name)}"><i>${g.em}</i>${esc(g.name)}</span>`).join('')}</div>
       <p class="muted" style="font-size:13px;margin:10px 0 0">Win a game to earn its sticker. Saved on this device.</p>
       <button class="kz-x">Close</button></div>`;
     document.body.appendChild(bx); bx.onclick = e => { if (e.target === bx || e.target.classList.contains('kz-x')) bx.remove(); };

@@ -15,6 +15,7 @@
 .circ{width:130px;height:130px;border-radius:50%;margin:10px auto;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#4a148c}
 .qbox{font-size:clamp(30px,8vw,42px);font-weight:800;color:#fff;background:#9c27b0;padding:12px 24px;border-radius:20px;margin:10px auto;width:min(100%,360px)}
 .msg{min-height:44px;font-weight:700;margin:6px 0}
+.clk{display:block;text-decoration:none;text-align:center;font-size:22px;font-weight:700;color:#fff;background:#7b1fa2;border-radius:18px;padding:16px 10px;box-shadow:0 4px 0 #0003}.clk:hover,.clk:focus{background:#9c27b0}
 .gp input{width:170px;font-size:24px;text-align:center;border:3px solid #9c27b0;border-radius:12px;padding:10px}
 .go{font:inherit;font-weight:800;font-size:18px;padding:10px 24px;border:0;border-radius:12px;background:#9c27b0;color:#fff;box-shadow:0 4px #4a148c;cursor:pointer;min-height:48px;margin:4px}
 .go.alt{background:#e9ecff;color:#364fc7;box-shadow:0 4px #b8c2f5}
@@ -40,7 +41,7 @@ canvas{max-width:100%;border-radius:14px;border:3px solid #7b1fa2;background:#e8
 <main class="sm" id="main">
 <h1>🕹️ Brain Arcade</h1>
 <p class="lead">Quick games to train your brain. Every right answer earns a star, a clap and a "Good job!". Pick a game.</p>
-<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" type="button">🔢 Maths Mastery</button><button role="tab" id="t2" aria-selected="false" type="button">🪔 Hindi Letters</button><button role="tab" id="t3" aria-selected="false" type="button">🏏 Cricket</button><button role="tab" id="t4" aria-selected="false" type="button">🧺 Catch</button><button role="tab" id="t5" aria-selected="false" type="button">🃏 Memory</button><button role="tab" id="t6" aria-selected="false" type="button">🔤 Spelling</button><button role="tab" id="t7" aria-selected="false" type="button">🎲 Dice Race</button><button role="tab" id="t8" aria-selected="false" type="button">🏀 Basketball</button><button role="tab" id="t9" aria-selected="false" type="button">🐍 Snake</button><button role="tab" id="t10" aria-selected="false" type="button">🔢 2048</button><button role="tab" id="t11" aria-selected="false" type="button">🎵 Simon</button><button role="tab" id="t12" aria-selected="false" type="button">🔨 Whack-a-Mole</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="t1" aria-selected="true" type="button">🔢 Maths Mastery</button><button role="tab" id="t2" aria-selected="false" type="button">🪔 Hindi Letters</button><button role="tab" id="t3" aria-selected="false" type="button">🏏 Cricket</button><button role="tab" id="t4" aria-selected="false" type="button">🧺 Catch</button><button role="tab" id="t5" aria-selected="false" type="button">🃏 Memory</button><button role="tab" id="t6" aria-selected="false" type="button">🔤 Spelling</button><button role="tab" id="t7" aria-selected="false" type="button">🎲 Dice Race</button><button role="tab" id="t8" aria-selected="false" type="button">🏀 Basketball</button><button role="tab" id="t9" aria-selected="false" type="button">🐍 Snake</button><button role="tab" id="t10" aria-selected="false" type="button">🔢 2048</button><button role="tab" id="t11" aria-selected="false" type="button">🎵 Simon</button><button role="tab" id="t12" aria-selected="false" type="button">🔨 Whack-a-Mole</button><button role="tab" id="t13" aria-selected="false" type="button">🕹️ Classics</button></div>
 
 <section class="gp" id="ma">
 <div class="ops" role="group" aria-label="Choose a kind of sum"><button type="button" data-op="x" aria-pressed="true">× Times</button><button type="button" data-op="+" aria-pressed="false">+ Add</button><button type="button" data-op="-" aria-pressed="false">− Take away</button></div>
@@ -132,6 +133,17 @@ canvas{max-width:100%;border-radius:14px;border:3px solid #7b1fa2;background:#e8
 <p class="msg" id="wmm" aria-live="polite">Tap the moles as fast as you can!</p>
 <button class="go" id="wmg" type="button">Start</button>
 </section>
+<section class="gp" id="cl" hidden>
+<h2>🕹️ Classic arcade games</h2>
+<p>Five classics. Each one opens in the Fun Zone player and gives you stars and a clap when you win.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0">
+<a class="clk" href="kids.html#play=3%7CTetris">🧱 Tetris</a>
+<a class="clk" href="kids.html#play=3%7CFlappy">🐦 Flappy</a>
+<a class="clk" href="kids.html#play=3%7CBreakout">🏏 Breakout</a>
+<a class="clk" href="kids.html#play=3%7CPong">🏓 Pong</a>
+<a class="clk" href="kids.html#play=3%7CDino%20runner">🦖 Dino runner</a>
+</div></section>
+
 <p class="muted" style="text-align:center">Progress and stars are saved on this device only. The 🔊 button needs a Hindi voice on your device; if you hear nothing, the letter and its sound are still shown.</p>
 <h2>Keep learning</h2>
 <p class="nav2"><a href="study.html">📚 Study</a> <a href="fractions.html">🍕 Fractions</a> <a href="periodic-table.html">🧪 Periodic table</a> <a href="kids.html">🎮 Fun Zone</a></p>
@@ -152,9 +164,9 @@ function shuf(a){return a.sort(function(){return Math.random()-.5})}
 function circle(el,pct,col){el.style.background='radial-gradient(closest-side,#fff 79%,transparent 80% 100%),conic-gradient('+col+' '+pct+'%,#e0e0e0 0)'}
 
 /* tabs */
-var IDS=['ma','hi','cr','ca','me','sp','dr','bb','sn','tf','si','wm'];window.ARC={stops:[]};
+var IDS=['ma','hi','cr','ca','me','sp','dr','bb','sn','tf','si','wm','cl'];window.ARC={stops:[]};
 function tab(n){IDS.forEach(function(id,i){$(id).hidden=i+1!==n;$('t'+(i+1)).setAttribute('aria-selected',i+1===n)});if(n!==1)stopM();window.ARC.stops.forEach(function(f){f()})}
-for(var ti=1;ti<=12;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
+for(var ti=1;ti<=13;ti++)(function(n){$('t'+n).onclick=function(){tab(n)}})(ti);
 window.ARC.reward=reward;window.ARC.rnd=rnd;window.ARC.shuf=shuf;window.ARC.ls=ls;window.ARC.sv=sv;
 /* ---- maths ---- *//* ---- maths ---- */
 var op='x',mem=ls('arc.math',{}),score=0,streak=0,best=ls('arc.mbest',0),run=false,cur,tm,left;

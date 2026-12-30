@@ -39,7 +39,8 @@
     const grid = el('div', 'display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0');
     [['Today', a.day], ['This week', a.week], ['This month', a.month], ['This year', a.year]].forEach(([k, v]) => { const c = el('div', 'background:#fff;border-radius:16px;padding:12px;box-shadow:0 3px 0 #0002'); c.appendChild(el('div', 'font-size:28px;font-weight:800', '⭐ ' + v)); c.appendChild(el('div', 'font-size:16px', k)); grid.appendChild(c); });
     wrap.appendChild(grid); wrap.appendChild(el('h2', 'margin-top:18px', 'Stars in each age section'));
-    BANDS.forEach(b => { const t = totals(L, b.id), cur = band === b.id;
+    BANDS.filter(b => !b.hide).forEach(b => { const t = totals(L, b.id), cur = band === b.id || (b.id === 4 && band === 5);
+      if (b.id === 4) { const u = totals(L, 5); ['all', 'day', 'week', 'month', 'year'].forEach(k => { t[k] = (t[k] || 0) + (u[k] || 0); }); }
       const r = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;margin:6px 0;border-radius:14px;font-size:18px;background:' + (cur ? '#fff3bf' : '#f1f3f5'));
       r.appendChild(el('span', 'text-align:left', b.emoji + ' ' + b.label)); r.appendChild(el('span', 'font-size:15px;color:#555', 'today ' + t.day + ' · week ' + t.week + ' · month ' + t.month)); r.appendChild(el('b', '', '⭐ ' + t.all)); wrap.appendChild(r); });
     { const t = totals(L, 'study'); if (t.all) { const r = el('div', 'display:flex;justify-content:space-between;gap:8px;padding:10px 14px;margin:6px 0;border-radius:14px;font-size:18px;background:#f1f3f5'); r.appendChild(el('span', '', '📚 Study')); r.appendChild(el('b', '', '🌟 ' + t.all)); wrap.appendChild(r); } }
