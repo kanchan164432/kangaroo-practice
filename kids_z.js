@@ -168,17 +168,32 @@
     hm.addEventListener('click', () => { was = band !== null && !!app.querySelector('.menu .big') && !app.querySelector('.kz'); }, true);
     hm.addEventListener('click', () => { if (was) { was = false; ageMenu(); } }); }
 
-  // Related games: while a game is open, a strip under it offers a few other games to jump to.
-  { const rel = document.createElement('div'); rel.id = 'kz-rel'; rel.style.cssText = 'max-width:900px;margin:14px auto;padding:0 12px';
-    document.getElementById('layout').after(rel); let last = '';
+  // Next-game recommendations: while a game is open, a panel at the top right suggests other games to play next.
+  // Wide screens show it open, narrow screens show a small "Next game" button that opens it.
+  { const css = document.createElement('style');
+    css.textContent = `#kz-rel{position:fixed;top:64px;right:8px;z-index:60;width:200px;max-height:calc(100vh - 80px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 4px 16px #0004;padding:8px;display:none}
+    #kz-rel.on{display:block}#kz-rel.shut .kz-rl{display:none}
+    #kz-rel h3{margin:2px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+    #kz-rel .kz-chip{display:block;width:100%;max-width:none;margin:0 0 6px;text-align:left;padding:8px 10px;min-height:48px}
+    #kz-rel .kz-chip b{display:inline;font-size:22px;margin:0 6px 0 0}#kz-rel .kz-chip small{display:block;font-size:11px}
+    #kz-rel a{font-size:13px}
+    @media(max-width:1100px){#kz-rel{width:170px;top:56px}}`;
+    document.head.appendChild(css);
+    const rel = document.createElement('div'); rel.id = 'kz-rel'; document.body.appendChild(rel); let last = '', shut = null;
     const upd = () => {
       const g = band !== null && window.curGame ? byKey[key(band, clean(window.curGame))] : null;
-      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { rel.innerHTML = ''; last = ''; return; }
-      if (last === g.k && rel.firstChild) return; last = g.k;
-      const v = VIS(), i = REG.indexOf(g), pick = [];
-      [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].forEach(d => { const x = REG[i + d]; if (x && (x.hid || x.b === 5)) return; if (x && x.name !== g.name && pick.length < 4) pick.push(x); });
-      for (let d = 1; pick.length < 6 && d < 60; d++) { const x = v[(i * 7 + d * 11) % v.length]; if (x && x !== g && x.name !== g.name && !pick.includes(x)) pick.push(x); }
-      rel.innerHTML = `<h3 style="margin:6px 0">🎮 More games like this</h3><div class="kz-row">${pick.map(x => chip(x)).join('')}</div><p style="margin:6px 0"><a href="games/index.html">Search all games</a></p>`; wire(rel); };
+      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { rel.classList.remove('on'); last = ''; return; }
+      rel.classList.add('on');
+      if (shut === null) shut = innerWidth < 1100;
+      if (last !== g.k) {
+        last = g.k;
+        const v = VIS(), i = REG.indexOf(g), pick = [];
+        [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6].forEach(d => { const x = REG[i + d]; if (x && (x.hid || x.b === 5)) return; if (x && x.name !== g.name && pick.length < 4) pick.push(x); });
+        for (let d = 1; pick.length < 5 && d < 60; d++) { const x = v[(i * 7 + d * 11) % v.length]; if (x && x !== g && x.name !== g.name && !pick.includes(x)) pick.push(x); }
+        rel.innerHTML = `<h3 id="kz-rh">🎮 Play next <span>${shut ? '▾' : '▴'}</span></h3><div class="kz-rl">${pick.map(x => chip(x)).join('')}<a href="games/index.html">Search all games</a></div>`;
+        wire(rel); rel.querySelector('#kz-rh').onclick = () => { shut = !shut; rel.classList.toggle('shut', shut); rel.querySelector('h3 span').textContent = shut ? '▾' : '▴'; };
+      }
+      rel.classList.toggle('shut', shut); };
     new MutationObserver(upd).observe(app, { childList: true }); document.addEventListener('click', () => setTimeout(upd, 60)); }
 
   ageMenu();

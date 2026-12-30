@@ -237,7 +237,7 @@ ${otherHtml}<h2>Similar games</h2>
 <p class="muted">Your scores stay on this device only. Nothing is sent anywhere when you play.</p>` + foot;
   });
   const total = list.length + ARC.length;
-  files['games/search-index.js'] = 'window.GAME_INDEX=' + JSON.stringify(list.map(g => [g.name, g.emoji, g.slug + '.html', AGE_SHORT[g.band] + ': ' + g.sub]).concat(ARC.map(a => [a.name, a.emoji, a.slug + '.html', 'Brain Arcade: ' + a.type]))) + ';\n';
+  files['games/search-index.js'] = 'window.GAME_INDEX=' + JSON.stringify(list.map(g => [g.name, g.emoji, g.slug + '.html', AGE_SHORT[g.band] + ': ' + g.sub, 'kids.html#play=' + encodeURIComponent(g.band + '|' + clean(g.name))]).concat(ARC.map(a => [a.name, a.emoji, a.slug + '.html', 'Brain Arcade: ' + a.type, 'arcade.html#' + a.hash]))) + ';\n';
 
   // ---------- index ----------
   const idxUrl = SITE + 'games/index.html';
