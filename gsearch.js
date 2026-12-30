@@ -16,4 +16,13 @@ m.sort(function(a,c){return (c[0].toLowerCase().indexOf(q)===0)-(a[0].toLowerCas
 r.innerHTML=m.length?m.slice(0,30).map(function(g){return '<li><a href="'+g[4]+'"><span class="e" aria-hidden="true">'+esc(g[1])+'</span><span>'+esc(g[0])+'<small>'+esc(g[3])+'</small></span></a></li>'}).join(''):'<li>No game found. Try another word.</li>'})}
 i.addEventListener('input',go);i.addEventListener('keydown',function(e){if(e.key==='Enter'){var a=r.querySelector('a');if(a){a.click()}}if(e.key==='Escape')close()});load(function(){})}
 b.onclick=open;document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+
+/* Zoom: make the game bigger or smaller (saved on this device). Applies to the game area on the Fun Zone and Brain Arcade. */
+var T=document.getElementById('app')||document.getElementById('main');
+if(T){var L=[1,1.25,1.5,1.75,2,2.5],z=0;try{z=Math.max(0,Math.min(L.length-1,+localStorage.getItem('kids.zoom')||0))}catch(e){}
+var zs=document.createElement('style');zs.textContent='#gzm{position:fixed;right:12px;bottom:124px;z-index:65;display:flex;flex-direction:column;gap:6px;align-items:center}#gzm button{width:52px;height:52px;border-radius:50%;border:0;background:#2b8a3e;color:#fff;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #0005}#gzm button:disabled{opacity:.4}#gzm span{background:#fff;border-radius:10px;padding:1px 8px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #0003}';
+document.head.appendChild(zs);
+var bx=document.createElement('div');bx.id='gzm';bx.innerHTML='<button type="button" id="gz-p" aria-label="Zoom in, make the game bigger" title="Bigger">+</button><span id="gz-l"></span><button type="button" id="gz-m" aria-label="Zoom out, make the game smaller" title="Smaller">\u2212</button>';document.body.appendChild(bx);
+function ap(){T.style.zoom=L[z]===1?'':L[z];document.getElementById('gz-l').textContent=Math.round(L[z]*100)+'%';document.getElementById('gz-p').disabled=z>=L.length-1;document.getElementById('gz-m').disabled=z<=0;try{localStorage.setItem('kids.zoom',z)}catch(e){}}
+document.getElementById('gz-p').onclick=function(){if(z<L.length-1){z++;ap()}};document.getElementById('gz-m').onclick=function(){if(z>0){z--;ap()}};ap()}
 })();
