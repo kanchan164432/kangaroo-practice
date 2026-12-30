@@ -180,10 +180,22 @@
     @media(max-width:1100px){#kz-rel{width:170px;top:56px}}`;
     document.head.appendChild(css);
     const rel = document.createElement('div'); rel.id = 'kz-rel'; document.body.appendChild(rel); let last = '', shut = null;
+    // The address bar follows the game being played (kids.html#play=<band>|<name>), so each game has its own link,
+    // Back works, and each game counts as its own page view in the visitor counter.
+    let urlKey = '';
+    const urlFor = g => {
+      const h = location.hash, keep = /^#(join|party|room)=/.test(h);
+      if (!g) { if (urlKey && /^#play=/.test(h)) history.replaceState(null, '', location.pathname + location.search); urlKey = ''; return; }
+      urlKey = g.k; if (keep) return;
+      const want = '#play=' + encodeURIComponent(g.b + '|' + g.name);
+      if (h !== want) { try { history.pushState(null, '', location.pathname + location.search + want); } catch (e) {} }
+      try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: '/play/' + g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + g.b, title: g.name }); } catch (e) {}
+    };
     const upd = () => {
       const g = band !== null && window.curGame ? byKey[key(band, clean(window.curGame))] : null;
-      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { rel.classList.remove('on'); last = ''; return; }
+      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { rel.classList.remove('on'); last = ''; urlFor(null); return; }
       rel.classList.add('on');
+      if (urlKey !== g.k) urlFor(g);
       if (shut === null) shut = innerWidth < 1100;
       if (last !== g.k) {
         last = g.k;
