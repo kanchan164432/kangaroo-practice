@@ -2,51 +2,69 @@
  "date": "2026-12-30",
  "history": [
   {
-   "year": 534,
-   "text": "The second and final edition of the Code of Justinian comes into effect in the Byzantine Empire.",
-   "url": "https://en.wikipedia.org/wiki/534"
+   "year": 2020,
+   "text": "A large explosion at the airport in the southern Yemeni city of Aden kills at least 22 people and wounds 50.",
+   "url": "https://en.wikipedia.org/wiki/2020_Aden_airport_attack"
   },
   {
-   "year": 1936,
-   "text": "The Flint sit-down strike hits General Motors.",
-   "url": "https://en.wikipedia.org/wiki/Flint_sit-down_strike"
+   "year": 999,
+   "text": "In Ireland, the combined forces of Munster and Meath crushed a rebellion by Leinster and Dublin.",
+   "url": "https://en.wikipedia.org/wiki/AD_999"
   },
   {
-   "year": 2005,
-   "text": "Tropical Storm Zeta (pictured) became a tropical depression, making it the record-breaking 28th tropical cyclone of the 2005 Atlantic hurricane season, the most active in recorded history until 2020.",
-   "url": "https://en.wikipedia.org/wiki/Tropical_Storm_Zeta"
+   "year": 1922,
+   "text": "The Union of Soviet Socialist Republics (USSR) is formed.",
+   "url": "https://en.wikipedia.org/wiki/Soviet_Union"
   },
   {
-   "year": 1897,
-   "text": "The British Colony of Natal annexes Zululand.",
-   "url": "https://en.wikipedia.org/wiki/Colony_of_Natal"
+   "year": 2004,
+   "text": "A fire in the República Cromagnon nightclub in Buenos Aires, Argentina, kills 194.",
+   "url": "https://en.wikipedia.org/wiki/Croma%C3%B1%C3%B3n_nightclub_fire"
   }
  ],
  "births": [
   {
-   "year": 1947,
-   "text": "Steve Mix, American basketball player and coach",
-   "url": "https://en.wikipedia.org/wiki/Steve_Mix"
+   "year": 1965,
+   "text": "Heidi Fleiss, American procurer",
+   "url": "https://en.wikipedia.org/wiki/Heidi_Fleiss"
   },
   {
-   "year": 1938,
-   "text": "Ron Wolf, American Football Hall of Fame General Manager",
-   "url": "https://en.wikipedia.org/wiki/Ron_Wolf"
+   "year": 1946,
+   "text": "Clive Bunker, English drummer and songwriter",
+   "url": "https://en.wikipedia.org/wiki/Clive_Bunker"
   },
   {
-   "year": 1959,
-   "text": "Antonio Pappano, English pianist and conductor",
-   "url": "https://en.wikipedia.org/wiki/Antonio_Pappano"
+   "year": 1977,
+   "text": "Kenyon Martin, American basketball player",
+   "url": "https://en.wikipedia.org/wiki/Kenyon_Martin"
   }
  ],
  "trivia": [
   {
-   "q": "Of the following months, which has the most amount of days?",
-   "a": "December",
+   "q": "What is the official language of Brazil?",
+   "a": "Portuguese",
    "w": [
-    "April",
-    "September",
-    "November"
+    "Brazilian",
+    "Spanish",
+    "English"
+   ]
+  },
+  {
+   "q": "Earth is located in which galaxy?",
+   "a": "The Milky Way Galaxy",
+   "w": [
+    "The Mars Galaxy",
+    "The Galaxy Note",
+    "The Black Hole"
+   ]
+  },
+  {
+   "q": "What zodiac sign is represented by a pair of scales?",
+   "a": "Libra",
+   "w": [
+    "Aries",
+    "Capricorn",
+    "Sagittarius"
    ]
   },
   {
@@ -59,93 +77,75 @@
    ]
   },
   {
-   "q": "What does a funambulist walk on?",
-   "a": "A Tight Rope",
+   "q": "Who discovered the Law of Gravity?",
+   "a": "Sir Isaac Newton",
    "w": [
-    "Broken Glass",
-    "Balls",
-    "The Moon"
+    "Galileo Galilei",
+    "Charles Darwin",
+    "Albert Einstein"
    ]
   },
   {
-   "q": "Which is the capital of Spain?",
-   "a": "Madrid",
+   "q": "What animal takes part in Schr dinger's most famous thought experiment?",
+   "a": "Cat",
    "w": [
-    "Paris",
-    "Barcelona",
-    "Lisboa"
+    "Dog",
+    "Bat",
+    "Butterfly"
    ]
   },
   {
-   "q": "What is the largest planet in the Solar System?",
-   "a": "Jupiter",
+   "q": "Human cells typically have how many copies of each gene?",
+   "a": "2",
    "w": [
-    "Saturn",
-    "Earth",
-    "Mars"
+    "1",
+    "4",
+    "3"
    ]
   },
   {
-   "q": "Which of these bones is hardest to break?",
-   "a": "Femur",
+   "q": "What is the first element on the periodic table?",
+   "a": "Hydrogen",
    "w": [
-    "Cranium",
-    "Humerus",
-    "Tibia"
+    "Helium",
+    "Oxygen",
+    "Lithium"
    ]
   },
   {
-   "q": "What is the common name of the chemical compound \"dihydrogen monoxide\"?",
-   "a": "Water",
+   "q": "Which of the following geographic features is a ring-shaped coral reef, island, or series of islets?",
+   "a": "Atoll",
    "w": [
-    "Methane",
-    "Ammonia",
-    "Laughing Gas"
+    "Peninsula",
+    "Isthmus",
+    "Delta"
    ]
   },
   {
-   "q": "How many planets are in our Solar System?",
-   "a": "Eight",
+   "q": "Which of the following countries has a flag featuring a yellow lion wielding a sword on a dark red background?",
+   "a": "Sri Lanka",
    "w": [
-    "Nine",
-    "Seven",
-    "Ten"
+    "Kiribati",
+    "Scotland",
+    "Bhutan"
    ]
   },
   {
-   "q": "Harvard University is located in which city?",
-   "a": "Cambridge",
+   "q": "What is the only state in the United States that does not have a flag in a shape with 4 edges?",
+   "a": "Ohio",
    "w": [
-    "Providence",
-    "New York",
-    "Washington D.C."
+    "Florida",
+    "Idaho",
+    "New Mexico"
    ]
   },
   {
-   "q": "Which Russian oblast forms a border with Poland?",
-   "a": "Kaliningrad",
+   "q": "What country has a horizontal bicolor red and white flag?",
+   "a": "Monaco",
    "w": [
-    "Samara",
-    "Nizhny Novgorod",
-    "Omsk"
-   ]
-  },
-  {
-   "q": "What is Russia's second-largest city?",
-   "a": "Saint Petersburg",
-   "w": [
-    "Minsk",
-    "Nizhny Novgorod",
-    "Vladivostok"
-   ]
-  },
-  {
-   "q": "Which US state is also known as the \"Lone Star State\"?",
-   "a": "Texas",
-   "w": [
-    "Alabama",
-    "Tennessee",
-    "Kentucky"
+    "Bahrain",
+    "Malta",
+    "Liechenstein"
    ]
   }
  ],
