@@ -56,8 +56,8 @@
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k); } catch (e) {} } };
   let pend = null; // what a refreshed page found; kept until the game takes it (leave() clears storage, not this)
   { const a = ss.get(SK), b = ss.get(GK); if (a && b && a.code === b.code && a.game === b.game && /^[A-HJ-NP-Z2-9]{4,6}$/.test(a.code || '') && (a.role === 'host' || a.role === 'join')) pend = { sess: a, state: b.s }; }
-  const saveSession = () => ss.set(SK, { code, role, game });
-  const saveState = obj => { if (!code || !game) return; try { const j = JSON.stringify({ code, game, s: obj }); if (j.length < 40000) sessionStorage.setItem(GK, j); } catch (e) {} };
+  const saveSession = () => { if (!lobby) ss.set(SK, { code, role, game }); };
+  const saveState = obj => { if (lobby || !code || !game) return; try { const j = JSON.stringify({ code, game, s: obj }); if (j.length < 40000) sessionStorage.setItem(GK, j); } catch (e) {} };
   const clearSession = () => { ss.del(SK); ss.del(GK); };
   function banner(txt, leaveBtn) {
     if (!document.body) return;
@@ -66,6 +66,8 @@
     if (leaveBtn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '⬅ Leave game'; b.style.cssText = 'display:block;margin:8px auto 0;min-height:44px;padding:0 16px;font:700 16px system-ui;border-radius:12px;border:2px solid #aaa;background:#fff;cursor:pointer'; b.onclick = () => leaveGame(); banEl.appendChild(b); }
   }
   const unbanner = () => { if (banEl) { banEl.remove(); banEl = null; } };
+  // ROOM mode: one room for a whole session; any game can be picked inside it (see the ROOM section below)
+  let lobby = false, atts = { mine: '', theirs: '', fired: false }, LH = {}, opener = null, chipEl = null;
   let tConn = 0, tWait = 0, tPing = 0, tWatch = 0, modalEl = null;
   const games = () => Object.keys(window.KNetGames || {}).map(k => ({ key: k, name: window.KNetGames[k].name, emoji: window.KNetGames[k].emoji }));
   const esc = s => String(s).replace(/[<>&"']/g, '');
@@ -73,7 +75,7 @@
 
   // ---------- codes ----------
   // The first letter of a code says which game it is for, so a friend can type just the code on the "Play with Friends" page.
-  const GCH = { ludo: 'L', tictactoe: 'T', connect4: 'C', checkers: 'K', chess: 'H', snakes: 'S', dominoes: 'D', backgammon: 'B', hex: 'X', foxgeese: 'F', othello: 'U', battleship: 'W', mancala: 'M', carrom: 'R' };
+  const GCH = { ludo: 'L', tictactoe: 'T', connect4: 'C', checkers: 'K', chess: 'H', snakes: 'S', dominoes: 'D', backgammon: 'B', hex: 'X', foxgeese: 'F', othello: 'U', battleship: 'W', mancala: 'M', carrom: 'R', room: 'Z' };
   const gameOfCode = c => Object.keys(GCH).find(k => GCH[k] === String(c || '')[0]) || '';
   const genCode = g => { const a = new Uint8Array(4); crypto.getRandomValues(a); const c = Array.from(a, x => ALPHA[x & 31]); if (GCH[g]) c[0] = GCH[g]; return c.join(''); }; // 256 is a multiple of 32: no bias
   const fmt = c => c;
@@ -86,7 +88,7 @@
     if (s.length > 4) return { ok: false, msg: 'That code is too long. It has 4 letters and numbers, like K7M2.' };
     return { ok: true, code: s };
   }
-  const link = () => (location.hostname === 'kangaroo.kanchankumari.com' ? PUBLIC : location.origin + location.pathname) + '#join=' + code + '&g=' + encodeURIComponent(game);
+  const link = () => lobby ? (location.hostname === 'kangaroo.kanchankumari.com' ? PUBLIC : location.origin + location.pathname) + '#room=' + code : (location.hostname === 'kangaroo.kanchankumari.com' ? PUBLIC : location.origin + location.pathname) + '#join=' + code + '&g=' + encodeURIComponent(game);
 
   // ---------- strict cleaning of incoming data: numbers, booleans, short safe words, small arrays and objects only ----------
   const BAD_KEY = /^(__proto__|constructor|prototype)$/;
@@ -218,7 +220,7 @@
   const spell = c => c.split('').join(' ');
   function viewHost() {
     const share = navigator.share ? '<button class="kn-btn" id="kn-sh" type="button">📤 Share</button>' : '';
-    const c = view(`<h2 id="kn-h" tabindex="-1">Your game code</h2>
+    const c = view(`<h2 id="kn-h" tabindex="-1">Your ${lobby ? 'room' : 'game'} code</h2>
       <div class="kn-code" aria-label="Your game code is ${spell(code)}">${fmt(code)}</div>
       <div class="kn-row"><button class="kn-btn" id="kn-cc" type="button">📋 Copy code</button><button class="kn-btn" id="kn-cl" type="button">🔗 Copy link</button>${share}</div>
       <div class="kn-msg" id="kn-cm" role="status" aria-live="polite"></div>
@@ -278,10 +280,12 @@
   function teardown() {
     stopTimers();
     if (ws) { const s = ws; ws = null; s.onopen = s.onmessage = s.onclose = s.onerror = null; try { s.close(1000, 'bye'); } catch (e) {} }
-    peer = hello = ended = false; tmHide();
+    peer = hello = ended = false; tmHide(); lobby = false; atts = { mine: '', theirs: '', fired: false }; if (chipEl) { chipEl.remove(); chipEl = null; }
   }
-  function leave() { try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {} clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; unbanner(); clearSession(); teardown(); H = {}; role = ''; code = ''; closeModal(); }
-  function leaveGame() { const b = O.onBack; leave(); if (b) b(); }
+  function gameLeave() { try { if (atts.mine && ws && ws.readyState === 1 && peer) ws.send(JSON.stringify({ t: 'm', d: { k: 'kEnd' } })); } catch (e) {} H = {}; game = ''; atts = { mine: '', theirs: atts.theirs, fired: false }; tmHide(); closeModal(); }
+  function leaveRoom() { lobby = false; leave(); }
+  function leave() { if (lobby && ws && hello) return gameLeave(); try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {} clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; unbanner(); clearSession(); teardown(); H = {}; role = ''; code = ''; closeModal(); }
+  function leaveGame() { if (lobby && ws && hello) { gameLeave(); showRoom(); return; } const b = O.onBack; leave(); if (b) b(); }
 
   function connect(r, c, res) {
     teardown(); role = r; code = c;
@@ -292,7 +296,7 @@
     s.onclose = () => { if (ws === s) closed(); };
     s.onerror = () => {};
     // if the game screen is gone (Home button, another game) leave quietly so the friend is told
-    tWatch = setInterval(() => { if (!document.querySelector('#kn-root,' + (O.alive || '#__none'))) leave(); }, 1000);
+    tWatch = setInterval(() => { if (!lobby && !document.querySelector('#kn-root,' + (O.alive || '#__none'))) leave(); }, 1000);
   }
   function fromRelay(raw) {
     if (typeof raw !== 'string' || raw.length > 600) return;
@@ -307,6 +311,7 @@
     } else if (o.t === 'peer') {
       peer = true; clearTimeout(tWait); tWait = 0; unbanner(); const wasResuming = resuming, wasFresh = fresh; resuming = false; fresh = false;
       if (wasResuming) { saveSession(); tmShow(); if (tmMine) tmRaw(true); const f = wasFresh ? H.resume : H.back; if (f) try { f(role); } catch (e) {} return; }
+      if (lobby) { lobbyPeer(); return; }
       if (role === 'join') viewWaitStart();
       saveSession(); tmShow(); if (tmMine) tmRaw(true);
       if (H.peer) try { H.peer(role); } catch (e) {}
@@ -327,6 +332,9 @@
     } else if (o.t === 'm') {
       if (!peer) return; const d = clean(o.d); if (d === undefined || d === null || typeof d !== 'object' || Array.isArray(d)) return;
       if (d.k === 'knTimer') { tmIncoming(d); return; }
+      if (d.k === 'kAtt') { atts.theirs = typeof d.g === 'string' ? d.g : ''; attCheck(); return; }
+      if (d.k === 'kPick') { if (lobby && LH.pick && typeof d.g === 'string') LH.pick(d.g); return; }
+      if (d.k === 'kEnd') { const was = atts.mine; atts.theirs = ''; if (lobby && was) friendEndedGame(); return; }
       tmLast = Date.now(); tmZero = 0;
       if (H.msg) try { H.msg(d); } catch (e) {}
     }
@@ -363,10 +371,12 @@
   });
 
   function createRoom(g, opts) {
+    if (lobby && ws && peer) return attach(g, opts);
     if (opts) O = opts; game = g || game; tries = 0; closeModal();
     viewConnecting(); connect('host', genCode(game));
   }
   function joinRoom(raw, g, opts) {
+    if (lobby && ws && peer) return attach(g, opts);
     if (opts) O = opts; game = g || game; closeModal();
     const n = normalise(raw);
     if (!n.ok) return viewJoin(n.msg, String(raw || '').slice(0, 14));
@@ -379,7 +389,7 @@
     banner('🔄 Getting back into your game…', true); connect(p.sess.role, p.sess.code, true); return true;
   }
   function takeState() { return pend ? pend.state : null; }
-  function open(g, opts) { if (opts) O = opts; closeModal(); viewStart(g); }
+  function open(g, opts) { if (lobby && ws && peer) return attach(g, opts); if (opts) O = opts; closeModal(); viewStart(g); }
   function send(obj) {
     if (!ws || ws.readyState !== 1 || !peer) return false;
     const d = clean(obj); if (d === undefined) return false;
@@ -387,11 +397,74 @@
     try { ws.send(s); tmLast = Date.now(); tmZero = 0; return true; } catch (e) { return false; }
   }
 
+
+  // ---------- ROOM: make one room, then pick any game inside it ----------
+  // The room is a normal relay room (code starts with Z). While it is open, a game that calls KNet.open / createRoom / joinRoom does not
+  // make a new code: it "attaches" to the room. Both players must open the same game; when both have, the game's onPeer(role) fires.
+  const ROOMGAMES = [['ludo', 'Ludo', '🎲', 6], ['tictactoe', 'Tic-tac-toe', '❌', 2], ['connect4', 'Connect 4', '🔴', 3], ['checkers', 'Checkers', '⚪', 6], ['chess', 'Chess', '♟️', 6], ['snakes', 'Snakes and Ladders', '🐍', 6], ['dominoes', 'Dominoes', '🁣', 6], ['backgammon', 'Backgammon', '🎯', 6], ['hex', 'Hex', '⬢', 6], ['foxgeese', 'Fox and Geese', '🦊', 6], ['othello', 'Othello', '⚫', 5], ['battleship', 'Battleship', '🚢', 6], ['mancala', 'Mancala', '🥜', 6]];
+  const rawSend = d => { try { if (ws && ws.readyState === 1 && peer) { ws.send(JSON.stringify({ t: 'm', d })); return true; } } catch (e) {} return false; };
+  function attCheck() { if (atts.mine && atts.mine === atts.theirs && !atts.fired) { atts.fired = true; unbanner(); const f = H.peer; if (f) setTimeout(() => { try { f(role); } catch (e) {} }, 0); } }
+  function attach(g, opts) {
+    if (opts) O = opts; game = g || game; atts.mine = game; atts.fired = false; closeModal();
+    const nm = (ROOMGAMES.find(x => x[0] === game) || [0, 'the game'])[1];
+    rawSend({ k: 'kAtt', g: game });
+    if (!(atts.theirs === game)) view(`<h2 id="kn-h" tabindex="-1">⏳ ${esc(nm)}</h2><div class="kn-wait" role="status">Waiting for your friend to open ${esc(nm)}…</div><p class="kn-small">They will see a message asking them to join.</p>
+      <div class="kn-row"><button class="kn-btn alt" id="kn-rm" type="button">👫 Back to the room</button></div>`, '#kn-h');
+    const b = box() && box().querySelector('#kn-rm'); if (b) b.onclick = () => { gameLeave(); showRoom(); };
+    attCheck();
+  }
+  function friendEndedGame() {
+    const r = H.left ? (function () { try { return H.left('left'); } catch (e) { return undefined; } })() : undefined;
+    gameLeave();
+    if (r === 'quiet') return;
+    const m = modal(`<h2>👋 Your friend left the game</h2><p>You are still in the room. Pick another game, or play this one again.</p>
+      <div class="kn-row"><button class="kn-btn good" type="button" data-first="1" id="kn-bk">Back to the room</button></div>`, 'Game ended', () => showRoom(), { noBackdrop: true });
+    m.el.querySelector('#kn-bk').onclick = m.close;
+  }
+  function openGame(key) {
+    const g = ROOMGAMES.find(x => x[0] === key); if (!g) return;
+    closeModal();
+    if (opener) opener(g[3], g[1]);
+    const reg = (window.KNetGames || {})[key];
+    if (reg && typeof reg.join === 'function') reg.join(code); else showRoom('That game could not start. Pick another one.');
+  }
+  function pickGame(key) { rawSend({ k: 'kPick', g: key }); openGame(key); }
+  function showRoom(note) {
+    if (!lobby) return;
+    if (atts.mine) gameLeave(); else { H = {}; game = ''; }
+    try { if (typeof window.clearTimers === 'function') window.clearTimers(); } catch (e) {}
+    const grid = ROOMGAMES.map(g => `<button class="kn-btn alt" type="button" data-g="${g[0]}" style="min-height:76px;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:30px">${g[2]}</span>${esc(g[1])}</button>`).join('');
+    const c = view(`<h2 id="kn-h" tabindex="-1">👫 You are in a room together</h2>
+      <p class="kn-small">${note ? esc(note) : 'Pick a game. Your friend will be asked to join it. You can come back here to pick another game any time.'}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0">${grid}</div>
+      <div class="kn-row"><button class="kn-btn alt" id="kn-lv" type="button">🚪 Leave the room</button></div>`);
+    if (!c) return;
+    c.querySelectorAll('[data-g]').forEach(b => { b.onclick = () => pickGame(b.dataset.g); });
+    c.querySelector('#kn-lv').onclick = () => { leaveRoom(); if (O.onBack) O.onBack(); };
+    chip();
+  }
+  function chip() {
+    if (chipEl || !document.body) return;
+    chipEl = document.createElement('button'); chipEl.type = 'button'; chipEl.id = 'kn-chip'; chipEl.textContent = '👫 Room: pick a game';
+    chipEl.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9000;min-height:44px;padding:8px 14px;border:2px solid #5f7dff;border-radius:22px;font:700 16px system-ui,sans-serif;background:#fff;color:#33316b;cursor:pointer;box-shadow:0 3px 8px #0003';
+    chipEl.onclick = () => showRoom(); document.body.appendChild(chipEl);
+  }
+  function lobbyPeer() { LH.pick = key => {
+      const g = ROOMGAMES.find(x => x[0] === key); if (!g) return;
+      const m = modal(`<h2>${g[2]} Your friend picked ${esc(g[1])}</h2><p>Do you want to play?</p>
+        <div class="kn-row"><button class="kn-btn alt" type="button" id="kn-no">Not now</button><button class="kn-btn good" type="button" data-first="1" id="kn-yes">Play!</button></div>`, 'Friend picked a game', null, { noBackdrop: true });
+      m.el.querySelector('#kn-no').onclick = m.close; m.el.querySelector('#kn-yes').onclick = () => { m.close(); if (atts.mine) gameLeave(); openGame(key); };
+    }; showRoom(); }
+  function createLobby(opts) { if (opts) O = opts; closeModal(); game = 'room'; tries = 0; viewConnecting(); connect('host', genCode('room')); lobby = true; }
+  function joinLobby(raw, opts) { if (opts) O = opts; closeModal(); const n = normalise(raw); game = 'room'; if (!n.ok) return viewJoin(n.msg, String(raw || '').slice(0, 14)); viewConnecting(); connect('join', n.code); lobby = true; }
+
   // ---------- invite links: kids.html#join=CODE&g=ludo ----------
   let suppressAuto = false;
   function handleHash(openByName) {
     try {
-      const h = location.hash; if (!/^#join=/.test(h)) return false;
+      const h = location.hash; opener = openByName;
+      if (/^#room=/.test(h)) { const rc = h.slice(6, 26); history.replaceState(null, '', location.pathname + location.search); const ob = { onBack: () => { location.href = location.pathname; } }; if (rc.toLowerCase() === 'new') createLobby(ob); else joinLobby(rc, ob); return true; }
+      if (!/^#join=/.test(h)) return false;
       const p = new URLSearchParams(h.slice(1)), c = (p.get('join') || '').slice(0, 20), key = (p.get('g') || gameOfCode(c) || 'ludo').toLowerCase();
       const reg = (window.KNetGames || {})[key];
       history.replaceState(null, '', location.pathname + location.search); // the code does not stay in the address bar or history
@@ -442,7 +515,7 @@
   });
 
   window.KNet = {
-    open, createRoom, joinRoom, send, leave, leaveGame, explain, handleHash, handleResume, rejoin, takeState, saveState, games, fmt, normalise, clean, gameOfCode,
+    open, createRoom, joinRoom, createLobby, joinLobby, leaveRoom, send, leave, leaveGame, explain, handleHash, handleResume, rejoin, takeState, saveState, games, fmt, normalise, clean, gameOfCode,
     onPeer: f => { H.peer = f; }, onMessage: f => { H.msg = f; }, onLeft: f => { H.left = f; }, onResume: f => { H.resume = f; }, onFriendBack: f => { H.back = f; },
     get role() { return role; }, get connected() { return !!(ws && peer); }
   };
