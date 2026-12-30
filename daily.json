@@ -1,151 +1,151 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "history": [
   {
-   "year": 1989,
-   "text": "Czech writer, philosopher and dissident Václav Havel is elected the first post-communist President of Czechoslovakia.",
-   "url": "https://en.wikipedia.org/wiki/V%C3%A1clav_Havel"
+   "year": 2005,
+   "text": "Tropical Storm Zeta forms in the open Atlantic Ocean, tying the record for the latest tropical cyclone ever to form in the North Atlantic basin.",
+   "url": "https://en.wikipedia.org/wiki/Tropical_Storm_Zeta"
   },
   {
-   "year": 1934,
-   "text": "Japan renounces the Washington Naval Treaty of 1922 and the London Naval Treaty of 1930.",
-   "url": "https://en.wikipedia.org/wiki/Washington_Naval_Treaty"
+   "year": 1148,
+   "text": "A multinational Christian force under Ramon Berenguer IV of Barcelona captures Tortosa from the Almoravids after a siege lasting half a year.",
+   "url": "https://en.wikipedia.org/wiki/Ramon_Berenguer_IV_of_Barcelona"
   },
   {
-   "year": 1959,
-   "text": "American physicist Richard Feynman gave a speech entitled \"There's Plenty of Room at the Bottom\" at Caltech, anticipating the field of nanotechnology.",
-   "url": "https://en.wikipedia.org/wiki/Richard_Feynman"
+   "year": 2005,
+   "text": "Tropical Storm Zeta (pictured) became a tropical depression, making it the record-breaking 28th tropical cyclone of the 2005 Atlantic hurricane season, the most active in recorded history until 2020.",
+   "url": "https://en.wikipedia.org/wiki/Tropical_Storm_Zeta"
   },
   {
-   "year": 1930,
-   "text": "Sir Muhammad Iqbal's presidential address in Allahabad introduces the two-nation theory and outlines a vision for the creation of Pakistan.",
-   "url": "https://en.wikipedia.org/wiki/Muhammad_Iqbal"
+   "year": 2004,
+   "text": "A fire in the República Cromagnon nightclub in Buenos Aires, Argentina, kills 194.",
+   "url": "https://en.wikipedia.org/wiki/Croma%C3%B1%C3%B3n_nightclub_fire"
   }
  ],
  "births": [
   {
    "year": 1968,
-   "text": "James Mouton, American baseball player",
-   "url": "https://en.wikipedia.org/wiki/James_Mouton"
+   "text": "Sandra Glover, American hurdler",
+   "url": "https://en.wikipedia.org/wiki/Sandra_Glover"
   },
   {
-   "year": 1965,
-   "text": "Dexter Holland, American musician, singer, songwriter, and biologist",
-   "url": "https://en.wikipedia.org/wiki/Dexter_Holland"
+   "year": 1966,
+   "text": "Bennett Miller, American director and producer",
+   "url": "https://en.wikipedia.org/wiki/Bennett_Miller"
   },
   {
-   "year": 1962,
-   "text": "Devon White, Jamaican-American baseball player",
-   "url": "https://en.wikipedia.org/wiki/Devon_White_(baseball)"
+   "year": 1995,
+   "text": "Ollie Watkins, English footballer",
+   "url": "https://en.wikipedia.org/wiki/Ollie_Watkins"
   }
  ],
  "trivia": [
   {
-   "q": "What technology is named after a tenth-century ruler of Denmark and Norway?",
-   "a": "Bluetooth",
+   "q": "The tale of Robin Hood originates from which country?",
+   "a": "England",
    "w": [
-    "Wi-Fi",
-    "GPS",
-    "Internet"
+    "France",
+    "Portugal",
+    "Scotland"
    ]
   },
   {
-   "q": "If you are caught \"Goldbricking\", what are you doing wrong?",
-   "a": "Slacking",
+   "q": "What is the name of the antagonist group in Danganronpa Another Episode: Ultra Despair Girls?",
+   "a": "Warriors of Hope",
    "w": [
-    "Smoking",
-    "Stealing",
-    "Cheating"
+    "The Monokubs",
+    "Warriors of Despair",
+    "The Ultimate Despair"
    ]
   },
   {
-   "q": "In DC comics where does the Green Arrow (Oliver Queen) live?",
-   "a": "Star City",
+   "q": "How many fingers does a single human hand have?",
+   "a": "Four",
    "w": [
-    "Central City",
-    "Gotham City",
-    "Metropolis"
+    "Five",
+    "Ten",
+    "Eight"
    ]
   },
   {
-   "q": "Terry Gilliam was an animator that worked with which British comedy group?",
-   "a": "Monty Python",
+   "q": "In \"Shrek\", what comedic actor voices Donkey?",
+   "a": "Eddie Murphy",
    "w": [
-    "The Goodies",
-    "The League of Gentlemen",
-    "The Penny Dreadfuls"
+    "Chris Rock",
+    "Richard Pryor",
+    "Bernie Mac"
    ]
   },
   {
-   "q": "How many planets make up our Solar System?",
-   "a": "8",
+   "q": "Which of these bones is hardest to break?",
+   "a": "Femur",
    "w": [
-    "7",
-    "9",
-    "6"
+    "Cranium",
+    "Humerus",
+    "Tibia"
    ]
   },
   {
-   "q": "Which element has the chemical symbol 'Fe'?",
-   "a": "Iron",
+   "q": "What is the elemental symbol for mercury?",
+   "a": "Hg",
    "w": [
-    "Gold",
-    "Silver",
-    "Tin"
+    "Me",
+    "Mc",
+    "Hy"
    ]
   },
   {
-   "q": "About what percentage of the Earth's surface is water?",
-   "a": "70%",
+   "q": "The human heart has how many chambers?",
+   "a": "4",
    "w": [
-    "30%",
-    "50%",
-    "90%"
+    "2",
+    "6",
+    "3"
    ]
   },
   {
-   "q": "What is the largest animal currently on Earth?",
-   "a": "Blue Whale",
+   "q": "Rhinoplasty is a surgical procedure on what part of the human body?",
+   "a": "Nose",
    "w": [
-    "Orca",
-    "Colossal Squid",
-    "Giraffe"
+    "Ears",
+    "Chin",
+    "Neck"
    ]
   },
   {
-   "q": "What is Canada's smallest province?",
-   "a": "Prince Edward Island",
+   "q": "What is the name of the ocean that Hawaii is located in?",
+   "a": "Pacific",
    "w": [
-    "New Brunswick",
-    "Nova Scotia",
-    "Yukon"
+    "Atlantic",
+    "Indian",
+    "Arctic"
    ]
   },
   {
-   "q": "On which continent does the Andes mountain range lie?",
-   "a": "South America",
+   "q": "What is the only state in the United States that does not have a flag in a shape with 4 edges?",
+   "a": "Ohio",
    "w": [
-    "Europe",
-    "Asia",
-    "Africa"
+    "Florida",
+    "Idaho",
+    "New Mexico"
    ]
   },
   {
-   "q": "What is the capital of Romania?",
-   "a": "Bucharest",
+   "q": "Which city is the capital of the United States of America?",
+   "a": "Washington D.C",
    "w": [
-    "Bratislava",
-    "Belgrade",
-    "Budapest"
+    "Seattle",
+    "Albany",
+    "Los Angeles"
    ]
   },
   {
-   "q": "Which US state has the highest population?",
-   "a": "California",
+   "q": "Which country was NOT part of the Soviet Union?",
+   "a": "Romania",
    "w": [
-    "New York",
-    "Texas",
-    "Florida"
+    "Turkmenistan",
+    "Belarus",
+    "Tajikistan"
    ]
   }
  ],
@@ -156,10 +156,10 @@
   "credit": "NASA, ESA, CSA, STScI"
  },
  "art": {
-  "title": "Night-Shining White",
-  "artist": "Han Gan",
-  "date": "ca. 750",
-  "img": "https://images.metmuseum.org/CRDImages/as/web-large/DP153705.jpg",
-  "url": "https://www.metmuseum.org/art/collection/search/39901"
+  "title": "Marie Emilie Coignet de Courson (1716–1806) with a Dog",
+  "artist": "Jean Honoré Fragonard",
+  "date": "ca. 1769",
+  "img": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-1019-01.jpg",
+  "url": "https://www.metmuseum.org/art/collection/search/436323"
  }
 }
