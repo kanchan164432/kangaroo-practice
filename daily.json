@@ -2,150 +2,150 @@
  "date": "2026-12-31",
  "history": [
   {
-   "year": 1995,
-   "text": "The final comic of Calvin and Hobbes is published.",
-   "url": "https://en.wikipedia.org/wiki/Calvin_and_Hobbes"
+   "year": 1960,
+   "text": "The farthing (example pictured), a British coin first minted in England in the 13th century, ceased to be legal tender.",
+   "url": "https://en.wikipedia.org/wiki/History_of_the_British_farthing"
   },
   {
-   "year": 1956,
-   "text": "The Romanian Television network begins its first broadcast in Bucharest.",
-   "url": "https://en.wikipedia.org/wiki/TVR_(TV_network)"
+   "year": 1983,
+   "text": "Two Australian biologists published an article titled \"A Synopsis of the Class Reptilia in Australia\", initiating the Wells and Wellington affair.",
+   "url": "https://en.wikipedia.org/wiki/Wells_and_Wellington_affair"
   },
   {
-   "year": 1759,
-   "text": "Arthur Guinness signed a 9,000-year lease at £45 per annum to the St. James's Gate Brewery in Dublin to begin brewing a stout, Guinness.",
-   "url": "https://en.wikipedia.org/wiki/Arthur_Guinness"
+   "year": 1796,
+   "text": "The incorporation of Baltimore as a city.",
+   "url": "https://en.wikipedia.org/wiki/Baltimore"
   },
   {
-   "year": 1105,
-   "text": "Holy Roman Emperor Henry IV is forced to abdicate in favor of his son, Henry V, in Ingelheim.",
-   "url": "https://en.wikipedia.org/wiki/Holy_Roman_Emperor"
+   "year": 1857,
+   "text": "Queen Victoria chooses Ottawa, then a small logging town, as the capital of the Province of Canada.",
+   "url": "https://en.wikipedia.org/wiki/Queen_Victoria"
   }
  ],
  "births": [
   {
-   "year": 1953,
-   "text": "Jane Badler, American actress",
-   "url": "https://en.wikipedia.org/wiki/Jane_Badler"
+   "year": 1946,
+   "text": "Eric Robson, Scottish journalist and author",
+   "url": "https://en.wikipedia.org/wiki/Eric_Robson"
   },
   {
-   "year": 2002,
-   "text": "Ryan Flamingo, Dutch footballer",
-   "url": "https://en.wikipedia.org/wiki/Ryan_Flamingo"
+   "year": 1964,
+   "text": "Winston Benjamin, Antiguan cricketer",
+   "url": "https://en.wikipedia.org/wiki/Winston_Benjamin"
   },
   {
-   "year": 1960,
-   "text": "Steve Bruce, English footballer and manager",
-   "url": "https://en.wikipedia.org/wiki/Steve_Bruce"
+   "year": 1973,
+   "text": "Curtis Myden, Canadian swimmer",
+   "url": "https://en.wikipedia.org/wiki/Curtis_Myden"
   }
  ],
  "trivia": [
   {
-   "q": "What is the perimeter of a circle more commonly known as?",
-   "a": "Circumference",
+   "q": "Which American president appears on a one dollar bill?",
+   "a": "George Washington",
    "w": [
-    "Diameter",
-    "Radius",
-    "Arc"
+    "Thomas Jefferson",
+    "Abraham Lincoln",
+    "Benjamin Franklin"
    ]
   },
   {
-   "q": "When was the website reddit founded ?",
-   "a": "2005",
+   "q": "Which of the three astronauts of the Apollo 11 spaceflight did NOT walk on the moon?",
+   "a": "Michael Collins",
    "w": [
-    "2008",
-    "2004",
-    "2006"
+    "Buzz Aldrin",
+    "Neil Armstrong",
+    "None of them"
    ]
   },
   {
-   "q": "The Flag of the European Union has how many stars on it?",
-   "a": "12",
+   "q": "Earth is located in which galaxy?",
+   "a": "The Milky Way Galaxy",
    "w": [
-    "10",
-    "14",
-    "16"
+    "The Mars Galaxy",
+    "The Galaxy Note",
+    "The Black Hole"
    ]
   },
   {
-   "q": "The Hyundai Motor Company was founded in which country?",
-   "a": "South Korea",
+   "q": "How many letters are in the English alphabet?",
+   "a": "26",
    "w": [
-    "Russia",
-    "Japan",
-    "China"
+    "30",
+    "17",
+    "5"
    ]
   },
   {
-   "q": "What is the hottest planet in the Solar System?",
-   "a": "Venus",
+   "q": "What is the powerhouse of the cell?",
+   "a": "Mitochondria",
    "w": [
-    "Mars",
-    "Mercury",
-    "Jupiter"
+    "Ribosome",
+    "Redbull",
+    "Nucleus"
    ]
   },
   {
-   "q": "What is the primary addictive substance found in tobacco?",
-   "a": "Nicotine",
+   "q": "What is the standard SI unit for distance?",
+   "a": "Metre",
    "w": [
-    "Cathinone",
-    "Ephedrine",
-    "Glaucine"
+    "Angstrom",
+    "Foot",
+    "Fathom"
    ]
   },
   {
-   "q": "What did Gregory Mendel use to test genetic crossovers?",
-   "a": "Peas",
+   "q": "What is the thin, outermost layer of the Earth?",
+   "a": "Crust",
    "w": [
-    "Cats",
-    "Flowers",
-    "Parrots"
+    "Exosphere",
+    "Mantle",
+    "Outer Core"
    ]
   },
   {
-   "q": "The element involved in making human blood red is which of the following?",
-   "a": "Iron",
+   "q": "How many chromosomes are in your body cells?",
+   "a": "23",
    "w": [
-    "Copper",
-    "Iridium",
-    "Cobalt"
+    "21",
+    "22",
+    "24"
    ]
   },
   {
-   "q": "How many time zones does China have?",
-   "a": "1",
+   "q": "Harvard University is located in which city?",
+   "a": "Cambridge",
    "w": [
-    "3",
-    "4",
-    "2"
+    "Providence",
+    "New York",
+    "Washington D.C."
    ]
   },
   {
-   "q": "What is the largest country in the world ?",
-   "a": "Russian Federation",
+   "q": "Which city is the biggest in Canada?",
+   "a": "Toronto",
    "w": [
-    "China",
-    "Canada",
-    "Brazil"
+    "Montreal",
+    "Vancouver",
+    "Ottawa"
    ]
   },
   {
-   "q": "What is the name of New Zealand's indigenous people?",
-   "a": "Maori",
+   "q": "Which of the following former Yugoslavian states is landlocked?",
+   "a": "Serbia",
    "w": [
-    "Vikings",
-    "Polynesians",
-    "Samoans"
+    "Bosnia and Herzegovina",
+    "Montenegro",
+    "Croatia"
    ]
   },
   {
-   "q": "How many US states start with the letter K?",
-   "a": "Two",
+   "q": "What is the capital of Scotland?",
+   "a": "Edinburgh",
    "w": [
-    "One",
-    "None",
-    "Three"
+    "Glasgow",
+    "Dundee",
+    "London"
    ]
   }
  ],
