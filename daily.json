@@ -2,141 +2,150 @@
  "date": "2026-12-31",
  "history": [
   {
-   "year": 1907,
-   "text": "The first ever ball drop in Times Square.",
-   "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
+   "year": 1906,
+   "text": "Mozaffar ad-Din Shah Qajar signs the Persian Constitution of 1906.",
+   "url": "https://en.wikipedia.org/wiki/Mozaffar_ad-Din_Shah_Qajar"
   },
   {
-   "year": 1790,
-   "text": "Efimeris, the oldest Greek newspaper of which issues have survived till today, is published for the first time.",
-   "url": "https://en.wikipedia.org/wiki/Efimeris"
+   "year": 1942,
+   "text": "USS Essex, first aircraft carrier of a 24-ship class, is commissioned.",
+   "url": "https://en.wikipedia.org/wiki/USS_Essex_(CV-9)"
   },
   {
-   "year": 2020,
-   "text": "The World Health Organization issues its first emergency use validation for a COVID-19 vaccine.",
-   "url": "https://en.wikipedia.org/wiki/COVID-19_vaccine"
+   "year": 1857,
+   "text": "Queen Victoria chooses Ottawa, then a small logging town, as the capital of the Province of Canada.",
+   "url": "https://en.wikipedia.org/wiki/Queen_Victoria"
   },
   {
-   "year": 1757,
-   "text": "Empress Elizabeth I of Russia issues her ukase incorporating Königsberg into Russia.",
-   "url": "https://en.wikipedia.org/wiki/Elizabeth_of_Russia"
+   "year": 1999,
+   "text": "The U.S. government hands control of the Panama Canal (as well all the adjacent land to the canal known as the Panama Canal Zone) to Panama. This act complied with the signing of the 1977 Torrijos–Carter Treaties.",
+   "url": "https://en.wikipedia.org/wiki/Panama_Canal"
   }
  ],
  "births": [
   {
    "year": 1999,
-   "text": "Leif Davis, English footballer",
-   "url": "https://en.wikipedia.org/wiki/Leif_Davis"
+   "text": "Calvin Bassey, Italian-Nigerian footballer",
+   "url": "https://en.wikipedia.org/wiki/Calvin_Bassey"
   },
   {
-   "year": 1975,
-   "text": "Toni Kuivasto, Finnish footballer and coach",
-   "url": "https://en.wikipedia.org/wiki/Toni_Kuivasto"
+   "year": 1946,
+   "text": "Eric Robson, Scottish journalist and author",
+   "url": "https://en.wikipedia.org/wiki/Eric_Robson"
   },
   {
-   "year": 1970,
-   "text": "Carlos Morales Quintana, Spanish-Danish architect and sailor",
-   "url": "https://en.wikipedia.org/wiki/Princess_Alexia_of_Greece_and_Denmark"
+   "year": 2000,
+   "text": "Alycia Parks, American tennis player",
+   "url": "https://en.wikipedia.org/wiki/Alycia_Parks"
   }
  ],
  "trivia": [
   {
-   "q": "What is Cynophobia the fear of?",
-   "a": "Dogs",
+   "q": "Which of these words refers to something made, distributed, or sold illegally?",
+   "a": "Bootleg",
    "w": [
-    "Birds",
-    "Flying",
-    "Germs"
+    "Bootblack",
+    "Bootlace",
+    "Bootstrap"
    ]
   },
   {
-   "q": "In \"Katamari Damacy\", you control a character known as:",
-   "a": "The Prince",
+   "q": "How many cards are there in a standard deck of playing cards?",
+   "a": "52",
    "w": [
-    "Fujio",
-    "Ichigo",
-    "Foomin"
-   ]
-  },
-  {
-   "q": "Of the following months, which has the most amount of days?",
-   "a": "December",
-   "w": [
-    "April",
-    "September",
-    "November"
-   ]
-  },
-  {
-   "q": "Which element has the chemical symbol 'Fe'?",
-   "a": "Iron",
-   "w": [
-    "Gold",
-    "Silver",
-    "Tin"
-   ]
-  },
-  {
-   "q": "Stars consist mainly of hydrogen and which other gas?",
-   "a": "Helium",
-   "w": [
-    "Oxygen",
-    "Argon",
-    "Nitrogen"
-   ]
-  },
-  {
-   "q": "What is the unit of electrical resistance?",
-   "a": "Ohm",
-   "w": [
-    "Mho",
-    "Tesla",
-    "Joule"
-   ]
-  },
-  {
-   "q": "What is the largest planet in the Solar System?",
-   "a": "Jupiter",
-   "w": [
-    "Saturn",
-    "Earth",
-    "Mars"
-   ]
-  },
-  {
-   "q": "What is the Capital of the United States?",
-   "a": "Washington, D.C.",
-   "w": [
-    "Los Angelas, CA",
-    "New York City, NY",
-    "Houston, TX"
-   ]
-  },
-  {
-   "q": "All of the following are classified as Finno-Ugric languages EXCEPT:",
-   "a": "Samoyedic",
-   "w": [
-    "Hungarian",
-    "Finnish",
-    "Estonian"
-   ]
-  },
-  {
-   "q": "How many federal states does Germany have?",
-   "a": "16",
-   "w": [
-    "13",
     "32",
-    "25"
+    "40",
+    "64"
    ]
   },
   {
-   "q": "Where would you find the \"Spanish Steps\"?",
-   "a": "Rome, Italy",
+   "q": "A criminal who has  cooked the books  has engaged in what kind of illegal behavior?",
+   "a": "Accounting Fraud",
    "w": [
-    "Barcelona, Spain",
-    "Berlin, Germany",
-    "London, England"
+    "Money Laundering",
+    "Extortion",
+    "Blackmail"
+   ]
+  },
+  {
+   "q": "What does the F stand for in the FBI?",
+   "a": "Federal",
+   "w": [
+    "Foreign",
+    "Formal",
+    "First"
+   ]
+  },
+  {
+   "q": "What is the official name of the star located closest to the North Celestial Pole?",
+   "a": "Polaris",
+   "w": [
+    "Eridanus",
+    "Gamma Cephei",
+    "Iota Cephei"
+   ]
+  },
+  {
+   "q": "What does LASER stand for?",
+   "a": "Light amplification by stimulated emission of radiation",
+   "w": [
+    "Lite analysing by stereo ecorazer",
+    "Light amplifier by standby energy of radio",
+    "Life antimatter by standing entry of range"
+   ]
+  },
+  {
+   "q": "71% of the Earth's surface is made up of",
+   "a": "Water",
+   "w": [
+    "Deserts",
+    "Continents",
+    "Forests"
+   ]
+  },
+  {
+   "q": "Naturally occuring uranium primarily consists of which isotope?",
+   "a": "238",
+   "w": [
+    "235",
+    "239",
+    "233"
+   ]
+  },
+  {
+   "q": "What name was historically used for the Turkish city currently known as Istanbul?",
+   "a": "Constantinople",
+   "w": [
+    "H davendigar",
+    "S ğ t",
+    "Adrianople"
+   ]
+  },
+  {
+   "q": "In which ocean is the R union island?",
+   "a": "Indian Ocean",
+   "w": [
+    "Atlantic Ocean",
+    "South Pacific Ocean",
+    "North Pacific Ocean"
+   ]
+  },
+  {
+   "q": "What is the largest country in the world?",
+   "a": "Russia",
+   "w": [
+    "Canada",
+    "China",
+    "United States"
+   ]
+  },
+  {
+   "q": "Which continent is considered the largest and most populous continent in the world?",
+   "a": "Asia",
+   "w": [
+    "Africa",
+    "Europe",
+    "North America"
    ]
   }
  ],
