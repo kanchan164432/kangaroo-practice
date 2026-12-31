@@ -2,150 +2,150 @@
  "date": "2026-12-31",
  "history": [
   {
-   "year": 1907,
-   "text": "The first ever ball drop in Times Square.",
-   "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
-  },
-  {
-   "year": 1878,
-   "text": "Karl Benz, working in Mannheim, Germany, files for a patent on his first reliable two-stroke gas engine. He was granted the patent in 1879.",
-   "url": "https://en.wikipedia.org/wiki/Carl_Benz"
-  },
-  {
    "year": 1857,
-   "text": "Queen Victoria chooses Ottawa, then a small logging town, as the capital of the Province of Canada.",
+   "text": "Queen Victoria announced the choice of Ottawa , then a small logging town, to be the capital of the British colony of Canada.",
    "url": "https://en.wikipedia.org/wiki/Queen_Victoria"
   },
   {
-   "year": 1759,
-   "text": "Arthur Guinness signs a 9,000-year lease at £45 per annum and starts brewing Guinness.",
-   "url": "https://en.wikipedia.org/wiki/Arthur_Guinness"
+   "year": 1790,
+   "text": "Efimeris, the oldest Greek newspaper of which issues have survived till today, is published for the first time.",
+   "url": "https://en.wikipedia.org/wiki/Efimeris"
+  },
+  {
+   "year": 1981,
+   "text": "A coup d'état in Ghana removes President Hilla Limann's PNP government and replaces it with the Provisional National Defence Council led by Flight lieutenant Jerry Rawlings.",
+   "url": "https://en.wikipedia.org/wiki/1981_Ghanaian_coup_d'%C3%A9tat"
+  },
+  {
+   "year": 1906,
+   "text": "Mozaffar ad-Din Shah Qajar signs the Persian Constitution of 1906.",
+   "url": "https://en.wikipedia.org/wiki/Mozaffar_ad-Din_Shah_Qajar"
   }
  ],
  "births": [
   {
-   "year": 1961,
-   "text": "Rick Aguilera, American baseball player and coach",
-   "url": "https://en.wikipedia.org/wiki/Rick_Aguilera"
+   "year": 1975,
+   "text": "Rob Penders, Dutch footballer",
+   "url": "https://en.wikipedia.org/wiki/Rob_Penders"
   },
   {
-   "year": 1959,
-   "text": "Baron Waqa, Nauruan composer and politician, 14th President of Nauru",
-   "url": "https://en.wikipedia.org/wiki/Baron_Waqa"
+   "year": 1979,
+   "text": "Ricky Whittle, British actor",
+   "url": "https://en.wikipedia.org/wiki/Ricky_Whittle"
   },
   {
-   "year": 1982,
-   "text": "Julio DePaula, Dominican baseball player",
-   "url": "https://en.wikipedia.org/wiki/Julio_DePaula"
+   "year": 1970,
+   "text": "Jorjão, Brazilian footballer",
+   "url": "https://en.wikipedia.org/wiki/Jorj%C3%A3o_(footballer)"
   }
  ],
  "trivia": [
   {
-   "q": "Who is depicted on the US hundred dollar bill?",
-   "a": "Benjamin Franklin",
+   "q": "The word \"dozen\" usually refers to a group of how many objects?",
+   "a": "12",
    "w": [
-    "George Washington",
-    "Abraham Lincoln",
-    "Thomas Jefferson"
+    "6",
+    "20",
+    "10"
    ]
   },
   {
-   "q": "What does the 'S' stand for in the abbreviation SIM, as in SIM card?",
-   "a": "Subscriber",
+   "q": "Five dollars is worth how many nickels?",
+   "a": "100",
    "w": [
-    "Single",
-    "Secure",
-    "Solid"
+    "50",
+    "25",
+    "69"
    ]
   },
   {
-   "q": "How many furlongs are there in a mile?",
-   "a": "Eight",
+   "q": "What step in cellular respiration forms ATP?",
+   "a": "Oxidative Phosphorylation",
    "w": [
-    "Two",
-    "Four",
-    "Six"
+    "Glycolysis",
+    "Pyruvate Oxidation",
+    "Calvin Cycle"
    ]
   },
   {
-   "q": "Which company did Valve cooperate with in the creation of the Vive?",
-   "a": "HTC",
+   "q": "What planet is not named after a Greek or Roman god?",
+   "a": "Earth",
    "w": [
-    "Oculus",
-    "Google",
-    "Razer"
-   ]
-  },
-  {
-   "q": "What is the hottest planet in the Solar System?",
-   "a": "Venus",
-   "w": [
+    "Jupiter",
     "Mars",
-    "Mercury",
-    "Jupiter"
+    "Mercury"
    ]
   },
   {
-   "q": "What is the powerhouse of the cell?",
-   "a": "Mitochondria",
+   "q": "What is the atomic mass of Carbon?",
+   "a": "12",
    "w": [
-    "Ribosome",
-    "Redbull",
-    "Nucleus"
+    "14",
+    "16",
+    "10"
    ]
   },
   {
-   "q": "The asteroid belt is located between which two planets?",
-   "a": "Mars and Jupiter",
+   "q": "Which is the longest bone in the human body?",
+   "a": "Femur",
    "w": [
-    "Jupiter and Saturn",
-    "Mercury and Venus",
-    "Earth and Mars"
+    "Scapula",
+    "Fibula",
+    "Ulna"
    ]
   },
   {
-   "q": "What is the primary addictive substance found in tobacco?",
-   "a": "Nicotine",
+   "q": "Which of the following bones is not in the leg?",
+   "a": "Radius",
    "w": [
-    "Cathinone",
-    "Ephedrine",
-    "Glaucine"
+    "Patella",
+    "Tibia",
+    "Fibula"
    ]
   },
   {
-   "q": "Which of the following geographic features is a ring-shaped coral reef, island, or series of islets?",
-   "a": "Atoll",
+   "q": "What does the letter 'S' stand for in 'NASA'?",
+   "a": "Space",
    "w": [
-    "Peninsula",
-    "Isthmus",
-    "Delta"
+    "Science",
+    "Society",
+    "Star"
    ]
   },
   {
-   "q": "What is the capital of South Korea?",
-   "a": "Seoul",
+   "q": "How many countries does Mexico border?",
+   "a": "3",
    "w": [
-    "Pyongyang",
-    "Taegu",
-    "Kitakyushu"
+    "2",
+    "4",
+    "1"
    ]
   },
   {
-   "q": "The body of the Egyptian Sphinx was based on which animal?",
-   "a": "Lion",
+   "q": "What is the capital of Spain?",
+   "a": "Madrid",
    "w": [
-    "Bull",
-    "Horse",
-    "Dog"
+    "Barcelona",
+    "Sevilla",
+    "Toledo"
    ]
   },
   {
-   "q": "What is the capital of Denmark?",
-   "a": "Copenhagen",
+   "q": "Which country was NOT part of the Soviet Union?",
+   "a": "Romania",
    "w": [
-    "Aarhus",
-    "Odense",
-    "Aalborg"
+    "Turkmenistan",
+    "Belarus",
+    "Tajikistan"
+   ]
+  },
+  {
+   "q": "Which of the following European languages is classified as a \"language isolate?\"",
+   "a": "Basque",
+   "w": [
+    "Galician",
+    "Maltese",
+    "Hungarian"
    ]
   }
  ],
