@@ -1,5 +1,5 @@
 // Fun Zone extras: game registry, search, popular/new/recent, daily challenge + streak, sticker book + badges,
-// music, install button. Runs after every game file and kids2.js / kids_rules.js. Adds no globals.
+// install button (music: music.js, icons: art.js). Runs after every game file and kids2.js / kids_rules.js. Adds no globals.
 (function () {
   const LS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const SS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -102,7 +102,7 @@
   document.head.appendChild(st);
 
   // ---------- home page ----------
-  const chip = (g, age) => `<button class="kz-chip" style="background:${g.color}" data-g="${esc(g.k)}"><b>${g.em}</b>${esc(g.name)}<small>${esc(g.sub)}${age ? ' · ' + esc(BANDS[g.b].label) : ''}</small></button>`;
+  const chip = (g, age) => `<button class="kz-chip" style="background:${g.color}" data-g="${esc(g.k)}"><b>${(window.KArt && KArt.svg(g.name, 46)) || g.em}</b>${esc(g.name)}<small>${esc(g.sub)}${age ? ' · ' + esc(BANDS[g.b].label) : ''}</small></button>`;
   function wire(root) { root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => open(byKey[b.dataset.g])); }
   function decorate() {
     if (band !== null || !app.querySelector('.menu') || app.querySelector('.kz')) return;
@@ -156,18 +156,7 @@
   const hdr = document.querySelector('header'), snd = document.getElementById('snd');
   const mk = (id, txt, label, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = txt; b.setAttribute('aria-label', label); b.title = label; b.onclick = fn; snd.before(b); return b; };
   mk('kz-bk', '🏅', 'Sticker book', book);
-  // music: gentle looping pentatonic tune made with WebAudio, off by default
-  let ac = null, mt = null, mi = 0, on = false;
-  const SC = [262, 294, 330, 392, 440, 523, 440, 392, 330, 294], BAS = [131, 196, 165, 196];
-  function note() { if (!ac) return; const t = ac.currentTime, f = SC[mi % SC.length]; mi++;
-    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + .03); g.gain.exponentialRampToValueAtTime(0.0001, t + .5);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55);
-    if (mi % 4 === 1) { const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'sine'; o2.frequency.value = BAS[(mi >> 2) % 4]; g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.04, t + .05); g2.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); o2.connect(g2); g2.connect(ac.destination); o2.start(t); o2.stop(t + 1.6); } }
-  const mu = mk('kz-mu', '🎵', 'Music on or off', () => { on = !on; mu.style.opacity = on ? 1 : .45;
-    if (on) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { on = false; return; } mt = setInterval(note, 420); }
-    else { clearInterval(mt); mt = null; } });
-  mu.style.opacity = .45;
-  document.addEventListener('visibilitychange', () => { if (document.hidden && on) { clearInterval(mt); mt = null; } else if (on && !mt) mt = setInterval(note, 420); });
+  // music now lives in music.js (original tunes, off by default, button beside the mute button)
 
   // install as an app
   let dp = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; });
@@ -212,6 +201,14 @@
     const rel = document.createElement('div'); rel.id = 'kz-rel'; document.body.appendChild(rel); let last = '', shut = null;
     // The address bar follows the game being played (kids.html#play=<band>|<name>), so each game has its own link,
     // Back works, and each game counts as its own page view in the visitor counter.
+    // themed header strip above the game (art.js icons only; games without art show nothing extra)
+    let sp = null, sk0 = '';
+    const strip = g => {
+      const ok = g && window.KArt && KArt.has(g.name);
+      if (!ok) { if (sp) { sp.classList.remove('on'); sk0 = ''; } return; }
+      if (!sp) { sp = document.createElement('div'); sp.id = 'kz-strip'; sp.setAttribute('aria-hidden', 'true'); const ly = document.getElementById('layout'); if (!ly) return; ly.before(sp); }
+      if (sk0 !== g.k) { sk0 = g.k; sp.style.background = 'linear-gradient(90deg,' + KArt.color(g.name) + ',#1d1b4b)'; sp.innerHTML = KArt.svg(g.name, 40) + '<b>' + esc(g.name) + '</b><span>' + esc(g.sub) + '</span>'; }
+      sp.classList.add('on'); };
     let urlKey = '';
     const urlFor = g => {
       const h = location.hash, keep = /^#(join|party|room)=/.test(h);
@@ -224,8 +221,9 @@
     };
     const upd = () => {
       const g = band !== null && window.curGame ? byKey[key(band, clean(window.curGame))] : null;
-      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { showLearn(null); rel.classList.remove('on'); last = ''; urlFor(null); return; }
+      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { strip(null); showLearn(null); rel.classList.remove('on'); last = ''; urlFor(null); return; }
       rel.classList.add('on');
+      strip(g);
       if (urlKey !== g.k) urlFor(g);
       showLearn(g);
       if (shut === null) shut = innerWidth < 1100;

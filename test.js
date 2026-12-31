@@ -115,6 +115,6 @@ const read = () => JSON.parse(fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8'
   assert.ok(/const VERSION = '[^']+'/.test(sw) && sw.includes("r.method !== 'GET'") && sw.includes('u.origin !== location.origin'), 'sw rules');
   assert.ok(sw.includes('offline.html') && fs.existsSync('offline.html'), 'offline page');
   const yml = fs.readFileSync('.github/workflows/pages.yml', 'utf8');
-  ['how-we-make-games.html', 'offline.html', 'sw.js', 'sitemap.xml', 'site.css'].forEach(f => assert.ok(yml.includes(f), 'pages.yml copies ' + f));
+  ['how-we-make-games.html', 'offline.html', 'sw.js', 'sitemap.xml', 'site.css', 'music.js', 'music.css', 'art.js'].forEach(f => assert.ok(yml.includes(f), 'pages.yml copies ' + f));
   console.log('generated pages OK: ' + gp.length + ' pages, ' + hubs.length + ' hubs, ' + faqSeen.size + ' unique FAQ questions, ' + locs.length + ' sitemap URLs');
 }

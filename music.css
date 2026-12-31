@@ -1,0 +1,6 @@
+/* music.css: the Music button next to the mute button. */
+.kz-music{min-width:48px;min-height:48px;width:48px;height:48px;position:relative}
+.kz-music:not(.on){opacity:.8}
+.kz-music:not(.on)::after{content:"";position:absolute;left:11px;right:11px;top:50%;height:3px;border-radius:2px;background:#c92a2a;transform:rotate(-40deg)}
+.kz-music.on{box-shadow:0 0 0 3px #2b8a3e,0 3px 0 #0002}
+@media(max-width:420px){.kz-music{min-width:46px;width:46px}}
