@@ -2,150 +2,141 @@
  "date": "2026-12-31",
  "history": [
   {
+   "year": 2001,
+   "text": "Rwanda adopts a new national flag and anthem.",
+   "url": "https://en.wikipedia.org/wiki/Flag_of_Rwanda"
+  },
+  {
+   "year": 1759,
+   "text": "Arthur Guinness signed a 9,000-year lease at £45 per annum to the St. James's Gate Brewery in Dublin to begin brewing a stout, Guinness.",
+   "url": "https://en.wikipedia.org/wiki/Arthur_Guinness"
+  },
+  {
    "year": 1983,
-   "text": "The AT&T Bell System is broken up by the United States Government.",
-   "url": "https://en.wikipedia.org/wiki/AT%26T_Corporation"
+   "text": "Two Australian biologists published an article titled \"A Synopsis of the Class Reptilia in Australia\", initiating the Wells and Wellington affair.",
+   "url": "https://en.wikipedia.org/wiki/Wells_and_Wellington_affair"
   },
   {
-   "year": 1963,
-   "text": "The Central African Federation officially collapses, subsequently becoming Zambia, Malawi and Rhodesia.",
-   "url": "https://en.wikipedia.org/wiki/Federation_of_Rhodesia_and_Nyasaland"
-  },
-  {
-   "year": 1968,
-   "text": "The first flight of the Tupolev Tu-144, the first civilian supersonic transport in the world.",
-   "url": "https://en.wikipedia.org/wiki/Tupolev_Tu-144"
-  },
-  {
-   "year": 1942,
-   "text": "USS Essex, first aircraft carrier of a 24-ship class, is commissioned.",
-   "url": "https://en.wikipedia.org/wiki/USS_Essex_(CV-9)"
+   "year": 1995,
+   "text": "The final comic of Calvin and Hobbes is published.",
+   "url": "https://en.wikipedia.org/wiki/Calvin_and_Hobbes"
   }
  ],
  "births": [
   {
-   "year": 1970,
-   "text": "Danny McNamara, English singer-songwriter",
-   "url": "https://en.wikipedia.org/wiki/Embrace_(English_band)"
+   "year": 2001,
+   "text": "Katie Volynets, American tennis player",
+   "url": "https://en.wikipedia.org/wiki/Katie_Volynets"
   },
   {
-   "year": 1985,
-   "text": "Jan Smit, Dutch singer and television host",
-   "url": "https://en.wikipedia.org/wiki/Jan_Smit_(singer)"
+   "year": 1973,
+   "text": "Curtis Myden, Canadian swimmer",
+   "url": "https://en.wikipedia.org/wiki/Curtis_Myden"
   },
   {
-   "year": 1985,
-   "text": "Jonathan Horton, American gymnast",
-   "url": "https://en.wikipedia.org/wiki/Jonathan_Horton"
+   "year": 1959,
+   "text": "Baron Waqa, Nauruan composer and politician, 14th President of Nauru",
+   "url": "https://en.wikipedia.org/wiki/Baron_Waqa"
   }
  ],
  "trivia": [
   {
-   "q": "Who is considered the \"Father of Modern Philosophy\"?",
-   "a": "Ren  Descartes",
+   "q": "What does VR stand for?",
+   "a": "Virtual Reality",
    "w": [
-    "Plato",
-    "Albert Einstein",
-    "Antoine Lavoiser"
+    "Very Real",
+    "Visual Recognition",
+    "Voice Recognition"
    ]
   },
   {
-   "q": "According to the nursery rhyme, what fruit did Little Jack Horner pull out of his Christmas pie?",
-   "a": "Plum",
+   "q": "What does the 'S' stand for in the abbreviation SIM, as in SIM card?",
+   "a": "Subscriber",
    "w": [
-    "Apple",
-    "Peach",
-    "Pear"
+    "Single",
+    "Secure",
+    "Solid"
    ]
   },
   {
-   "q": "What planet is not named after a Greek or Roman god?",
-   "a": "Earth",
+   "q": "In which year did Ghana gain independence?",
+   "a": "1957",
    "w": [
-    "Jupiter",
-    "Mars",
-    "Mercury"
+    "1947",
+    "1960",
+    "1958"
    ]
   },
   {
-   "q": "What alcoholic drink is made from molasses?",
-   "a": "Rum",
+   "q": "What is the standard atomic weight of a Plutonium nucleus?",
+   "a": "244",
    "w": [
-    "Gin",
-    "Vodka",
-    "Whisky"
+    "94",
+    "481",
+    "128"
    ]
   },
   {
-   "q": "Which of the following blood vessels carries deoxygenated blood?",
-   "a": "Pulmonary Artery",
+   "q": "What is the standard SI unit for mass?",
+   "a": "Kilogram",
    "w": [
-    "Pulmonary Vein",
-    "Aorta",
-    "Coronary Artery"
+    "Tonne",
+    "Pound",
+    "Gram"
    ]
   },
   {
-   "q": "What is an example of a bacterial pathogen?",
-   "a": "Cholera",
+   "q": "What is the largest planet in the Solar System?",
+   "a": "Jupiter",
    "w": [
-    "Measles",
-    "AIDS",
-    "Ringworm"
+    "Saturn",
+    "Earth",
+    "Mars"
    ]
   },
   {
-   "q": "The element involved in making human blood red is which of the following?",
-   "a": "Iron",
+   "q": "What is the chemical symbol for Helium?",
+   "a": "He",
    "w": [
-    "Copper",
-    "Iridium",
-    "Cobalt"
+    "H",
+    "Hg",
+    "Hs"
    ]
   },
   {
-   "q": "Who discovered the Law of Gravity?",
-   "a": "Sir Isaac Newton",
+   "q": "What is the only state in the United States that does not have a flag in a shape with 4 edges?",
+   "a": "Ohio",
    "w": [
-    "Galileo Galilei",
-    "Charles Darwin",
-    "Albert Einstein"
+    "Florida",
+    "Idaho",
+    "New Mexico"
    ]
   },
   {
-   "q": "Which country is the home of the largest Japanese population outside of Japan?",
-   "a": "Brazil",
+   "q": "How many federal states does Germany have?",
+   "a": "16",
    "w": [
-    "China",
-    "Russia",
-    "The United States"
+    "13",
+    "32",
+    "25"
    ]
   },
   {
-   "q": "Which country was NOT part of the Soviet Union?",
-   "a": "Romania",
+   "q": "Which UK country features a dragon on their flag?",
+   "a": "Wales",
    "w": [
-    "Turkmenistan",
-    "Belarus",
-    "Tajikistan"
+    "England",
+    "North Ireland",
+    "Scotland"
    ]
   },
   {
-   "q": "What is the nickname for the US state Delaware?",
-   "a": "The First State",
+   "q": "Which of the following former Yugoslavian states is landlocked?",
+   "a": "Serbia",
    "w": [
-    "The Fiftieth State",
-    "The Second State",
-    "The Sixteenth State"
-   ]
-  },
-  {
-   "q": "What is Laos?",
-   "a": "Country",
-   "w": [
-    "Region",
-    "River",
-    "City"
+    "Bosnia and Herzegovina",
+    "Montenegro",
+    "Croatia"
    ]
   }
  ],
