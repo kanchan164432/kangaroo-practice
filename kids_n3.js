@@ -19,6 +19,9 @@
       + '.n3-c.sel{outline:3px solid #fab005;z-index:2;transform:translateY(-5px)}.n3-c.hint{box-shadow:0 0 0 3px #40c057;z-index:2}.n3-c.dim{opacity:.4}.n3-c.good{border-color:#2f9e44;background:#ebfbee}'
       + '.n3-em{border:2px dashed #ffffff88;border-radius:6px;background:#0002;box-sizing:border-box;width:var(--w,46px);height:var(--h,64px);display:inline-block;cursor:pointer}'
       + '.n3-felt{background:#2f9e44;border-radius:14px;padding:6px 4px;margin:6px 0;color:#fff}.n3-felt .n3-st,.n3-felt .n3-sm{color:#fff}'
+      + '.n3-box{max-width:600px}.n3-felt{background:radial-gradient(ellipse at 50% 40%,#43b85f 0,#238a3c 62%,#17622a 100%);border:7px solid #8a5a2b;border-radius:30px;box-shadow:inset 0 0 40px #0006,0 8px 0 #5b3a18,0 12px 20px #0005;padding:10px 6px}'
+      + '.n3-c{background:linear-gradient(#fff,#f1f1ef);border:1px solid #8d949b;border-radius:7px;box-shadow:0 2px 5px #0004;font-family:Georgia,serif}.n3-c::after{content:attr(data-s);position:absolute;right:3px;bottom:1px;font-size:calc(var(--h,64px)*.42);line-height:1;opacity:.9}.n3-c.bk::after{content:none}.n3-c.rd{color:#d6202a}.n3-c.lg{font-size:calc(var(--f,19px)*1.1)}'
+      + '.n3-em{border-color:#ffffff66;background:#0000001f;border-radius:7px}'
       + '.n3-sp{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;align-items:start}.n3-col{min-height:48px;display:flex;flex-direction:column;border-radius:5px;background:#0002}'
       + '.n3-sp .n3-c{--w:100%;--h:clamp(40px,11vw,58px);--f:clamp(9px,2.7vw,14px);padding:1px;border-width:1px;border-radius:4px}'
       + '.n3-sp .n3-c.sa{margin-top:calc(var(--h) * -1 + clamp(12px,3.4vw,19px))}.n3-sp .n3-c.sd{margin-top:calc(var(--h) * -1 + clamp(5px,1.6vw,8px))}.n3-sp .n3-c:first-child{margin-top:0}'
@@ -43,7 +46,7 @@
       + '.n3-sh{animation:n3-sh .25s}@keyframes n3-sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}';
     document.head.appendChild(s);
   }
-  const cd = (c, cls, attr, big) => `<button type="button" class="n3-c ${(c.s === 1 || c.s === 2) ? 'rd' : ''} ${big ? 'lg' : ''} ${cls || ''}" ${attr || ''}><b>${RK[c.r]}</b><i>${SU[c.s]}</i></button>`;
+  const cd = (c, cls, attr, big) => `<button type="button" class="n3-c ${(c.s === 1 || c.s === 2) ? 'rd' : ''} ${big ? 'lg' : ''} ${cls || ''}" data-s="${SU[c.s]}" ${attr || ''}><b>${RK[c.r]}</b><i>${SU[c.s]}</i></button>`;
   const cdBack = (cls, attr) => `<button type="button" class="n3-c bk ${cls || ''}" ${attr || ''} tabindex="-1"></button>`;
   window.N3T = window.N3T || {};
 

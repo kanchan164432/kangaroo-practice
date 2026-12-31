@@ -83,11 +83,12 @@
   }
 
   // ---------- 2. Tower of Hanoi ----------
-  function hanoi(level) {
-    clearTimers(); const n = level || 3, min = Math.pow(2, n) - 1;
+  function hanoi() {
+    clearTimers(); const LV = window.KLevel ? KLevel.get('Tower of Hanoi') : 0, n = [3, 5, 7][LV], min = Math.pow(2, n) - 1;
     const pegs = [[...Array(n).keys()].map(i => n - i), [], []]; let hold = -1, moves = 0, done = false;
-    app.innerHTML = `<h1>Tower of Hanoi 🗼</h1><div class="kc-hint">Move all discs to the 3rd peg. Only a smaller disc can sit on a bigger one. Click a peg or press 1 2 3.</div>
+    app.innerHTML = `<h1>Tower of Hanoi 🗼</h1>${window.KLevel ? KLevel.html('Tower of Hanoi', ['Easy: 3 discs', 'Medium: 5 discs', 'Hard: 7 discs']) : ''}<div class="kc-hint">Move all discs to the 3rd peg. Only a smaller disc can sit on a bigger one. Click a peg or press 1 2 3.</div>
       <div class="q" id="kc-hn"></div><div class="kc-pegs" id="kc-hp"></div>`;
+    if (window.KLevel) KLevel.wire(app, 'Tower of Hanoi', hanoi);
     const draw = () => {
       $('#kc-hn').textContent = `Moves: ${moves}   Best possible: ${min}   Discs: ${n}`;
       $('#kc-hp').innerHTML = pegs.map((p, i) => `<div class="kc-peg${i === hold ? ' sel' : ''}" data-p="${i}"><b>${i + 1}</b>${p.map((d, k) =>
@@ -102,7 +103,7 @@
       if (t.length && t[t.length - 1] < d) { beep([200, 160]); shk(document.querySelectorAll('.kc-peg')[i]); return; }
       t.push(pegs[hold].pop()); hold = -1; moves++; beep([523]); draw();
       if (pegs[2].length === n) { done = true; win(moves === min ? 'Perfect! The fewest moves!' : 'You moved the tower!');
-        timers.push(setTimeout(() => hanoi(4), 2500)); }
+        timers.push(setTimeout(() => hanoi(), 2500)); }
     };
     onKeys('kc-hp', e => { if (/^[1-3]$/.test(e.key)) tap(+e.key - 1); });
     draw();
@@ -250,7 +251,7 @@
   window.KG = window.KG || {};
   window.KG[BAND] = (window.KG[BAND] || []).concat([
     ['🔲', 'Sudoku 4x4', 'Fill the grid with 1 to 4', '#1971c2', sudoku],
-    ['🗼', 'Tower of Hanoi', 'Move the discs to peg 3', '#e8590c', () => hanoi(3)],
+    ['🗼', 'Tower of Hanoi', 'Move the discs to peg 3', '#e8590c', () => hanoi()],
     ['➗', 'Fractions', 'Fractions and percent', '#9c36b5', fractions],
     ['🌀', 'Maze runner', 'Find the way out', '#2f9e44', () => maze(9)],
     ['🌍', 'Trivia', '10 fun facts, win at 8', '#0c8599', trivia],
