@@ -7,7 +7,8 @@
   .kl-seat{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border-radius:16px;padding:8px 12px;margin:8px auto;max-width:360px;box-shadow:0 4px 0 #0002;font-weight:700;font-size:clamp(16px,4.5vw,22px)}
   .kl-seat button{font:inherit;font-size:.85em;border:0;border-radius:12px;padding:8px 12px;background:#e9ecef;color:#222;cursor:pointer}
   .kl-turn{font-weight:800;font-size:clamp(16px,4.6vw,24px);color:#fff;border-radius:18px;padding:8px 12px;margin:6px 0;box-shadow:0 4px 0 #0003;transition:background .2s}
-  .kl-board{display:block;width:min(96vw,520px);aspect-ratio:1;margin:6px auto;background:#fff;border-radius:10px;box-shadow:0 6px 0 #0003;touch-action:manipulation}
+  .kl-bw{position:relative;width:min(96vw,520px);margin:6px auto}
+  .kl-board{display:block;width:100%;aspect-ratio:1;margin:0;background:#fff;border-radius:10px;box-shadow:0 6px 0 #0003;touch-action:manipulation}
   .kl-t{transition:transform .14s linear;cursor:default}
   .kl-t text{font:800 .5px sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
   .kl-t .kl-in{transform-box:fill-box;transform-origin:center}
@@ -18,15 +19,17 @@
   .kl-t.fin .kl-in{transform:scale(.6)}
   @keyframes kl-pulse{0%,100%{transform:scale(1.05)}50%{transform:scale(1.35)}}
   .kl-focus{position:fixed;inset:0;width:100vw;height:100%;max-width:none;margin:0;z-index:2147483000;overflow:auto;background:linear-gradient(#cfe8ff,#fdf6d8);display:flex;flex-direction:column;align-items:center;justify-content:center;overscroll-behavior:none;padding:6px;box-sizing:border-box;-webkit-user-select:none;user-select:none}
-  .kl-focus .kl-board{width:min(94vw,60vh)}
+  .kl-focus .kl-bw{width:min(94vw,60vh)}
   .kl-focus .kl-log,.kl-focus .kl-small,.kl-focus #kl-auto,.kl-focus #kl-new,.kl-focus #kl-fb,.kl-focus h1{display:none}
-  .kl-focus .kl-die{--s:clamp(54px,12vh,72px);margin:6px}
+  .kl-focus .kl-die{--s:clamp(48px,9vh,66px)}
   #kl-ub{display:none;position:fixed;right:10px;top:10px;z-index:2147483001;border:0;border-radius:14px;padding:10px 14px;font:800 15px inherit;background:#33316b;color:#fff;opacity:.85;overflow:hidden}
   .kl-focus #kl-ub{display:block}
   #kl-ub i{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffd43b}
   #kl-ub.hold i{width:100%;transition:width 1.4s linear}
-  .kl-dieb{font:inherit;border:0;background:none;cursor:pointer;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:clamp(15px,4vw,20px);color:#33316b}
-  .kl-die{--s:clamp(60px,16vw,78px);width:var(--s);height:var(--s);perspective:380px;margin:10px}
+  .kl-dieb{position:absolute;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%) scale(1);transition:left .6s cubic-bezier(.3,.7,.3,1),top .6s cubic-bezier(.3,.7,.3,1),transform .6s;font:inherit;border:0;background:none;cursor:pointer;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:clamp(15px,4vw,20px);color:#33316b}
+  .kl-dieb.corner{transform:translate(-50%,-50%) scale(.62)}
+  .kl-die{--s:clamp(52px,12vw,70px);width:var(--s);height:var(--s);perspective:380px;margin:0}
+  #kl-lbl{display:block;min-height:1.4em;text-align:center;font-weight:800;color:#33316b}
   .kl-cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.3,1)}
   .kl-die.rolling .kl-cube{transition:transform .13s linear}
   .kl-die.rolling{animation:kl-hop .5s ease-in-out infinite}
@@ -198,8 +201,8 @@
       if (net) { net.seqOut = 0; net.seqIn = 0; net.inbox = []; }
       if (saved) { net.gameNo = saved.g; net.seqOut = saved.qo; net.seqIn = saved.qi; st.pos = saved.pos.map(a => a.slice()); st.turn = saved.t; st.winner = saved.w; }
       disp = st.pos.map(a => a.slice()); L = []; sel = 0; tokEls = {};
-      app.innerHTML = `<div id="kl-root" class="kl-wrap"><button class="pill" id="kl-fb" type="button" title="Show only the game and lock it">🎯 Focus on the game</button><button id="kl-ub" type="button" aria-label="Hold to leave focus mode">🔒 Hold to exit<i></i></button><div class="kl-turn" id="kl-turn"></div>${boardSvg()}
-        <div class="kl-row"><button class="kl-dieb" id="kl-roll" aria-label="Roll the dice"><div class="kl-die" id="kl-die"></div><span id="kl-lbl"></span></button></div>
+      app.innerHTML = `<div id="kl-root" class="kl-wrap"><button class="pill" id="kl-fb" type="button" title="Show only the game and lock it">🎯 Focus on the game</button><button id="kl-ub" type="button" aria-label="Hold to leave focus mode">🔒 Hold to exit<i></i></button><div class="kl-turn" id="kl-turn"></div><div class="kl-bw">${boardSvg()}<button class="kl-dieb" id="kl-roll" aria-label="Roll the dice"><div class="kl-die" id="kl-die"></div></button></div>
+        <div class="kl-row"><span id="kl-lbl"></span></div>
         <div class="kl-msg" id="kl-msg" aria-live="polite"></div><ul class="kl-log" id="kl-log" aria-label="What happened"></ul>
         <div class="kl-small">Space or Enter rolls. Keys 1-4 or Left/Right then Enter pick a token.${net ? ' You are ' + NAMES[st.colors[net.me]] + '.' : ''}</div>
         <div class="kl-row" id="kl-end"></div>
@@ -254,7 +257,14 @@
       cube.classList.toggle('blank', !v);
       if (tumble) { spin += 1; cube.style.transform = `rotateX(${spin * 140 + rnd(60)}deg) rotateY(${spin * 190 + rnd(60)}deg) rotateZ(${spin * 40}deg)`; return; }
       spin = 0;
-      cube.style.transform = 'rotateX(-24deg) rotateY(-30deg) ' + (v ? FACE_ROT[v - 1] : '');
+      cube.style.transform = v ? FACE_ROT[v - 1] : 'rotateX(-24deg) rotateY(-30deg)'; // the number faces straight at the player
+    }
+    // The die lives on the board: it rolls in the centre, then glides to the corner of the player whose turn it is.
+    function placeDie(corner) {
+      if (!dieBtn) return;
+      if (corner === undefined) { dieBtn.style.left = '50%'; dieBtn.style.top = '50%'; dieBtn.classList.remove('corner'); return; }
+      const [bx, by] = YARD[corner];
+      dieBtn.style.left = ((bx === 0 ? 0.7 : 14.3) / 15 * 100) + '%'; dieBtn.style.top = ((by === 0 ? 0.7 : 14.3) / 15 * 100) + '%'; dieBtn.classList.add('corner');
     }
     function renderTokens() {
       const groups = {};
@@ -274,7 +284,7 @@
       turnEl.style.background = HEX[c]; turnEl.style.color = c === 2 ? '#3a2a00' : '#fff';
       const mine = net ? p === net.me : isHuman(p);
       turnEl.textContent = DOT[c] + ' ' + label(p) + (net ? (mine ? ': your turn, roll the dice!' : net.party && net.bots.has(p) ? ' is playing...' : ': waiting for your friend…') : isHuman(p) ? ': roll the dice!' : ' is playing...');
-      dieEl.style.borderColor = HEX[c];
+      dieEl.style.borderColor = HEX[c]; placeDie();
       dieBtn.classList.toggle('ready', mine); $('#kl-lbl').textContent = mine ? 'Tap the dice' : '';
       if (!isHuman(p)) later(() => roll(false), 800);
       if (net && net.party && net.host && net.bots.has(p)) later(() => { if (phase === 'roll' && st.turn === p) hostRoll(1 + rnd(6)); }, 800);
@@ -291,7 +301,7 @@
       step();
     }
     function afterRoll() {
-      const p = st.turn; L = legal(st, st.roll);
+      const p = st.turn; L = legal(st, st.roll); { const cc = st.colors[p]; later(() => placeDie(cc), 700); }
       if (!L.length) { say(label(p) + ' rolled ' + st.roll + '. No move!'); logEv('🎲 ' + label(p) + ' rolled ' + st.roll + ' and could not move.'); later(() => { passTurn(st); persist(); turnStart(); }, 1000); return; }
       const same = L.every(t => st.pos[p][t] === st.pos[p][L[0]]);
       if (!isHuman(p)) { later(() => move(aiPick(st, L, st.roll)), 600); return; }
