@@ -53,7 +53,7 @@
   const mk52 = () => { const d = []; for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ r, s }); return d; };
   const clone = o => JSON.parse(JSON.stringify(o));
 
-  // ---------- Spider Cards
+  // ---------- Spider Solitaire
   function spNew(suits) {
     const d = []; for (let k = 0; k < 8; k++) { const s = suits === 1 ? 0 : (k % 2 ? 1 : 0); for (let r = 1; r <= 13; r++) d.push({ r, s, u: 0 }); }
     const D = shuffle(d), cols = Array.from({ length: 10 }, () => []);
@@ -405,12 +405,12 @@
   const nm = c => RK[c.r] + SU[c.s];
   const btn = (id, t, extra) => `<button class="n3-b" id="${id}" type="button" ${extra || ''}>${t}</button>`;
 
-  // ===== 1. Spider Cards
+  // ===== 1. Spider Solitaire
   let SPS = 1;
   function spider() {
     clearTimers(); css();
     let st = spNew(SPS), hist = [], sel = null, hint = null, msg = '', over = false;
-    app.innerHTML = `<div class="n3-box" id="n3-sp"><h1>Spider Cards 🕷️</h1><div class="n3-ins">Build a run from King down to Ace in one suit to clear it. Tap a card, then tap the column to move it onto a card that is one higher. Clear all 8 runs to win.</div>
+    app.innerHTML = `<div class="n3-box" id="n3-sp"><h1>Spider Solitaire 🕷️</h1><div class="n3-ins">Build a run from King down to Ace in one suit to clear it. Tap a card, then tap the column to move it onto a card that is one higher. Clear all 8 runs to win.</div>
       <div class="n3-row">${btn('n3-sp-1', '♠ 1 suit', SPS === 1 ? 'class="n3-b on"' : '')}${btn('n3-sp-2', '♠♥ 2 suits')}</div><div class="n3-st" id="n3-sp-s"></div>
       <div class="n3-felt"><div class="n3-sp" id="n3-sp-b"></div></div>
       <div class="n3-row">${btn('n3-sp-d', '🂠 Deal')}${btn('n3-sp-u', '↩ Undo')}${btn('n3-sp-h', '💡 Hint')}${btn('n3-sp-n', '🔄 New game')}</div></div>`;
@@ -954,8 +954,8 @@
     draw();
   }
 
-  reg(6, ['🕷️', 'Spider Cards', 'Build runs from King to Ace', '#2b8a3e', spider]);
-  reg(6, ['🃏', 'Free Cells', 'Solitaire with four spare cells', '#1c7ed6', freecell]);
+  reg(4, ['🕷️', 'Spider Solitaire', 'Build runs from King to Ace', '#2b8a3e', spider]);
+  reg(4, ['🃏', 'Free Cells', 'Solitaire with four spare cells', '#1c7ed6', freecell]);
   reg(6, ['🂡', 'Pair Solitaire', 'Play one higher or one lower', '#e8590c', pairSol]);
   reg(6, ['🎴', 'Colour Cards', 'Match colours and symbols', '#e03131', colourCards]);
   reg(6, ['♠️', 'Trick Takers', 'Win tricks against three players', '#495057', trickTakers]);

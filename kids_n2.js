@@ -109,6 +109,7 @@
     q('#n2-lcp').onclick = () => load(LKL - 1);
     q('#n2-lcn').onclick = () => load(LKL + 1);
     q('#n2-lch').onclick = () => { if (finished) return; const c = S.paths.findIndex((_, i) => !linkDone(S, i)); if (c < 0) return; linkForce(S, c, lv.sol[c]); draw(); check(); };
+    if (window.KAuto) KAuto.make({ host: '#n2-lc', before: '.n2-row', step: () => { if (finished) return 'stop'; q('#n2-lch').click(); return true; } });
     load(LKL);
     N2.lc = { get S() { return S; }, get lv() { return lv; } };
   }
@@ -177,6 +178,8 @@
     g.onclick = e => { const b = e.target.closest('[data-i]'); if (!b || finished) return; const i = +b.dataset.i; S.tiles[i] = pipeRot(S.tiles[i]); beep([300]); draw();
       if (pipeFlow(S).ok) { finished = true; draw(); beep([523, 659, 784, 1047]); win(PKL === PLEV.length - 1 ? 'All pipes fixed!' : 'Water flows!'); } };
     q('#n2-pfr').onclick = () => load(PKL); q('#n2-pfp').onclick = () => load(PKL - 1); q('#n2-pfn').onclick = () => load(PKL + 1);
+    if (window.KAuto) KAuto.make({ host: '#n2-pf', before: '.n2-row', step: () => { if (finished) return 'stop'; const i = S.tiles.findIndex((m, k) => m !== lv.sol[k]); if (i < 0) return false;
+      for (let t = 0; t < 4 && !finished && S.tiles[i] !== lv.sol[i]; t++) { const b = g.querySelector(`[data-i="${i}"]`); if (!b) break; b.click(); } return true; } });
     load(PKL);
   }
 
@@ -615,6 +618,7 @@
     q('#n2-cwr').onclick = () => miniCrossword(); q('#n2-cwp').onclick = () => { XKL--; miniCrossword(); }; q('#n2-cwn').onclick = () => { XKL++; miniCrossword(); };
     keys('n2-cw', e => { const k = e.key; if (/^[a-zA-Z]$/.test(k)) typeL(k.toUpperCase()); else if (k === 'Backspace') { e.preventDefault(); back(); } else if (k === 'ArrowLeft') { e.preventDefault(); move(0, -1); } else if (k === 'ArrowRight') { e.preventDefault(); move(0, 1); } else if (k === 'ArrowUp') { e.preventDefault(); move(-1, 0); } else if (k === 'ArrowDown') { e.preventDefault(); move(1, 0); } else if (k === ' ' || k === 'Tab') { e.preventDefault(); sel.d = sel.d === 'A' ? 'D' : 'A'; if (!cur()) sel.d = sel.d === 'A' ? 'D' : 'A'; draw(); } });
     draw();
+    if (window.KAuto) KAuto.make({ host: '#n2-cw', before: '.n2-xcl', step: () => { if (finished) return 'stop'; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { if (r % 2 && c % 2) continue; if (fill[r][c] !== cwSol(p, r, c)) { sel.r = r; sel.c = c; typeL(cwSol(p, r, c)); return true; } } return false; } });
     N2.cw = { get fill() { return fill; }, get p() { return p; }, type: typeL, selectCell: (r, c) => { sel.r = r; sel.c = c; draw(); } };
   }
 
@@ -713,6 +717,7 @@
     q('#n2-wsm').onclick = () => { WSTIMER = !WSTIMER; draw(); };
     q('#n2-wsh').onclick = () => { if (finished) return; const p = G.placed.find(x => !found.some(f => f.w === x.w)); if (!p) return; hint = p.cells[0]; draw(); later(() => { hint = -1; if (hasRoot('n2-ws')) draw(); }, 1700); };
     every(() => { if (!hasRoot('n2-ws')) return; if (!finished) { secs++; if (WSTIMER) status(); } }, 1000);
+    if (window.KAuto) KAuto.make({ host: '#n2-ws', step: () => { if (finished) return 'stop'; const p = G.placed.find(x => !found.some(f => f.w === x.w)); if (!p) return 'stop'; tryWord(p.cells); draw(); return true; } });
     load();
     N2.ws = { get G() { return G; }, get found() { return found; }, tryWord };
   }

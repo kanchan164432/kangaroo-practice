@@ -143,6 +143,7 @@
     const put = v => { if (done || sel < 0 || p[sel]) return; cur[sel] = v; beep([300 + v * 60]); draw(); };
     for (let v = 1; v <= 6; v++) { const b = document.createElement('button'); b.className = 'kd-t'; b.style.background = COLORS[v]; b.textContent = v; b.onclick = () => put(v); g('kd-sdp').appendChild(b); }
     const eb = document.createElement('button'); eb.className = 'kd-t'; eb.style.background = '#868e96'; eb.textContent = '⌫'; eb.onclick = () => put(0); g('kd-sdp').appendChild(eb);
+    if (window.KAuto) KAuto.make({ host: '#kd-sdr', step: () => { if (done) return 'stop'; const i = cur.findIndex((v, k) => v !== sol[k]); if (i < 0) return false; sel = i; put(sol[i]); return true; } });
     draw();
     bindKey('sd', 'kd-sdr', e => {
       if (/^[1-6]$/.test(e.key)) put(+e.key); else if (e.key === '0' || e.key === 'Backspace' || e.key === 'Delete') put(0);
@@ -165,6 +166,11 @@
       if (!a.some(v => v)) { done = true; win('All lights off in ' + moves + ' moves!'); later(lights, 2800); }
     };
     g('kd-lon').onclick = lights; draw();
+    let plan = [];
+    const loPlan = () => { const M = a.map((v, i) => { const r = Array(26).fill(0); loNb(i).forEach(j => r[j] = 1); r[25] = v; return r; }), pv = []; let row = 0;
+      for (let c = 0; c < 25 && row < 25; c++) { const p = M.findIndex((r, i) => i >= row && r[c]); if (p < 0) continue; [M[row], M[p]] = [M[p], M[row]]; for (let i = 0; i < 25; i++) if (i !== row && M[i][c]) for (let k = 0; k < 26; k++) M[i][k] ^= M[row][k]; pv.push(c); row++; }
+      for (let i = row; i < 25; i++) if (M[i][25]) return []; return pv.filter((c, i) => M[i][25]); };
+    if (window.KAuto) KAuto.make({ host: '#kd-lor', step: () => { if (done) return 'stop'; if (!a.some(v => v)) return false; if (!plan.length) plan = loPlan(); if (!plan.length) return 'stop'; cur = plan.shift(); press(); return true; } });
     bindKey('lo', 'kd-lor', e => {
       if (ARR[e.key]) { e.preventDefault(); const [dr, dc] = ARR[e.key], r = Math.max(0, Math.min(4, Math.floor(cur / 5) + dr)), c = Math.max(0, Math.min(4, cur % 5 + dc)); cur = r * 5 + c; draw(); }
       else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); }
@@ -220,8 +226,8 @@
     };
     const setFm = v => { fm = v; g('kd-msf').textContent = '🚩 Flag mode: ' + (fm ? 'ON' : 'off'); g('kd-msf').style.background = fm ? '#ffd43b' : ''; };
     const pz = () => { if (over || !mine) return; const b = g('kd-msp'), gr = g('kd-msg');
-      if (!paused) { paused = 1; pAt = Date.now(); clearInterval(tInt); gr.style.visibility = 'hidden'; g('kd-msi').textContent = '⏸ Paused. The board is hidden. Press Resume to continue.'; b.textContent = '▶ Resume'; }
-      else { paused = 0; t0 += Date.now() - pAt; tInt = setInterval(tt, 250); gr.style.visibility = ''; b.textContent = '⏸ Pause'; draw(); } };
+      if (!paused) { paused = 1; pAt = Date.now(); clearInterval(tInt); gr.style.cssText += ';filter:blur(9px) grayscale(.6);opacity:.45;pointer-events:none;user-select:none'; { const ov = document.createElement('div'); ov.id = 'kd-pov'; ov.textContent = '⏸ Paused'; const r = gr.getBoundingClientRect(), p = gr.offsetParent || document.body, pr = p.getBoundingClientRect(); ov.style.cssText = 'position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;font:800 28px sans-serif;color:#1f2a6b;text-shadow:0 1px 6px #fff;pointer-events:none;left:' + (r.left - pr.left) + 'px;top:' + (r.top - pr.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; p.appendChild(ov); } g('kd-msi').textContent = '⏸ Paused. The board is faded so moves are hidden. Press Resume to continue.'; b.textContent = '▶ Resume'; }
+      else { paused = 0; t0 += Date.now() - pAt; tInt = setInterval(tt, 250); gr.style.filter = ''; gr.style.opacity = ''; gr.style.pointerEvents = ''; gr.style.userSelect = ''; { const ov = document.getElementById('kd-pov'); if (ov) ov.remove(); } b.textContent = '⏸ Pause'; draw(); } };
     g('kd-msp').onclick = pz;
     g('kd-msf').onclick = () => setFm(!fm); g('kd-msn').onclick = () => { clearInterval(tInt); mines(); }; g('kd-msl').querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { msLevel = +b.dataset.l; clearInterval(tInt); mines(); }; }); draw();
     bindKey('ms', 'kd-msr', e => {

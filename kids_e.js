@@ -127,6 +127,7 @@
     $('#ke-np').onclick = e => { const b = e.target.closest('[data-n9]'); if (b) setVal(sel, +b.dataset.n9); };
     root.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { sdLevel = b.dataset.l; sudoku(); });
     $('#ke-new').onclick = sudoku;
+    if (window.KAuto) KAuto.make({ host: '#ke-sd', alive: () => root.isConnected, step: () => { if (done) return 'stop'; const i = cur.findIndex((v, k) => v !== sol[k]); if (i < 0) return false; sel = i; setVal(i, sol[i]); return true; } });
     $('#ke-chk').onclick = () => { wrong = new Set(); cur.forEach((v, i) => { if (v && v !== sol[i]) wrong.add(i); }); draw(); msg(wrong.size ? `${wrong.size} cell${wrong.size > 1 ? 's are' : ' is'} wrong (red).` : 'No mistakes so far. Keep going!'); };
     const key = e => {
       if (!root.isConnected) return removeEventListener('keydown', key);
@@ -379,6 +380,10 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^[1-6]$/.test(e.key)) act(+e.key - 1); else if (/^r$/i.test(e.key)) reset();
     };
     addEventListener('keydown', key); draw();
+    const wjNext = () => { const nx = (s, i) => { const [p, q] = s, x = Math.min(p, B - q), y = Math.min(q, A - p); return [[A, q], [p, B], [0, q], [p, 0], [p - x, q + x], [p + y, q - y]][i]; };
+      const seen = new Map([[a + ',' + b, -1]]), Q = [[a, b]]; while (Q.length) { const s = Q.shift(); if (s[0] === T || s[1] === T) { let k = s[0] + ',' + s[1], f = -1; while (seen.get(k) && seen.get(k).i !== undefined) { f = seen.get(k).i; k = seen.get(k).k; } return f; }
+        for (let i = 0; i < 6; i++) { const n = nx(s, i), k = n[0] + ',' + n[1]; if (!seen.has(k)) { seen.set(k, { i, k: s[0] + ',' + s[1] }); Q.push(n); } } } return -1; };
+    if (window.KAuto) KAuto.make({ host: '#ke-wj', step: () => { if (done) return 'stop'; const i = wjNext(); if (i < 0) return 'stop'; act(i); return true; } });
   }
 
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([

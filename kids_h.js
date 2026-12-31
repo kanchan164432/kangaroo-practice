@@ -190,6 +190,11 @@
     $('#kh-m1').onclick = () => { ttt2 = false; tictactoe(); }; $('#kh-m2').onclick = () => { ttt2 = true; tictactoe(); };
     if (window.KNet) $('#kh-m3').onclick = () => tttOnline();
     onKey('kh-tt', e => { if (/^[1-9]$/.test(e.key)) play(+e.key - 1); });
+    if (window.KAuto && !ttt2) KAuto.make({ host: '#kh-tt', alive: () => $('#kh-tt'), step: () => {
+      if (over) return 'stop'; if (lock) return false;
+      const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); if (!free.length) return 'stop';
+      let m = findMove(b, 'X'); if (m < 0) m = findMove(b, 'O'); if (m < 0) m = !b[4] ? 4 : pick([0, 2, 6, 8].filter(i => !b[i]).concat(free));
+      play(m); return true; } });
   }
 
   // ---------- Colour memory (Simon) ----------

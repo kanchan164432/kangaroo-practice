@@ -138,6 +138,12 @@
       later(() => { c4drop(b, c4ai(b), 2); beep([300]); paint(); busy = false; if (!finish()) say('Your turn 🔴'); }, 600); };
     app.querySelectorAll('.ki-col').forEach(x => x.onclick = () => play(+x.dataset.c));
     onKeys('ki-c4', e => { if (/^[1-7]$/.test(e.key)) play(+e.key - 1); });
+    if (window.KAuto && !two) KAuto.make({ host: '#ki-c4', alive: () => $('#ki-c4'), step: () => {
+      if (over) return 'stop'; if (busy) return false;
+      const ok = []; for (let c = 0; c < C; c++) if (!b[c]) ok.push(c); if (!ok.length) return 'stop';
+      const wins = (c, p) => { const t = b.slice(); c4drop(t, c, p); return !!c4win(t); };
+      let m = ok.find(c => wins(c, 1)); if (m === undefined) m = ok.find(c => wins(c, 2)); if (m === undefined) m = ok.slice().sort((x, y) => Math.abs(x - 3) - Math.abs(y - 3) + (Math.random() - .5))[0];
+      play(m); return true; } });
   }
 
   // ---------- Hangman ----------
@@ -171,6 +177,7 @@
     app.querySelectorAll('.ki-pal button').forEach(b => b.onclick = () => go(+b.dataset.k));
     onKeys('ki-fl', e => { if (/^[1-6]$/.test(e.key)) go(+e.key - 1); });
     paint();
+    if (window.KAuto) KAuto.make({ host: '#ki-fl', step: () => { if (over) return 'stop'; let bc = -1, bs = -1; for (let c = 0; c < FC.length; c++) { if (c === g[0]) continue; const t = g.slice(); floodMove(t, c); const s = floodRegion(t).size; if (s > bs) { bs = s; bc = c; } } if (bc < 0) return false; go(bc); return true; } });
   }
 
   // ---------- Geometry ----------

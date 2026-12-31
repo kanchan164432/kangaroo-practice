@@ -560,6 +560,7 @@
     q('#n5-jmr').onclick = () => jamOut(done ? (li < JAM_LEVELS.length - 1 ? li + 1 : 0) : li);
     q('#n5-jml').innerHTML = JAM_LEVELS.map((l, i) => `<button class="n5-b ${i === li ? 'on' : ''} ${i + 1 < unl ? 'done' : ''}" data-l="${i}" type="button" ${i + 1 > unl ? 'disabled' : ''}>${i + 1}</button>`).join('');
     qa('[data-l]').forEach(b => b.onclick = () => jamOut(+b.dataset.l));
+    if (window.KAuto) KAuto.make({ host: '#n5-jm', before: '.n5-lv', step: () => { if (done) return 'stop'; const path = jamSolve(cars, pos, 60000); if (!path || !path.length) return 'stop'; clearHint(); return go(path[0][0], path[0][1]) ? true : 'stop'; } });
     place(); st(); N5.jam = () => ({ cars, pos: () => pos, go, done: () => done });
   }
 

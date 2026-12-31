@@ -242,6 +242,9 @@
       }
       render();
     }
+    const pgSolve = bd => { const dead = new Set(), go = x => { const k = x.map(r => r.join('')).join(''); if (x.flat().reduce((s, v) => s + v, 0) === 1) return []; if (dead.has(k)) return null;
+      for (const m of pegMoves(x)) { const y = x.map(r => r.slice()); pegJump(y, m); const r = go(y); if (r) return [m].concat(r); } dead.add(k); return null; }; return go(bd.map(r => r.slice())); };
+    if (window.KAuto) KAuto.make({ host: '#kp-pg', step: () => { if (done) return 'stop'; const p = pgSolve(b); if (!p || !p.length) return 'stop'; act(p[0][0], p[0][1]); act(p[0][2], p[0][3]); return true; } });
     $('#kp-pu').onclick = undo; $('#kp-pr').onclick = () => { b = start.map(r => r.slice()); hist = []; sel = null; render(); }; $('#kp-pn').onclick = pegs;
     function undo() { if (hist.length && !done) { b = hist.pop(); sel = null; render(); } }
     keys('kp-pg', e => {

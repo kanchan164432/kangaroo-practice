@@ -73,6 +73,16 @@
     return S;
   }
   function ssClear(S) { let n = 0; S.forEach(s => { [...new Set(s)].forEach(t => { if (s.filter(x => x === t).length >= 3) { let k = 3; for (let i = s.length - 1; i >= 0 && k; i--) if (s[i] === t) { s.splice(i, 1); k--; } n++; } }); }); return n; }
+  // best-first search for the Auto helpers: next(state) gives [[move, state2], ...]; returns the list of moves or null
+  function n1Plan(s0, next, key, h, goal, cap) {
+    const seen = new Map([[key(s0), null]]), bk = []; let n = 0, lo = 0; const push = (s, k) => { const v = Math.max(0, Math.round(h(s))); (bk[v] = bk[v] || []).push([s, k]); if (v < lo) lo = v; }; push(s0, key(s0));
+    for (;;) {
+      while (lo < bk.length && !(bk[lo] && bk[lo].length)) lo++; if (lo >= bk.length || n++ >= cap) return null;
+      const [s, k] = bk[lo].pop();
+      if (goal(s)) { const path = []; let c = k; while (seen.get(c)) { path.push(seen.get(c)[0]); c = seen.get(c)[1]; } return path.reverse(); }
+      for (const [mv, s2] of next(s)) { const k2 = key(s2); if (seen.has(k2)) continue; seen.set(k2, [mv, k]); push(s2, k2); }
+    }
+  }
   // ---------- Ball Tubes
   const BT_LV = [3, 4, 5, 5, 6, 6, 7, 8, 9, 10], BT_CAP = 4;
   const btSolved = T => T.every(t => t.length === 0 || (t.length === BT_CAP && t.every(x => x === t[0])));
@@ -272,6 +282,12 @@
     q('#n1-ssu').onclick = () => { if (!hist.length) return; S = JSON.parse(hist.pop()); moves = Math.max(0, moves - 1); done = false; sel = null; q('#n1-ssx').hidden = true; draw(); status(); };
     q('#n1-ssr').onclick = start;
     q('#n1-ssx').onclick = () => { lv = lv < SS_LV.length - 1 ? lv + 1 : 0; start(); };
+    let ssPlan = null, ssAt = -1;
+    const ssNext = s => { const o = []; for (let a = 0; a < s.length; a++) for (const t of new Set(s[a])) for (let b = 0; b < s.length; b++) { if (a === b || s[b].length >= SS_CAP) continue; const x = s.map(r => r.slice()); x[a].splice(x[a].lastIndexOf(t), 1); x[b].push(t); ssClear(x); o.push([[a, t, b], x]); } return o; };
+    const ssH = s => s.reduce((n, r) => n + r.length * 3 - [...new Set(r)].filter(t => r.filter(y => y === t).length === 2).length, 0);
+    if (window.KAuto) KAuto.make({ host: '#' + id, before: '.n1-row', step: () => { if (done) return 'stop'; sel = null;
+      if (!ssPlan || !ssPlan.length || ssAt !== moves) { ssPlan = n1Plan(S.map(r => r.slice()), ssNext, s => s.map(r => r.slice().sort().join('')).sort().join('|'), ssH, s => s.every(r => !r.length), 30000); if (!ssPlan) return 'stop'; }
+      if (!ssPlan.length) return false; const [a, t, b] = ssPlan.shift(); if (!move(a, S[a].lastIndexOf(t), b)) return 'stop'; draw(); ssAt = moves; return true; } });
     start(); N1.dbg = () => ({ S, get done() { return done; }, get lv() { return lv; }, move: (a, i, b) => { const r = move(a, i, b); draw(); return r; } });
   }
 
@@ -337,6 +353,12 @@
     q('#n1-btu').onclick = () => { if (!hist.length) return; T = JSON.parse(hist.pop()); moves = Math.max(0, moves - 1); sel = -1; done = false; q('#n1-btx').hidden = true; draw(); status(); };
     q('#n1-btr').onclick = () => start(true);
     q('#n1-btx').onclick = () => { lv = lv < BT_LV.length - 1 ? lv + 1 : 0; start(false); };
+    let btPlan = null, btAt = -1;
+    const btNext = s => { const o = []; for (let a = 0; a < s.length; a++) { const ta = s[a]; if (!ta.length || ta.every(x => x === ta[0]) && (ta.length === BT_CAP)) continue; for (let b = 0; b < s.length; b++) { if (!btCan(s, a, b)) continue; if (!s[b].length && ta.every(x => x === ta[0])) continue; const t = s.map(x => x.slice()); t[b].push(t[a].pop()); o.push([[a, b], t]); } } return o; };
+    const btH = s => s.reduce((n, t) => { let r = 0; while (r < t.length && t[r] === t[0]) r++; return n + (t.length - r) * 2 + (t.length && r < BT_CAP ? 1 : 0); }, 0);
+    if (window.KAuto) KAuto.make({ host: '#' + id, before: '.n1-row', step: () => { if (done) return 'stop'; if (sel >= 0) tap(sel);
+      if (!btPlan || !btPlan.length || btAt !== moves) { btPlan = n1Plan(T.map(x => x.slice()), btNext, s => s.map(t => t.join('')).sort().join('|'), btH, btSolved, 40000); if (!btPlan) return 'stop'; }
+      if (!btPlan.length) return false; const [a, b] = btPlan.shift(); tap(a); tap(b); btAt = moves; return true; } });
     start(false); N1.dbg = () => ({ get T() { return T; }, get done() { return done; }, get lv() { return lv; }, tap });
   }
 
@@ -367,6 +389,8 @@
     q('#n1-mjh').onclick = () => { if (!left()) return; const p = mjPairs(T, a, sym); if (!p.length) { q('#n1-mjs').textContent = 'No matches left. Press Shuffle!'; return; } hint = pick(p); sel = -1; draw(); later(() => { if (hasRoot(id)) { hint = null; draw(); } }, 1500); };
     q('#n1-mjf').onclick = () => { if (!left()) return; const syms = []; for (let i = 0; i < T.length; i++) if (a[i]) syms.push(sym[i]); syms.sort(); const pairs = syms.filter((s, i) => i % 2 === 0); const m = deal(a, pairs); if (m) sym = m; sel = -1; hint = null; draw(); };
     q('#n1-mjn').onclick = start;
+    const mjTap = i => { const t = q('#n1-mjb').querySelector(`[data-t="${i}"]`); if (t) t.click(); };
+    if (window.KAuto) KAuto.make({ host: '#' + id, before: '.n1-row', step: () => { if (!left()) return 'stop'; const ps = mjPairs(T, a, sym); if (!ps.length) { q('#n1-mjf').click(); return true; } if (sel >= 0) mjTap(sel); mjTap(ps[0][0]); mjTap(ps[0][1]); return true; } });
     start(); N1.dbg = () => ({ T, get a() { return a; }, get sym() { return sym; }, get sel() { return sel; }, left });
   }
 
@@ -396,6 +420,9 @@
     q('#n1-tsh').onclick = () => { if (over || shufs <= 0) return; shufs--; const idx = P.map((p, i) => i).filter(i => !gone[i]), ss = shuffle(idx.map(i => P[i].s)); idx.forEach((i, k) => { P[i].s = ss[k]; }); draw(); status(); };
     q('#n1-tsr').onclick = start;
     q('#n1-tsx').onclick = () => { lv = lv < TS_LV.length - 1 ? lv + 1 : 0; start(); };
+    if (window.KAuto) KAuto.make({ host: '#' + id, before: '.n1-row', step: () => { if (over) return 'stop'; let bi = -1, bs = -1;
+      P.forEach((p, i) => { if (gone[i] || tsCovered(P, gone, i)) return; const inTray = tray.filter(x => x === p.s).length, free = P.filter((u, j) => !gone[j] && u.s === p.s && !tsCovered(P, gone, j)).length, s = inTray * 20 + free + (inTray === 2 ? 100 : 0); if (s > bs) { bs = s; bi = i; } });
+      if (bi < 0) return 'stop'; const t = q('#n1-tsb').querySelector(`[data-t="${bi}"]`); if (!t) return false; t.click(); return true; } });
     start(); N1.dbg = () => ({ get P() { return P; }, get gone() { return gone; }, get tray() { return tray; }, get over() { return over; }, get lv() { return lv; } });
   }
 
@@ -426,6 +453,7 @@
     q('#n1-aeh').onclick = () => { if (over) return; for (let r = 0; r < g.length; r++) for (let c = 0; c < g.length; c++) if (g[r][c] !== null && !aeBlocker(g, r, c)) { hint = [r, c]; bad = []; draw(); later(() => { if (hasRoot(id)) { hint = null; draw(); } }, 1500); return; } };
     q('#n1-aer').onclick = start;
     q('#n1-aex').onclick = () => { lv = lv < AE_LV.length - 1 ? lv + 1 : 0; start(); };
+    if (window.KAuto) KAuto.make({ host: '#' + id, before: '.n1-row', step: () => { if (over) return 'stop'; for (let r = 0; r < g.length; r++) for (let c = 0; c < g.length; c++) if (g[r][c] !== null && !aeBlocker(g, r, c)) { const b = board.querySelector(`[data-r="${r}"][data-c="${c}"]`); if (b) { b.click(); return true; } } return false; } });
     start(); N1.dbg = () => ({ get g() { return g; }, get over() { return over; }, get lives() { return lives; }, get lv() { return lv; } });
   }
 

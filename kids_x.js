@@ -209,6 +209,10 @@
       else if (k === 'd' || k === 'D') { sx = Math.min(330, sx + 6); sl.value = sx; }
       else if (k === ' ' || k === 'Enter') { if (tg && tg.closest && tg.closest('button')) return; e.preventDefault(); shootKey(); }
     }
+    if (window.KAuto) KAuto.make({ host: root, alive: () => root.isConnected, step: () => {
+      if (over) return 'stop'; if (mode !== 'aim') return false;
+      const pl = aiPlan(G, Math.min(cDiff, 1), 'w'); sx = pl.x; sl.value = sx; aim = Math.atan2(pl.dx, -pl.dy);
+      fire(G, pl.x, 340, pl.dx, pl.dy, pl.v, 'w'); G.st = false; mode = 'roll'; msg = ''; meter = null; sh.textContent = '🎯 Shoot'; status(); return true; } });
     window.addEventListener('keydown', key);
     function draw() {
       const c = cx; c.clearRect(0, 0, 400, 400);

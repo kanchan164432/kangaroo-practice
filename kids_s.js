@@ -348,6 +348,7 @@
     }
     $('#ks-c4n').onclick = () => { clearTimers(); fresh(); };
     onKeys(alive, e => { if (/^[1-7]$/.test(e.key)) move(+e.key - 1, false); });
+    if (window.KAuto && !two) KAuto.make({ host: '#ks-c4r', before: '.ks-small', alive, step: () => { if (over) return 'stop'; if (turn !== 1) return false; move(c4AI(b, 1, Math.min(cfg.lvl, 2)), false); return true; } });
     fresh();
   }
 
@@ -411,6 +412,7 @@
       if (pend < 0) { if (!st.s[n]) { pend = n; draw(); msg('Board ' + (n + 1) + ' chosen. Now press 1-9 for the square.'); } return; }
       play(pend * 9 + n);
     });
+    if (window.KAuto && !two) KAuto.make({ host: '#ks-utr', before: '.ks-small', alive, step: () => { if (st.win) return 'stop'; if (st.turn !== 1) return false; play(uAI(st, Math.min(cfg.lvl, 2))); return true; } });
     fresh();
   }
 
@@ -720,6 +722,10 @@
       const i = LABELS.indexOf(k);
       if (i >= 0 && i < st.hands[owner()].length) choose(i);
     });
+    if (window.KAuto && !net && !two) KAuto.make({ host: '#ks-dmr', alive, step: () => {
+      if (st.over) return 'stop'; if (!canAct()) return false;
+      const L = dLegal(st, 0); if (L.length) { const m = dAI(st, 0, L, Math.min(lvl, 2)); put(m.i, m.side); return true; }
+      if (st.yard.length) { drawOne(); return true; } return false; } });
     if (rs) restore(rs); else if (joiner) loadGo(go); else fresh();
   }
   (window.KNetGames = window.KNetGames || {}).dominoes = Object.assign(window.KNetGames.dominoes || {}, { name: 'Dominoes', emoji: '🎴', band: BAND, join: code => dominoesOnline(code), resume: dominoesResume });

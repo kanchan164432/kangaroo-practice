@@ -211,5 +211,5 @@ C['Drop and Bounce'] = ['puzzle', 'Place a few ramps, bumpers and fans, press Re
 C['Gravity Runner'] = ['arcade', 'Run along the floor and flip gravity to the ceiling and back to dodge spikes and blocks. It gets faster the further you go.', null, ['Look ahead, not at your feet.', 'Flip early and calmly rather than at the last moment.', 'Your best distance is saved, so try to beat it.']];
 C['Tower Balance'] = ['puzzle', 'Stack falling shapes into the tallest tower you can. If the weight is not over what supports it, the tower topples.', null, ['Put wide, flat pieces low and keep the weight centred.', 'Rotate a piece before you drop it.', 'Your best height is saved.']];
 Object.assign(C, require('./gen-game-new.js').C);
-for (let i = 1; i <= 5; i++) { try { Object.assign(C, require('./gen-game-n' + i + '.js').C); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
+for (let i = 1; i <= 6; i++) { try { Object.assign(C, require('./gen-game-n' + i + '.js').C); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; } }
 module.exports = C;

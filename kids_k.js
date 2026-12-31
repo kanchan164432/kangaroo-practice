@@ -326,6 +326,7 @@
       if (c.h && r === c.fix) slide(sel, col < st[sel] ? col : col - c.len + 1);
       else if (!c.h && col === c.fix) slide(sel, r < st[sel] ? r : r - c.len + 1);
     };
+    if (window.KAuto) KAuto.make({ host: app, alive: () => !!root('kk-rh'), step: () => { if (!P) return false; if (done) return 'stop'; const r = rhSolve(P.cars, st); if (!r || !r.path.length) return false; const [i, p] = r.path[0]; sel = i; move(i, p); return true; } });
     keys('kk-rh', e => {
       if (!P) return; const k = e.key;
       if (k === 'u' || k === 'U') undo(); else if (k === 'h' || k === 'H') hint(); else if (k === 'n' || k === 'N') start();
@@ -412,6 +413,9 @@
       else if (k === 'Enter' || k === ' ') return place(); else return;
       draw();
     });
+    if (window.KAuto) KAuto.make({ host: app, alive: () => root('kk-ot'), step: () => {
+      if (over) return 'stop'; if (two() || turn !== 1 || !oMoves(b, 1).length) return false;
+      cur = oAI(b.map(v => -v), Math.min(otLv, 1)); place(); return true; } });
     start();
   }
 

@@ -179,12 +179,12 @@
 
   // ===== 5. Word Ladder Race: a dice race where every landing is a spelling challenge
   function wordRace() {
-    clearTimers(); css(); const END = 24; let me = 0, cpu = 0, busy = false;
+    clearTimers(); css(); const END = 24; let me = 0, cpu = 0, busy = false, cw = null, fin = false;
     app.innerHTML = '<div class="kn-box" id="kn-w"><h1>Word Ladder Race 🎲</h1><div class="kn-ins">Roll the dice and move. When you land, spell the word to jump forward by its number of letters. First to square 24 wins!</div><div class="kn-st" id="kn-ws"></div><div class="kn-trk" id="kn-wt"></div><div id="kn-wp"></div><div class="kn-row"><button class="kn-b kn-big" id="kn-wr" type="button">🎲 Roll</button><button class="kn-b" id="kn-wn" type="button">🔄 New game</button></div></div>';
     const st = t => { q('#kn-ws').textContent = t; };
     const track = () => { q('#kn-wt').innerHTML = Array.from({ length: END + 1 }, (_, i) => `<div class="${i === END ? 'fin' : ''}">${i === 0 ? 'Start' : i === END ? '🏁' : i}${me === i ? '<b style="left:auto;right:2px">🦘</b>' : ''}${cpu === i ? '<b>🤖</b>' : ''}</div>`).join(''); };
-    const finish = who => { busy = true; if (who === 'me') { st('🎉 You won the race!'); win('You won the race!'); later(wordRace, 2800); } else { st('🤖 The robot won. Try again!'); beep([200, 150]); } };
-    const challenge = () => { const w = pick(WORDS), word = w[1], scr = shuffle(word.split('').map((c, i) => [c, i])); let got = '';
+    const finish = who => { busy = true; fin = true; if (who === 'me') { st('🎉 You won the race!'); win('You won the race!'); later(wordRace, 2800); } else { st('🤖 The robot won. Try again!'); beep([200, 150]); } };
+    const challenge = () => { const w = pick(WORDS), word = w[1], scr = shuffle(word.split('').map((c, i) => [c, i])); let got = ''; cw = { word, g: () => got };
       q('#kn-wp').innerHTML = `<div class="kn-q">${w[0]}</div><div class="kn-w" id="kn-ww">${'_ '.repeat(word.length)}</div><div id="kn-wl">${scr.map((c, i) => `<button class="kn-l" data-i="${i}" type="button">${c[0]}</button>`).join('')}</div><div class="kn-row"><button class="kn-b" id="kn-wsk" type="button">Skip word</button></div>`;
       st('Spell the word to jump ' + word.length + ' squares!');
       qa('.kn-l').forEach(b => b.onclick = () => { const c = scr[+b.dataset.i][0]; if (c === word[got.length]) { got += c; b.disabled = true; q('#kn-ww').textContent = (got + '_'.repeat(word.length - got.length)).split('').join(' '); beep([400 + got.length * 60]);
@@ -193,6 +193,11 @@
     const cpuTurn = () => { if (!hasRoot('kn-w')) return; const r = 1 + rnd(6); cpu = Math.min(END, cpu + r); let t = `🤖 rolled ${r}`; if (cpu < END && Math.random() < .6) { cpu = Math.min(END, cpu + 3 + rnd(3)); t += ' and spelled a word'; } track(); st(t + '. Your turn!'); if (cpu >= END) return finish('cpu'); busy = false; q('#kn-wr').disabled = false; };
     q('#kn-wr').onclick = () => { if (busy) return; busy = true; q('#kn-wr').disabled = true; const r = 1 + rnd(6); me = Math.min(END, me + r); track(); beep([500]); st(`🎲 You rolled ${r}`); if (me >= END) return finish('me'); later(challenge, 700); };
     q('#kn-wn').onclick = wordRace; track(); st('Press Roll to start!');
+    if (window.KAuto) KAuto.make({ host: '#kn-w', alive: () => hasRoot('kn-w'), step: () => {
+      if (fin) return 'stop';
+      const ls = qa('#kn-wp .kn-l:not([disabled])');
+      if (ls.length && cw) { const ch = cw.word[cw.g().length], b = ls.find(x => x.textContent === ch); if (b) { b.click(); return true; } return false; }
+      const r = q('#kn-wr'); if (!busy && r && !r.disabled) { r.click(); return true; } return false; } });
   }
 
   // ===== 6. 2048 Gravity: slide sideways, tiles fall, falling tiles merge in chains

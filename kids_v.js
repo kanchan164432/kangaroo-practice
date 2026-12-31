@@ -257,6 +257,20 @@
       else if (k === 'd') tap('s', -1); else if (k === 'u') doUndo(); else if (k === 'n') solitaire();
     });
     draw();
+    let stall = 0;   // draws in a row with no other move: a heuristic player, so it can get stuck like a person can
+    const solDone = () => { sel = null; draw(); check(); stall = 0; return true; };
+    const solStep = () => {
+      if (done) return 'stop';
+      const srcs = []; if (S.waste.length) srcs.push({ pl: 'w', ix: S.waste.length - 1 });
+      S.t.forEach((a, i) => { if (a.length && a[a.length - 1].up) srcs.push({ pl: 't' + i, ix: a.length - 1 }); });
+      for (const s of srcs) for (let f = 0; f < 4; f++) if (put(s, 'f' + f, -1)) return solDone();
+      for (let i = 0; i < 7; i++) { const a = S.t[i], first = a.findIndex(c => c.up); if (first < 0) continue; const c = a[first];
+        for (let j = 0; j < 7; j++) { if (j === i || !canTab(c, S.t[j])) continue; if (first === 0 && (c.r === 13 || !S.t[j].length)) continue; if (put({ pl: 't' + i, ix: first }, 't' + j, -1)) return solDone(); } }
+      if (S.waste.length) for (let j = 0; j < 7; j++) if (put({ pl: 'w', ix: S.waste.length - 1 }, 't' + j, -1)) return solDone();
+      if (S.stock.length || S.waste.length) { if (++stall > S.stock.length + S.waste.length + 1) return 'stop'; tap('s', -1); return true; }
+      return 'stop';
+    };
+    if (window.KAuto) KAuto.make({ host: '#kv-sol', step: solStep });
   }
 
   /* ================= JIGSAW ================= */

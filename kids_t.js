@@ -161,7 +161,12 @@
       const on = !!net && typeof l === 'object';
       if (on) my = (net.host ? l.g === 0 : l.g !== 0) ? 1 : 2;
       tp = !on && l === 3; turn = 1; lvl = tp || on ? 1 : l; b = new Uint8Array(HN * HN); cur = 60; over = false; busy = false; last = -1; win1 = null; ply = 0;
-      board(on); draw(); status(on ? netStatus() : tp ? 'Player 1 🔵: your move' : 'Your move 🔵'); save();
+      board(on);
+      if (!on && !tp && window.KAuto) KAuto.make({ host: '#kt-root', alive: () => $('#kt-root'), step: () => {
+        if (over) return 'stop'; if (busy || turn !== 1) return false;
+        const tb = new Uint8Array(HN * HN); for (let r = 0; r < HN; r++) for (let c = 0; c < HN; c++) { const v = b[r * HN + c]; tb[c * HN + r] = v ? 3 - v : 0; }
+        const m = hexAI(tb, Math.min(lvl, 1)); tryPlay((m % HN) * HN + Math.floor(m / HN)); return true; } });
+      draw(); status(on ? netStatus() : tp ? 'Player 1 🔵: your move' : 'Your move 🔵'); save();
     }
     function board(on) {
       app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-hex" id="kt-hex" viewBox="0 0 29.7 17.9" role="img" aria-label="Hex board"></svg><div class="kt-rule">${on ? (my === 1 ? 'You are 🔵: join the LEFT side to the RIGHT side. Your friend is 🔴 (top to bottom). Blue goes first.' : 'You are 🔴: join the TOP to the BOTTOM. Your friend is 🔵 (left to right) and goes first.') + ' Arrows + Enter, or tap.' : tp ? '🔵 Player 1: left to right. 🔴 Player 2: top to bottom.' : `🔵 you: left to right. 🔴 computer (${LV[lvl]}): top to bottom.`} Arrows + Enter, or tap.</div><div id="kt-end"></div>${on ? leaveBtn : ''}</div>`;
@@ -351,7 +356,11 @@
       const on = !!net && typeof l === 'object';
       if (on) osd = (net.host ? l.g === 0 : l.g !== 0) ? 'f' : 'g';
       tp = !on && l === 3; lvl = tp || on ? 1 : l; s = foxNew(); ply = 0; sel = null; cur = tp || sd() === 'f' ? 24 : 38; busy = false; over = false; msg = '';
-      board(on); refresh(); if (!tp && !net && s.turn !== side) cpu(); save();
+      board(on);
+      if (!on && !tp && window.KAuto) KAuto.make({ host: '#kt-root', alive: () => $('#kt-root'), step: () => {
+        if (over) return 'stop'; if (busy || !mine()) return false;
+        move(foxAI(s, Math.min(lvl, 1))); return true; } });
+      refresh(); if (!tp && !net && s.turn !== side) cpu(); save();
     }
     function board(on) {
       app.innerHTML = `<div class="kt-wrap" id="kt-root"><div class="kt-st" id="kt-st"></div><svg class="kt-svg kt-fg" id="kt-fg" viewBox="0 0 7 7" role="img" aria-label="Fox and geese board"></svg><div class="kt-row"><span class="kt-pl" id="kt-info"></span></div><div class="kt-rule">${on ? (osd === 'f' ? 'You are the 🦊 fox (you go first): tap a green spot to move, a red spot is a jump that eats a goose. Your friend is the geese.' : 'You are the geese 🦆: tap a goose, then a green spot. Geese cannot go back. Trap the fox! Your friend is the fox and goes first.') : tp ? 'Player 1 is the 🦊 fox (tap a green spot, red = jump that eats a goose). Player 2 is the geese 🦆 (tap a goose, then a green spot; no going back).' : side === 'f' ? 'You are the 🦊 fox: tap a green spot to move, a red spot is a jump that eats a goose.' : 'You are the geese 🦆: tap a goose, then a green spot. Geese cannot go back. Trap the fox!'}${tp || on ? '' : ' Computer: ' + LV[lvl] + '.'}</div><div id="kt-end"></div>${on ? leaveBtn : ''}</div>`;
@@ -600,6 +609,15 @@
       const on = !!net && typeof l === 'object';
       tp = !on && l === 3; cp = 0; lvl = tp || on ? 1 : l; st = bgNew(); dice = []; R = []; hist = []; sel = null; kbi = 0; memo = new Map(); msg = ''; if (on) net.ev = 0;
       board(on);
+      if (!on && !tp && window.KAuto) { let plan = null;
+        KAuto.make({ host: '#kt-root', alive: () => $('#kt-root'), step: () => {
+          if (stage === 'end') return 'stop';
+          if (stage === 'roll' && cp === 0) { userRoll(); return true; }
+          if (stage !== 'move' || cp !== 0) { plan = null; return false; }
+          const ms = nx(); if (!ms.length) return false;
+          if (!hist.length) plan = bgChoose(st, 0, dice, Math.min(lvl, 1)).moves.slice();
+          const w = plan && plan.shift(); let m = w && ms.find(x => x.f === w.f && x.t === w.t && x.d === w.d); if (!m) m = ms[0];
+          play(m); return true; } }); }
       if (on) {
         const a = l.a, b = l.b; who = a > b ? 0 : 1; dice = [Math.max(a, b), Math.min(a, b)];
         msg = `Opening roll: you ${net.me === 0 ? a : b}, your friend ${net.me === 0 ? b : a}. `; stage = 'cpu'; pk = 'o'; draw(); return T(() => beginTurn(who, dice), 1500);

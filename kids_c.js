@@ -72,6 +72,7 @@
     const round = () => { P = sudokuMake(); cur = P.puz.slice(); sel = cur.findIndex(v => !v); done = false; draw(); };
     $('#kc-sp').innerHTML = [1, 2, 3, 4].map(d => `<button class="kc-b" data-d="${d}">${d}</button>`).join('') + `<button class="kc-b alt" data-d="0">⌫</button>`;
     document.querySelectorAll('#kc-sp .kc-b').forEach(b => b.onclick = () => put(+b.dataset.d));
+    if (window.KAuto) KAuto.make({ host: '#kc-sp', step: () => { if (done || !P) return done ? 'stop' : false; const i = cur.findIndex((v, k) => v !== P.sol[k]); if (i < 0) return false; sel = i; put(P.sol[i]); return true; } });
     onKeys('kc-sud', e => {
       if (/^[1-4]$/.test(e.key)) return put(+e.key);
       if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') { e.preventDefault(); return put(0); }
@@ -105,6 +106,9 @@
     };
     onKeys('kc-hp', e => { if (/^[1-3]$/.test(e.key)) tap(+e.key - 1); });
     draw();
+    const hnNext = (k, t) => { const at = pegs.findIndex(p => p.includes(k)); if (at === t) return k > 1 ? hnNext(k - 1, t) : null;
+      const o = 3 - at - t; if (k > 1 && ![...Array(k - 1).keys()].every(i => pegs[o].includes(i + 1))) return hnNext(k - 1, o); return [at, t]; };
+    if (window.KAuto) KAuto.make({ host: app, step: () => { if (done) return 'stop'; const m = hnNext(n, 2); if (!m) return false; if (hold >= 0) tap(hold); tap(m[0]); tap(m[1]); return true; } });
   }
 
   // ---------- 3. Fractions and percent ----------
