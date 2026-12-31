@@ -484,7 +484,7 @@
     function partyConnect(code, host, n, tries) {
       partyClose(true); net = { party: true, me: -1, host, seqOut: 0, seqIn: 0, inbox: [], gameNo: 0, dead: false, n: n || 0, q: null, bots: new Set(), seat: host ? 0 : -1 };
       const ctx = net; let ws;
-      try { ws = new WebSocket(PARTY + code + '?role=' + (host ? 'host&n=' + n : 'join')); } catch (e) { return perr('Could not connect. Check your internet.'); }
+      try { ws = new WebSocket(PARTY + code + '?role=' + (host ? 'host&mig=1&n=' + n : 'join')); } catch (e) { return perr('Could not connect. Check your internet.'); }
       const c = P = { ws, code, seat: host ? 0 : -1, n, up: [], host, ended: false, ctx, started: false, down: [], botT: [] };
       const conn = setTimeout(() => { if (!c.ok && !c.ended) { partyClose(false); partyHome(); perr('Could not connect. Check your internet and try again.'); } }, 9000);
       c.watch = setInterval(() => { if (!root()) partyClose(true); }, 1000);
@@ -510,7 +510,7 @@
       if (o.t === 'err') {
         clearTimeout(conn); const r = o.reason; c.ended = true;
         if (r === 'code-in-use' && c.host && tries < 6) { partyClose(false); return partyConnect(pcode(), true, c.n, tries + 1); }
-        partyClose(false); if (c.ok) { net.dead = true; return say('The game is not available any more.'); }
+        partyClose(false); if (c.ok) { net.dead = true; phase = phase === 'over' ? phase : 'dead'; return say(r === 'host-moved' ? 'Your friends carried on without you, and the computer plays your colour now. Tap Leave to go back.' : 'The game is not available any more.'); }
         partyHome(); return perr(r === 'room-full' ? 'That game is full or has already started.' : r === 'no-such-room' ? 'That code does not work. Check it, or ask for a new one.' : 'Could not start. Try again.');
       }
       if (o.t === 'hello') {
@@ -520,6 +520,7 @@
         if (c.host) { if (c.started) later(hostSnap, 300); } else if (c.started) tx({ k: 'sync' }, 0);
         return;
       }
+      if (o.t === 'host') { if (c.started && net && net.q && Number.isInteger(o.seat)) newHost(c, o.seat, o.old); return; }
       if (o.t === 'up') { const was = c.up; c.up = o.up || []; if (!c.started) return partyLobby(c); return partyPresence(c, was); }
       if (o.t === 'left') { c.ended = true; net.dead = true; clearTimers(); if (phase === 'over') { say('The host left.'); const a = $('#kl-again'); if (a) a.remove(); } else { phase = 'dead'; if (c.started) { say('The host left, so this game cannot go on. Tap Leave to play the computer instead.'); } else partyHome(), perr('The host left.'); } partyClose(false); return; }
       if (o.t === 'm' && o.d && typeof o.d === 'object') {
@@ -560,6 +561,22 @@
       if (!net || !net.bots || net.bots.has(pi) || !st.colors) return; net.bots.add(pi); say(NAMES[st.colors[pi]] + ' ' + why + '. The computer plays for them.'); hostSnap();
       if (phase === 'roll' && st.turn === pi) later(() => { if (phase === 'roll' && st.turn === pi) hostRoll(1 + rnd(6)); }, 600);
       else if (phase === 'pick' && st.turn === pi) later(() => { if (phase === 'pick' && st.turn === pi) hostMove(aiPick(st, L, st.roll)); }, 600);
+    }
+    // the host left: the relay names the lowest seat still here as the new host. That friend's screen takes over the referee job
+    // (it already has the same board, because every roll and move was sent to everybody) and the computer plays the old host's colour.
+    function newHost(c, seat, old) {
+      if (!net || net.dead || !st || !net.q) return;
+      const pi = net.q.indexOf(seat), oi = net.q.indexOf(old); if (pi < 0) return;
+      if (oi >= 0) net.bots.add(oi);
+      const oldName = oi >= 0 ? NAMES[st.colors[oi]] : 'The old host', newName = NAMES[st.colors[pi]];
+      if (seat !== c.seat) { say(`${oldName}'s player left. ${newName} runs the game now, and the computer plays ${oldName}.`); return; }
+      c.host = true; net.host = true; net.seqOut = net.seqIn; net.inbox = [];
+      say(`The host left. You run the game now, and the computer plays ${oldName}.`);
+      if (phase === 'waitroll') phase = 'roll'; else if (phase === 'waitmove') phase = 'pick'; // my request to the old host is lost: play it myself
+      if (phase === 'roll') turnStart();
+      else if (phase === 'pick') { renderTokens(); if (net.bots.has(st.turn)) { const t0 = st.turn; later(() => { if (phase === 'pick' && st.turn === t0) hostMove(aiPick(st, L, st.roll)); }, 700); } }
+      later(hostSnap, 600); // so every screen shows exactly this board, and knows which seats the computer plays
+      later(() => { if (P !== c || !net.host) return; net.q.forEach((seat2, p2) => { if (p2 !== net.me && !net.bots.has(p2) && !c.up[seat2]) c.down[p2] = setTimeout(() => { if (P === c && !c.up[seat2]) botSeat(p2, 'is away'); }, 20000); }); }, 700);
     }
     function partyPresence(c, was) { // a seat went down or came back during the game
       if (!net || !net.q) return;

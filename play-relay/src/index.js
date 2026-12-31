@@ -3,7 +3,7 @@
 // small JSON message from one to the other. It stores nothing about the game, has no chat, and closes after 3 hours (a "friend room" made with keep=1 stays for 7 days so the same two players can come back without a new code).
 const ALLOWED = ['https://kangaroo.kanchankumari.com', 'http://localhost:8123', 'http://127.0.0.1:8123'];
 const CODE = /^[A-HJ-NP-Z2-9]{4,6}$/; // no 0/O/1/I
-const MAX_MSG = 400, MAX_AGE_MS = 3 * 3600 * 1000, KEEP_MS = 7 * 24 * 3600 * 1000, /* friend rooms stay for a week */ GRACE_MS = 90 * 1000; // how long a room waits for a player to come back
+const MAX_MSG = 400, MAX_AGE_MS = 3 * 3600 * 1000, KEEP_MS = 7 * 24 * 3600 * 1000, /* friend rooms stay for a week */ GRACE_MS = 90 * 1000, HOST_GRACE_MS = 20 * 1000; // how long a room waits for a player to come back
 
 export default {
   async fetch(req, env) {
@@ -112,12 +112,22 @@ export class Room {
   }
 }
 
-// A "party" room holds 2 to 4 players (seat 0 is the host). Every message from a seat is copied to the others, tagged with the sender's
+// A "party" room holds 2 to 4 players (seat 0 is the host; a room made with mig=1, once locked, hands the host job to the lowest seat still here when the host leaves). Every message from a seat is copied to the others, tagged with the sender's
 // seat (or only to one seat when "to" is given). It stores nothing about the game, has no chat, and closes after 3 hours.
 export class Party {
   constructor(state) { this.state = state; }
   #seat(w) { const t = (this.state.getTags(w) || [])[0]; return t ? +t.slice(1) : -1; }
   async #up(x) { const n = (await this.state.storage.get('n')) || 2, live = this.state.getWebSockets().filter(w => w !== x), up = []; for (let i = 0; i < n; i++) up.push(live.some(w => this.#seat(w) === i) ? 1 : 0); return up; }
+  async #hs() { return (await this.state.storage.get('hs')) || 0; }
+  // the host left or dropped: the lowest seat still connected becomes the host (only rooms made with mig=1 and already started/locked)
+  async #promote(x) {
+    const st = this.state.storage; if (!(await st.get('mig')) || !(await st.get('locked'))) return false;
+    const old = await this.#hs(), seats = this.state.getWebSockets().filter(w => w !== x).map(w => this.#seat(w)).filter(s => s >= 0 && s !== old).sort((a, b) => a - b);
+    if (!seats.length) return false;
+    await st.put('hs', seats[0]); const m = JSON.stringify({ t: 'host', seat: seats[0], old });
+    for (const w of this.state.getWebSockets()) if (w !== x) try { w.send(m); } catch (e) {}
+    return true;
+  }
   async #tell(x) { const up = await this.#up(x), m = JSON.stringify({ t: 'up', up }); for (const w of this.state.getWebSockets()) if (w !== x) try { w.send(m); } catch (e) {} }
   async fetch(req) {
     const q = new URL(req.url).searchParams, host = q.get('role') === 'host', resume = q.get('resume') === '1';
@@ -130,11 +140,13 @@ export class Party {
       if (!alive) return refuse('no-such-room');
       const n = (await this.state.storage.get('n')) || 2; seat = +q.get('seat');
       if (!Number.isInteger(seat) || seat < 0 || seat >= n) return refuse('no-such-room');
+      if (seat === 0 && (await this.#hs()) !== 0) return refuse('host-moved'); // seat 0 was handed over: the computer plays it now
       for (const w of live) if (this.#seat(w) === seat) try { w.close(1000, 'replaced'); } catch (e) {}
     } else if (host) {
       if (alive) return refuse('code-in-use');
       const n = Math.max(2, Math.min(4, +q.get('n') || 2));
       await this.state.storage.deleteAll();
+      if (q.get('mig') === '1') await this.state.storage.put('mig', 1);
       await this.state.storage.put('exp', Date.now() + MAX_AGE_MS); await this.state.storage.put('n', n); await this.state.storage.setAlarm(Date.now() + MAX_AGE_MS);
       seat = 0;
     } else {
@@ -146,7 +158,7 @@ export class Party {
     }
     this.state.acceptWebSocket(server, ['s' + seat]);
     server.send(JSON.stringify({ t: 'hello', seat, n: (await this.state.storage.get('n')) || 2, up: await this.#up() }));
-    if (seat === 0) await this.state.storage.setAlarm((await this.state.storage.get('exp')) || Date.now() + MAX_AGE_MS);
+    if (seat === (await this.#hs())) await this.state.storage.setAlarm((await this.state.storage.get('exp')) || Date.now() + MAX_AGE_MS);
     await this.#tell();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -155,12 +167,14 @@ export class Party {
     let o; try { o = JSON.parse(msg); } catch (e) { return; }
     if (!o || typeof o !== 'object') return;
     const me = this.#seat(ws);
-    if (o.t === 'bye') { try { ws.close(1000, 'bye'); } catch (e) {} if (me === 0) await this.#end(true); else await this.#tell(ws); return; }
-    if (o.t === 'lock') { if (me === 0) await this.state.storage.put('locked', 1); return; }
+    const hs = await this.#hs();
+    if (o.t === 'bye') { try { ws.close(1000, 'bye'); } catch (e) {} if (me === hs) { if (await this.#promote(ws)) { await this.#tell(ws); const exp = await this.state.storage.get('exp'); if (exp) await this.state.storage.setAlarm(exp); } else await this.#end(true); } else await this.#tell(ws); return; }
+    if (o.t === 'lock') { if (me === hs) await this.state.storage.put('locked', 1); return; }
     if (o.t !== 'm') return;
     const out = JSON.stringify({ t: 'm', f: me, d: o.d });
     if (out.length > MAX_MSG + 30) return;
-    for (const w of this.state.getWebSockets()) { if (w === ws) continue; if (Number.isInteger(o.to) && this.#seat(w) !== o.to) continue; try { w.send(out); } catch (e) {} }
+    // a message for seat 0 goes to whoever hosts now
+    for (const w of this.state.getWebSockets()) { if (w === ws) continue; if (Number.isInteger(o.to) && this.#seat(w) !== (o.to === 0 ? hs : o.to)) continue; try { w.send(out); } catch (e) {} }
   }
   async webSocketClose(ws) { return this.#gone(ws); }
   async webSocketError(ws) { return this.#gone(ws); }
@@ -169,7 +183,7 @@ export class Party {
     const me = this.#seat(ws), live = this.state.getWebSockets().filter(w => w !== ws);
     if (live.some(w => this.#seat(w) === me)) return; // this seat already came back
     await this.#tell(ws);
-    if (me === 0) { const exp = (await this.state.storage.get('exp')) || Date.now(); await this.state.storage.setAlarm(Math.min(exp, Date.now() + GRACE_MS)); }
+    if (me === (await this.#hs())) { const exp = (await this.state.storage.get('exp')) || Date.now(), mig = (await this.state.storage.get('mig')) && (await this.state.storage.get('locked')) && live.length > 0; await this.state.storage.setAlarm(Math.min(exp, Date.now() + (mig ? HOST_GRACE_MS : GRACE_MS))); }
   }
   async #end(explicit) {
     await this.state.storage.put('ended', 1);
@@ -179,7 +193,11 @@ export class Party {
     const now = Date.now(), exp = await this.state.storage.get('exp');
     if (await this.state.storage.get('ended')) return;
     if (exp && now >= exp) return this.#end(false);
-    if (!this.state.getWebSockets().some(w => this.#seat(w) === 0)) return this.#end(true); // the host did not come back
+    const hs = await this.#hs();
+    if (!this.state.getWebSockets().some(w => this.#seat(w) === hs)) { // the host did not come back
+      if (await this.#promote(null)) { await this.#tell(null); if (exp) await this.state.storage.setAlarm(exp); return; }
+      return this.#end(true);
+    }
     if (exp) await this.state.storage.setAlarm(exp);
   }
 }
