@@ -2,51 +2,51 @@
  "date": "2026-12-31",
  "history": [
   {
-   "year": 2001,
-   "text": "Rwanda adopts a new national flag and anthem.",
-   "url": "https://en.wikipedia.org/wiki/Flag_of_Rwanda"
+   "year": 1907,
+   "text": "The first ever ball drop in Times Square.",
+   "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
+  },
+  {
+   "year": 1878,
+   "text": "Karl Benz, working in Mannheim, Germany, files for a patent on his first reliable two-stroke gas engine. He was granted the patent in 1879.",
+   "url": "https://en.wikipedia.org/wiki/Carl_Benz"
+  },
+  {
+   "year": 1857,
+   "text": "Queen Victoria chooses Ottawa, then a small logging town, as the capital of the Province of Canada.",
+   "url": "https://en.wikipedia.org/wiki/Queen_Victoria"
   },
   {
    "year": 1759,
-   "text": "Arthur Guinness signed a 9,000-year lease at £45 per annum to the St. James's Gate Brewery in Dublin to begin brewing a stout, Guinness.",
+   "text": "Arthur Guinness signs a 9,000-year lease at £45 per annum and starts brewing Guinness.",
    "url": "https://en.wikipedia.org/wiki/Arthur_Guinness"
-  },
-  {
-   "year": 1983,
-   "text": "Two Australian biologists published an article titled \"A Synopsis of the Class Reptilia in Australia\", initiating the Wells and Wellington affair.",
-   "url": "https://en.wikipedia.org/wiki/Wells_and_Wellington_affair"
-  },
-  {
-   "year": 1995,
-   "text": "The final comic of Calvin and Hobbes is published.",
-   "url": "https://en.wikipedia.org/wiki/Calvin_and_Hobbes"
   }
  ],
  "births": [
   {
-   "year": 2001,
-   "text": "Katie Volynets, American tennis player",
-   "url": "https://en.wikipedia.org/wiki/Katie_Volynets"
-  },
-  {
-   "year": 1973,
-   "text": "Curtis Myden, Canadian swimmer",
-   "url": "https://en.wikipedia.org/wiki/Curtis_Myden"
+   "year": 1961,
+   "text": "Rick Aguilera, American baseball player and coach",
+   "url": "https://en.wikipedia.org/wiki/Rick_Aguilera"
   },
   {
    "year": 1959,
    "text": "Baron Waqa, Nauruan composer and politician, 14th President of Nauru",
    "url": "https://en.wikipedia.org/wiki/Baron_Waqa"
+  },
+  {
+   "year": 1982,
+   "text": "Julio DePaula, Dominican baseball player",
+   "url": "https://en.wikipedia.org/wiki/Julio_DePaula"
   }
  ],
  "trivia": [
   {
-   "q": "What does VR stand for?",
-   "a": "Virtual Reality",
+   "q": "Who is depicted on the US hundred dollar bill?",
+   "a": "Benjamin Franklin",
    "w": [
-    "Very Real",
-    "Visual Recognition",
-    "Voice Recognition"
+    "George Washington",
+    "Abraham Lincoln",
+    "Thomas Jefferson"
    ]
   },
   {
@@ -59,84 +59,93 @@
    ]
   },
   {
-   "q": "In which year did Ghana gain independence?",
-   "a": "1957",
+   "q": "How many furlongs are there in a mile?",
+   "a": "Eight",
    "w": [
-    "1947",
-    "1960",
-    "1958"
+    "Two",
+    "Four",
+    "Six"
    ]
   },
   {
-   "q": "What is the standard atomic weight of a Plutonium nucleus?",
-   "a": "244",
+   "q": "Which company did Valve cooperate with in the creation of the Vive?",
+   "a": "HTC",
    "w": [
-    "94",
-    "481",
-    "128"
+    "Oculus",
+    "Google",
+    "Razer"
    ]
   },
   {
-   "q": "What is the standard SI unit for mass?",
-   "a": "Kilogram",
+   "q": "What is the hottest planet in the Solar System?",
+   "a": "Venus",
    "w": [
-    "Tonne",
-    "Pound",
-    "Gram"
+    "Mars",
+    "Mercury",
+    "Jupiter"
    ]
   },
   {
-   "q": "What is the largest planet in the Solar System?",
-   "a": "Jupiter",
+   "q": "What is the powerhouse of the cell?",
+   "a": "Mitochondria",
    "w": [
-    "Saturn",
-    "Earth",
-    "Mars"
+    "Ribosome",
+    "Redbull",
+    "Nucleus"
    ]
   },
   {
-   "q": "What is the chemical symbol for Helium?",
-   "a": "He",
+   "q": "The asteroid belt is located between which two planets?",
+   "a": "Mars and Jupiter",
    "w": [
-    "H",
-    "Hg",
-    "Hs"
+    "Jupiter and Saturn",
+    "Mercury and Venus",
+    "Earth and Mars"
    ]
   },
   {
-   "q": "What is the only state in the United States that does not have a flag in a shape with 4 edges?",
-   "a": "Ohio",
+   "q": "What is the primary addictive substance found in tobacco?",
+   "a": "Nicotine",
    "w": [
-    "Florida",
-    "Idaho",
-    "New Mexico"
+    "Cathinone",
+    "Ephedrine",
+    "Glaucine"
    ]
   },
   {
-   "q": "How many federal states does Germany have?",
-   "a": "16",
+   "q": "Which of the following geographic features is a ring-shaped coral reef, island, or series of islets?",
+   "a": "Atoll",
    "w": [
-    "13",
-    "32",
-    "25"
+    "Peninsula",
+    "Isthmus",
+    "Delta"
    ]
   },
   {
-   "q": "Which UK country features a dragon on their flag?",
-   "a": "Wales",
+   "q": "What is the capital of South Korea?",
+   "a": "Seoul",
    "w": [
-    "England",
-    "North Ireland",
-    "Scotland"
+    "Pyongyang",
+    "Taegu",
+    "Kitakyushu"
    ]
   },
   {
-   "q": "Which of the following former Yugoslavian states is landlocked?",
-   "a": "Serbia",
+   "q": "The body of the Egyptian Sphinx was based on which animal?",
+   "a": "Lion",
    "w": [
-    "Bosnia and Herzegovina",
-    "Montenegro",
-    "Croatia"
+    "Bull",
+    "Horse",
+    "Dog"
+   ]
+  },
+  {
+   "q": "What is the capital of Denmark?",
+   "a": "Copenhagen",
+   "w": [
+    "Aarhus",
+    "Odense",
+    "Aalborg"
    ]
   }
  ],
