@@ -126,12 +126,12 @@
   }
   //ENGINE-END
   const findMove = (b, m) => { for (const L of LINES) { const v = L.map(i => b[i]); if (v.filter(c => c === m).length === 2 && v.includes(null)) return L[v.indexOf(null)]; } return -1; };
-  const aiMove = b => { const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); let m = findMove(b, 'O'); if (m < 0) m = findMove(b, 'X');
+  const aiMove = (b, bm = 'O') => { const hm = bm === 'O' ? 'X' : 'O'; const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); let m = findMove(b, bm); if (m < 0) m = findMove(b, hm);
     const LV = window.KLevel ? KLevel.get('Tic-tac-toe') : 0;
     if (LV === 2 && Math.random() > 0.12) { let best = -9, bm = [];
-      const mm = (bd, turn) => { const w = winner(bd); if (w === 'O') return 1; if (w === 'X') return -1; if (w === 'draw') return 0; let r = turn === 'O' ? -9 : 9;
-        for (let i = 0; i < 9; i++) if (!bd[i]) { bd[i] = turn; const v = mm(bd, turn === 'O' ? 'X' : 'O'); bd[i] = null; r = turn === 'O' ? Math.max(r, v) : Math.min(r, v); } return r; };
-      for (const i of free) { b[i] = 'O'; const v = mm(b, 'X'); b[i] = null; if (v > best) { best = v; bm = [i]; } else if (v === best) bm.push(i); } return pick(bm); }
+      const mm = (bd, turn) => { const w = winner(bd); if (w === bm) return 1; if (w === hm) return -1; if (w === 'draw') return 0; let r = turn === bm ? -9 : 9;
+        for (let i = 0; i < 9; i++) if (!bd[i]) { bd[i] = turn; const v = mm(bd, turn === bm ? hm : bm); bd[i] = null; r = turn === bm ? Math.max(r, v) : Math.min(r, v); } return r; };
+      for (const i of free) { b[i] = bm; const v = mm(b, hm); b[i] = null; if (v > best) { best = v; bm = [i]; } else if (v === best) bm.push(i); } return pick(bm); }
     if (m < 0 || Math.random() < [0.25, 0.1, 0.05][LV]) m = Math.random() < 0.3 ? pick(free) : (b[4] ? pick([0, 2, 6, 8].filter(i => !b[i]).concat(free)) : 4); return free.includes(m) ? m : pick(free); };
   let ttt2 = false, tttCur = null;
   function tttOnline(code, saved) {
@@ -151,8 +151,18 @@
       else if (S.w === me) { t.textContent = 'You win! 🎉'; win('You win!'); }
       else { t.textContent = 'Your friend won. Play again!'; beep([300, 250]); }
     };
+    // the friend left or dropped: the computer plays their symbol from the same position
+    const opp = () => ctx.core.me === 'X' ? 'O' : 'X';
+    const botMove = () => { const S = ctx.core && ctx.core.S; if (!ctx.bot || tttCur !== ctx || !S || !S.b || S.over || S.turn !== opp()) return; ctx.core.onMsg({ k: 'mv', c: aiMove(S.b.slice(), opp()), n: S.n + 1 }); };
+    const botKick = () => setTimeout(botMove, 700);
+    const botReact = d => {
+      if (d.k === 'mv' || d.k === 'go') botKick();
+      else if (d.k === 'again') { ctx.bg = (ctx.bg || 0) + 1; setTimeout(() => { if (tttCur === ctx && ctx.bot) { ctx.core.onMsg({ k: 'go', s: ctx.bg % 2 }); botKick(); } }, 400); }
+      return true;
+    };
+    KNet.onTakeover(() => { const S = ctx.core && ctx.core.S; if (tttCur !== ctx || !S || !S.b || S.dead) return false; ctx.bot = true; botKick(); return true; });
     const build = (host, saved) => {
-      ctx.core = tttCore(host, d => KNet.send(d), { render });
+      ctx.core = tttCore(host, d => ctx.bot ? botReact(d) : KNet.send(d), { render });
       const me = ctx.core.me;
       app.innerHTML = `<div id="kh-tn"><div class="q">You are ${em[me]}. Get 3 in a row! Tap a box or press keys 1 to 9.</div>
         <div class="say" id="kh-tm">&nbsp;</div>

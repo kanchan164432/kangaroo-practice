@@ -461,6 +461,7 @@
       if (net.onLeft) return net.onLeft(why);
     });
     KNet.onFriendBack(() => { if (!net.dead && net.back) net.back(); });
+    KNet.onTakeover(() => !net.dead && net.take ? net.take() : false);
   }
   // after a page refresh: rebuild the online game from the saved state (own hand, counts, chain, and for the host the boneyard)
   function dominoesResume() {
@@ -518,7 +519,8 @@
       <div class="ks-row">${net ? '<button class="pill ks-leave" id="ks-dl" type="button">🚪 Leave game</button>' : '<button class="pill ks-leave" id="ks-dmode" type="button">⬅ Change how to play</button>'}</div></div>`;
     if (!net) opts($('#ks-dmr .ks-opts'), () => dominoesPlay(), true);
     const two = !net && cfg.mode === 'two', nm = net ? [net.me === 0 ? 'You' : 'Friend', net.me === 1 ? 'You' : 'Friend'] : two ? ['Player 1', 'Player 2'] : ['You', 'Computer'];
-    const joiner = !!net && !net.host;
+    let joiner = !!net && !net.host; // (becomes false if the computer takes over from a host who left)
+    const cpu = () => !two && (!net || net.bot), botSide = () => net ? 1 - net.me : 1;
     let st, curtain, pend, busy, awarded, lastSync = 0;
     const lvl = cfg.lvl, tstr = t => '[' + t[0] + '|' + t[1] + ']';
     const canAct = () => !!st && !st.over && !busy && !curtain && !(net && (net.dead || net.sync || !KNet.connected)) && (net ? st.turn === net.me : two || st.turn === 0);
@@ -532,11 +534,11 @@
       save();
       const p = owner(), e = dEnds(st), t = $('#ks-dt');
       t.style.background = st.over ? '#495057' : st.turn === 0 ? '#2f9e44' : '#1971c2';
-      t.textContent = st.over ? (st.winner === 2 ? '🤝 Blocked game: a draw!' : net ? (st.winner === net.me ? '🏆 You win!' : '🏆 Your friend wins!') : '🏆 ' + nm[st.winner] + ' wins!')
+      t.textContent = st.over ? (st.winner === 2 ? '🤝 Blocked game: a draw!' : net ? (st.winner === net.me ? '🏆 You win!' : net.bot ? '🏆 The computer wins!' : '🏆 Your friend wins!') : '🏆 ' + nm[st.winner] + ' wins!')
         : net ? (st.turn === net.me ? 'Your move' : 'Waiting for your friend…')
         : (two || st.turn === 0 ? nm[st.turn] + ': your move' : 'Computer is playing...');
       const q = two || net ? 1 - p : 1;
-      $('#ks-di').innerHTML = `<span>🧱 Boneyard: ${st.yard.length}</span><span>${net ? '👫 Friend' : two ? nm[q] : '🤖 Computer'}: ${st.hands[q].length} tiles</span><span>Open ends: ${e ? e[0] + ' and ' + e[1] : '-'}</span>`;
+      $('#ks-di').innerHTML = `<span>🧱 Boneyard: ${st.yard.length}</span><span>${net ? (net.bot ? '🤖 Computer' : '👫 Friend') : two ? nm[q] : '🤖 Computer'}: ${st.hands[q].length} tiles</span><span>Open ends: ${e ? e[0] + ' and ' + e[1] : '-'}</span>`;
       $('#ks-dc').innerHTML = st.chain.map(x => tileSvg(x[0], x[1], x[0] === x[1], x[0] === x[1] ? 'ks-dv' : 'ks-dh')).join('');
       const ch = $('#ks-dc'); ch.scrollTop = ch.scrollHeight;
       const hd = $('#ks-dh'), ac = $('#ks-da'); hd.innerHTML = ''; ac.innerHTML = '';
@@ -570,12 +572,12 @@
       st = dNew(); curtain = false; pend = null; busy = false; awarded = false;
       const s = dStart(st);
       if (net) { net.seqOut = 0; KNet.send({ k: 'go', s, c: dId(st.chain[0]), m: dMask(st.hands[1]) }); }
-      msg((net ? (s === 0 ? 'You' : 'Your friend') : nm[s]) + ' started with ' + tstr(st.chain[0]) + '.'); turnStart();
+      msg((net ? (s === net.me ? 'You' : net.bot ? 'The computer' : 'Your friend') : nm[s]) + ' started with ' + tstr(st.chain[0]) + '.'); turnStart();
     }
     function turnStart() {
       pend = null;
       if (st.over) return finish();
-      if (!net && !two && st.turn === 1) {
+      if (cpu() && st.turn === botSide()) {
         busy = true; draw();
         later(alive, () => {
           const r = dStep(st, lvl); busy = false; let m = 'Computer ';
@@ -593,7 +595,7 @@
         if (st.over || busy || net.dead) return;
         if (joiner) { if (st.turn === net.me && !st.yard.length && !dLegal(st, net.me).length) msg('No tile fits and the boneyard is empty. Passing…'); return; }
         if (dLegal(st, st.turn).length || st.yard.length) return;
-        busy = true; msg('No tile fits and the boneyard is empty. ' + (st.turn === 0 ? 'You' : 'Your friend') + ' must pass.'); draw();
+        busy = true; msg('No tile fits and the boneyard is empty. ' + (st.turn === net.me ? 'You' : 'Your friend') + ' must pass.'); draw();
         later(alive, () => { busy = false; hostPass(); }, 1400);
         return;
       }
@@ -616,7 +618,7 @@
       }
       const h = net ? dHash(st, sumJ()) : 0; dPlay(st, p, i, side); beep([400]);
       if (net) hostSend({ k: 'pl', p, t: dId(t), s: side === 'L' ? 0 : 1 }, h);
-      msg((net ? (p === 0 ? 'You' : 'Your friend') : nm[p]) + ' played ' + tstr(t) + '.'); turnStart();
+      msg((net ? (p === net.me ? 'You' : 'Your friend') : nm[p]) + ' played ' + tstr(t) + '.'); turnStart();
     }
     function drawOne() {
       if (!canAct() || !st.yard.length || dLegal(st, st.turn).length) return;
@@ -646,7 +648,7 @@
       if (!KNet.connected) { busy = true; later(alive, hostPass, 1000); return; } // friend is away: wait, a pass must reach them
       busy = false;
       const p = st.turn, h = dHash(st, sumJ()); dPass(st, p);
-      hostSend({ k: 'ps', p }, h); msg((p === 0 ? 'You' : 'Your friend') + ' passed.'); turnStart();
+      hostSend({ k: 'ps', p }, h); msg((p === net.me ? 'You' : 'Your friend') + ' passed.'); turnStart();
     }
     function sendSnap() {
       if (Date.now() - lastSync < 1500) return; lastSync = Date.now();
@@ -699,6 +701,20 @@
       if (m.k === 'dr') { draw(); check(); } else turnStart();
     }
     if (net) {
+      // the friend left or dropped: the computer plays their tiles. If the host left, this (joiner) side rebuilds a full game: the tiles nobody
+      // has seen are shared out again between the computer's hand and the boneyard (the real hidden hand left with the host).
+      net.take = () => {
+        if (!st || !alive() || net.dead) return false;
+        if (joiner && !st.over) {
+          const key = t => t[0] * 7 + t[1], seen = new Set(st.hands[net.me].map(key).concat(st.chain.map(key))), opp = 1 - net.me, oc = st.hands[opp].length;
+          const un = shuf(D_TILES.filter(t => !seen.has(key(t))).map(t => t.slice()));
+          if (un.length !== oc + st.yard.length) return false;
+          st.hands[opp] = dSort(un.slice(0, oc)); st.yard = un.slice(oc);
+        }
+        net.bot = true; joiner = false; net.sync = false; busy = false; pend = null; clearTimers();
+        if (st.over) draw(); else { msg('The computer is playing for your friend now.'); turnStart(); }
+        return true;
+      };
       net.save = save; net.back = fromRefresh => { if (!alive()) return; draw(); if (!joiner) { if (fromRefresh) sendSnap(); } else if (net.sync) syncLoop(); else askSync(); }; // after our refresh the friend may have missed our last move: sync them
       net.onMsg = m => { if (!alive()) return; if (joiner) onFriend(m); else onHost(m); };
       net.onLeft = why => {

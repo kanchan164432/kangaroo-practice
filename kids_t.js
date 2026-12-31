@@ -57,14 +57,21 @@
   const NOUT = 12;
   function netWire(net, H) {
     net.out = net.out || [];
-    const go = () => { const m = H.makeGo(net.gameNo + 1); m.n = net.gameNo + 1; if (!KNet.send(m)) return false; net.gameNo++; net.goMsg = m; net.out = []; net.inbox = []; H.begin(m); return true; };
+    const go = () => { const m = H.makeGo(net.gameNo + 1); m.n = net.gameNo + 1; if (!KNet.send(m)) return false; net.gameNo++; net.goMsg = m; net.out = []; net.inbox = []; H.begin(m); if (net.bot) net.kick(); return true; };
     const drain = () => {
       if (!H.alive() || net.dead) return;
       while (net.inbox.length) { const r = H.ready(net.inbox[0]); if (r === 'wait') return; const m = net.inbox.shift(); if (r === 'ok') H.apply(m); }
     };
     net.drain = drain;
-    net.tx = m => { if (!KNet.send(m)) return false; if (m.k !== 'rq') { net.out.push(m); if (net.out.length > NOUT) net.out.shift(); } return true; };
-    net.again = () => { if (net.dead) return true; if (net.host) return go(); KNet.send({ k: 'again' }); return false; }; // true = a new game started now
+    net.tx = m => { if (!KNet.send(m)) return false; if (m.k !== 'rq') { net.out.push(m); if (net.out.length > NOUT) net.out.shift(); } if (net.bot) net.kick(); return true; };
+    net.again = () => {
+      if (net.dead) return true; if (net.host) return go();
+      if (net.bot) { const m = H.makeGo(net.gameNo + 1); m.n = net.gameNo + 1; net.gameNo++; net.inbox = []; net.out = []; H.begin(m); net.kick(); return true; } // the computer stands in for the host
+      KNet.send({ k: 'again' }); return false;
+    };
+    // the friend left or dropped: H.botMove() plays one move for the computer if it is its turn (it feeds net.inbox like a real friend)
+    net.kick = () => { if (net.tb) return; net.tb = setInterval(() => { if (!H.alive() || !net.bot || net.dead) { clearInterval(net.tb); net.tb = 0; return; } H.botMove(); }, 900); }; // polls while the computer is playing; botMove does nothing unless it is its turn
+    KNet.onTakeover(() => { if (!H.alive() || net.dead || !H.botMove) return false; net.bot = true; net.kick(); return true; }); // true = a new game started now
     const sync = () => {
       if (!H.alive() || net.dead) return; const p = H.pos();
       if (p >= 0) KNet.send({ k: 'sy', n: net.gameNo, p });
@@ -246,6 +253,11 @@
         makeGo: g => ({ k: 'go', g: g % 2 }), begin: m => play(m), accept: acc, pos: () => b ? ply : -1, seq: m => m.p,
         ready: m => m.k === 'm' && b && !over && turn !== my && m.p === ply && !b[m.i] ? 'ok' : 'drop',
         apply: m => netPlace(m.i),
+        botMove: () => {
+          if (!b || over || turn === my || !ctx.inbox) return;
+          let m; if (3 - my === 2) m = hexAI(b, 1); else { const tb = new Uint8Array(HN * HN); for (let r = 0; r < HN; r++) for (let c = 0; c < HN; c++) { const v = b[r * HN + c]; tb[c * HN + r] = v ? 3 - v : 0; } m = hexAI(tb, 1); m = (m % HN) * HN + Math.floor(m / HN); }
+          if (!ia(m, 0, HN * HN - 1) || b[m]) return; ctx.inbox.push({ k: 'm', p: ply, i: m }); ctx.drain();
+        },
         left: why => { if (over) { status(why === 'left' ? 'Your friend left.' : 'The connection was lost.'); const a = $('#kt-again'); if (a) a.remove(); return 'quiet'; } }
     });
     // After a refresh (kids_net.js calls this): draw the saved game and join the same room again.
@@ -442,6 +454,7 @@
         makeGo: g => ({ k: 'go', g: g % 2 }), begin: m => play(m), accept: acc, pos: () => s ? ply : -1, seq: m => m.p,
         ready: m => m.k === 'm' && s && !over && s.turn !== osd && m.p === ply && foxLegal(s).some(x => x.f === m.f && x.t === m.t) ? 'ok' : 'drop',
         apply: m => { const mv = foxLegal(s).find(x => x.f === m.f && x.t === m.t); if (mv) move(mv, true); },
+        botMove: () => { if (!s || over || s.turn === osd) return; const mv = foxAI(s, 1); if (mv) { ctx.inbox.push({ k: 'm', p: ply, f: mv.f, t: mv.t }); ctx.drain(); } },
         left: why => { if (over) { $('#kt-st').textContent = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; const a = $('#kt-again'); if (a) a.remove(); return 'quiet'; } }
     });
     // After a refresh (kids_net.js calls this): draw the saved game and join the same room again.
@@ -658,7 +671,7 @@
       if (!net) return roll();
       if (net.dead) return;
       if (net.host) { const a = rd(), b = rd(); if (!net.tx({ k: 'd', e: net.ev, a, b })) { msg = 'Could not reach your friend.'; return draw(); } net.ev++; roll([a, b]); }
-      else { if (!KNet.send({ k: 'rq', e: net.ev })) { msg = 'Could not reach your friend.'; return draw(); } stage = 'waitroll'; msg = 'Rolling…'; draw(); }
+      else { if (!KNet.send({ k: 'rq', e: net.ev })) { msg = 'Could not reach your friend.'; return draw(); } if (net.bot) net.kick(); stage = 'waitroll'; msg = 'Rolling…'; draw(); }
     }
     function roll(forced) {
       if (stage !== 'roll' && !(net && stage === 'waitroll')) return; stage = 'rolling'; pd = forced || null; draw();
@@ -788,6 +801,18 @@
           else if (m.k === 'd') { net.ev++; roll([m.a, m.b]); }
           else if (m.k === 'mv') play(nx().find(x => x.f === m.f && x.t === m.t && x.d === m.d), true);
           else if (m.k === 'un') undo(true);
+        },
+        botMove: () => {
+          if (!st || stage === 'setup' || stage === 'end' || stage === 'rolling' || stage === 'cpu') return;
+          const bot = 1 - net.me;
+          if ((stage === 'waitroll' && cp === net.me && !net.host) || (stage === 'roll' && cp === bot && !net.host)) { if (stage === 'roll' || cp === net.me) { ctx.inbox.push({ k: 'd', e: net.ev, a: rd(), b: rd() }); ctx.drain(); } return; }
+          if (stage === 'roll' && cp === bot && net.host) { ctx.inbox.push({ k: 'rq', e: net.ev }); ctx.drain(); return; }
+          if (stage === 'move' && cp === bot) {
+            if (!ctx.plan || !hist.length) ctx.plan = hist.length ? [] : bgChoose(st, bot, dice, 1).moves.slice();
+            const ms = nx(); if (!ms.length) return; const w = ctx.plan.shift();
+            const m = (w && ms.find(x => x.f === w.f && x.t === w.t && x.d === w.d)) || ms[0];
+            ctx.inbox.push({ k: 'mv', e: net.ev, f: m.f, t: m.t, d: m.d }); ctx.drain();
+          } else ctx.plan = null;
         },
         left: why => { if (stage === 'end') { msg = why === 'left' ? 'Your friend left.' : 'The connection was lost.'; draw(); const a = $('#kt-again'); if (a) a.remove(); return 'quiet'; } }
       };

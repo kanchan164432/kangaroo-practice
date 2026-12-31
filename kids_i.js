@@ -110,8 +110,18 @@
       else { t.textContent = 'Your friend won. Play again!'; beep([300, 250]); }
       beep([me === S.turn ? 400 : 300]);
     };
+    // the friend left or dropped: the computer plays their colour from the same position (c4ai plays 2, so a board for colour 1 is mirrored)
+    const botMove = () => { const S = ctx.core && ctx.core.S; if (!ctx.bot || c4Cur !== ctx || !S || !S.b || S.over || S.turn !== 3 - ctx.core.me) return; const bm = 3 - ctx.core.me;
+      ctx.core.onMsg({ k: 'mv', c: c4ai(bm === 2 ? S.b.slice() : S.b.map(x => x ? 3 - x : 0)), n: S.n + 1 }); };
+    const botKick = () => setTimeout(botMove, 700);
+    const botReact = d => {
+      if (d.k === 'mv' || d.k === 'go') botKick();
+      else if (d.k === 'again') { ctx.bg = (ctx.bg || 0) + 1; setTimeout(() => { if (c4Cur === ctx && ctx.bot) { ctx.core.onMsg({ k: 'go', s: ctx.bg % 2 }); botKick(); } }, 400); }
+      return true;
+    };
+    KNet.onTakeover(() => { const S = ctx.core && ctx.core.S; if (c4Cur !== ctx || !S || !S.b || S.dead) return false; ctx.bot = true; botKick(); return true; });
     const build = (host, saved) => {
-      ctx.core = c4Core(host, d => KNet.send(d), { render });
+      ctx.core = c4Core(host, d => ctx.bot ? botReact(d) : KNet.send(d), { render });
       const me = ctx.core.me;
       app.innerHTML = `<div id="ki-cn"><h1>Connect 4 🔴</h1><div class="q">You are ${em[me]}. Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}" style="min-height:48px">${n}</button>`).join('')}</div><div class="ki-b" style="grid-template-columns:repeat(7,1fr)">${Array.from({ length: R * C }, () => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">&nbsp;</div>
         <div><button class="pill" id="ki-ag" type="button" style="display:none;min-height:48px;min-width:48px">🔁 Play again</button> <button class="pill" id="ki-lv" type="button" style="min-height:48px;min-width:48px">⬅ Leave game</button></div></div>`;

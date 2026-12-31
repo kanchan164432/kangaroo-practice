@@ -439,6 +439,19 @@
     let b = null, turn = 0, busy = false, over = false, cur = 2, seqIn = 0, seqOut = 0, inbox = [], mlog = [], sv = null; // mlog: my pits so far (to send a lost move again); sv: the position after the latest move, even while it is still being shown
     const save = () => { if (sv) KNet.saveState({ me: ctx.me, b: sv.b, turn: sv.turn, over: sv.over, cur, seqIn, seqOut, mlog, inbox }); };
     const T = (fn, ms) => timers.push(setTimeout(() => { if (live() && $('#' + ID)) fn(); }, ms));
+    // the friend left or dropped: the computer plays their pits; its moves go through the same inbox as a real friend's
+    const botMove = () => {
+      if (!live() || !ctx.bot || !b || busy || over || turn !== 1 - ctx.me) return;
+      const p = mAi(b, 1 - ctx.me, Math.min(diff, 2)); if (!MK.own(1 - ctx.me, p) || !(b[p] > 0)) return;
+      inbox.push({ k: 'mv', p, n: seqIn + 1 }); drain();
+    };
+    const botKick = () => setTimeout(botMove, 800);
+    const sendm = d => {
+      const r = KNet.send(d);
+      if (r && ctx.bot) { if (d.k === 'again') setTimeout(() => { if (live() && ctx.bot && over) { inbox.push({ k: 'go' }); drain(); } }, 400); else if (d.k === 'go') botKick(); }
+      return r;
+    };
+    KNet.onTakeover(() => { if (!live() || ctx.dead || !b) return false; ctx.bot = true; botKick(); return true; });
     const V = i => ctx.me === 1 ? (i + 7) % 14 : i; // the pit shown at screen position i (my own row is always at the bottom)
     const myStore = () => ctx.me ? 13 : 6, oppStore = () => ctx.me ? 6 : 13, base = () => ctx.me * 7;
     const say = t => { const e = $('#kr-ms'); if (e) e.innerHTML = t; };
@@ -472,14 +485,14 @@
       clearTimers();
       b = MK.init(); turn = 0; busy = false; over = false; cur = 2; seqIn = seqOut = 0; mlog = []; sv = { b, turn: 0, over: false };
       screen(); draw(b); say(turn === ctx.me ? 'Your turn: tap a pit on the bottom row (or press 1 to 6, or arrows and Enter).' : '👫 Waiting for your friend to play first…');
-      save();
+      save(); if (ctx.bot) botKick();
     }
     function tryPlay(i) {
       if (!b || busy || over || ctx.dead) return;
       if (turn !== ctx.me) return say("It is your friend's turn. Please wait.");
       if (!MK.own(ctx.me, i)) return say('Use your own row, the bottom one.');
       if (!b[i]) return say('That pit is empty. Pick another one.');
-      if (!KNet.send({ k: 'mv', n: seqOut + 1, p: i })) return say('Could not reach your friend. Try again.');
+      if (!sendm({ k: 'mv', n: seqOut + 1, p: i })) return say('Could not reach your friend. Try again.');
       seqOut++; mlog.push(i); cur = i - base(); run(ctx.me, i);
     }
     function run(p, pit) {
@@ -494,7 +507,7 @@
         b = r.b; if (r.over) { draw(b); return end(); }
         turn = r.extra ? p : 1 - p; busy = false; if (turn === ctx.me) fixCur(); draw(b, r.extra ? st : undefined);
         say(turn === ctx.me ? (r.extra ? '⭐ Extra turn! Pick again.' : 'Your turn.') : (r.extra ? '👫 Your friend gets an extra turn…' : "👫 Your friend's turn…"));
-        drain();
+        drain(); if (ctx.bot) botKick();
       };
       step();
     }
@@ -507,8 +520,8 @@
     }
     function playAgain() {
       if (!b || !over || ctx.dead) return;
-      if (ctx.host) { if (KNet.send({ k: 'go' })) start(); else say('Could not reach your friend. Try again.'); }
-      else say(KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.');
+      if (ctx.host) { if (sendm({ k: 'go' })) start(); else say('Could not reach your friend. Try again.'); }
+      else say(sendm({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.');
     }
     const accept = d => {
       if (!d || typeof d !== 'object') return null; const k = d.k;
@@ -523,21 +536,21 @@
         const m = inbox.shift();
         if (m.k === 'go') { if (!ctx.host && (!b || over)) start(); }
         else if (!b) continue;
-        else if (m.k === 'again') { if (ctx.host && over && KNet.send({ k: 'go' })) start(); }
+        else if (m.k === 'again') { if (ctx.host && over && sendm({ k: 'go' })) start(); }
         else if (!over && turn === 1 - ctx.me && m.n === seqIn + 1 && MK.own(1 - ctx.me, m.p) && b[m.p] > 0) { seqIn++; run(1 - ctx.me, m.p); return; }
       }
     }
-    if (!saved) KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
+    if (!saved) KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); sendm({ k: 'go' }); } });
     KNet.onMessage(d => {
       if (!live() || ctx.dead) return; const m = accept(d); if (!m) return;
-      if (m.k === 'sy') { for (let j = m.n; j < mlog.length; j++) KNet.send({ k: 'mv', n: j + 1, p: mlog[j] }); return; } // friend is missing some of my moves
+      if (m.k === 'sy') { for (let j = m.n; j < mlog.length; j++) sendm({ k: 'mv', n: j + 1, p: mlog[j] }); return; } // friend is missing some of my moves
       if (inbox.length >= 30) inbox.shift(); inbox.push(m); save(); drain();
     });
     // the friend refreshed or came back: messages in the air may have been lost, so say how many of their moves I have (and restart them if they missed 'go')
     const resync = () => {
       if (!live() || ctx.dead || !b) return;
-      if (ctx.host && !over && !seqIn) { KNet.send({ k: 'go' }); mlog.forEach((p, j) => KNet.send({ k: 'mv', n: j + 1, p })); }
-      KNet.send({ k: 'sy', n: seqIn });
+      if (ctx.host && !over && !seqIn) { sendm({ k: 'go' }); mlog.forEach((p, j) => sendm({ k: 'mv', n: j + 1, p })); }
+      sendm({ k: 'sy', n: seqIn });
     };
     KNet.onResume(resync); KNet.onFriendBack(resync);
     KNet.onLeft(why => {
@@ -584,6 +597,59 @@
     // me = my fleet (the friend's shots land here). fv = what I know about the friend's waters: shots only, plus ships once they are reported sunk.
     let me = null, fv = null, phase = '', horiz = true, cur = [4, 4], myTurn = false, pending = null, seqIn = 0, seqOut = 0, myRdy = false, frRdy = false, won = false, m1 = '', m2 = '', la = null, held = null; // held: a shot that arrived while my own shot was still unanswered (after a refresh both sides can resend). la: my last answer to a shot (sent again if the friend asks twice)
     const nm = (r, c) => 'ABCDEFGHIJ'[c] + (r + 1);
+    // ----- the friend left or dropped: the computer takes over their side -----
+    // Their real fleet is gone with them, so the computer gets a NEW hidden fleet that fits everything already shown: no ship on a miss,
+    // every hit covered by a ship, every sunk ship exactly where it was reported. (Honest limit: it is a fresh, fair fleet, not the old one.)
+    let bBd = null;
+    const botFleet = () => {
+      const sunkIds = new Set(fv.ships.map(x => x.id)), hitCells = [];
+      for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) if (fv.shots[y][x] === 2 && !(fv.occ[y][x] >= 0)) hitCells.push([y, x]);
+      for (let t = 0; t < 6000; t++) {
+        const occ = Array.from({ length: 10 }, () => Array(10).fill(-1)), pl = []; let ok = true;
+        const put = (id, cells) => { cells.forEach(([y, x]) => occ[y][x] = id); pl[id] = cells; };
+        for (const sh of fv.ships) put(sh.id, sh.cells);
+        for (let id = 0; id < BS_SHIPS.length && ok; id++) {
+          if (sunkIds.has(id)) continue; const len = BS_SHIPS[id][1]; let done = false;
+          for (let k = 0; k < 80 && !done; k++) {
+            const h = rnd(2) === 0, r = rnd(h ? 10 : 11 - len), c = rnd(h ? 11 - len : 10), cells = bsCells(r, c, len, h);
+            if (cells.some(([y, x]) => occ[y][x] >= 0 || fv.shots[y][x] === 1 || (fv.shots[y][x] === 2 && fv.occ[y][x] >= 0)) || cells.every(([y, x]) => fv.shots[y][x] === 2)) continue;
+            put(id, cells); done = true;
+          }
+          if (!done) ok = false;
+        }
+        if (!ok || !hitCells.every(([y, x]) => occ[y][x] >= 0)) continue;
+        const bd = bsNew(); bd.occ = occ; bd.ships = pl.map((cells, id) => ({ name: BS_SHIPS[id][0], len: BS_SHIPS[id][1], cells })); bd.shots = fv.shots.map(r => r.slice());
+        return bd;
+      }
+      const bd = bsNew(); bsRandom(bd); return bd; // (should not happen) a fresh fleet that ignores the old shots
+    };
+    const botAnswer = d => {
+      if (!live() || !ctx.bot || !bBd || phase !== 'battle' || !pending || d.n !== pending.n) return;
+      const x = bsFire(bBd, d.r, d.c); if (!x) return;
+      const a = { k: 'a', n: d.n, r: d.r, c: d.c, s: x.res === 'miss' ? 0 : x.res === 'hit' ? 1 : 2 };
+      if (a.s === 2) { const id = bBd.occ[d.r][d.c], sh = bBd.ships[id]; a.i = id; a.z = [sh.cells[0][0], sh.cells[0][1], sh.cells[0][0] === sh.cells[sh.cells.length - 1][0] ? 1 : 0]; }
+      onMsg(a); botKick();
+    };
+    const botShoot = () => {
+      if (!live() || !ctx.bot || phase !== 'battle' || myTurn || pending) return;
+      const [r, c] = bsAi(me, Math.min(diff, 2)); onMsg({ k: 'f', n: seqIn + 1, r, c });
+    };
+    const botKick = () => setTimeout(botShoot, 1100);
+    const sendm = d => {
+      const r = KNet.send(d);
+      if (r && ctx.bot) {
+        if (d.k === 'f') setTimeout(() => botAnswer(d), 700);
+        else if (d.k === 'again') setTimeout(() => { if (live() && ctx.bot && phase === 'over') onMsg({ k: 'go' }); }, 400);
+      }
+      return r;
+    };
+    KNet.onTakeover(() => {
+      if (!live() || ctx.dead || !me || !fv) return false;
+      ctx.bot = true; bBd = botFleet(); frRdy = true;
+      if (phase === 'ready') battle();
+      else if (phase === 'battle') { if (pending) botAnswer(pending); else botKick(); }
+      return true;
+    });
     const left = bd => bd.ships.filter((s, i) => !bsSunk(bd, i)).length;
     function grid(bd, show, cls, prev, curOn) {
       let h = `<div class="kr-bg ${cls}">`;
@@ -639,6 +705,7 @@
     function start() {
       clearTimers(); me = bsNew(); fv = bsNew(); phase = 'place'; horiz = true; cur = [4, 4]; myTurn = false; pending = null; seqIn = seqOut = 0; myRdy = frRdy = won = false; m1 = m2 = ''; la = null; held = null;
       screen(); render();
+      if (ctx.bot) { bBd = botFleet(); frRdy = true; }
     }
     function rotate() { if (phase !== 'place') return; horiz = !horiz; render(); }
     function undo() { if (phase !== 'place') return; bsUndo(me); render(); }
@@ -646,14 +713,14 @@
     function place(r, c) { if (phase !== 'place') return; const sp = BS_SHIPS[me.ships.length]; if (!sp) return; const [y, x] = clampPos(r, c, sp[1]); beep([bsPlace(me, y, x, horiz) ? 392 : 200]); render(); }
     function ready() {
       if (phase !== 'place' || me.ships.length < BS_SHIPS.length || ctx.dead) return;
-      if (!KNet.send({ k: 'rdy' })) return;
+      if (!sendm({ k: 'rdy' })) return;
       myRdy = true; phase = 'ready'; if (frRdy) battle(); else render();
     }
-    function battle() { phase = 'battle'; myTurn = ctx.host; cur = [4, 4]; m1 = myTurn ? 'Battle begins! You fire first. Tap an enemy square.' : 'Battle begins! Your friend fires first…'; m2 = ''; render(); }
+    function battle() { phase = 'battle'; myTurn = ctx.host; cur = [4, 4]; m1 = myTurn ? 'Battle begins! You fire first. Tap an enemy square.' : 'Battle begins! Your friend fires first…'; m2 = ''; render(); if (ctx.bot) botKick(); }
     function fire(r, c) {
       if (phase !== 'battle' || !myTurn || pending || ctx.dead || !mia(r, 0, 9) || !mia(c, 0, 9) || fv.shots[r][c]) return;
       cur = [r, c];
-      if (!KNet.send({ k: 'f', n: seqOut + 1, r, c })) { m2 = 'Could not reach your friend. Try again.'; return render(); }
+      if (!sendm({ k: 'f', n: seqOut + 1, r, c })) { m2 = 'Could not reach your friend. Try again.'; return render(); }
       seqOut++; pending = { r, c, n: seqOut }; m1 = `You fired at ${nm(r, c)}…`; m2 = ''; beep([300]); render();
     }
     // the friend fired at my waters: I answer (they never see my fleet, only the result)
@@ -662,7 +729,7 @@
       const x = bsFire(me, d.r, d.c); if (!x) return; seqIn++;
       const a = { k: 'a', n: d.n, r: d.r, c: d.c, s: x.res === 'miss' ? 0 : x.res === 'hit' ? 1 : 2 };
       if (a.s === 2) { const id = me.occ[d.r][d.c], sh = me.ships[id]; a.i = id; a.z = [sh.cells[0][0], sh.cells[0][1], sh.cells[0][0] === sh.cells[sh.cells.length - 1][0] ? 1 : 0]; }
-      la = a; KNet.send(a);
+      la = a; sendm(a);
       m1 = `👫 Your friend fired at ${nm(d.r, d.c)}: ${x.res === 'miss' ? 'miss' : x.res === 'hit' ? 'hit!' : `it sank your ${x.ship.name}!`}`; m2 = '';
       if (bsAllSunk(me)) { phase = 'over'; m2 = 'Your friend sank your whole fleet. Good game!'; beep([330, 262, 196]); } else { myTurn = true; m2 = 'Your turn: tap an enemy square.'; }
       render();
@@ -688,26 +755,26 @@
     }
     function playAgain() {
       if (phase !== 'over' || ctx.dead) return;
-      if (ctx.host) { if (KNet.send({ k: 'go' })) start(); else { m2 = 'Could not reach your friend. Try again.'; render(); } }
-      else { m2 = KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.'; render(); }
+      if (ctx.host) { if (sendm({ k: 'go' })) start(); else { m2 = 'Could not reach your friend. Try again.'; render(); } }
+      else { m2 = sendm({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.'; render(); }
     }
     function onMsg(d) {
       if (!live() || ctx.dead || !d || typeof d !== 'object') return; const k = d.k;
       if (k === 'go') { if (!ctx.host && (!me || phase === 'over')) start(); return; }
       if (!me) return;
-      if (k === 'again') { if (ctx.host && phase === 'over' && KNet.send({ k: 'go' })) start(); }
+      if (k === 'again') { if (ctx.host && phase === 'over' && sendm({ k: 'go' })) start(); }
       else if (k === 'rdy') { if ((phase === 'place' || phase === 'ready') && !frRdy) { frRdy = true; if (phase === 'ready') battle(); } }
-      else if (k === 'f') { if (la && d.n === la.n && d.r === la.r && d.c === la.c) KNet.send(la); else if (pending) held = d; else onFire(d); } // asked again: my answer was lost
+      else if (k === 'f') { if (la && d.n === la.n && d.r === la.r && d.c === la.c) sendm(la); else if (pending) held = d; else onFire(d); } // asked again: my answer was lost
       else if (k === 'a') onAnswer(d);
     }
-    if (!saved) KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); KNet.send({ k: 'go' }); } });
+    if (!saved) KNet.onPeer(role => { if (!live()) return; ctx.host = role === 'host'; ctx.me = ctx.host ? 0 : 1; if (ctx.host) { start(); sendm({ k: 'go' }); } });
     KNet.onMessage(onMsg);
     // the friend refreshed or came back: anything I sent in the last moments may have been lost, so send it again (the receiver ignores what it already has)
     const resync = () => {
       if (!live() || ctx.dead || !me) return;
-      if (ctx.host && (phase === 'place' || phase === 'ready') && !frRdy && !seqIn && !seqOut) KNet.send({ k: 'go' });
-      if (myRdy && phase !== 'over') KNet.send({ k: 'rdy' });
-      if (pending) KNet.send({ k: 'f', n: pending.n, r: pending.r, c: pending.c });
+      if (ctx.host && (phase === 'place' || phase === 'ready') && !frRdy && !seqIn && !seqOut) sendm({ k: 'go' });
+      if (myRdy && phase !== 'over') sendm({ k: 'rdy' });
+      if (pending) sendm({ k: 'f', n: pending.n, r: pending.r, c: pending.c });
     };
     KNet.onResume(resync); KNet.onFriendBack(resync);
     KNet.onLeft(why => {

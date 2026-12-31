@@ -58,9 +58,11 @@
   const qNetSt = s => s && typeof s === 'object' && (s.h === 0 || s.h === 1) && qint(s.gn, 0, 1e6) && (s.ag === 0 || s.ag === 1) && (s.pa === 0 || s.pa === 1) ? { host: s.h === 1, gameNo: s.gn, again: s.ag === 1, peerAgain: s.pa === 1 } : null;
   function qOnline(key, code, h, st) {
     const net = { me: 1, host: false, gameNo: 0, dead: false, started: false, again: false, peerAgain: false, note: '' };
-    const begin = () => { net.again = net.peerAgain = false; net.note = ''; net.me = ((net.host ? 0 : 1) + net.gameNo) % 2 === 0 ? 1 : -1; h.begin(); };
+    // the friend left or dropped: the computer plays their side (h.botMove plays one move if it is the computer's turn)
+    net.kick = () => { clearTimeout(net.tk); net.tk = setTimeout(() => { if (h.cur(net) && net.bot && !net.dead && net.started) h.botMove(); }, 900); };
+    const begin = () => { net.again = net.peerAgain = false; net.note = ''; net.me = ((net.host ? 0 : 1) + net.gameNo) % 2 === 0 ? 1 : -1; h.begin(); if (net.bot) net.kick(); };
     const check = () => { if (net.again && net.peerAgain) { net.gameNo++; begin(); } };
-    net.ask = () => { if (net.dead || !h.over() || net.again) return; if (!KNet.send({ k: 'again' })) { net.note = 'Could not reach your friend.'; return h.draw(); } net.again = true; h.save(); h.draw(); check(); };
+    net.ask = () => { if (net.dead || !h.over() || net.again) return; if (!KNet.send({ k: 'again' })) { net.note = 'Could not reach your friend.'; return h.draw(); } net.again = true; if (net.bot) net.peerAgain = true; h.save(); h.draw(); check(); };
     if (st) { Object.assign(net, st, { started: true }); net.me = ((net.host ? 0 : 1) + net.gameNo) % 2 === 0 ? 1 : -1; } else KNet.leave();
     KNet.onPeer(role => { if (!h.cur(net) || net.started) return; net.started = true; net.host = role === 'host'; begin(); });
     KNet.onMessage(d => {
@@ -68,6 +70,7 @@
       if (d.k === 'again') { if (h.over()) { net.peerAgain = true; h.save(); h.draw(); check(); } return; }
       h.recv(d);
     });
+    KNet.onTakeover(() => { if (!h.cur(net) || !net.started || net.dead || !h.botMove) return false; net.bot = true; net.kick(); return true; });
     KNet.onLeft(why => {
       if (!h.cur(net)) return;
       net.dead = true; clearTimers();
@@ -259,7 +262,7 @@
       draw();
     }
     function status() {
-      if (net) return (g.over ? g.msg : g.pos.side === net.me ? (g.chk ? 'Check! Save your king. ' : '') + 'Your move (' + (net.me > 0 ? 'white' : 'black') + ')' : 'Waiting for your friend…' + (g.chk ? ' (check!)' : '')) + (net.note ? ' ' + net.note : '');
+      if (net) return (g.over ? g.msg : g.pos.side === net.me ? (g.chk ? 'Check! Save your king. ' : '') + 'Your move (' + (net.me > 0 ? 'white' : 'black') + ')' : (net.bot ? '🤖 The computer is playing…' : 'Waiting for your friend…') + (g.chk ? ' (check!)' : '')) + (net.note ? ' ' + net.note : '');
       return g.over ? g.msg : busy ? '🤖 Computer is thinking…' : duo() ? (g.pos.side > 0 ? 'Player 1 (white)' : 'Player 2 (black)') + (g.chk ? ': Check! Save your king.' : ': your move') : g.chk ? 'Check! Save your king. Your move.' : 'Your move (white)';
     }
     function draw() {
@@ -291,10 +294,10 @@
         g.msg = end === 'mate' ? (net ? (mine ? '🏆 Checkmate! You win!' : '🏆 Checkmate! Your friend wins this time!') : two.ch ? '🏆 Checkmate! ' + (human ? 'Player 1 (white)' : 'Player 2 (black)') + ' wins!' : human ? '🏆 Checkmate! You win!' : '🤖 Checkmate. The computer wins this time!') : '🤝 Draw (' + { stale: 'stalemate', fifty: '50 moves', insuf: 'not enough pieces', rep: 'same position 3 times' }[end] + ')';
         save(); draw(); if (end === 'mate' && (net ? mine : (human || two.ch))) win(net ? 'Checkmate! You beat your friend!' : two.ch ? (human ? 'Player 1' : 'Player 2') + ' wins by checkmate!' : 'Checkmate! You beat the computer!'); return;
       }
-      if (g.pos.side === -1 && !two.ch && !net) { busy = true; draw(); T(() => { if (!g.over) play(chPick(g.pos, lvl.ch), false); }, 80); } else { busy = false; save(); draw(); }
+      if (g.pos.side === -1 && !two.ch && !net) { busy = true; draw(); T(() => { if (!g.over) play(chPick(g.pos, lvl.ch), false); }, 80); } else { busy = false; save(); draw(); if (net && net.bot) net.kick(); }
     }
     function remote(d) { if (!g || !net) return; const m = chNetMove(g, d, net.me); if (m) play(m, true); }
-    const hooks = { id: 'kq-ch', cur: n => n === net, back: toMode, begin: newGame, recv: remote, over: () => !!g && g.over, draw: () => { if (g && $('#kq-ch-bd')) draw(); }, save };
+    const hooks = { id: 'kq-ch', cur: n => n === net, back: toMode, begin: newGame, recv: remote, botMove: () => { if (g && net && !g.over && g.pos.side !== net.me) play(chPick(g.pos, lvl.ch), true); }, over: () => !!g && g.over, draw: () => { if (g && $('#kq-ch-bd')) draw(); }, save };
     function online(code) { clearTimers(); g = null; sel = -1; targets = []; busy = false; kb = false; net = qOnline('chess', code, hooks); }
     // After a refresh: redraw the saved game for the same side and reconnect to the same room (moves are ignored until the friend is back). The mode screen wiped the saved game, so it is saved again.
     function resume() {
@@ -416,7 +419,7 @@
     const cands = () => g.moves.filter(m => pre.every((q, i) => m.path[i] === q));
     const jump = () => g.moves[0] && g.moves[0].caps.length;
     function status() {
-      if (net) return (g.over ? g.msg : g.side === net.me ? (jump() ? 'You must jump! ' : '') + 'Your move (' + (net.me > 0 ? 'red' : 'black') + ')' : 'Waiting for your friend…') + (net.note ? ' ' + net.note : '');
+      if (net) return (g.over ? g.msg : g.side === net.me ? (jump() ? 'You must jump! ' : '') + 'Your move (' + (net.me > 0 ? 'red' : 'black') + ')' : net.bot ? '🤖 The computer is playing…' : 'Waiting for your friend…') + (net.note ? ' ' + net.note : '');
       return g.over ? g.msg : busy ? '🤖 Computer is thinking…' : duo() ? (jump() ? 'Must jump! ' : '') + (g.side === 1 ? 'Player 1 (red)' : 'Player 2 (black)') + ': your move' : (jump() ? 'You must jump! Your move.' : 'Your move (red)');
     }
     function draw() {
@@ -448,10 +451,10 @@
         save(); draw(); if (net ? mine : (who === 1 || two.dk)) win(net ? 'You win at checkers!' : two.dk ? (who === 1 ? 'Player 1' : 'Player 2') + ' wins at checkers!' : 'You win at checkers!'); return;
       }
       if (end === 'draw') { g.msg = '🤝 Draw (no progress for 40 moves each)'; save(); draw(); return; }
-      if (who === 1 && !two.dk && !net) { busy = true; draw(); T(() => { if (!g.over) apply(dkPick(g.b, lvl.dk, -1), false); }, 120); } else { busy = false; save(); draw(); }
+      if (who === 1 && !two.dk && !net) { busy = true; draw(); T(() => { if (!g.over) apply(dkPick(g.b, lvl.dk, -1), false); }, 120); } else { busy = false; save(); draw(); if (net && net.bot) net.kick(); }
     }
     function remote(d) { if (!g || !net) return; const m = dkNetMove(g, d, net.me); if (m) apply(m, true); }
-    const hooks = { id: 'kq-dk', cur: n => n === net, back: toMode, begin: newGame, recv: remote, over: () => !!g && g.over, draw: () => { if (g && $('#kq-dk-bd')) draw(); }, save };
+    const hooks = { id: 'kq-dk', cur: n => n === net, back: toMode, begin: newGame, recv: remote, botMove: () => { if (g && net && !g.over && g.side !== net.me) apply(dkPick(g.b, lvl.dk, g.side), true); }, over: () => !!g && g.over, draw: () => { if (g && $('#kq-dk-bd')) draw(); }, save };
     function online(code) { clearTimers(); g = null; pre = []; busy = false; kb = false; net = qOnline('checkers', code, hooks); }
     // After a refresh: redraw the saved game for the same side and reconnect to the same room (moves are ignored until the friend is back). The mode screen wiped the saved game, so it is saved again.
     function resume() {

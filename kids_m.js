@@ -261,6 +261,14 @@
         net.inbox.push(m); drain();
       });
       KNet.onFriendBack(() => { if (net === ctx && !net.dead && net.waiting && !busy) { net.waiting = false; turn(); } }); // our roll request may have been lost
+      // the friend left or dropped: turn their rocket/frog into the computer and carry on from the same squares
+      KNet.onTakeover(() => {
+        if (net !== ctx || !st || net.me < 0 || stage !== 'play' || st.over) return false;
+        const me = net.me; net = null; bonus = true; count = 2;
+        st.pl.forEach((p, i) => { p.human = i === me; p.name = i === me ? (typeof kidName === 'string' && kidName ? kidName.slice(0, 10) : 'Player') : 'Computer'; });
+        if (!busy) { clearTimers(); turn(); } else list();
+        return true;
+      });
       KNet.onLeft(why => {
         if (net !== ctx) return;
         net.dead = true; clearTimers();

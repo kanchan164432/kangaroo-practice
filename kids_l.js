@@ -152,7 +152,7 @@
     const live = () => my === session && root();
     let st = null, disp = null, phase = 'setup', L = [], sel = 0, tokEls = {}, msgEl, turnEl, dieEl, dieBtn, net = null;
     const isHuman = p => net ? true : cfg.types[p] === 'H';
-    const label = p => net ? NAMES[st.colors[p]] + (p === net.me ? ' (You)' : net.party && net.bots.has(p) ? ' 🤖' : ' (Friend)') : NAMES[st.colors[p]] + (isHuman(p) ? (cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length === 1 ? ' (You)' : ' 🧒') : ' 🤖');
+    const label = p => net ? NAMES[st.colors[p]] + (p === net.me ? ' (You)' : net.bots && net.bots.has(p) ? ' 🤖' : ' (Friend)') : NAMES[st.colors[p]] + (isHuman(p) ? (cfg.types.slice(0, st.colors.length).filter(x => x === 'H').length === 1 ? ' (You)' : ' 🧒') : ' 🤖');
     const later = (f, ms) => timers.push(setTimeout(() => { if (live()) f(); }, ms));
     let auto = false;
     const mineNow = () => net ? st.turn === net.me : isHuman(st.turn);
@@ -283,11 +283,11 @@
       const p = st.turn, c = st.colors[p]; phase = 'roll'; L = []; renderTokens();
       turnEl.style.background = HEX[c]; turnEl.style.color = c === 2 ? '#3a2a00' : '#fff';
       const mine = net ? p === net.me : isHuman(p);
-      turnEl.textContent = DOT[c] + ' ' + label(p) + (net ? (mine ? ': your turn, roll the dice!' : net.party && net.bots.has(p) ? ' is playing...' : ': waiting for your friend…') : isHuman(p) ? ': roll the dice!' : ' is playing...');
+      turnEl.textContent = DOT[c] + ' ' + label(p) + (net ? (mine ? ': your turn, roll the dice!' : net.bots && net.bots.has(p) ? ' is playing...' : ': waiting for your friend…') : isHuman(p) ? ': roll the dice!' : ' is playing...');
       dieEl.style.borderColor = HEX[c]; placeDie();
       dieBtn.classList.toggle('ready', mine); $('#kl-lbl').textContent = mine ? 'Tap the dice' : '';
       if (!isHuman(p)) later(() => roll(false), 800);
-      if (net && net.party && net.host && net.bots.has(p)) later(() => { if (phase === 'roll' && st.turn === p) hostRoll(1 + rnd(6)); }, 800);
+      if (net && net.bots && net.host && net.bots.has(p)) later(() => { if (phase === 'roll' && st.turn === p) hostRoll(1 + rnd(6)); }, 800);
       kick(); autoStep();
     }
     function roll(byClick, forced) {
@@ -306,7 +306,7 @@
       const same = L.every(t => st.pos[p][t] === st.pos[p][L[0]]);
       if (!isHuman(p)) { later(() => move(aiPick(st, L, st.roll)), 600); return; }
       if (L.length === 1 || same) { say('Moving...'); later(() => move(L[0]), 500); return; }
-      if (net && net.party && net.bots.has(p)) { phase = 'pick'; renderTokens(); if (net.host) later(() => { if (phase === 'pick' && st.turn === p) hostMove(aiPick(st, L, st.roll)); }, 700); return; }
+      if (net && net.bots && net.bots.has(p)) { phase = 'pick'; renderTokens(); if (net.host) later(() => { if (phase === 'pick' && st.turn === p) hostMove(aiPick(st, L, st.roll)); }, 700); return; }
       phase = 'pick'; sel = 0; renderTokens();
       say(net && st.turn !== net.me ? 'Waiting for your friend to pick a token…' : 'Pick a glowing token (click it or press ' + L.map(t => t + 1).join(', ') + ')'); kick(); autoStep();
     }
@@ -389,8 +389,8 @@
     function ready(m) { // 'ok' = apply now, 'wait' = state still animating, 'drop' = not valid now
       const busy = phase === 'rolling' || phase === 'busy';
       if (net.host) {
-        if (m.k === 'req') return phase === 'roll' ? (st.turn === them(m) && !(net.party && net.bots.has(st.turn)) ? 'ok' : 'drop') : busy ? 'wait' : 'drop';
-        if (m.k === 'pick') return phase === 'pick' && st.turn === them(m) && L.includes(m.t) && !(net.party && net.bots.has(st.turn)) ? 'ok' : busy ? 'wait' : 'drop';
+        if (m.k === 'req') return phase === 'roll' ? (st.turn === them(m) && !(net.bots && net.bots.has(st.turn)) ? 'ok' : 'drop') : busy ? 'wait' : 'drop';
+        if (m.k === 'pick') return phase === 'pick' && st.turn === them(m) && L.includes(m.t) && !(net.bots && net.bots.has(st.turn)) ? 'ok' : busy ? 'wait' : 'drop';
         if (m.k === 'again') return phase === 'over' ? 'ok' : 'drop';
         if (m.k === 'sync') return busy ? 'wait' : phase === 'setup' ? 'drop' : 'ok';
         return 'drop';
@@ -462,7 +462,7 @@
     }
     function partyClose(bye) {
       if (!P) return; const c = P; P = null; c.ended = true; clearTimeout(c.rt); clearInterval(c.watch); (c.botT || []).forEach(clearTimeout);
-      try { if (bye && c.ws.readyState === 1) c.ws.send('{"t":"bye"}'); c.ws.close(); } catch (e) {}
+      try { if (bye && c.ws.readyState === 1) { if (c.started && !c.host) c.ws.send('{"t":"m","to":0,"d":{"k":"lv"}}'); c.ws.send('{"t":"bye"}'); } c.ws.close(); } catch (e) {}
       if (net && net.party) net.dead = true;
     }
     const pcode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = 'Q'; for (let i = 0; i < 3; i++) c += A[rnd(A.length)]; return c; };
@@ -521,10 +521,11 @@
         return;
       }
       if (o.t === 'up') { const was = c.up; c.up = o.up || []; if (!c.started) return partyLobby(c); return partyPresence(c, was); }
-      if (o.t === 'left') { c.ended = true; net.dead = true; clearTimers(); if (phase === 'over') { say('The host left.'); const a = $('#kl-again'); if (a) a.remove(); } else { phase = 'dead'; if (c.started) { say('The host left. The game is over.'); } else partyHome(), perr('The host left.'); } partyClose(false); return; }
+      if (o.t === 'left') { c.ended = true; net.dead = true; clearTimers(); if (phase === 'over') { say('The host left.'); const a = $('#kl-again'); if (a) a.remove(); } else { phase = 'dead'; if (c.started) { say('The host left, so this game cannot go on. Tap Leave to play the computer instead.'); } else partyHome(), perr('The host left.'); } partyClose(false); return; }
       if (o.t === 'm' && o.d && typeof o.d === 'object') {
         if (net !== ctx || net.dead) return;
         const d = o.d, f = o.f;
+        if (d.k === 'lv' && c.host && c.started && net.q) { const pi = net.q.indexOf(f); if (pi > 0) { clearTimeout(c.down[pi]); botSeat(pi, 'left the game'); } return; }
         if (!c.started && !(!c.host && (d.k === 'go' || d.k === 'snap'))) return;
         const m = accept(d); if (!m) return;
         if (c.host) { m.pi = net.q ? net.q.indexOf(f) : -1; m.f = f; if (m.pi < 0) return; }
@@ -555,18 +556,19 @@
         };
       }
     }
+    function botSeat(pi, why) { // the computer plays this seat from now on (host only)
+      if (!net || !net.bots || net.bots.has(pi) || !st.colors) return; net.bots.add(pi); say(NAMES[st.colors[pi]] + ' ' + why + '. The computer plays for them.'); hostSnap();
+      if (phase === 'roll' && st.turn === pi) later(() => { if (phase === 'roll' && st.turn === pi) hostRoll(1 + rnd(6)); }, 600);
+      else if (phase === 'pick' && st.turn === pi) later(() => { if (phase === 'pick' && st.turn === pi) hostMove(aiPick(st, L, st.roll)); }, 600);
+    }
     function partyPresence(c, was) { // a seat went down or came back during the game
       if (!net || !net.q) return;
       net.q.forEach((seat, pi) => {
         const nowUp = !!c.up[seat], wasUp = !!was[seat]; if (pi === net.me) return;
         if (nowUp && !wasUp) { clearTimeout(c.down[pi]); if (c.host) { net.bots.delete(pi); later(hostSnap, 400); } say(NAMES[st.colors[pi]] + ' is back!'); }
-        if (!nowUp && wasUp) {
+        if (!nowUp && wasUp && !(c.host && net.bots.has(pi))) {
           say(NAMES[st.colors[pi]] + ' lost the connection…');
-          if (c.host) c.down[pi] = setTimeout(() => {
-            if (P !== c || c.up[seat]) return; net.bots.add(pi); say(NAMES[st.colors[pi]] + ' is away. The computer plays for them.'); hostSnap();
-            if (phase === 'roll' && st.turn === pi) later(() => { if (phase === 'roll' && st.turn === pi) hostRoll(1 + rnd(6)); }, 600);
-            else if (phase === 'pick' && st.turn === pi) later(() => { if (phase === 'pick' && st.turn === pi) hostMove(aiPick(st, L, st.roll)); }, 600);
-          }, 20000);
+          if (c.host) c.down[pi] = setTimeout(() => { if (P !== c || c.up[seat]) return; botSeat(pi, 'is away'); }, 20000);
         }
       });
     }
@@ -588,6 +590,15 @@
         const m = accept(d); if (!m) return;
         if (net.inbox.length >= 8) net.inbox.shift();
         net.inbox.push(m); drain();
+      });
+      // the friend left or dropped: this side becomes the referee and the computer plays the other colour, same rules code as the party bots
+      KNet.onTakeover(() => {
+        if (net !== ctx || net.dead || !st || phase === 'setup') return false;
+        const bp = 1 - net.me; net.bots = new Set([bp]); net.host = true; net.inbox = [];
+        if (phase === 'waitroll') phase = 'roll'; else if (phase === 'waitmove') phase = 'pick'; // my request to the old host is lost: ask again by playing it myself
+        if (phase === 'roll') turnStart();
+        else if (phase === 'pick') { renderTokens(); if (st.turn === bp) later(() => { if (phase === 'pick' && st.turn === bp) hostMove(aiPick(st, L, st.roll)); }, 700); }
+        return true;
       });
       KNet.onLeft(why => {
         if (net !== ctx) return;

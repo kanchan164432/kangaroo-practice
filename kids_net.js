@@ -51,6 +51,28 @@
 
   let ws = null, role = '', code = '', game = '', O = {}, H = {}, hello = false, peer = false, ended = false, tries = 0;
   let resuming = false, fresh = false, recon = 0, tRecon = 0, banEl = null;
+  // ---------- COMPUTER TAKEOVER: when the friend leaves or drops, a game may turn the friend's seat into the computer ----------
+  // A game registers KNet.onTakeover(fn). fn(why) returns true if it switched itself to play against the computer from the exact
+  // position (why = 'left' | 'away' | 'lost'). While botted, KNet.send() quietly succeeds and KNet.connected is true, so the
+  // game's own code keeps working; the game plays the computer's moves locally. Games without fn keep the old behaviour.
+  const AWAY_MS = 20000;
+  let botted = false, tAway = 0, noteEl = null, tNote = 0;
+  function note(txt) {
+    if (!document.body) return;
+    if (noteEl) noteEl.remove(); clearTimeout(tNote);
+    noteEl = document.createElement('div'); noteEl.id = 'kn-note'; noteEl.setAttribute('role', 'status');
+    noteEl.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9500;background:#d3f9d8;border:3px solid #40c057;border-radius:18px;padding:10px 16px;font:700 17px system-ui,sans-serif;box-shadow:0 4px 12px #0004;text-align:center;max-width:92vw';
+    noteEl.textContent = txt; document.body.appendChild(noteEl);
+    tNote = setTimeout(() => { if (noteEl) { noteEl.remove(); noteEl = null; } }, 7000);
+  }
+  function tryTake(why) {
+    if (botted) return true;
+    if (!H.take) return false;
+    let r = false; try { r = !!H.take(why); } catch (e) { r = false; }
+    if (r) botted = true;
+    return r;
+  }
+  const NOTE = { left: '👋 Your friend left, so the computer is playing their turns now.', away: '📶 Your friend\'s connection dropped, so the computer is playing their turns now.', lost: '📶 The connection dropped, so the computer is playing your friend now.' };
   // ---------- keep the game across a refresh: session + saved game state live in sessionStorage (this tab only) ----------
   const SK = 'kn.sess', GK = 'kn.state';
   const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del: k => { try { sessionStorage.removeItem(k); } catch (e) {} } };
@@ -296,19 +318,19 @@
   }
   function tmHide() { clearInterval(tmInt); tmInt = 0; if (tmEl) tmEl.remove(); tmEl = null; tmMine = tmTheirs = false; tmZero = 0; }
   function tmIncoming(d) { tmTheirs = d.on === 1; tmLast = Date.now(); tmDraw(); }
-  function stopTimers() { clearTimeout(tConn); clearTimeout(tWait); clearInterval(tPing); clearInterval(tWatch); tConn = tWait = tPing = tWatch = 0; }
+  function stopTimers() { clearTimeout(tAway); tAway = 0; clearTimeout(tConn); clearTimeout(tWait); clearInterval(tPing); clearInterval(tWatch); tConn = tWait = tPing = tWatch = 0; }
   function teardown() {
     stopTimers();
     if (ws) { const s = ws; ws = null; s.onopen = s.onmessage = s.onclose = s.onerror = null; try { s.close(1000, 'bye'); } catch (e) {} }
     peer = hello = ended = false; tmHide(); lobby = false; atts = { mine: '', theirs: '', fired: false }; if (chipEl) { chipEl.remove(); chipEl = null; }
   }
-  function gameLeave() { try { if (atts.mine && ws && ws.readyState === 1 && peer) ws.send(JSON.stringify({ t: 'm', d: { k: 'kEnd' } })); } catch (e) {} H = {}; game = ''; atts = { mine: '', theirs: atts.theirs, fired: false }; tmHide(); closeModal(); }
+  function gameLeave() { botted = false; try { if (atts.mine && ws && ws.readyState === 1 && peer) ws.send(JSON.stringify({ t: 'm', d: { k: 'kEnd' } })); } catch (e) {} H = {}; game = ''; atts = { mine: '', theirs: atts.theirs, fired: false }; tmHide(); closeModal(); }
   function leaveRoom() { friendForget(code); lobby = false; leave(); }
-  function leave() { if (lobby && ws && hello) return gameLeave(); try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {} clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; friendResume = false; pendingGame = ''; unbanner(); clearSession(); teardown(); H = {}; role = ''; code = ''; closeModal(); }
+  function leave() { if (lobby && ws && hello) return gameLeave(); botted = false; try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {} clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; friendResume = false; pendingGame = ''; unbanner(); clearSession(); teardown(); H = {}; role = ''; code = ''; closeModal(); }
   function leaveGame() { if (lobby && ws && hello) { gameLeave(); showRoom(); return; } const b = O.onBack; leave(); if (b) b(); }
 
   function connect(r, c, res, keep) {
-    teardown(); role = r; code = c;
+    teardown(); botted = false; role = r; code = c;
     let s; try { s = new WebSocket(RELAY + c + '?role=' + (r === 'host' ? 'host' : 'join') + (res ? '&resume=1' : '') + (keep ? '&keep=1' : '')); } catch (e) { return fail('connect'); }
     ws = s;
     tConn = setTimeout(() => { if (ws === s && !hello) fail('timeout'); }, CONNECT_MS);
@@ -338,10 +360,15 @@
       if (H.peer) try { H.peer(role); } catch (e) {}
     } else if (o.t === 'away') {
       peer = false; if (!friendResume) banner("📶 Your friend's connection dropped. Waiting for them to come back…", true);
+      clearTimeout(tAway); tAway = 0;
+      if (H.take && !friendResume && !botted) tAway = setTimeout(() => { tAway = 0; if (!peer && !ended && ws) takeNow('away'); }, AWAY_MS);
     } else if (o.t === 'back') {
       if (lobby && friendResume) { peer = true; friendResume = false; resuming = false; lobbyPeer(); return; }
+      clearTimeout(tAway); tAway = 0;
+      if (botted) { peer = true; return; }
       peer = true; unbanner(); tmLast = Date.now(); if (tmMine) tmRaw(true); if (H.back) try { H.back(role); } catch (e) {}
     } else if (o.t === 'left') {
+      if (botted) return;
       lostFriend('left');
     } else if (o.t === 'err') {
       const why = o.reason; ended = true;
@@ -380,7 +407,17 @@
     banner('📶 Connection lost. Trying to reconnect…', true);
     tRecon = setTimeout(() => { if (ended || !role || !code) return; connect(role, code, true); }, recon === 1 ? 400 : 5000);
   }
+  // switch to the computer for good (2-player games): tell the relay we are done, drop the connection, keep the game on screen
+  function takeNow(why) {
+    if (lobby) { if (!tryTake(why)) return false; unbanner(); note(NOTE[why] || NOTE.left); return true; }
+    if (!tryTake(why)) return false;
+    try { if (ws && ws.readyState === 1 && hello) ws.send('{"t":"bye"}'); } catch (e) {}
+    clearTimeout(tRecon); recon = 0; resuming = false; fresh = false; friendResume = false; unbanner(); clearSession();
+    const keep = botted; teardown(); botted = keep; ended = true;
+    note(NOTE[why] || NOTE.left); return true;
+  }
   function lostFriend(why) {
+    if (!lobby && takeNow(why)) return;
     if (lobby && why === 'left') friendForget(code);
     clearTimeout(tRecon); unbanner(); clearSession(); teardown(); ended = true;
     const r = H.left ? (function () { try { return H.left(why); } catch (e) { return undefined; } })() : undefined;
@@ -416,6 +453,7 @@
   function takeState() { return pend ? pend.state : null; }
   function open(g, opts) { if (lobby && ws && peer) return attach(g, opts); if (opts) O = opts; closeModal(); viewStart(g); }
   function send(obj) {
+    if (botted) return true;
     if (!ws || ws.readyState !== 1 || !peer) return false;
     const d = clean(obj); if (d === undefined) return false;
     const s = JSON.stringify({ t: 'm', d }); if (s.length > MAX_MSG) return false;
@@ -439,6 +477,7 @@
     attCheck();
   }
   function friendEndedGame() {
+    if (takeNow('left')) return;
     const r = H.left ? (function () { try { return H.left('left'); } catch (e) { return undefined; } })() : undefined;
     gameLeave();
     if (r === 'quiet') return;
@@ -544,6 +583,6 @@
   window.KNet = {
     open, createRoom, joinRoom, createLobby, joinLobby, friendsHub, resumeFriend, leaveRoom, send, leave, leaveGame, explain, handleHash, handleResume, rejoin, takeState, saveState, games, fmt, normalise, clean, gameOfCode,
     onPeer: f => { H.peer = f; }, onMessage: f => { H.msg = f; }, onLeft: f => { H.left = f; }, onResume: f => { H.resume = f; }, onFriendBack: f => { H.back = f; },
-    get role() { return role; }, get connected() { return !!(ws && peer); }
+    get role() { return role; }, get connected() { return botted || !!(ws && peer); }, get botted() { return botted; }, onTakeover: f => { H.take = f; }
   };
 })();

@@ -409,7 +409,7 @@ ${m ? `<b>Royal marriage 👑:</b> if you hold both the King and the Queen of th
 
     // ---------- playing with other people: a "party" room on the relay (2 to 4 seats; the host's page is the referee) ----------
     const psend = (d, to) => { try { const n = C.net; if (n && n.ws && n.ws.readyState === 1) { const o = { t: 'm', d }; if (to !== undefined) o.to = to; n.ws.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
-    function pclose(bye) { const n = C.net; if (!n) return; C.net = null; n.ended = true; clearTimeout(n.rt); clearInterval(n.watch); (n.down || []).forEach(clearTimeout); try { if (bye && n.ws.readyState === 1) n.ws.send('{"t":"bye"}'); n.ws.close(); } catch (e) {} }
+    function pclose(bye) { const n = C.net; if (!n) return; C.net = null; n.ended = true; clearTimeout(n.rt); clearInterval(n.watch); (n.down || []).forEach(clearTimeout); try { if (bye && n.ws.readyState === 1) { if (n.started && !n.host) n.ws.send('{"t":"m","to":0,"d":{"k":"lv"}}'); n.ws.send('{"t":"bye"}'); } n.ws.close(); } catch (e) {} }
     function leave() { pclose(true); C.mode = 'solo'; twenty(vn); }
     const pcode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = vn === 28 ? 'N' : 'P'; for (let i = 0; i < 3; i++) c += A[Math.floor(Math.random() * A.length)]; return c; };
     const perr = t => { const e = q('#tw-perr'); if (e) e.textContent = t; };
@@ -462,12 +462,13 @@ ${m ? `<b>Royal marriage 👑:</b> if you hold both the King and the Queen of th
         return;
       }
       if (o.t === 'up') { const was = c.up; c.up = o.up || []; if (!c.started) return lobby(c); return presence(c, was); }
-      if (o.t === 'left') { c.ended = true; clearTimeout(C.dt); pclose(false); if (C.screen === 'table') { C.note = 'The host left. The game is over.'; draw(); q('#tw-a').innerHTML = ''; } else partyHome(), perr('The host left.'); return; }
+      if (o.t === 'left') { c.ended = true; clearTimeout(C.dt); pclose(false); if (C.screen === 'table') { C.note = 'The host left, so this game cannot go on. Tap Leave game to play the computer instead.'; draw(); q('#tw-a').innerHTML = ''; } else partyHome(), perr('The host left.'); return; }
       if (o.t === 'm' && o.d && typeof o.d === 'object') {
         if (C.net !== c) return;
         if (c.host) { // a friend wants to do something: only that seat's own turn is accepted
           if (!c.started || !ia(o.f, 1, 3)) return; const pos = POS[o.f];
           if (o.d.k === 'sync') return sendView(o.f);
+          if (o.d.k === 'lv') { clearTimeout(c.down[o.f]); if (C.humans.has(pos) && !C.bots.has(pos)) { C.bots.add(pos); C.note = nameOf(C.V, pos) + ' left. The computer plays for them.'; pub(); } return; }
           const a = decA(o.d); if (!a || !C.humans.has(pos) || C.bots.has(pos) || !C.S) return;
           if (act(C.S, pos, a)) pub(); else sendView(o.f); return;
         }

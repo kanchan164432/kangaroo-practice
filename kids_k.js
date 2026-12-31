@@ -431,6 +431,24 @@
     const ctx = otNet = { me: 0, host: false, dead: false };
     let b = null, turn = 1, over = false, last = -1, note = '', cur = 19, seqIn = 0, seqOut = 0, mine = []; // mine: my moves so far, so a lost one can be sent again
     const live = () => otNet === ctx;
+    // the friend left or dropped: the computer plays their colour from the same position
+    const botCol = () => -ctx.me;
+    const botMove = () => {
+      if (!live() || !ctx.bot || !b || over || turn !== botCol()) return;
+      const m = oAI(botCol() === -1 ? b : b.map(v => -v), Math.min(otLv, 2)); if (!oia(m, 0, 63) || b[m] || !oFlips(b, m, botCol()).length) return;
+      seqIn++; doMove(m, botCol());
+    };
+    const botKick = () => setTimeout(botMove, 800);
+    const sendm = d => {
+      const r = KNet.send(d);
+      if (r && ctx.bot) {
+        if (d.k === 'mv') botKick();
+        else if (d.k === 'again') setTimeout(() => { if (live() && ctx.bot && over) { onMsg({ k: 'go' }); botKick(); } }, 400);
+        else if (d.k === 'go') botKick();
+      }
+      return r;
+    };
+    KNet.onTakeover(() => { if (!live() || ctx.dead || !b) return false; ctx.bot = true; botKick(); return true; });
     const nm = p => p === ctx.me ? 'You' : 'Your friend';
     const count = () => [b.filter(v => v === 1).length, b.filter(v => v === -1).length];
     const draw = () => {
@@ -466,18 +484,18 @@
         if (!oMoves(b, -turn).length) finish();
         else { note = nm(turn) + (turn === ctx.me ? ' have' : ' has') + ' no move: pass. ' + (-turn === ctx.me ? 'Your move' : 'Waiting for your friend…'); turn = -turn; }
       }
-      draw(); save();
+      draw(); save(); if (ctx.bot && !over && turn === botCol()) botKick();
     };
     function place() {
       if (!b || ctx.dead || over || turn !== ctx.me) return draw();
       if (!oFlips(b, cur, turn).length) { note = 'Play on a dotted square'; return draw(); }
-      if (!KNet.send({ k: 'mv', n: seqOut + 1, i: cur })) { note = 'Could not reach your friend. Try again.'; return draw(); }
+      if (!sendm({ k: 'mv', n: seqOut + 1, i: cur })) { note = 'Could not reach your friend. Try again.'; return draw(); }
       seqOut++; mine.push(cur); doMove(cur, ctx.me);
     }
     function again() {
       if (!b || !over || ctx.dead) return;
-      if (ctx.host) { if (KNet.send({ k: 'go' })) start(); else { note = 'Could not reach your friend. Try again.'; draw(); } }
-      else { note = KNet.send({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.'; draw(); }
+      if (ctx.host) { if (sendm({ k: 'go' })) start(); else { note = 'Could not reach your friend. Try again.'; draw(); } }
+      else { note = sendm({ k: 'again' }) ? 'Asked your friend to start again…' : 'Could not reach your friend. Try again.'; draw(); }
     }
     // strict checks of what the friend sent; anything odd is ignored
     function onMsg(d) {
@@ -485,22 +503,22 @@
       const k = d.k;
       if (k === 'go') { if (!ctx.host && (!b || over)) start(); return; }
       if (!b) return;
-      if (k === 'sy') { if (oia(d.n, 0, 1e6)) for (let j = d.n; j < mine.length; j++) KNet.send({ k: 'mv', n: j + 1, i: mine[j] }); return; } // friend is missing some of my moves
-      if (k === 'again') { if (ctx.host && over && KNet.send({ k: 'go' })) start(); return; }
+      if (k === 'sy') { if (oia(d.n, 0, 1e6)) for (let j = d.n; j < mine.length; j++) sendm({ k: 'mv', n: j + 1, i: mine[j] }); return; } // friend is missing some of my moves
+      if (k === 'again') { if (ctx.host && over && sendm({ k: 'go' })) start(); return; }
       if (k !== 'mv' || over || turn !== -ctx.me || !oia(d.n, 1, 1e6) || d.n !== seqIn + 1 || !oia(d.i, 0, 63) || b[d.i] || !oFlips(b, d.i, -ctx.me).length) return;
       seqIn++; doMove(d.i, -ctx.me);
     }
     if (!saved) KNet.onPeer(role => {
       if (!live()) return;
       ctx.host = role === 'host'; ctx.me = ctx.host ? 1 : -1;
-      if (ctx.host) { start(); KNet.send({ k: 'go' }); }
+      if (ctx.host) { start(); sendm({ k: 'go' }); }
     });
     KNet.onMessage(onMsg);
     // the friend refreshed or came back: messages in the air may have been lost, so say how many of their moves I have (and restart them if they missed 'go')
     const resync = () => {
       if (!live() || ctx.dead || !b) return;
-      if (ctx.host && !over && !seqIn) { KNet.send({ k: 'go' }); mine.forEach((i, j) => KNet.send({ k: 'mv', n: j + 1, i })); }
-      KNet.send({ k: 'sy', n: seqIn });
+      if (ctx.host && !over && !seqIn) { sendm({ k: 'go' }); mine.forEach((i, j) => sendm({ k: 'mv', n: j + 1, i })); }
+      sendm({ k: 'sy', n: seqIn });
     };
     KNet.onResume(resync); KNet.onFriendBack(resync);
     KNet.onLeft(why => {
