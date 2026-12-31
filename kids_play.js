@@ -13,16 +13,32 @@
     + 'html.kz-pm .n3-box{max-width:min(1100px,100%)}html.kz-pm .n3-fc .n3-c,html.kz-pm .n3-fc .n3-em,html.kz-pm .n3-top .n3-c,html.kz-pm .n3-top .n3-em{--h:clamp(56px,min(11vw,13vh),104px);--f:clamp(12px,min(3vw,3.4vh),22px)}html.kz-pm .n3-fc .n3-col.cl .n3-c{margin-top:calc(var(--h) * -1 + clamp(16px,min(3.6vw,4.4vh),34px))}html.kz-pm .n3-fc .n3-col.cl .n3-c:first-child{margin-top:0}'
     + 'html.kz-pm #layout{display:block;max-width:none;margin:0}html.kz-pm .wrap{max-width:none;padding:6px 6px 14px}'
     + 'html.kz-pm .n6-box{max-width:min(1100px,100%)}'
-    + '@media(max-width:520px){#kp-bar .kp-t{display:none}}';
+    + '#kp-list{display:none}html.kz-pm.kp-hasl #kp-list{display:flex;flex-direction:column;gap:6px;position:fixed;left:0;top:46px;bottom:0;width:74px;overflow-y:auto;overflow-x:hidden;padding:8px 5px;background:#33316bf2;z-index:55;-webkit-overflow-scrolling:touch}'
+    + '#kp-list button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:12px;background:#ffffff1f;color:#fff;padding:6px 2px;cursor:pointer;font:600 10px/1.1 system-ui,sans-serif;touch-action:manipulation}#kp-list button span{font-size:26px;line-height:1}#kp-list button.on{background:#fff;color:#33316b;box-shadow:0 0 0 3px #fab005}#kp-list button small{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+    + 'html.kz-pm.kp-hasl #layout{margin-left:74px}html.kz-pm.kp-hasl .kc-pegs{max-width:100%}'
+    + '@media(max-width:520px){#kp-bar .kp-t{display:none}html.kz-pm.kp-hasl #kp-list{width:58px}#kp-list button small{display:none}html.kz-pm.kp-hasl #layout{margin-left:58px}}';
   document.head.appendChild(css);
   var bar = document.createElement('div'); bar.id = 'kp-bar';
   bar.innerHTML = '<button type="button" id="kp-m" aria-label="Back to the games menu">⬅ Menu</button><b id="kp-t"></b>'
-    + '<button type="button" id="kp-r" aria-label="Rules">📖</button><button type="button" id="kp-s" aria-label="Sound">🔊</button><button type="button" id="kp-f" class="kp-t" aria-label="Full screen">⛶</button><button type="button" id="kp-x" aria-label="Show the page around the game">▢</button>';
+    + '<button type="button" id="kp-r" aria-label="Rules">📖</button><button type="button" id="kp-s" aria-label="Sound">🔊</button><button type="button" id="kp-x" aria-label="Show the page around the game">▢</button><button type="button" id="kp-f" aria-label="Full screen" title="Full screen">⛶</button>';
   document.body.appendChild(bar);
+  var list = document.createElement('div'); list.id = 'kp-list'; list.setAttribute('aria-label', 'Games for this age'); document.body.appendChild(list); var listKey = '';
+  var drawList = function (g) {
+    var m = /^#play=(\d+)\|/.exec(decodeURIComponent(location.hash)), b = m ? +m[1] : -1, ok = g && on && b >= 0 && b <= 3 && typeof bandGames === 'function';
+    de.classList.toggle('kp-hasl', !!ok); if (!ok) { listKey = ''; return; }
+    var cur = decodeURIComponent(location.hash.slice(6)).split('|').slice(1).join('|').trim().toLowerCase();
+    if (listKey !== b + '|' + cur) {
+      listKey = b + '|' + cur; var hid = window.FZ_HIDDEN || [];
+      list.innerHTML = bandGames(b).filter(function (x) { return hid.indexOf(String(x[1]).trim()) < 0; }).map(function (x) { var n = String(x[1]).trim(); return '<button type="button" data-n="' + n.replace(/"/g, '&quot;') + '" title="' + n.replace(/"/g, '&quot;') + '"' + (n.toLowerCase() === cur ? ' class="on"' : '') + '><span>' + x[0] + '</span><small>' + n + '</small></button>'; }).join('');
+      list.querySelectorAll('button').forEach(function (bt) { bt.onclick = function () { if (bt.classList.contains('on')) return; location.hash = '#play=' + encodeURIComponent(b + '|' + bt.dataset.n); }; });
+      var on1 = list.querySelector('.on'); if (on1 && on1.scrollIntoView) on1.scrollIntoView({ block: 'nearest' });
+    }
+  };
   var pref = true, lastKey = '', on = false;
   var inGame = function () { return /^#play=/.test(location.hash) && !app.querySelector('.menu .big') && !app.querySelector('.kz'); };
   var fsOK = !!(de.requestFullscreen || de.webkitRequestFullscreen), isFs = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement); };
-  if (!fsOK) bar.querySelector('#kp-f').style.display = 'none';
+  var fb = function () { var f = document.getElementById('kp-f'); if (f) { f.textContent = isFs() ? '✕' : '⛶'; f.title = isFs() ? 'Leave full screen' : 'Full screen'; } };
+  document.addEventListener('fullscreenchange', fb); document.addEventListener('webkitfullscreenchange', fb);
   var click = function (id) { var e = document.getElementById(id); if (e) e.click(); };
   var upd = function () {
     var g = inGame();
@@ -31,6 +47,7 @@
     var want = g && pref;
     if (want !== on) { on = want; de.classList.toggle('kz-pm', on); window.scrollTo(0, 0); }
     if (g) { var h = decodeURIComponent(location.hash.slice(6)).split('|'); document.getElementById('kp-t').textContent = h[1] || ''; }
+    drawList(g);
     var x = document.getElementById('kp-x'); if (x) x.title = 'Show the page around the game';
     var r = document.getElementById('kp-r'); if (r) r.style.display = (document.getElementById('hp') || app.querySelector('#n6-h-r,[class$="-ins"]')) ? '' : 'none';
   };
@@ -45,6 +62,7 @@
   document.getElementById('kp-s').onclick = function () { click('snd'); };
   document.getElementById('kp-x').onclick = function () { pref = false; sched(); };
   document.getElementById('kp-f').onclick = function () {
+    if (!fsOK) { pref = true; sched(); return; }
     try { if (isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else { var r = (de.requestFullscreen || de.webkitRequestFullscreen).call(de); if (r && r.catch) r.catch(function () {}); } } catch (e) {}
   };
   // when the page is shown again, a small button brings play mode back
