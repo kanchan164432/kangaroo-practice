@@ -199,12 +199,49 @@
     g('kd-ci').focus();
   }
   // ---------------------------------------------------------------- 6. minesweeper
-  let msLevel = 0;
+  let msLevel = 0, msNG = (() => { try { return localStorage.getItem('kd.ng') !== '0'; } catch (e) { return true; } })();
   const MSL = [{ n: 'Easy', N: 9, M: 10, cs: 'min(48px,calc((100vw - 52px) / 9 - 4px))' }, { n: 'Medium', N: 12, M: 28, cs: 'min(40px,calc((100vw - 52px) / 12 - 4px))' }, { n: 'Hard', N: 16, M: 55, cs: 'min(34px,calc((100vw - 52px) / 16 - 4px))' }];
+  // No-guess boards: the board is made only if a solver (single-number and pair rules, no guessing) can clear it from the first click.
+  function msNb(N) { return i => { const r = Math.floor(i / N), c = i % N, o = []; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const rr = r + y, cc = c + x; if ((y || x) && rr >= 0 && rr < N && cc >= 0 && cc < N) o.push(rr * N + cc); } return o; }; }
+  function msSolvable(mine, N, M, start) {
+    const NN = N * N, nb = msNb(N), NBS = []; for (let i = 0; i < NN; i++) NBS.push(nb(i));
+    const cnt = mine.map((_, i) => NBS[i].filter(j => mine[j]).length);
+    const st = new Uint8Array(NN); // 0 unknown, 1 open, 2 known mine
+    let opened = 0; const q = [];
+    const openCell = i => { if (st[i] !== 0) return; st[i] = 1; opened++; if (cnt[i] === 0) NBS[i].forEach(j => { if (st[j] === 0) q.push(j); }); while (q.length) openCell(q.pop()); };
+    openCell(start);
+    for (let guard = 0; guard < 400; guard++) {
+      if (opened === NN - M) return true;
+      let prog = false; const cons = [];
+      for (let i = 0; i < NN; i++) if (st[i] === 1 && cnt[i] > 0) {
+        let r = cnt[i]; const U = []; NBS[i].forEach(j => { if (st[j] === 2) r--; else if (st[j] === 0) U.push(j); });
+        if (!U.length) continue;
+        if (r === 0) { U.forEach(j => openCell(j)); prog = true; continue; }
+        if (r === U.length) { U.forEach(j => { st[j] = 2; }); prog = true; continue; }
+        cons.push([U, r]);
+      }
+      if (prog) continue;
+      outer: for (let a = 0; a < cons.length; a++) for (let b = 0; b < cons.length; b++) {
+        if (a === b) continue; const [UA, ra] = cons[a], [UB, rb] = cons[b];
+        if (UA.length >= UB.length || !UA.every(x => UB.includes(x))) continue;
+        const D = UB.filter(x => !UA.includes(x)), rd = rb - ra;
+        if (rd === 0) { D.forEach(j => openCell(j)); prog = true; break outer; }
+        if (rd === D.length) { D.forEach(j => { st[j] = 2; }); prog = true; break outer; }
+      }
+      if (!prog) return false;
+    }
+    return opened === NN - M;
+  }
+  function msGen(N, M, cur, maxMs) {
+    const NN = N * N, nb = msNb(N), ban = new Set([cur, ...nb(cur)]), cand = [...Array(NN).keys()].filter(i => !ban.has(i));
+    const t0 = Date.now(); let tries = 0, mine;
+    do { tries++; mine = Array(NN).fill(0); for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; } cand.slice(0, M).forEach(i => mine[i] = 1); if (msSolvable(mine, N, M, cur)) return { mine, tries, ok: true }; } while (Date.now() - t0 < maxMs);
+    return { mine, tries, ok: false };
+  }
   function mines() {
     const N = MSL[msLevel].N, M = MSL[msLevel].M, NN = N * N, nb = i => { const r = Math.floor(i / N), c = i % N, o = []; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const rr = r + y, cc = c + x; if ((y || x) && rr >= 0 && rr < N && cc >= 0 && cc < N) o.push(rr * N + cc); } return o; };
     clearTimers(); let mine = null, cnt = [], open = Array(NN).fill(0), flag = Array(NN).fill(0), over = false, fm = false, cur = Math.floor(NN / 2), t0 = 0, tEnd = 0, tInt = 0, paused = 0, pAt = 0;
-    app.innerHTML = `<div id="kd-msr"><h1>Minesweeper 💣</h1><div class="kd-ins">Open every safe square. A number = mines touching it. Right-click, F key or 🚩 mode puts a flag. Arrows move, Space opens.</div><div class="kd-row" id="kd-msl">${MSL.map((l, i) => `<button class="pill" data-l="${i}" type="button" style="${i === msLevel ? 'background:#ffd43b' : ''}">${l.n}</button>`).join(' ')}</div><div class="kd-sm" id="kd-msi"></div><div class="kd-sm" id="kd-mst" style="font-weight:800">⏱ 0:00</div><div class="kd-g kd-ms" id="kd-msg" style="--cs:${MSL[msLevel].cs};grid-template-columns:repeat(${N},auto)"></div><button class="pill" id="kd-msf">🚩 Flag mode: off</button> <button class="pill" id="kd-msp" type="button" disabled>⏸ Pause</button> <button class="pill" id="kd-msn">🔄 New game</button></div>`;
+    app.innerHTML = `<div id="kd-msr"><h1>Minesweeper 💣</h1><div class="kd-ins">Open every safe square. A number = mines touching it. Right-click, F key or 🚩 mode puts a flag. Arrows move, Space opens.</div><div class="kd-row" id="kd-msl">${MSL.map((l, i) => `<button class="pill" data-l="${i}" type="button" style="${i === msLevel ? 'background:#ffd43b' : ''}">${l.n}</button>`).join(' ')}</div><div class="kd-row"><button class="pill" id="kd-ng" type="button" aria-pressed="${msNG}" title="Every board can be cleared by logic, with no guessing">🧠 No-guess boards: ${msNG ? 'ON' : 'off'}</button></div><div class="kd-sm" id="kd-ngn" style="font-weight:700">${msNG ? '✅ Every board can be solved by logic. No guessing needed, so please do not guess: look for the numbers that tell you for sure.' : 'No-guess boards are off, so some boards may need a guess.'}</div><div class="kd-sm" id="kd-msi"></div><div class="kd-sm" id="kd-mst" style="font-weight:800">⏱ 0:00</div><div class="kd-g kd-ms" id="kd-msg" style="--cs:${MSL[msLevel].cs};grid-template-columns:repeat(${N},auto)"></div><button class="pill" id="kd-msf">🚩 Flag mode: off</button> <button class="pill" id="kd-msp" type="button" disabled>⏸ Pause</button> <button class="pill" id="kd-msn">🔄 New game</button></div>`;
     const NC = ['', '#1c7ed6', '#2f9e44', '#e03131', '#5f3dc4', '#c2255c', '#0c8599', '#212529', '#868e96'];
     const draw = () => {
       g('kd-msi').textContent = '💣 ' + (M - flag.reduce((a, b) => a + b, 0)) + (over && mine && !open.every((v, i) => v || mine[i]) ? '   Boom! Press New game' : '');
@@ -218,7 +255,7 @@
     const toggle = () => { if (paused || over || open[cur]) return; flag[cur] ^= 1; beep([440]); draw(); };
     const act = () => {
       if (over || paused) return; if (fm) return toggle(); if (open[cur] || flag[cur]) return;
-      if (!mine) { const ban = new Set([cur, ...nb(cur)]); mine = Array(NN).fill(0); shuffle([...Array(NN).keys()].filter(i => !ban.has(i))).slice(0, M).forEach(i => mine[i] = 1); cnt = mine.map((_, i) => nb(i).filter(j => mine[j]).length); t0 = Date.now(); tInt = setInterval(tt, 250); g('kd-msp').disabled = false; }
+      if (!mine) { const ban = new Set([cur, ...nb(cur)]); { const gm = msNG ? msGen(N, M, cur, 700) : null; if (gm && gm.ok) mine = gm.mine; else { mine = Array(NN).fill(0); shuffle([...Array(NN).keys()].filter(i => !ban.has(i))).slice(0, M).forEach(i => mine[i] = 1); } } cnt = mine.map((_, i) => nb(i).filter(j => mine[j]).length); t0 = Date.now(); tInt = setInterval(tt, 250); g('kd-msp').disabled = false; }
       if (mine[cur]) { over = true; tEnd = Date.now(); clearInterval(tInt); tt(); g('kd-msp').disabled = true; beep([150, 100, 80]); return draw(); }
       const q = [cur]; open[cur] = 1; while (q.length) { const i = q.pop(); if (cnt[i] === 0) nb(i).forEach(j => { if (!open[j] && !flag[j]) { open[j] = 1; q.push(j); } }); }
       beep([380]); draw();
@@ -229,7 +266,7 @@
       if (!paused) { paused = 1; pAt = Date.now(); clearInterval(tInt); gr.style.cssText += ';filter:blur(9px) grayscale(.6);opacity:.45;pointer-events:none;user-select:none'; { const ov = document.createElement('div'); ov.id = 'kd-pov'; ov.textContent = '⏸ Paused'; const r = gr.getBoundingClientRect(), p = gr.offsetParent || document.body, pr = p.getBoundingClientRect(); ov.style.cssText = 'position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;font:800 28px sans-serif;color:#1f2a6b;text-shadow:0 1px 6px #fff;pointer-events:none;left:' + (r.left - pr.left) + 'px;top:' + (r.top - pr.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; p.appendChild(ov); } g('kd-msi').textContent = '⏸ Paused. The board is faded so moves are hidden. Press Resume to continue.'; b.textContent = '▶ Resume'; }
       else { paused = 0; t0 += Date.now() - pAt; tInt = setInterval(tt, 250); gr.style.filter = ''; gr.style.opacity = ''; gr.style.pointerEvents = ''; gr.style.userSelect = ''; { const ov = document.getElementById('kd-pov'); if (ov) ov.remove(); } b.textContent = '⏸ Pause'; draw(); } };
     g('kd-msp').onclick = pz;
-    g('kd-msf').onclick = () => setFm(!fm); g('kd-msn').onclick = () => { clearInterval(tInt); mines(); }; g('kd-msl').querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { msLevel = +b.dataset.l; clearInterval(tInt); mines(); }; }); draw();
+    g('kd-ng').onclick = () => { msNG = !msNG; try { localStorage.setItem('kd.ng', msNG ? '1' : '0'); } catch (e) {} clearInterval(tInt); mines(); }; g('kd-msf').onclick = () => setFm(!fm); g('kd-msn').onclick = () => { clearInterval(tInt); mines(); }; g('kd-msl').querySelectorAll('[data-l]').forEach(b => { b.onclick = () => { msLevel = +b.dataset.l; clearInterval(tInt); mines(); }; }); draw();
     bindKey('ms', 'kd-msr', e => {
       if (ARR[e.key]) { e.preventDefault(); const [dr, dc] = ARR[e.key]; cur = Math.max(0, Math.min(N - 1, Math.floor(cur / N) + dr)) * N + Math.max(0, Math.min(N - 1, cur % N + dc)); draw(); }
       else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(); }
@@ -337,7 +374,7 @@
       else if (k === 'Enter' || k === '=') { e.preventDefault(); go(); }
     });
   }
-  if (window.KD_TEST) window.KD_TEST.api = { genAlg, genNum, genSudoku, countSol, genLights, loNb, caesar, PH, slideLine, lines, solution24, check24, evalTokens, set24, isPrime, nFactors, gcd, lcm };
+  if (window.KD_TEST) window.KD_TEST.api = { msSolvable, msGen, genAlg, genNum, genSudoku, countSol, genLights, loNb, caesar, PH, slideLine, lines, solution24, check24, evalTokens, set24, isPrime, nFactors, gcd, lcm };
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🧮', 'Algebra', 'Solve for x', '#4263eb', algebra],
     ['🔐', 'Primes & factors', 'HCF, LCM, primes', '#7048e8', primes],
