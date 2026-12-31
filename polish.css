@@ -1,0 +1,67 @@
+/* polish.css: shared finish layer (motion, theme, focus, chrome). Safe to load on any page. */
+:root{--kz-fg:#1d1b4b;--kz-ease:cubic-bezier(.2,.8,.2,1)}
+.kz-skip{position:fixed;left:8px;top:-60px;z-index:100000;background:#1d1b4b;color:#fff;padding:10px 16px;border-radius:12px;font:700 16px system-ui,sans-serif;text-decoration:none;transition:top .15s}
+.kz-skip:focus{top:8px;outline:3px solid #ffd43b}
+.kz-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* chrome controls */
+.kz-ctl{display:inline-flex;gap:8px;align-items:center}
+.kz-btn{font:inherit;font-size:24px;line-height:1;min-width:44px;min-height:44px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#1d1b4b;box-shadow:0 3px 0 #0002;cursor:pointer;padding:0;transition:transform .12s var(--kz-ease),box-shadow .12s}
+header.sh .kz-btn{margin-left:0;font-size:22px}
+header.sh .kz-ctl{margin-left:auto}
+header.sh .brand{margin-right:0}
+.kz-btn:active{transform:scale(.94)}
+header button,header.sh a,.kz-btn,.tabs button,.go,.ops button{min-height:44px}
+header button{min-width:44px}
+header.sh{background:#3c58d6}
+/* focus rings for keyboard users */
+:focus-visible{outline:3px solid #ffb300;outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffb300;outline-offset:3px;box-shadow:0 0 0 6px #1d1b4b55}
+/* press and hover */
+button,.big,.tile,.go,.btn,.opt,.age,.ani,.tabs button{transition:transform .12s var(--kz-ease),box-shadow .15s,filter .15s}
+@media(hover:hover){
+.big:hover,.age:hover,.card[onclick]:hover,a.card:hover,.fg a:hover,.clk:hover{transform:translateY(-3px)}
+.tile:hover,.go:hover,.ani:hover,.btn:hover{transform:translateY(-2px)}
+}
+button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+.big:active,.tile:active,.go:active,.ani:active{transform:translateY(5px) scale(.97)}
+.card,.gp,.fg a,.jb{border-radius:20px}
+.card,.gp{box-shadow:0 6px 18px #1d1b4b1f}
+/* transitions between menu and game */
+.kzp-in{animation:kzp-in .22s var(--kz-ease) both}
+@keyframes kzp-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* win overlay */
+#kz-win{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff6c999,#0000 65%)}
+#kz-win.on{animation:kz-win 2.1s ease both}
+#kz-win .t{font-size:clamp(80px,26vw,160px);line-height:1;animation:kz-bounce .7s var(--kz-ease) both;filter:drop-shadow(0 8px 12px #0004)}
+#kz-win .m{margin-top:8px;font:800 clamp(22px,6vw,40px) system-ui,sans-serif;color:#fff;background:#6741d9;border-radius:40px;padding:8px 26px;box-shadow:0 6px 0 #0003;max-width:90vw;text-align:center}
+#kz-win .s{position:absolute;left:50%;top:50%;font-size:clamp(22px,6vw,36px);animation:kz-burst 1.2s ease-out both;animation-delay:var(--d,0s)}
+@keyframes kz-win{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes kz-bounce{0%{transform:scale(.2) rotate(-12deg)}60%{transform:scale(1.15) rotate(4deg)}100%{transform:none}}
+@keyframes kz-burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.1);opacity:0}}
+/* loading and offline */
+.kz-spin{display:flex;justify-content:center;padding:60px 0}
+.kz-spin i{width:46px;height:46px;border-radius:50%;border:6px solid #5f7dff33;border-top-color:#5f7dff;animation:kz-rot .8s linear infinite}
+@keyframes kz-rot{to{transform:rotate(360deg)}}
+.kz-off{margin:8px auto;max-width:640px;text-align:center;background:#fff3bf;color:#4d3b00;border:2px solid #f59f00;border-radius:14px;padding:8px 14px;font:700 15px system-ui,sans-serif}
+/* dark theme: chrome only, never game boards */
+html.kz-dark{color-scheme:dark}
+html.kz-dark body{background:#14172e;color:#e8eaff}
+html.kz-dark header.sh{background:#232a63}
+html.kz-dark header:not(.sh) #site,html.kz-dark header>div,html.kz-dark header>span:not(.kz-ctl),html.kz-dark #stars,html.kz-dark header button,html.kz-dark .kz-btn{background:#2b3170;color:#f3f4ff}
+html.kz-dark #site{color:#f3f4ff}
+html.kz-dark .card,html.kz-dark .gp,html.kz-dark .fg a,html.kz-dark .jb,html.kz-dark .sc,html.kz-dark .tabs button:not([aria-selected=true]){background:#1f2450;color:#e8eaff;border-color:#4a53a8}
+html.kz-dark .lead,html.kz-dark .muted,html.kz-dark p{color:#c9ceff}
+html.kz-dark .sm a:not(.btn):not(.clk):not(.card){color:#9db4ff}
+html.kz-dark h1,html.kz-dark h2,html.kz-dark h3,html.kz-dark .q,html.kz-dark .word,html.kz-dark .msg{color:#f3f4ff}
+html.kz-dark #side .cap{opacity:1;color:#c9ceff}
+html.kz-dark .kz-off{background:#4d3b00;color:#fff3bf}
+@media(prefers-reduced-motion:reduce){
+.kzp-in,#kz-win .t,#kz-win .s,.kz-spin i{animation:none}
+#kz-win.on{animation:kz-win 1.6s steps(1) both}
+#kz-win .s{display:none}
+.fall,.pic,.bal{animation:none!important}
+button,.big,.tile,.go,.btn,.opt,.age,.ani,.kz-btn{transition:none}
+.big:hover,.age:hover,.card:hover,.tile:hover{transform:none}
+}
+@media(max-width:420px){header.sh{gap:6px;padding:8px 10px}header.sh a{padding:0 2px;font-size:14px}}
+html.kz-dark #kz-stars{background:#2b3170!important;color:#f3f4ff!important}

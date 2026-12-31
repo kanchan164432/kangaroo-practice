@@ -1,3 +1,25 @@
+// Shared Auto mode helper (adult plays with a child: tap Auto and the game plays itself). Used by many games via window.KAuto.make
+window.KAuto = window.KAuto || { make(o) {
+  const host = typeof o.host === 'string' ? document.querySelector(o.host) : o.host; if (!host) return null;
+  window.KAutoUsed = false; window.curGameAuto = false;
+  const w = document.createElement('div'); w.style.cssText = 'text-align:center;margin:8px 0';
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.id = o.id || 'kauto'; b.setAttribute('aria-pressed', 'false');
+  b.title = 'Let the game play for you'; b.textContent = '\u26a1 Auto: off'; b.style.minHeight = '44px'; w.appendChild(b);
+  if (o.before && host.querySelector(o.before)) host.insertBefore(w, host.querySelector(o.before)); else host.appendChild(w);
+  let on = false, t = 0;
+  const upd = () => { b.textContent = on ? '\u26a1 Auto: ON (tap to stop)' : '\u26a1 Auto: off'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.style.background = on ? '#fff3bf' : ''; };
+  const stop = () => { on = false; clearTimeout(t); upd(); };
+  const tick = () => {
+    clearTimeout(t); if (!on) return;
+    if (!b.isConnected || (o.alive && !o.alive())) { stop(); return; }
+    let r; try { r = o.step(); } catch (e) { console.error(e); r = 'stop'; }
+    if (r === 'stop') { stop(); return; }
+    if (r) { window.KAutoUsed = true; window.curGameAuto = true; }
+    t = setTimeout(tick, o.ms || 700);
+  };
+  b.onclick = () => { on = !on; upd(); if (on) { clearTimeout(t); t = setTimeout(tick, 300); } else clearTimeout(t); };
+  return { stop, el: b, isOn: () => on };
+} };
 // Kids Fun Zone: band 0 (ages 0-2, 4 games) and extra games for band 1 (ages 3-5, 5 games). Prefix: ka-
 (function () {
   const CN = [['red', '#ff6b6b'], ['orange', '#ff9f43'], ['yellow', '#feca57'], ['green', '#1dd1a1'], ['blue', '#5f7dff'], ['purple', '#c56cf0'], ['pink', '#ff6fb5']];

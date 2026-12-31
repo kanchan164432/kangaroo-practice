@@ -119,6 +119,7 @@
       <div><span class="km-dice" id="km-dice">${SQ[5]}</span><button class="go km-roll" id="km-roll">Roll 🎲 (Space)</button></div>
       <div class="km-pl" id="km-pl"></div><div class="km-rule">${ruleText()}</div><div id="km-end"></div>${net ? '<div class="km-pl"><button class="pill km-leave" id="km-lv" type="button">🚪 Leave game</button></div>' : ''}</div>`;
       $('#km-roll').onclick = () => { if (!busy && !st.over && mine(st.cur)) userRoll(); };
+      if (!net && window.KAuto) KAuto.make({ host: '#km-root', before: '#km-end', alive: () => $('#km-root'), step: () => { if (st.over) return 'stop'; if (busy || !mine(st.cur)) return false; userRoll(); return true; } });
       if (net) $('#km-lv').onclick = () => KNet.leaveGame();
       drawToks();
       if (rs && rs.over) over(rs.pos[0] === 100 ? 0 : 1, true); else { turn(); if (!rs) save(); }

@@ -84,9 +84,10 @@
     st.cols.forEach((col, f) => col.forEach((c, i) => { if (!spRun(col, i)) return; st.cols.forEach((t, to) => { if (spCanDrop(st, f, i, to)) o.push({ from: f, i, to }); }); }));
     return o;
   }
-  function spHint(st) {
+  function spHint(st, skip) {
     let best = null, bs = -1;
     for (const m of spMoves(st)) {
+      if (skip && skip(m)) continue;
       const col = st.cols[m.from], c = col[m.i], t = st.cols[m.to], top = t[t.length - 1];
       const below = m.i > 0 ? col[m.i - 1] : null;
       if (!t.length && m.i === 0) continue;
@@ -163,6 +164,17 @@
     return { ok: false, nodes };
   }
 
+  function fcPath(st0, cap) { // like fcSolve but returns the list of moves ([from, to]) from this position, or null
+    const start = clone(st0); fcAuto(start, true);
+    const seen = new Set([fcKey(start)]), open = [[fcH(start), start, []]]; let nodes = 0;
+    while (open.length && nodes < cap) {
+      let bi = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[bi][0]) bi = i;
+      const [, s, path] = open[bi]; open[bi] = open[open.length - 1]; open.pop(); nodes++;
+      if (fcWon(s)) return path;
+      for (const m of fcMoves1(s)) { const n = clone(s); if (!fcMove(n, m[0], m[1])) continue; fcAuto(n, true); const k = fcKey(n); if (seen.has(k)) continue; seen.add(k); open.push([fcH(n), n, path.concat([m])]); }
+    }
+    return null;
+  }
   // ---------- Pair Solitaire
   function psNew() { const d = shuffle(mk52()), cols = Array.from({ length: 7 }, () => []); for (let i = 0; i < 28; i++) cols[i % 7].push(d.pop()); return { cols, stock: d, waste: [d.pop()], streak: 0, score: 0, best: 0, won: false }; }
   const psOk = (c, w) => Math.abs(c.r - w.r) === 1;
@@ -435,6 +447,13 @@
     q('#n3-sp-u').onclick = () => { if (hist.length) { st = hist.pop(); sel = null; over = false; after(); } };
     q('#n3-sp-h').onclick = () => { const h = spHint(st); sel = null; hint = h; msg = h ? 'Try the green cards: move them to the green column.' : (st.stock.length ? 'No good move. Try Deal.' : 'No moves left. Press Undo or New game.'); draw(); msg = ''; };
     q('#n3-sp-n').onclick = spider; q('#n3-sp-1').onclick = () => { SPS = 1; spider(); }; q('#n3-sp-2').onclick = () => { SPS = 2; spider(); };
+    if (window.KAuto) { const seen = new Set(), key = x => x.cols.map(c => c.map(k => k.r + ',' + k.s + (k.u ? 'u' : 'd')).join(' ')).join('|');
+      KAuto.make({ host: '#n3-sp', alive: () => hasRoot('n3-sp'), step: () => {
+        if (over) return 'stop'; seen.add(key(st));
+        const m = spHint(st, m => { const t = clone(st); return !spMove(t, m.from, m.i, m.to) || seen.has(key(t)); });
+        if (m) { const before = clone(st); if (spMove(st, m.from, m.i, m.to)) { hist.push(before); sel = null; beep([440]); after(); return true; } }
+        if (st.stock.length) { const before = clone(st); if (spDeal(st)) { hist.push(before); sel = null; beep([330, 400]); after(); return true; } }
+        msg = 'Auto is stuck. Press Undo or New game.'; draw(); return 'stop'; } }); }
     window.N3T.sp = { st: () => st, set: s => { st = s; over = false; hist = []; sel = null; after(); } };
     draw();
   }
@@ -483,6 +502,13 @@
       hint = { from: m[0] }; sel = null; draw(); q('#n3-fc-s').textContent = 'Try moving the green ' + nm(card) + (m[1].t === 'f' ? ' up to its pile.' : m[1].t === 'h' ? ' into a free cell.' : ' onto another column.');
     };
     q('#n3-fc-n').onclick = freecell;
+    if (window.KAuto) { let plan = null;
+      KAuto.make({ host: '#n3-fc', alive: () => hasRoot('n3-fc'), step: () => {
+        if (over) return 'stop'; if (!st) return false;
+        if (plan && plan.length && move(plan[0][0], plan[0][1])) { plan.shift(); return true; }
+        plan = fcPath(st, 30000); if (!plan) { msg = 'Auto could not find a way. Press Undo or New game.'; draw(); return 'stop'; }
+        if (!plan.length) return 'stop';
+        return move(plan[0][0], plan[0][1]) ? (plan.shift(), true) : false; } }); }
     window.N3T.fc = { st: () => st, set: s => { st = s; hist = []; sel = null; over = false; after(); } };
     q('#n3-fc-u').disabled = true; q('#n3-fc-s').textContent = msg;
     later(() => {
@@ -525,6 +551,11 @@
     q('#n3-ps-u').onclick = () => { if (hist.length) { st = hist.pop(); over = false; after(); } };
     q('#n3-ps-h').onclick = () => { if (over) return; const pl = psPlayable(st); hint = pl.length ? { col: pl[0] } : { draw: !!st.stock.length }; draw(); };
     q('#n3-ps-n').onclick = pairSol;
+    if (window.KAuto) KAuto.make({ host: '#n3-ps', alive: () => hasRoot('n3-ps'), step: () => {
+      if (over) return 'stop'; const pl = psPlayable(st), before = clone(st);
+      if (pl.length) { const ci = pl.reduce((a, b) => st.cols[b].length > st.cols[a].length ? b : a); const p = psPlay(st, ci); if (p) { hist.push(before); beep([400 + Math.min(st.streak, 8) * 60]); after(); return true; } }
+      if (psDraw(st)) { hist.push(before); beep([300]); after(); return true; }
+      return 'stop'; } });
     window.N3T.ps = { st: () => st, set: s => { st = s; hist = []; over = false; after(); } };
     draw();
   }
@@ -581,6 +612,13 @@
       msg = 'You drew a card but cannot play it.'; drew = false; st.cur = ccNext(st, 1); advance();
     };
     q('#n3-cc-n').onclick = colourCards;
+    if (window.KAuto) KAuto.make({ host: '#n3-cc', alive: () => hasRoot('n3-cc'), step: () => {
+      if (over) return 'stop'; if (lock || st.cur !== 0) return false;
+      if (picking >= 0) { const i = picking; picking = -1; humanPlay(i, ccBestCol(st.hands[0])); return true; }
+      const a = ccAi(st, 0), last = st.hands[0].length - 1;
+      if (a && (!drew || a.idx === last)) { humanPlay(a.idx, a.col); return true; }
+      if (drew) { q('#n3-cc-pass').click(); return true; }
+      q('#n3-cc-k').click(); return true; } });
     window.N3T.cc = { st: () => st, over: () => over };
     draw(); if (st.cur !== 0) next();
   }
@@ -630,6 +668,11 @@
       play(0, i); lock = true; settle();
     };
     q('#n3-tt-x').onclick = startHand; q('#n3-tt-n').onclick = trickTakers;
+    if (window.KAuto) KAuto.make({ host: '#n3-tt', alive: () => hasRoot('n3-tt'), step: () => {
+      if (over) return 'stop'; if (between) { startHand(); return true; }
+      if (lock || turn !== 0) return false;
+      const ok = legalNow(); let i = ttAi(hands[0], trick); if (!ok.includes(i)) i = ok[0];
+      play(0, i); lock = true; settle(); return true; } });
     window.N3T.tt = { hands: () => hands, totals: () => totals, over: () => over };
     startHand();
   }
@@ -686,6 +729,11 @@
       draw();
     };
     q('#n3-rm-n').onclick = rummy;
+    if (window.KAuto) KAuto.make({ host: '#n3-rm', alive: () => hasRoot('n3-rm'), step: () => {
+      if (over) return 'stop';
+      if (phase === 'draw') { const cur = rmScore(hands[0]).sc, top = disc[disc.length - 1], take = rmDiscard(hands[0].concat([top]), hands[0].length); q(take.full || take.sc > cur + 10 ? '#n3-rm-d' : '#n3-rm-k').click(); return true; }
+      if (phase === 'discard') { const d = rmDiscard(hands[0], hands[0].indexOf(took)); sel = d.i; draw(); q('#n3-rm-x').click(); return true; }
+      return false; } });
     window.N3T.rm = { hands: () => hands, phase: () => phase, over: () => over, disc: () => disc };
     draw();
   }
@@ -749,6 +797,9 @@
     cv.onpointerup = e => { if (!aim) return; const p = pos(e), dx = cue.x - p.x, dy = cue.y - p.y, len = Math.hypot(dx, dy); aim = null; if (len < 12) { msg = 'Drag further away from the white ball to shoot.'; return info(); } fire(Math.atan2(dy, dx), Math.min(1, (len - 10) / 120), 0); };
     cv.onpointercancel = () => { aim = null; };
     q('#n3-pl-n').onclick = pool;
+    if (window.KAuto) KAuto.make({ host: '#n3-pl', alive: () => hasRoot('n3-pl'), step: () => {
+      if (over) return 'stop'; if (!canAim()) return false;
+      const a = poolAi(balls, 0.03); msg = ''; return fire(a.ang, a.pow, 0); } });
     window.N3T.pool = { balls, shoot: (a, p) => fire(a, p, turn === 0 || POOLM === 'practice' ? 0 : 1), ai: () => poolAi(balls, 0.02), st: () => ({ shots, cshots, mine, theirs, turn, moving, over, left: left(), mode: POOLM, msg }) };
     every(tick, 16); info(); draw();
   }
@@ -820,6 +871,11 @@
     const cpuTurn = () => { if (!hasRoot('n3-pt') || over) return; turnOf(st.cur); endTurn(); };
     q('#n3-pt-b').onclick = e => { const el = e.target.closest('[data-sq]'); if (!el) return; const i = +el.dataset.sq, s = PT_SQ[i], o = st.owner[i]; info = s.k === 'p' ? `${s.n}: costs $${s.pr}, rent $${s.rent} (double with the whole colour). ${o >= 0 ? 'Owner: ' + NAMES[o] + '.' : 'For sale.'}` : `${s.n}${s.k === 'c' ? ': take a chance card.' : s.k === 's' ? ': pass here to collect $200.' : s.k === 'r' ? ': a free rest.' : '.'}`; draw(); };
     q('#n3-pt-n').onclick = trader;
+    if (window.KAuto) KAuto.make({ host: '#n3-pt', alive: () => hasRoot('n3-pt'), step: () => {
+      if (over) return 'stop';
+      if (phase === 'roll' && st.cur === 0) { roll(); return true; }
+      if (phase === 'buy' && st.cur === 0) { if (ptBuyAi(st, 0, st.pos[0])) { buy(0); endTurn(); } else { say('You skipped ' + PT_SQ[st.pos[0]].n + '.'); endTurn(); } return true; }
+      return false; } });
     window.N3T.pt = { st: () => st, over: () => over, phase: () => phase };
     draw();
   }
@@ -888,6 +944,12 @@
     q('#n3-wt-w').onclick = () => { if (bag.length < 7) return; pend = []; sel = -1; bag.push(...racks[0]); racks[0] = []; const b2 = shuffle(bag); bag.length = 0; bag.push(...b2); refill(0); passes++; msg = 'You swapped your tiles.'; lastPl = []; if (passes >= 4) return finish(); toCpu(); };
     q('#n3-wt-x').onclick = () => { pend = []; sel = -1; passes++; msg = 'You passed.'; lastPl = []; hintPl = []; if (passes >= 4) return finish(); toCpu(); };
     q('#n3-wt-n').onclick = wordTiles;
+    if (window.KAuto) KAuto.make({ host: '#n3-wt', alive: () => hasRoot('n3-wt'), step: () => {
+      if (over) return 'stop'; if (busy) return false;
+      const mv = wtFind(board, racks[0], first);
+      if (!mv.length) { q(bag.length >= 7 ? '#n3-wt-w' : '#n3-wt-x').click(); return true; }
+      const m = mv[Math.min(mv.length - 1, rnd(3))], used = new Set();
+      pend = m.pl.map(p => { const ri = racks[0].findIndex((l, i) => l === p.ch && !used.has(i)); used.add(ri); return { r: p.r, c: p.c, ch: p.ch, ri }; }); draw(); q('#n3-wt-p').click(); return true; } });
     window.N3T.wt = { board: () => board, rack: () => racks[0], first: () => first, over: () => over, score: () => score.slice(), bag: () => bag.length, auto: () => { const mv = wtFind(board, racks[0], first); if (!mv.length) { q('#n3-wt-x').click(); return 'pass'; } const used = new Set(); pend = mv[0].pl.map(p => { const ri = racks[0].findIndex((l, i) => l === p.ch && !used.has(i)); used.add(ri); return { r: p.r, c: p.c, ch: p.ch, ri }; }); draw(); q('#n3-wt-p').click(); return mv[0].word; }, setPend: p => { pend = p; draw(); } };
     draw();
   }

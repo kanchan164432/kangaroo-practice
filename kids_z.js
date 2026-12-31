@@ -192,6 +192,23 @@
     #kz-rel a{font-size:13px}
     @media(max-width:1100px){#kz-rel{width:170px;top:56px}}`;
     document.head.appendChild(css);
+    // "What this builds": honest skill label for children's games (bands 0-3 only), data from learn-data.js
+    const lrn = document.createElement('div'); lrn.id = 'kz-learn'; document.body.appendChild(lrn);
+    const lcss = document.createElement('style');
+    lcss.textContent = '#kz-learn{display:none;position:fixed;left:8px;bottom:8px;z-index:59;max-width:300px;background:#fff;border-radius:16px;box-shadow:0 2px 10px #0003;padding:6px 10px;font-size:13px;color:#1f2a6b}#kz-learn.on{display:block}#kz-learn summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}#kz-learn ul{margin:4px 0;padding-left:18px}#kz-learn p{margin:4px 0}#kz-learn a{color:#1f2a6b}@media(max-width:700px){#kz-learn{max-width:calc(100vw - 16px)}}';
+    document.head.appendChild(lcss);
+    let lastLearn = '';
+    const showLearn = g => {
+      const L = window.KLearn;
+      if (!g || !L || g.b > 3) { lrn.classList.remove('on'); lastLearn = ''; return; }
+      if (lastLearn === g.k) return; lastLearn = g.k;
+      const t = L.types[g.name + '@' + g.b] || L.types[g.name], tags = t && L.tags[t], ev = t && L.evid[t], note = L.band && L.band[g.b];
+      if (!tags) { lrn.classList.remove('on'); return; }
+      const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      lrn.innerHTML = '<details><summary>\uD83E\uDDE0 What this builds</summary><ul>' + tags.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+        (note ? '<p>' + esc(note) + '</p>' : '') + (ev ? '<p><small>' + esc(ev[0]) + ' <a href="learning-research.html#' + esc(ev[1]) + '" target="_blank" rel="noopener">Read the research</a></small></p>' : '') + '</details>';
+      lrn.classList.add('on');
+    };
     const rel = document.createElement('div'); rel.id = 'kz-rel'; document.body.appendChild(rel); let last = '', shut = null;
     // The address bar follows the game being played (kids.html#play=<band>|<name>), so each game has its own link,
     // Back works, and each game counts as its own page view in the visitor counter.
@@ -207,9 +224,10 @@
     };
     const upd = () => {
       const g = band !== null && window.curGame ? byKey[key(band, clean(window.curGame))] : null;
-      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { rel.classList.remove('on'); last = ''; urlFor(null); return; }
+      if (!g || app.querySelector('.menu .big') || app.querySelector('.kz')) { showLearn(null); rel.classList.remove('on'); last = ''; urlFor(null); return; }
       rel.classList.add('on');
       if (urlKey !== g.k) urlFor(g);
+      showLearn(g);
       if (shut === null) shut = innerWidth < 1100;
       if (last !== g.k) {
         last = g.k;

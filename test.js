@@ -56,3 +56,65 @@ const read = () => JSON.parse(fs.readFileSync(path.join(tmp, 'codes.js'), 'utf8'
   for (const c of ['ABCDEFGHJKLM', '23456789PQRS']) assert.equal(k.pbkdf2(e.encode(c), e.encode('kp-code'), 100000), crypto.pbkdf2Sync(c, 'kp-code', 100000, 32, 'sha256').toString('hex'));
   console.log('kdf OK');
 }
+
+// generated pages: structured data, headings, labels, links, sitemap, colour contrast, service worker (run `node gen-game-pages.js` first)
+{
+  const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+  const SITE = 'https://kangaroo.kanchankumari.com/';
+  const gp = fs.readdirSync('games').filter(f => /\.html$/.test(f)).map(f => 'games/' + f).concat(['how-we-make-games.html', 'offline.html']);
+  const hubs = require('./gen-hub-pages.js').HUBS.map(h => 'games/' + h.slug + '.html');
+  assert.equal(hubs.length, 16, 'hub pages');
+  const faqSeen = new Map(), exists = u => fs.existsSync(u) || (u.endsWith('/') && fs.existsSync(path.join(u, 'index.html')));
+  const bad = [];
+  gp.forEach(f => {
+    const h = fs.readFileSync(f, 'utf8'), where = f + ': ';
+    const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1])); // throws if it does not parse
+    const nodes = blocks.flatMap(b => b['@graph'] || [b]), types = nodes.map(n => n['@type']);
+    const url = f === 'offline.html' ? null : SITE + f;
+    if (url) { assert.ok(h.includes('<link rel="canonical" href="' + url + '">'), where + 'canonical'); assert.ok(h.includes('property="og:url" content="' + url + '"'), where + 'og:url'); }
+    assert.equal((h.match(/<h1[ >]/g) || []).length, 1, where + 'one h1');
+    assert.ok(/<label class="gsl" for="gs">/.test(h) && h.includes('id="gs"'), where + 'labelled search box');
+    assert.ok(h.includes('href="#main"') && h.includes('<main class="sm" id="main"'), where + 'skip link and main');
+    assert.ok(h.includes('<footer') && h.includes('<nav aria-label="Footer">'), where + 'footer landmark');
+    assert.ok(!/<img(?![^>]*\balt=)/.test(h), where + 'img alt');
+    const heads = [...h.matchAll(/<h([1-6])[ >]/g)].map(m => +m[1]); heads.forEach((n, i) => { if (i) assert.ok(n <= heads[i - 1] + 1, where + 'heading order h' + heads[i - 1] + ' to h' + n); });
+    if (f === 'offline.html') return;
+    assert.ok(types.includes('BreadcrumbList'), where + 'BreadcrumbList');
+    const isGame = /^games\//.test(f) && f !== 'games/index.html' && !hubs.includes(f);
+    if (isGame) {
+      const g = nodes.find(n => n['@type'] === 'VideoGame'); assert.ok(g, where + 'VideoGame');
+      assert.equal(g.applicationCategory, 'Game', where); assert.equal(g.offers.price, '0', where); assert.equal(g.isAccessibleForFree, true, where); assert.equal(g.inLanguage, 'en', where);
+      assert.ok(!('aggregateRating' in g) && !('review' in g), where + 'no invented ratings');
+      assert.ok(types.includes('FAQPage'), where + 'FAQPage');
+    }
+    if (hubs.includes(f)) assert.ok(types.includes('ItemList') && types.includes('FAQPage') && types.includes('CollectionPage'), where + 'hub ld');
+    nodes.filter(n => n['@type'] === 'FAQPage').forEach(n => { assert.ok(n.mainEntity.length >= (hubs.includes(f) ? 3 : 1), where + 'faq size'); n.mainEntity.forEach(q => { if (faqSeen.has(q.name) && faqSeen.get(q.name) !== f) bad.push('duplicate FAQ question "' + q.name + '" in ' + f + ' and ' + faqSeen.get(q.name)); faqSeen.set(q.name, f); }); });
+    // internal links
+    [...h.matchAll(/(?:href|src)="([^"#?]+)(?:[#?][^"]*)?"/g)].map(m => m[1]).filter(u => !/^(https?:|mailto:|tel:|data:|javascript:)/.test(u)).forEach(u => {
+      if (!exists(path.join(path.dirname(f), u))) bad.push(f + ': broken link ' + u); });
+  });
+  assert.deepEqual(bad.slice(0, 5), [], 'link or FAQ problems (' + bad.length + ')');
+  // sitemap: every loc is a real file, every games page and hub is listed, lastmod present and valid
+  const sm = fs.readFileSync('sitemap.xml', 'utf8'), locs = [...sm.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)];
+  assert.ok(locs.length > 300, 'sitemap size');
+  const miss = [];
+  locs.forEach(m => { assert.ok(m[1].startsWith(SITE), m[1]); assert.ok(/^\d{4}-\d\d-\d\d$/.test(m[2] || ''), 'lastmod ' + m[1]); const p = m[1].slice(SITE.length) || 'index.html'; if (!fs.existsSync(p)) miss.push(p); });
+  assert.deepEqual(miss, [], 'sitemap URLs without a file');
+  const listed = new Set(locs.map(m => m[1].slice(SITE.length)));
+  gp.filter(f => f !== 'offline.html').forEach(f => assert.ok(listed.has(f), 'not in sitemap: ' + f));
+  assert.equal(new Set(locs.map(m => m[1])).size, locs.length, 'sitemap has duplicates');
+  assert.ok(!listed.has('admin.html') && !listed.has('offline.html'));
+  // colour contrast (WCAG AA 4.5:1 for text, 3:1 for large text and focus rings) of the generated page CSS
+  const lum = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  [['#ffffff', '#3b5bdb', 4.5, 'header text'], ['#222222', '#f4f6ff', 4.5, 'body text'], ['#666666', '#f4f6ff', 4.5, 'muted text'], ['#555555', '#ffffff', 4.5, 'card small text'], ['#1f2a6b', '#ffffff', 4.5, 'card link'],
+   ['#2b3a8c', '#e9ecff', 4.5, 'fact pills'], ['#c92a2a', '#f4f6ff', 4.5, 'error text'], ['#ffffff', '#2b8a3e', 3, 'play button (large bold text)'], ['#1f2a6b', '#f4f6ff', 3, 'focus ring'], ['#ffffff', '#3b5bdb', 3, 'focus ring in header'], ['#0000ee', '#f4f6ff', 4.5, 'default link']]
+    .forEach(([fg, bg, min, what]) => assert.ok(ratio(fg, bg) >= min, what + ' contrast ' + ratio(fg, bg).toFixed(2)));
+  // service worker: parses, has a version and never handles POST or cross-origin requests
+  const sw = fs.readFileSync('sw.js', 'utf8'); new vm.Script(sw);
+  assert.ok(/const VERSION = '[^']+'/.test(sw) && sw.includes("r.method !== 'GET'") && sw.includes('u.origin !== location.origin'), 'sw rules');
+  assert.ok(sw.includes('offline.html') && fs.existsSync('offline.html'), 'offline page');
+  const yml = fs.readFileSync('.github/workflows/pages.yml', 'utf8');
+  ['how-we-make-games.html', 'offline.html', 'sw.js', 'sitemap.xml', 'site.css'].forEach(f => assert.ok(yml.includes(f), 'pages.yml copies ' + f));
+  console.log('generated pages OK: ' + gp.length + ' pages, ' + hubs.length + ' hubs, ' + faqSeen.size + ' unique FAQ questions, ' + locs.length + ' sitemap URLs');
+}

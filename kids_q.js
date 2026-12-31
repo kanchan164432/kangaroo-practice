@@ -253,6 +253,7 @@
       bindKeys();
       const rule = (net ? 'Playing a friend online: you are ' + (net.me > 0 ? 'white' : 'black') + ' and your pieces are at the bottom. White moves first. ' : duo() ? 'Two players share this screen: White (bottom) moves first, then Black. ' : 'You are white (bottom). ') + 'Tap a piece, then a green dot. ' + (net ? 'Keys: arrows move, Enter or Space picks. ' : 'Keys: arrows move, Enter or Space picks, N = new game, 1 2 3 = level. ') + 'A pawn reaching the end becomes a queen.';
       frame('kq-ch', 'ch', 'Chess ♟️', rule, net ? () => KNet.leaveGame() : newGame, !!net);
+      if (window.KAuto && !net && !two.ch) KAuto.make({ host: '#kq-ch', before: '.kq-rule', alive: () => $('#kq-ch'), step: () => { if (g.over) return 'stop'; if (busy || g.pos.side !== 1) return false; play(chPick(g.pos, Math.min(lvl.ch, 1)), false); return true; } });
       $('#kq-ch-bd').onclick = e => { const c = e.target.closest('.kq-c'); if (c) { kb = false; click(+c.dataset.q); } };
       if (net) $('#kq-ch-rm').onclick = () => net.ask();
       draw();
@@ -407,6 +408,7 @@
       bindKeys();
       const rule = (net ? 'Playing a friend online: you are ' + (net.me > 0 ? 'red' : 'black') + ' and your pieces are at the bottom. Red goes first. ' : duo() ? 'Two players share this screen: Player 1 is red (bottom) and goes first, Player 2 is black. ' : 'You are red (bottom) and go first. ') + 'Jump over the other pieces: you MUST capture when you can, and keep jumping. Reach the far end to get a king (👑 moves both ways). ' + (net ? 'Keys: arrows, Enter or Space.' : 'Keys: arrows, Enter or Space, N = new game.');
       frame('kq-dk', 'dk', 'Checkers 🔴', rule, net ? () => KNet.leaveGame() : newGame, !!net);
+      if (window.KAuto && !net && !two.dk) KAuto.make({ host: '#kq-dk', before: '.kq-rule', alive: () => $('#kq-dk'), step: () => { if (g.over) return 'stop'; if (busy || g.side !== 1) return false; apply(dkPick(g.b, Math.min(lvl.dk, 1), 1), false); return true; } });
       $('#kq-dk-bd').onclick = e => { const c = e.target.closest('.kq-c'); if (c) { kb = false; click(+c.dataset.q); } };
       if (net) $('#kq-dk-rm').onclick = () => net.ask();
       draw();
@@ -517,6 +519,7 @@
     function newGame() {
       clearTimers(); b = new Int8Array(GN * GN); last = -1; over = false; msg = ''; busy = false; line = null; pl = 1;
       frame('kq-gm', 'gm', 'Gomoku ⚫⚪', (two.gm ? 'Two players share this screen: Player 1 is black and goes first, Player 2 is white. ' : 'You are black and go first. ') + 'Get five stones in a row (across, down or diagonal)' + (two.gm ? '.' : ' before the computer does.') + ' Keys: arrows move, Enter or Space places a stone, N = new game.', newGame);
+      if (window.KAuto && !two.gm) KAuto.make({ host: '#kq-gm', before: '.kq-rule', alive: () => $('#kq-gm'), step: () => { if (over) return 'stop'; if (busy || pl !== 1) return false; place(gmPick(b, Math.min(lvl.gm, 1), 1), 1); return true; } });
       $('#kq-gm-bd').onclick = e => { const s = $('#kq-gm-bd svg'); if (!s) return; const rc = s.getBoundingClientRect(), c = Math.floor((e.clientX - rc.left) / rc.width * GN), r = Math.floor((e.clientY - rc.top) / rc.height * GN); if (r >= 0 && r < GN && c >= 0 && c < GN) { kb = false; click(r * GN + c); } };
       draw();
     }

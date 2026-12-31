@@ -325,6 +325,7 @@
       if (k === 'ArrowLeft') { cur = nearest(-1); draw(b); } else if (k === 'ArrowRight') { cur = nearest(1); draw(b); }
       else if (k === 'Enter' || k === ' ') tryPlay(cur); else if (/^[1-6]$/.test(k)) tryPlay(+k - 1);
     });
+    if (window.KAuto && !two.m) KAuto.make({ host: '#' + ID, alive: () => $('#' + ID), step: () => { if (over) return 'stop'; if (busy || turn !== 0) return false; tryPlay(mAi(b, 0, Math.min(diff, 1))); return true; } });
     start();
   }
 
@@ -395,6 +396,10 @@
       if (k.startsWith('Arrow') && !busy) { const dr = k === 'ArrowDown' ? 1 : k === 'ArrowUp' ? -1 : 0, dc = k === 'ArrowRight' ? 1 : k === 'ArrowLeft' ? -1 : 0; cur = [Math.max(0, Math.min(9, cur[0] + dr)), Math.max(0, Math.min(9, cur[1] + dc))]; render(); }
       else if (phase === 'battle' && (k === 'Enter' || k === ' ')) fire(cur[0], cur[1]);
     });
+    if (window.KAuto) KAuto.make({ host: '#' + ID, alive: () => $('#' + ID), step: () => {
+      if (over) return 'stop'; if (busy) return false;
+      if (phase === 'place') { if (me.ships.length < BS_SHIPS.length) randomFleet(); begin(); return true; }
+      const [r, c] = bsAi(foe, Math.min(diff, 1)); fire(r, c); return true; } });
     newGame();
   }
 
@@ -766,6 +771,7 @@
       if (k.startsWith('Arrow')) { const free = dbFree(s), n = navTo(free.map(mid), Math.max(0, free.indexOf(cur)), k); if (n >= 0) { cur = free[n]; draw(); } }
       else if (k === 'Enter' || k === ' ') human(cur);
     });
+    if (window.KAuto && !tw()) KAuto.make({ host: '#' + ID, alive: () => $('#' + ID), step: () => { if (over) return 'stop'; if (busy || turn !== 1) return false; human(dbAi(s, Math.min(diff, 1))); return true; } });
     newGame();
   }
 
@@ -836,6 +842,10 @@
       if (k.startsWith('Arrow')) { const n = navTo(NM_XY, cur, k); if (n >= 0) { cur = n; draw(); } }
       else if (k === 'Enter' || k === ' ') click(cur); else if (k === 'Backspace') { sel = -1; say('Your turn.'); }
     });
+    if (window.KAuto && !tw()) KAuto.make({ host: '#' + ID, alive: () => $('#' + ID), step: () => {
+      if (over()) return 'stop'; if (busy || s.turn !== 1) return false;
+      const m = nmAi(s, Math.min(diff, 1)); nmStep(s, m.from, m.to); lastTo = m.to; beep([300]);
+      if (m.rem >= 0) { s.b[m.rem] = 0; endTurn(true); } else endTurn(m.from < 0); return true; } });
     newGame();
   }
 

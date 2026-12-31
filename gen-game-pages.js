@@ -60,6 +60,7 @@ const rulesFor = (R, name) => { // longest rule key that matches the start of a 
 const SITE = 'https://kangaroo.kanchankumari.com/';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slugify = n => n.toLowerCase().replace(/×/g, 'x').replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const FREE = { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' };
 const BSLUG = ['ages-0-2', 'ages-3-5', 'ages-6-8', 'ages-9-12', 'ages-13-14', 'ages-15-plus', 'board-games'];
 const AGE_SHORT = ['ages 0-2', 'ages 3-5', 'ages 6-8', 'ages 9-12', 'ages 13-14', 'ages 15+', 'all ages'];
 const AGE_LONG = ['ages 0 to 2', 'ages 3 to 5', 'ages 6 to 8', 'ages 9 to 12', 'ages 13 to 14', 'ages 15 and up', 'all ages'];
@@ -73,6 +74,54 @@ const BAND_INTRO = [
   'Harder puzzles and maths such as algebra, prime factors, Sudoku and Minesweeper for teenagers.',
   'Expert puzzles for anyone: big Sudoku, logic puzzles, calculus and binary questions and card patience.',
   'Classic two-player and versus-the-computer games that work for any age, from Ludo and Snakes and Ladders to Chess.'];
+
+// ---------- shared page shell (also used by gen-hub-pages.js for the hub, trust and offline pages) ----------
+// o.base is the path back to the site root: '../' for pages in games/ (default), '' for root pages.
+function pageHead(o) {
+  const B = o.base === undefined ? '../' : o.base;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(o.title)}</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${o.url}"><meta property="og:image" content="${SITE}og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(o.title)}"><meta name="twitter:description" content="${esc(o.desc)}"><meta name="twitter:image" content="${SITE}og-image.png?v=2">
+<meta name="description" content="${esc(o.desc)}">
+<meta name="theme-color" content="#3b5bdb">${o.noindex ? '\n<meta name="robots" content="noindex">' : ''}
+<link rel="canonical" href="${o.url}">
+<link rel="icon" href="${B}icon-192.png" type="image/png"><link rel="manifest" href="${B}manifest.webmanifest">${o.prefetch ? '\n<link rel="prefetch" href="' + o.prefetch + '">' : ''}
+<link rel="stylesheet" href="${B}site.css">
+<style>
+.skip{position:absolute;left:-9999px;top:0;background:#fff;color:#1f2a6b;padding:12px 18px;font-weight:700;z-index:100}.skip:focus{left:8px;top:8px}
+:focus-visible{outline:3px solid #1f2a6b;outline-offset:2px}.sh :focus-visible{outline-color:#fff}
+.sh{background:#3b5bdb}.sh nav{display:contents}.bad-t{color:#c92a2a}
+.sh a,.sf a{display:inline-flex;align-items:center;min-height:48px}
+.crumbs{margin:4px 0 0;font-size:.95em}.crumbs a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px}
+.play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;min-height:72px;margin:18px 0;font-size:clamp(24px,7vw,32px);font-weight:800;background:#2b8a3e;color:#fff;text-decoration:none;border-radius:20px;box-shadow:0 5px 0 #1b5e2b}
+.play:hover,.play:focus{background:#237032}
+.facts{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:8px 0}.facts li{background:#e9ecff;color:#2b3a8c;border-radius:20px;padding:6px 14px}
+.tips li{margin:.4em 0}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:0;list-style:none;margin:10px 0}
+.links a{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 12px;background:#fff;border-radius:14px;box-shadow:0 2px 6px #0002;color:#1f2a6b;text-decoration:none;font-weight:600}
+.links a:hover,.links a:focus{box-shadow:0 3px 10px #0004}
+.links small{display:block;font-weight:400;color:#555;font-size:.82em}.links .em{font-size:26px;line-height:1}
+.ladder li,.dl li{margin:.4em 0}.faq h3{font-size:1.05em;margin:.9em 0 .2em}.faq p{margin:.2em 0}.parent{background:#f4f6ff;border-left:5px solid #5f7dff;padding:8px 12px;border-radius:8px}
+.gsw{max-width:860px;margin:10px auto 0;padding:0 14px}.gsl{display:block;font-weight:700;margin-bottom:4px}.gsw input{width:100%;box-sizing:border-box;min-height:48px;font-size:1.05em;padding:8px 14px;border:2px solid #3b5bdb;border-radius:14px}
+.nav2 a{display:inline-flex;align-items:center;min-height:48px;margin-right:14px}
+</style>${o.ld ? '\n<script type="application/ld+json">' + JSON.stringify(o.ld).replace(/</g, '\\u003c') + '</script>' : ''}</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="sh"><nav aria-label="Main sections"><a class="brand" href="${B}index.html">🦘 Kangaroo Corner</a><a href="${B}kids.html">🎮 Fun Zone</a><a href="${B}study.html">📚 Study</a><a href="${B}tools.html">🧮 Tools</a><a href="${B}coding.html">💻 Coding</a><a href="${B}create.html">🎨 Create</a></nav></header>
+<div class="gsw" role="search"><label class="gsl" for="gs">🔍 Search all games</label><input id="gs" type="search" placeholder="Type a game, like chess or snake" autocomplete="off"><ul class="links" id="gsr" aria-live="polite"></ul></div>
+<main class="sm" id="main" tabindex="-1">
+`;
+}
+function pageFoot(B) {
+  const G = B === '' ? 'games/' : '';
+  return `
+</main>
+<footer class="sf"><nav aria-label="Footer"><a href="${B}index.html">All sections</a><a href="${B}games/index.html">All games</a><a href="${B}how-we-make-games.html">How we make games</a><a href="${B}about.html">About</a><a href="${B}popular.html">Most played</a><a href="${B}privacy.html">Privacy</a><a href="${B}contact.html">Contact</a></nav></footer>
+<script defer src="${G}search-index.js"></script><script defer src="${G}gamesearch.js"></script><script defer src="${B}config.js"></script><script defer src="${B}stats.js"></script>
+<script defer src="${B}translate-widget.js"></script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('${B}sw.js').catch(function(){})</script></body></html>
+`;
+}
 
 function build(write) {
   const list = loadGames(), C = require('./gen-game-content.js'), R = loadRules(), XG = require('./gen-game-extra.js');
@@ -94,42 +143,15 @@ function build(write) {
     g.link = '../kids.html#play=' + encodeURIComponent(g.band + '|' + clean(g.name));
     g.sub = g.sub.replace(/[.!\s]+$/, '');
   });
-  const head = (o) => `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(o.title)}</title><meta property="og:site_name" content="Kangaroo Corner"><meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${o.url}"><meta property="og:image" content="${SITE}og-image.png?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(o.title)}"><meta name="twitter:description" content="${esc(o.desc)}"><meta name="twitter:image" content="${SITE}og-image.png?v=2">
-<meta name="description" content="${esc(o.desc)}">
-<meta name="theme-color" content="#5f7dff">
-<link rel="canonical" href="${o.url}">
-<link rel="stylesheet" href="../site.css">
-<style>
-.sh a,.sf a{display:inline-flex;align-items:center;min-height:48px}
-.crumbs{margin:4px 0 0;font-size:.95em}.crumbs a{display:inline-flex;align-items:center;min-height:48px;padding:0 4px}
-.play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:440px;min-height:72px;margin:18px 0;font-size:clamp(24px,7vw,32px);font-weight:800;background:#2b8a3e;color:#fff;text-decoration:none;border-radius:20px;box-shadow:0 5px 0 #1b5e2b}
-.play:hover,.play:focus{background:#237032}
-.facts{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:8px 0}.facts li{background:#e9ecff;color:#2b3a8c;border-radius:20px;padding:6px 14px}
-.tips li{margin:.4em 0}
-.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:0;list-style:none;margin:10px 0}
-.links a{display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 12px;background:#fff;border-radius:14px;box-shadow:0 2px 6px #0002;color:#1f2a6b;text-decoration:none;font-weight:600}
-.links a:hover,.links a:focus{box-shadow:0 3px 10px #0004}
-.links small{display:block;font-weight:400;color:#555;font-size:.82em}.links .em{font-size:26px;line-height:1}
-.ladder li,.dl li{margin:.4em 0}.faq h3{font-size:1.05em;margin:.9em 0 .2em}.faq p{margin:.2em 0}.parent{background:#f4f6ff;border-left:5px solid #5f7dff;padding:8px 12px;border-radius:8px}
-.gsw{max-width:860px;margin:10px auto 0;padding:0 14px}.gsl{display:block;font-weight:700;margin-bottom:4px}.gsw input{width:100%;box-sizing:border-box;min-height:48px;font-size:1.05em;padding:8px 14px;border:2px solid #5f7dff;border-radius:14px}
-.nav2 a{display:inline-flex;align-items:center;min-height:48px;margin-right:14px}
-</style>
-<script type="application/ld+json">${JSON.stringify(o.ld)}</script></head>
-<body>
-<header class="sh"><a class="brand" href="../index.html">🦘 Kangaroo Corner</a><a href="../kids.html">🎮 Fun Zone</a><a href="../study.html">📚 Study</a><a href="../tools.html">🧮 Tools</a><a href="../coding.html">💻 Coding</a><a href="../create.html">🎨 Create</a></header>
-<div class="gsw"><label class="gsl" for="gs">🔍 Search all games</label><input id="gs" type="search" placeholder="Type a game, like chess or snake" autocomplete="off"><ul class="links" id="gsr" aria-live="polite"></ul></div>
-<main class="sm" id="main">
-`;
-  const foot = `
-</main>
-<div class="sf"><a href="../index.html">All sections</a><a href="../about.html">About</a><a href="../popular.html">Most played</a><a href="../privacy.html">Privacy</a><a href="../contact.html">Contact</a></div>
-<script src="search-index.js"></script><script src="gamesearch.js"></script><script src="../config.js"></script><script src="../stats.js"></script>
-<script src="../translate-widget.js"></script></body></html>
-`;
+  const head = pageHead, foot = pageFoot('../');
   const crumbLd = items => ({ '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) });
   const files = {};
+  const hubHtml = hs => hs.length ? `<h2>Game collections</h2>
+<p class="nav2">${hs.map(h => `<a href="${h.slug}.html">${h.emoji} ${esc(h.h1)}</a>`).join(' ')}</p>
+` : '';
+  const ARC = require('./gen-arcade-data.js').map(a => ({ slug: 'arcade-' + a[0], name: a[1], emoji: a[2], tab: a[3], type: a[4], intro: a[5], how: a[6], tips: a[7], parent: a[8], faq: a[9], hash: a[0] }));
+  const HUB = require('./gen-hub-pages.js').buildHubs({ list, ARC, SITE, head, foot, crumbLd });
+  Object.assign(files, HUB.files);
   const MORE = require('./gen-game-more.js');
   const moreHtml = nm => { const m = MORE[nm]; if (!m) return '';
     return `<h2>${esc(nm)} rules in detail</h2>
@@ -156,8 +178,9 @@ function build(write) {
     const bl = list.filter(x => x.band === g.band), bi = bl.indexOf(g), nb = [bl[bi - 1], bl[bi + 1]].filter(Boolean).map(x => x.name);
     const near = nb.length ? 'next to ' + nb.map(esc).join(' and ') : 'in its own list';
     const age = AGES[g.band];
-    const game = { '@type': 'VideoGame', '@id': g.url + '#game', name: nm, description: g.intro, url: g.url, image: SITE + 'og-image.png?v=2', inLanguage: 'en', isAccessibleForFree: true, gamePlatform: 'Web browser',
+    const game = { '@type': 'VideoGame', '@id': g.url + '#game', name: nm, description: g.intro, url: g.url, image: SITE + 'og-image.png?v=2', inLanguage: 'en', isAccessibleForFree: true, gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any (runs in a web browser)', offers: FREE,
       publisher: { '@type': 'Organization', name: 'Kangaroo Corner', url: SITE }, potentialAction: { '@type': 'PlayAction', target: SITE + 'kids.html#play=' + encodeURIComponent(g.band + '|' + clean(g.name)) } };
+    if (age[0] !== null) game.typicalAgeRange = age[0] + '-' + (age[1] === null ? '' : age[1]);
     if (age[0] !== null) game.audience = Object.assign({ '@type': 'PeopleAudience', suggestedMinAge: age[0] }, age[1] !== null ? { suggestedMaxAge: age[1] } : {});
     const xs = g.x, faq = xs.f.map(q => [qCount[q[0]] > 1 ? q[0].replace(/\?$/, '') + (q[0].includes(nm) ? '' : ' in ' + nm) + (count[nm] > 1 ? ' (' + ageS + ')' : '') + '?' : q[0], q[1]]); // questions must be unique across pages
     if (others.length) { const mine = (XG.BANDINFO[nm] || {})[g.band]; if (!mine) throw new Error('no band info for ' + nm + '@' + g.band); faq.push([`How is the ${ageL} version of ${nm} different from the other ages?`, mine + ' ' + others.map(o => 'The ' + AGE_LONG[o.band] + ' page is at ' + o.slug + '.html.').join(' ')]); }
@@ -196,21 +219,20 @@ ${moreHtml(nm)}<h2>Ways to play it better each time</h2>
 ${otherHtml}<h2>Similar games</h2>
 <ul class="links">${sim.map(x => `<li><a href="${x.slug}.html"><span class="em" aria-hidden="true">${x.emoji}</span><span>${esc(x.name)}<small>${AGE_SHORT[x.band]}: ${esc(x.sub)}</small></span></a></li>`).join('')}</ul>
 
-<h2>More to explore</h2>
+${hubHtml(HUB.hubsOf(nm))}<h2>More to explore</h2>
 <p class="nav2"><a href="index.html">All Fun Zone games by age</a> <a href="../kids.html">Fun Zone home</a> <a href="../study.html">Study: flash cards and quizzes</a> <a href="../index.html">Kangaroo Corner home</a></p>
 <p class="muted">Your stars and stickers stay on this device only. Nothing is sent anywhere when you play.</p>`;
-    files[g.path] = head({ title, desc, url: g.url, ld }) + body + foot;
+    files[g.path] = head({ title, desc, url: g.url, ld, prefetch: '../kids.html' }) + body + foot;
     g.title = title; g.desc = desc;
   });
 
   // ---------- Brain Arcade pages ----------
-  const ARC = require('./gen-arcade-data.js').map(a => ({ slug: 'arcade-' + a[0], name: a[1], emoji: a[2], tab: a[3], type: a[4], intro: a[5], how: a[6], tips: a[7], parent: a[8], faq: a[9], hash: a[0] }));
   ARC.forEach((a, ai) => {
     a.path = 'games/' + a.slug + '.html'; a.url = SITE + a.path; a.link = '../arcade.html#' + a.hash;
     const title = `${a.name}: free Brain Arcade game | Kangaroo Corner`, desc = `Play ${a.name} free online. ${a.intro.replace(/\.$/, '')}. No ads, no sign-up.`.slice(0, 158);
     const sim = ARC.filter(x => x !== a).sort((x, y) => (x.type === a.type ? -1 : 0) - (y.type === a.type ? -1 : 0) || ((ARC.indexOf(x) - ai + 12) % 12) - ((ARC.indexOf(y) - ai + 12) % 12)).slice(0, 4);
     const faqLd = { '@type': 'FAQPage', mainEntity: a.faq.map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) };
-    const game = { '@type': 'VideoGame', '@id': a.url + '#game', name: a.name, description: a.intro, url: a.url, image: SITE + 'og-image.png?v=2', inLanguage: 'en', isAccessibleForFree: true, gamePlatform: 'Web browser', publisher: { '@type': 'Organization', name: 'Kangaroo Corner', url: SITE }, potentialAction: { '@type': 'PlayAction', target: SITE + 'arcade.html#' + a.hash } };
+    const game = { '@type': 'VideoGame', '@id': a.url + '#game', name: a.name, description: a.intro, url: a.url, image: SITE + 'og-image.png?v=2', inLanguage: 'en', isAccessibleForFree: true, gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any (runs in a web browser)', offers: FREE, publisher: { '@type': 'Organization', name: 'Kangaroo Corner', url: SITE }, potentialAction: { '@type': 'PlayAction', target: SITE + 'arcade.html#' + a.hash } };
     const ld = { '@context': 'https://schema.org', '@graph': [game, faqLd, crumbLd([['Kangaroo Corner', SITE], ['All games', SITE + 'games/index.html'], [a.name, a.url]])] };
     files[a.path] = head({ title, desc, url: a.url, ld }) + `<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Home</a> › <a href="index.html">All games</a> › <span aria-current="page">${esc(a.name)}</span></nav>
 <h1>${a.emoji} ${esc(a.name)}</h1>
@@ -232,7 +254,7 @@ ${otherHtml}<h2>Similar games</h2>
 <h2>More Brain Arcade games</h2>
 <ul class="links">${sim.map(x => `<li><a href="${x.slug}.html"><span class="em" aria-hidden="true">${x.emoji}</span><span>${esc(x.name)}<small>${esc(x.type)}</small></span></a></li>`).join('')}</ul>
 
-<h2>More to explore</h2>
+${hubHtml(HUB.hubsOf(a.name, a.slug))}<h2>More to explore</h2>
 <p class="nav2"><a href="index.html">All games</a> <a href="../arcade.html">Brain Arcade home</a> <a href="../kids.html">Fun Zone</a> <a href="../index.html">Kangaroo Corner home</a></p>
 <p class="muted">Your scores stay on this device only. Nothing is sent anywhere when you play.</p>` + foot;
   });
@@ -260,12 +282,18 @@ ${otherHtml}<h2>Similar games</h2>
 <p><a class="play" href="../kids.html">▶ Open the Fun Zone</a></p>
 <p class="row" aria-label="Jump to an age group">${jump}</p>
 <p>Each game has its own page with the rules in plain words and a few tips. Playing happens inside the Fun Zone, so scores, stars and stickers are saved together in your own browser. There are no adverts, nothing to buy and no account to make.</p>
+<h2 id="collections">Game collections</h2>
+<p>Hand-picked collections by topic and age.</p>
+<ul class="links">${HUB.HUBS.map(h => `<li><a href="${h.slug}.html"><span class="em" aria-hidden="true">${h.emoji}</span><span>${esc(h.h1)}<small>${h.items.length} games</small></span></a></li>`).join('')}</ul>
 ${bandHtml}
 <h2 id="arcade">Brain Arcade <span class="muted">(${ARC.length} games)</span></h2>
 <p>Quick skill games from the Brain Arcade: maths, letters, memory and reflexes.</p>
 <ul class="links">${ARC.map(a => `<li><a href="${a.slug}.html"><span class="em" aria-hidden="true">${a.emoji}</span><span>${esc(a.name)}<small>${esc(a.type)}</small></span></a></li>`).join('')}</ul>
 <h2>Other things to do here</h2>
-<p class="nav2"><a href="../kids.html">Fun Zone home</a> <a href="../study.html">Study: flash cards and quizzes</a> <a href="../tools.html">Online calculators</a> <a href="../coding.html">Coding</a> <a href="../popular.html">Most played games</a> <a href="../index.html">Kangaroo Corner home</a></p>` + foot;
+<p class="nav2"><a href="../kids.html">Fun Zone home</a> <a href="../study.html">Study: flash cards and quizzes</a> <a href="../tools.html">Online calculators</a> <a href="../coding.html">Coding</a> <a href="../popular.html">Most played games</a> <a href="../how-we-make-games.html">How our games are made</a> <a href="../index.html">Kangaroo Corner home</a></p>` + foot;
+  const HP = require('./gen-hub-pages.js'), root = { SITE, crumbLd, head: pageHead, foot: pageFoot('') };
+  files['how-we-make-games.html'] = HP.buildTrust(root);
+  files['offline.html'] = HP.buildOffline(root);
   return { files, list };
 }
 
@@ -279,6 +307,7 @@ function main() {
   const paths = Object.keys(files).sort((a, b) => a === 'games/index.html' ? -1 : b === 'games/index.html' ? 1 : a.localeCompare(b));
   if (mArg) fs.writeFileSync(mArg.slice(11), paths.join('\n') + '\n');
   console.log('games: ' + list.length + ', pages written: ' + paths.length);
+  require('./gen-sitemap.js').write();
 }
 
 if (require.main === module) {
