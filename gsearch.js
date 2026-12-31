@@ -22,10 +22,10 @@ window.KPlay=function(key){try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hos
 fetch('https://kangaroo-play.kanchan164432.workers.dev/board/play',{method:'POST',body:JSON.stringify({game:key}),keepalive:true}).catch(function(){})}catch(e){}};
 /* Zoom: make the game bigger or smaller (saved on this device). Applies to the game area on the Fun Zone and Brain Arcade. */
 var T=document.getElementById('app')||document.getElementById('main');
-if(T){var L=[1,1.25,1.5,1.75,2,2.5],z=0;try{z=Math.max(0,Math.min(L.length-1,+localStorage.getItem('kids.zoom')||0))}catch(e){}
+if(T){var L=[0.7,0.85,1,1.25,1.5,1.75,2,2.5],z=2;try{var sv=localStorage.getItem('kids.zoom2');if(sv!==null){var ix=L.indexOf(+sv);if(ix>=0)z=ix}else{var o=+localStorage.getItem('kids.zoom')||0;z=Math.min(L.length-1,o+2)}}catch(e){}
 var zs=document.createElement('style');zs.textContent='#gzm{position:fixed;right:12px;bottom:124px;z-index:65;display:flex;flex-direction:column;gap:6px;align-items:center}#gzm button{width:52px;height:52px;border-radius:50%;border:0;background:#2b8a3e;color:#fff;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px #0005}#gzm button:disabled{opacity:.4}#gzm span{background:#fff;border-radius:10px;padding:1px 8px;font-size:13px;font-weight:700;box-shadow:0 2px 6px #0003}';
 document.head.appendChild(zs);
 var bx=document.createElement('div');bx.id='gzm';bx.innerHTML='<button type="button" id="gz-p" aria-label="Zoom in, make the game bigger" title="Bigger">+</button><span id="gz-l"></span><button type="button" id="gz-m" aria-label="Zoom out, make the game smaller" title="Smaller">\u2212</button>';document.body.appendChild(bx);
-function ap(){T.style.zoom=L[z]===1?'':L[z];document.getElementById('gz-l').textContent=Math.round(L[z]*100)+'%';document.getElementById('gz-p').disabled=z>=L.length-1;document.getElementById('gz-m').disabled=z<=0;try{localStorage.setItem('kids.zoom',z)}catch(e){}}
-document.getElementById('gz-p').onclick=function(){if(z<L.length-1){z++;ap()}};document.getElementById('gz-m').onclick=function(){if(z>0){z--;ap()}};ap()}
+function ap(){T.style.zoom=L[z]===1?'':L[z];document.getElementById('gz-l').textContent=Math.round(L[z]*100)+'%';document.getElementById('gz-p').disabled=z>=L.length-1;document.getElementById('gz-m').disabled=z<=0;try{localStorage.setItem('kids.zoom2',L[z])}catch(e){}if(window.KZoomUpd)window.KZoomUpd(Math.round(L[z]*100),z>=L.length-1,z<=0)}
+document.getElementById('gz-p').onclick=function(){if(z<L.length-1){z++;ap()}};document.getElementById('gz-m').onclick=function(){if(z>0){z--;ap()}};window.KZoom={step:function(d){var n=z+d;if(n>=0&&n<L.length){z=n;ap()}},pct:function(){return Math.round(L[z]*100)}};ap()}
 })();

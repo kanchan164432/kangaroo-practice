@@ -6,13 +6,13 @@
   css.textContent =
     '#kp-bar{display:none}html.kz-pm #kp-bar{display:flex;position:fixed;top:0;left:0;right:0;height:46px;z-index:60;align-items:center;gap:6px;padding:0 8px;background:#33316b;color:#fff;box-shadow:0 2px 8px #0004;font-family:system-ui,sans-serif}'
     + '#kp-bar b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}'
-    + '#kp-bar button{font:700 14px system-ui,sans-serif;min-width:38px;height:34px;border:0;border-radius:10px;background:#fff;color:#33316b;cursor:pointer;padding:0 10px;touch-action:manipulation}'
-    + 'html.kz-pm body{padding-top:46px}'
-    + 'html.kz-pm header,html.kz-pm .kp-ft,html.kz-pm body>p,html.kz-pm #side,html.kz-pm #kz-strip,html.kz-pm #kz-rel,html.kz-pm #kz-learn,html.kz-pm #pr-credit,html.kz-pm .kz-pop,html.kz-pm .kn-sub,html.kz-pm #app>h1:first-child,html.kz-pm .n6-box>h1,html.kz-pm .n3-box>h1,html.kz-pm [class$="-ins"]{display:none!important}'
+    + '#kp-bar button:disabled{opacity:.4}#kp-bar button{font:700 14px system-ui,sans-serif;min-width:34px;height:34px;border:0;border-radius:10px;background:#fff;color:#33316b;cursor:pointer;padding:0 10px;touch-action:manipulation}'
+    + 'html.kz-pm body{padding-top:46px}html.kz-pm #gzm{display:none}#kp-zl{min-width:52px!important;font-size:12px!important;padding:0 4px!important}'
+    + 'html.kz-pm header,html.kz-pm .kp-ft,html.kz-pm body>p,html.kz-pm #side,html.kz-pm #kz-strip,html.kz-pm #kz-rel,html.kz-pm #kz-learn,html.kz-pm #pr-credit,html.kz-pm .kz-pop,html.kz-pm .kn-sub,html.kz-pm #app>h1:first-child,html.kz-pm .n6-box>h1,html.kz-pm .tw-box>h1,html.kz-pm .n3-box>h1,html.kz-pm [class$="-ins"]{display:none!important}'
     + 'html.kz-pm.kp-rules [class$="-ins"]{display:block!important;position:fixed;top:52px;left:8px;right:8px;z-index:70;background:#fff;color:#222;padding:12px 14px;border-radius:12px;box-shadow:0 6px 20px #0006;text-align:left;font-size:15px}'
     + 'html.kz-pm .n3-box{max-width:min(1100px,100%)}html.kz-pm .n3-fc .n3-c,html.kz-pm .n3-fc .n3-em,html.kz-pm .n3-top .n3-c,html.kz-pm .n3-top .n3-em{--h:clamp(56px,min(11vw,13vh),104px);--f:clamp(12px,min(3vw,3.4vh),22px)}html.kz-pm .n3-fc .n3-col.cl .n3-c{margin-top:calc(var(--h) * -1 + clamp(16px,min(3.6vw,4.4vh),34px))}html.kz-pm .n3-fc .n3-col.cl .n3-c:first-child{margin-top:0}'
     + 'html.kz-pm #layout{display:block;max-width:none;margin:0}html.kz-pm .wrap{max-width:none;padding:6px 6px 14px}'
-    + 'html.kz-pm .n6-box{max-width:min(1100px,100%)}'
+    + 'html.kz-pm .n6-box,html.kz-pm .tw-box{max-width:min(1100px,100%)}'
     + '#kp-list{display:none}html.kz-pm.kp-hasl #kp-list{display:flex;flex-direction:column;gap:6px;position:fixed;left:0;top:46px;bottom:0;width:74px;overflow-y:auto;overflow-x:hidden;padding:8px 5px;background:#33316bf2;z-index:55;-webkit-overflow-scrolling:touch}'
     + '#kp-list button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:12px;background:#ffffff1f;color:#fff;padding:6px 2px;cursor:pointer;font:600 10px/1.1 system-ui,sans-serif;touch-action:manipulation}#kp-list button span{font-size:26px;line-height:1}#kp-list button.on{background:#fff;color:#33316b;box-shadow:0 0 0 3px #fab005}#kp-list button small{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
     + 'html.kz-pm.kp-hasl #layout{margin-left:74px}html.kz-pm.kp-hasl .kc-pegs{max-width:100%}'
@@ -20,8 +20,13 @@
   document.head.appendChild(css);
   var bar = document.createElement('div'); bar.id = 'kp-bar';
   bar.innerHTML = '<button type="button" id="kp-m" aria-label="Back to the games menu">⬅ Menu</button><b id="kp-t"></b>'
-    + '<button type="button" id="kp-r" aria-label="Rules">📖</button><button type="button" id="kp-s" aria-label="Sound">🔊</button><button type="button" id="kp-x" aria-label="Show the page around the game">▢</button><button type="button" id="kp-f" aria-label="Full screen" title="Full screen">⛶</button>';
+    + '<button type="button" id="kp-r" aria-label="Rules">📖</button><button type="button" id="kp-s" aria-label="Sound">🔊</button><button type="button" id="kp-zm" aria-label="Zoom out, make the game smaller" title="Smaller">−</button><button type="button" id="kp-zl" aria-label="Reset zoom" title="Reset zoom">100%</button><button type="button" id="kp-zp" aria-label="Zoom in, make the game bigger" title="Bigger">+</button><button type="button" id="kp-x" aria-label="Show the page around the game">▢</button><button type="button" id="kp-f" aria-label="Full screen" title="Full screen">⛶</button>';
   document.body.appendChild(bar);
+  window.KZoomUpd = function (pc, mx, mn) { var l = document.getElementById('kp-zl'); if (l) l.textContent = pc + '%'; var a = document.getElementById('kp-zp'), b = document.getElementById('kp-zm'); if (a) a.disabled = mx; if (b) b.disabled = mn; };
+  document.getElementById('kp-zp').onclick = function () { if (window.KZoom) KZoom.step(1); };
+  document.getElementById('kp-zm').onclick = function () { if (window.KZoom) KZoom.step(-1); };
+  document.getElementById('kp-zl').onclick = function () { if (window.KZoom) { var n = 0; while (KZoom.pct() !== 100 && n++ < 10) KZoom.step(KZoom.pct() > 100 ? -1 : 1); } };
+  if (window.KZoom) window.KZoomUpd(KZoom.pct(), false, false);
   var list = document.createElement('div'); list.id = 'kp-list'; list.setAttribute('aria-label', 'Games for this age'); document.body.appendChild(list); var listKey = '';
   var drawList = function (g) {
     var m = /^#play=(\d+)\|/.exec(decodeURIComponent(location.hash)), b = m ? +m[1] : -1, ok = g && on && b >= 0 && b <= 3 && typeof bandGames === 'function';
@@ -49,7 +54,7 @@
     if (g) { var h = decodeURIComponent(location.hash.slice(6)).split('|'); document.getElementById('kp-t').textContent = h[1] || ''; }
     drawList(g);
     var x = document.getElementById('kp-x'); if (x) x.title = 'Show the page around the game';
-    var r = document.getElementById('kp-r'); if (r) r.style.display = (document.getElementById('hp') || app.querySelector('#n6-h-r,[class$="-ins"]')) ? '' : 'none';
+    var r = document.getElementById('kp-r'); if (r) r.style.display = (document.getElementById('hp') || app.querySelector('#n6-h-r,#tw-r,[class$="-ins"]')) ? '' : 'none';
   };
   var q = false, sched = function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; upd(); }); };
   new MutationObserver(sched).observe(app, { childList: true, subtree: true });
@@ -58,7 +63,7 @@
     pref = true; var a = document.querySelector('#side .age.on'); if (a) a.click(); else click('home');
     setTimeout(sched, 50);
   };
-  document.getElementById('kp-r').onclick = function () { var n = app.querySelector('#n6-h-r'); if (n) n.click(); else if (app.querySelector('[class$="-ins"]')) de.classList.toggle('kp-rules'); else click('hp'); };
+  document.getElementById('kp-r').onclick = function () { var n = app.querySelector('#n6-h-r,#tw-r'); if (n) n.click(); else if (app.querySelector('[class$="-ins"]')) de.classList.toggle('kp-rules'); else click('hp'); };
   document.getElementById('kp-s').onclick = function () { click('snd'); };
   document.getElementById('kp-x').onclick = function () { pref = false; sched(); };
   document.getElementById('kp-f').onclick = function () {
