@@ -1,151 +1,151 @@
 {
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "history": [
   {
-   "year": 1940,
-   "text": "The Arroyo Seco Parkway, one of the first freeways built in the U.S., connecting downtown Los Angeles with Pasadena, California, was officially dedicated.",
-   "url": "https://en.wikipedia.org/wiki/Arroyo_Seco_Parkway"
+   "year": 1907,
+   "text": "The first ever ball drop in Times Square.",
+   "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
   },
   {
-   "year": 1993,
-   "text": "Israel establishes diplomatic relations with Vatican City and also upgrades to full diplomatic relations with Ireland.",
-   "url": "https://en.wikipedia.org/wiki/Diplomatic_recognition"
+   "year": 1999,
+   "text": "The first President of Russia, Boris Yeltsin, resigns from office, leaving Prime Minister Vladimir Putin as the acting President and successor.",
+   "url": "https://en.wikipedia.org/wiki/President_of_Russia"
   },
   {
-   "year": 2009,
-   "text": "Due to a rupture of the Lanzhou–Zhengzhou–Changsha pipeline in Shaanxi, China, caused approximately 150,000 l (40,000 US gal) of diesel oil flowed down the Wei River before finally reaching the Yellow River six days later.",
-   "url": "https://en.wikipedia.org/wiki/Lanzhou%E2%80%93Zhengzhou%E2%80%93Changsha_pipeline"
+   "year": 1879,
+   "text": "Thomas Edison demonstrates incandescent lighting to the public for the first time, in Menlo Park, New Jersey.",
+   "url": "https://en.wikipedia.org/wiki/Thomas_Edison"
   },
   {
-   "year": 1996,
-   "text": "Proposed budget cuts by Benjamin Netanyahu spark protests from 250,000 workers who shut down services across Israel.",
-   "url": "https://en.wikipedia.org/wiki/Benjamin_Netanyahu"
+   "year": 2011,
+   "text": "NASA succeeds in putting the first of two Gravity Recovery and Interior Laboratory satellites in orbit around the Moon.",
+   "url": "https://en.wikipedia.org/wiki/NASA"
   }
  ],
  "births": [
   {
-   "year": 1985,
-   "text": "Anna Wood, American actress",
-   "url": "https://en.wikipedia.org/wiki/Anna_Wood_(actress)"
+   "year": 1949,
+   "text": "Susan Shwartz, American author",
+   "url": "https://en.wikipedia.org/wiki/Susan_Shwartz"
   },
   {
-   "year": 1995,
-   "text": "Igor Shesterkin, Russian hockey goaltender",
-   "url": "https://en.wikipedia.org/wiki/Igor_Shesterkin"
+   "year": 1959,
+   "text": "Liveris Andritsos, Greek basketball player",
+   "url": "https://en.wikipedia.org/wiki/Liveris_Andritsos"
   },
   {
-   "year": 1968,
-   "text": "Sandra Glover, American hurdler",
-   "url": "https://en.wikipedia.org/wiki/Sandra_Glover"
+   "year": 1981,
+   "text": "Jason Campbell, American football player",
+   "url": "https://en.wikipedia.org/wiki/Jason_Campbell"
   }
  ],
  "trivia": [
   {
-   "q": "Which country developed the AK-47 assault rifle?",
-   "a": "Soviet Union",
+   "q": "Which country, not including Japan, has the most people of Japanese descent?",
+   "a": "Brazil",
    "w": [
-    "Iran",
-    "Israel",
-    "Poland"
+    "China",
+    "South Korea",
+    "United States of America"
    ]
   },
   {
-   "q": "How many fingers does a single human hand have?",
-   "a": "Four",
+   "q": "In which cardinal direction does the Sun rise from?",
+   "a": "East",
    "w": [
-    "Five",
-    "Ten",
-    "Eight"
+    "West",
+    "North",
+    "South"
    ]
   },
   {
-   "q": "Which restaurant's mascot is a clown?",
-   "a": "McDonald's",
+   "q": "Which canal connects the Mediterranean Sea with the Red Sea?",
+   "a": "Suez Canal",
    "w": [
-    "Whataburger",
-    "Burger King",
-    "Sonic"
+    "Panama Canal",
+    "Sinai Canal",
+    "Qaraqum Canal"
    ]
   },
   {
-   "q": "What is the name of the Jewish New Year?",
-   "a": "Rosh Hashanah",
+   "q": "What is Tasmania?",
+   "a": "An Australian State",
    "w": [
-    "Elul",
-    "New Year",
-    "Succoss"
+    "A flavor of Ben and Jerry's ice-cream",
+    "A Psychological Disorder",
+    "The Name of a Warner Brothers Cartoon Character"
    ]
   },
   {
-   "q": "Which of these bones is hardest to break?",
-   "a": "Femur",
+   "q": "What is the elemental symbol for mercury?",
+   "a": "Hg",
    "w": [
-    "Cranium",
-    "Humerus",
-    "Tibia"
+    "Me",
+    "Mc",
+    "Hy"
    ]
   },
   {
-   "q": "What is the largest planet in the Solar System?",
-   "a": "Jupiter",
-   "w": [
-    "Saturn",
-    "Earth",
-    "Mars"
-   ]
-  },
-  {
-   "q": "The element involved in making human blood red is which of the following?",
+   "q": "Which element has the chemical symbol 'Fe'?",
    "a": "Iron",
    "w": [
-    "Copper",
-    "Iridium",
-    "Cobalt"
+    "Gold",
+    "Silver",
+    "Tin"
    ]
   },
   {
-   "q": "What is the primary addictive substance found in tobacco?",
-   "a": "Nicotine",
+   "q": "The asteroid belt is located between which two planets?",
+   "a": "Mars and Jupiter",
    "w": [
-    "Cathinone",
-    "Ephedrine",
-    "Glaucine"
+    "Jupiter and Saturn",
+    "Mercury and Venus",
+    "Earth and Mars"
    ]
   },
   {
-   "q": "What is the capital of Indonesia?",
-   "a": "Jakarta",
+   "q": "Naturally occuring uranium primarily consists of which isotope?",
+   "a": "238",
    "w": [
-    "Bandung",
-    "Medan",
-    "Palembang"
+    "235",
+    "239",
+    "233"
    ]
   },
   {
-   "q": "Which of the following European languages is classified as a \"language isolate?\"",
-   "a": "Basque",
+   "q": "Vatican City, the smallest country in the world, is fully enclosed by which country?",
+   "a": "Italy",
    "w": [
-    "Galician",
-    "Maltese",
-    "Hungarian"
+    "France",
+    "Spain",
+    "Germany"
    ]
   },
   {
-   "q": "What is the largest country in the world?",
-   "a": "Russia",
+   "q": "What is the capital of Scotland?",
+   "a": "Edinburgh",
    "w": [
-    "Canada",
-    "China",
-    "United States"
+    "Glasgow",
+    "Dundee",
+    "London"
    ]
   },
   {
-   "q": "Which of the following languages does NOT use the Latin alphabet?",
-   "a": "Georgian",
+   "q": "What country has a horizontal bicolor red and white flag?",
+   "a": "Monaco",
    "w": [
-    "Turkish",
-    "Swahili",
-    "Vietnamese"
+    "Bahrain",
+    "Malta",
+    "Liechenstein"
+   ]
+  },
+  {
+   "q": "What is the capital of India?",
+   "a": "New Delhi",
+   "w": [
+    "Beijing",
+    "Montreal",
+    "Tithi"
    ]
   }
  ],
@@ -156,10 +156,10 @@
   "credit": "Likai Lin"
  },
  "art": {
-  "title": "Marie Emilie Coignet de Courson (1716–1806) with a Dog",
-  "artist": "Jean Honoré Fragonard",
-  "date": "ca. 1769",
-  "img": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-1019-01.jpg",
-  "url": "https://www.metmuseum.org/art/collection/search/436323"
+  "title": "Young Ladies of the Village",
+  "artist": "Gustave Courbet",
+  "date": "1851–52",
+  "img": "https://images.metmuseum.org/CRDImages/ep/web-large/DT1967.jpg",
+  "url": "https://www.metmuseum.org/art/collection/search/438820"
  }
 }
