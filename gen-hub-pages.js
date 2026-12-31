@@ -4,7 +4,7 @@
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // names of games that have online two-player play (kept in step with GAMES in friends.js)
-const ONLINE = ['Ludo', 'Tic-tac-toe', 'Connect 4', 'Checkers', 'Chess', 'Snakes and Ladders', 'Dominoes', 'Backgammon', 'Hex', 'Fox and Geese', 'Othello', 'Battleship', 'Mancala'];
+const ONLINE = ['Ludo', 'Tic-tac-toe', 'Connect 4', 'Checkers', 'Chess', 'Snakes and Ladders', 'Dominoes', 'Backgammon', 'Hex', 'Fox and Geese', 'Othello', 'Battleship', 'Mancala', 'Twenty-Eight', 'Twenty-Nine'];
 const T = (...t) => g => !g.arc && t.includes(g.type);
 const N = (...n) => g => n.includes(g.name);
 
@@ -143,7 +143,7 @@ const HUBS = [
   { slug: 'two-player-games', emoji: '👫', h1: 'Two-player games', title: 'Free Two-Player Games to Play Online | Kangaroo Corner',
     desc: 'Free two-player games you can play with a friend online using a short code: Chess, Ludo, Checkers, Connect 4, Mancala and more. No sign-up, no chat.',
     pick: N(...ONLINE, 'Connect Four'),
-    intro: ['These are the Fun Zone games that you can play with another person. One player opens the game on the Play with Friends page or inside the game, shares a short 4-letter code, and the other types it in on their own phone, tablet or computer. Ludo allows two to four players. The {n} games here include chess, checkers, Ludo, Snakes and Ladders, Connect Four, Hex, Othello, Battleship, Mancala, Dominoes, Backgammon, Fox and Geese and tic-tac-toe.',
+    intro: ['These are the Fun Zone games that you can play with another person. One player opens the game on the Play with Friends page or inside the game, shares a short 4-letter code, and the other types it in on their own phone, tablet or computer. Ludo, Twenty-Eight and Twenty-Nine allow up to four players, and the computer fills any empty seat. The {n} games here include chess, checkers, Ludo, Twenty-Eight, Twenty-Nine, Snakes and Ladders, Connect Four, Hex, Othello, Battleship, Mancala, Dominoes, Backgammon, Fox and Geese and tic-tac-toe.',
       'There is no sign-up and no chat, and no names are needed, so children are only ever sharing moves. The code stops working after about three hours. A room made with Play with Friends can stay open for seven days so the same two people can come back. Only the room code and your friends list are kept, and only on your own device. Children should only share a code with people a grown-up is happy for them to play with.'],
     faq: [['How do I start a game with a friend?', 'Open the game, tap the online button and share the 4-letter code that appears. Your friend goes to the Play with Friends page, types the code and joins. No account is needed by either person.'],
       ['Is it safe for children to play online with a friend?', 'There is no chat, no names and no sign-up, and only moves are exchanged. Our privacy page explains it in more detail. The sensible rule is that children only share a code with someone a grown-up knows.'],

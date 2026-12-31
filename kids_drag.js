@@ -14,6 +14,7 @@
     { root: '#kc-hp', src: '.kc-peg', ghost: function (el) { var d = el.querySelectorAll('.kc-d'); return d.length ? [d[d.length - 1]] : null; }, tgt: '.kc-peg' },
     { root: '#n3-fc', src: '.n3-felt [data-col][data-i],.n3-felt [data-h].n3-c', ghost: runGhost, tgt: '[data-col],[data-h],[data-f]' },
     { root: '#n6-h', src: '.n6-hand .n6-c', ghost: one, drop: '.n6-felt' },
+    { root: '#tw-g', src: '.tw-hand .tw-c', can: notDim, ghost: one, drop: '.tw-felt' },
     // card games
     { root: '#n3-sp', src: '#n3-sp-b [data-col][data-i]', can: function (el) { return !el.classList.contains('bk'); }, ghost: runGhost, tgt: '[data-col]', ready: sel('.n3-c.sel') },
     { root: '#n3-ps', src: '#n3-ps-b [data-i]', can: notDim, ghost: one, drop: '#n3-ps-w' },

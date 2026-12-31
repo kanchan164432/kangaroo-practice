@@ -29,7 +29,7 @@
     if (!s) { msg.textContent = 'Type the code your friend sent you.'; return; }
     if (!/^[A-HJ-NP-Z2-9]{4}$/.test(s)) { msg.textContent = 'A code has 4 letters and numbers, like K7M2 (no O, I, 0 or 1). Check it with your friend.'; return; }
     if (s[0] === 'Z') { location.href = 'kids.html#room=' + s; return; }
-    if (s[0] === 'Q') { location.href = 'kids.html#party=' + s; return; }
+    if (s[0] === 'Q' || s[0] === 'N' || s[0] === 'P') { location.href = 'kids.html#party=' + s; return; }
     const g = GAMES.find(x => x.c === s[0]);
     if (!g) { msg.textContent = 'That code is not one we know. Ask your friend to send it again, or open their link.'; return; }
     location.href = 'kids.html#join=' + s + '&g=' + g.key;

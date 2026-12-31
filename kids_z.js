@@ -249,7 +249,7 @@
     try {
       const m = /^#play=(.+)$/.exec(location.hash);
       if (!m) return;
-      const v = decodeURIComponent(m[1]), i = v.indexOf('|'), b = i > 0 ? +v.slice(0, i) : NaN, g = byKey[key(b, clean(v.slice(i + 1)))];
+      const v = decodeURIComponent(m[1]), i = v.indexOf('|'), b = i > 0 ? +v.slice(0, i) : NaN, g = byKey[key(b, clean(v.slice(i + 1)))] || ((b === 4 || b === 5) && byKey[key(6, clean(v.slice(i + 1)))]);
       if (g) open(g);
     } catch (e) {}
   };
@@ -257,9 +257,12 @@
   addEventListener('hashchange', deepLink);
   // Friend-play invite links: kids.html#join=<CODE>&g=<game key> (kids_net.js). Opens the game and joins that room.
   if (window.KNet) {
-    const opener = (b, n) => { const g = byKey[key(b, n)]; if (g) open(g); };
+    const opener = (b, n) => { const g = byKey[key(b, n)] || ((b === 4 || b === 5) && byKey[key(6, n)]); if (g) open(g); };
     // Ludo with 2 to 4 friends: kids.html#party=new (make a game) or #party=CODE (join)
-    const kp = () => { const m = /^#party=([A-Za-z0-9]{3,4})$/.exec(location.hash); if (!m) return false; opener(6, 'Ludo'); const g = (window.KNetGames || {}).ludo || {}; const v = m[1].toUpperCase(); history.replaceState(null, '', location.pathname + location.search);
+    // Twenty-Eight / Twenty-Nine with 2 to 4 people: #party=NEW28, #party=NEW29, or a code starting with N (Twenty-Eight) or P (Twenty-Nine)
+    const kt = () => { const m = /^#party=(NEW28|NEW29|[NP][A-HJ-NP-Z2-9]{3})$/i.exec(location.hash); if (!m) return false; const v = m[1].toUpperCase(), n = v === 'NEW28' || v[0] === 'N' ? 28 : 29, name = n === 28 ? 'Twenty-Eight' : 'Twenty-Nine'; opener(4, name); history.replaceState(null, '', location.pathname + location.search);
+      const g = (window.TW && TW.party && TW.party[n]) || null; if (g) { if (/^NEW/.test(v)) g.home(); else g.join(v); } return true; };
+    const kp = () => { if (kt()) return true; const m = /^#party=([A-Za-z0-9]{3,4})$/.exec(location.hash); if (!m) return false; opener(6, 'Ludo'); const g = (window.KNetGames || {}).ludo || {}; const v = m[1].toUpperCase(); history.replaceState(null, '', location.pathname + location.search);
       if (v === 'NEW' && g.partyHome) g.partyHome(); else if (g.partyJoin) g.partyJoin(v); return true; };
     const kj = () => kp() || KNet.handleHash(opener);
     // a refreshed page that was in a friend game goes back into it (an invite link in the address bar wins)
