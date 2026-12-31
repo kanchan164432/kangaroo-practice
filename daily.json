@@ -2,150 +2,150 @@
  "date": "2026-12-31",
  "history": [
   {
+   "year": 1956,
+   "text": "The Romanian Television network begins its first broadcast in Bucharest.",
+   "url": "https://en.wikipedia.org/wiki/TVR_(TV_network)"
+  },
+  {
    "year": 1983,
    "text": "In Nigeria, a coup d'état led by Major General Muhammadu Buhari ends the Second Nigerian Republic.",
    "url": "https://en.wikipedia.org/wiki/Nigeria"
   },
   {
-   "year": 1796,
-   "text": "The incorporation of Baltimore as a city.",
-   "url": "https://en.wikipedia.org/wiki/Baltimore"
+   "year": 1999,
+   "text": "Indian Airlines Flight 814 hijacking ends after seven days with the release of 190 survivors at Kandahar Airport, Afghanistan.",
+   "url": "https://en.wikipedia.org/wiki/Indian_Airlines_Flight_814"
   },
   {
-   "year": 1983,
-   "text": "Two Australian biologists published an article titled \"A Synopsis of the Class Reptilia in Australia\", initiating the Wells and Wellington affair.",
-   "url": "https://en.wikipedia.org/wiki/Wells_and_Wellington_affair"
-  },
-  {
-   "year": 1857,
-   "text": "Queen Victoria chooses Ottawa, then a small logging town, as the capital of the Province of Canada.",
-   "url": "https://en.wikipedia.org/wiki/Queen_Victoria"
+   "year": 1687,
+   "text": "The first Huguenots set sail from France to the Cape of Good Hope.",
+   "url": "https://en.wikipedia.org/wiki/Huguenots"
   }
  ],
  "births": [
   {
+   "year": 1941,
+   "text": "Sir Alex Ferguson, Scottish footballer and manager",
+   "url": "https://en.wikipedia.org/wiki/Alex_Ferguson"
+  },
+  {
+   "year": 1985,
+   "text": "Jan Smit, Dutch singer and television host",
+   "url": "https://en.wikipedia.org/wiki/Jan_Smit_(singer)"
+  },
+  {
    "year": 1956,
-   "text": "Robert Goodwill, English farmer and politician",
-   "url": "https://en.wikipedia.org/wiki/Robert_Goodwill"
-  },
-  {
-   "year": 1950,
-   "text": "Cheryl Womack, American businesswoman",
-   "url": "https://en.wikipedia.org/wiki/Cheryl_Womack"
-  },
-  {
-   "year": 1991,
-   "text": "Dennis Everberg, Swedish ice hockey player",
-   "url": "https://en.wikipedia.org/wiki/Dennis_Everberg"
+   "text": "Steve Rude, American author and illustrator",
+   "url": "https://en.wikipedia.org/wiki/Steve_Rude"
   }
  ],
  "trivia": [
   {
-   "q": "What is the profession of Elon Musk's mom, Maye Musk?",
-   "a": "Model",
+   "q": "Which of the following card games revolves around numbers and basic math?",
+   "a": "Uno",
    "w": [
-    "Professor",
-    "Biologist",
-    "Musician"
+    "Go Fish",
+    "Twister",
+    "Munchkin"
    ]
   },
   {
-   "q": "Which country has the Union Jack in its flag?",
-   "a": "New Zealand",
+   "q": "The New York Times slogan is,  All the News That s Fit to",
+   "a": "Print",
    "w": [
-    "South Africa",
-    "Canada",
-    "Hong Kong"
+    "Digest",
+    "Look",
+    "Read"
    ]
   },
   {
-   "q": "What does a funambulist walk on?",
-   "a": "A Tight Rope",
+   "q": "In \"Katamari Damacy\", you control a character known as:",
+   "a": "The Prince",
    "w": [
-    "Broken Glass",
-    "Balls",
-    "The Moon"
+    "Fujio",
+    "Ichigo",
+    "Foomin"
    ]
   },
   {
-   "q": "Which restaurant's mascot is a clown?",
-   "a": "McDonald's",
+   "q": "What is the first book of the Old Testament?",
+   "a": "Genesis",
    "w": [
-    "Whataburger",
-    "Burger King",
-    "Sonic"
+    "Exodus",
+    "Leviticus",
+    "Numbers"
    ]
   },
   {
-   "q": "What produces the green colour of most plant leaves?",
-   "a": "Chlorophyll",
+   "q": "Who is the chemical element Curium named after?",
+   "a": "Marie & Pierre Curie",
    "w": [
-    "Light refraction",
-    "Natural pigments",
-    "UV radiation"
+    "The Curiosity Rover",
+    "Curious George",
+    "Stephen Curry"
    ]
   },
   {
-   "q": "What is the primary addictive substance found in tobacco?",
-   "a": "Nicotine",
+   "q": "What was the name of the first artificial Earth satellite, launched by the Soviet Union in 1957?",
+   "a": "Sputnik 1",
    "w": [
-    "Cathinone",
-    "Ephedrine",
-    "Glaucine"
+    "Soyuz 7K-OK",
+    "Zenit-2",
+    "Voskhod 3KV"
    ]
   },
   {
-   "q": "How many planets are in our Solar System?",
-   "a": "Eight",
+   "q": "This element, when overcome with extreme heat and pressure, creates diamonds.",
+   "a": "Carbon",
    "w": [
-    "Nine",
-    "Seven",
-    "Ten"
+    "Nitrogen",
+    "Oxygen",
+    "Hydrogen"
    ]
   },
   {
-   "q": "Which of these Elements is a metalloid?",
-   "a": "Antimony",
+   "q": "Which is the longest bone in the human body?",
+   "a": "Femur",
    "w": [
-    "Tin",
-    "Bromine",
-    "Rubidium"
+    "Scapula",
+    "Fibula",
+    "Ulna"
    ]
   },
   {
-   "q": "What is the largest country in the world?",
-   "a": "Russia",
+   "q": "Which Borough is the farthest in the north of New York City?",
+   "a": "Bronx",
    "w": [
-    "Canada",
-    "China",
-    "United States"
+    "Queens",
+    "Brooklyn",
+    "Manhattan"
    ]
   },
   {
-   "q": "What is the name of the peninsula containing Spain and Portugal?",
-   "a": "Iberian Peninsula",
+   "q": "Which UK country features a dragon on their flag?",
+   "a": "Wales",
    "w": [
-    "European Peninsula",
-    "Peloponnesian Peninsula",
-    "Scandinavian Peninsula"
+    "England",
+    "North Ireland",
+    "Scotland"
    ]
   },
   {
-   "q": "What is the capital of Finland?",
-   "a": "Helsinki",
+   "q": "How many stars are featured on New Zealand's flag?",
+   "a": "4",
    "w": [
-    "Jabraltar",
-    "Macedonia",
-    "Oslo"
+    "5",
+    "2",
+    "0"
    ]
   },
   {
-   "q": "Which of the following former Yugoslavian states is landlocked?",
-   "a": "Serbia",
+   "q": "What is Russia's second-largest city?",
+   "a": "Saint Petersburg",
    "w": [
-    "Bosnia and Herzegovina",
-    "Montenegro",
-    "Croatia"
+    "Minsk",
+    "Nizhny Novgorod",
+    "Vladivostok"
    ]
   }
  ],
