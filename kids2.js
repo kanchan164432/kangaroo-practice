@@ -21,7 +21,7 @@ const BANDS = [
   { id: 3, emoji: '🧠', label: '9 to 12', sub: 'Brain puzzles', color: '#7048e8', title: 'Ages 9 to 12 🧠', hint: 'Brain games and puzzles!' },
   { id: 4, emoji: '🏆', label: '13 to 99', sub: 'Puzzles for anyone', color: '#e03131', title: 'Ages 13 to 99 🏆', hint: 'Tough puzzles and expert challenges. Think it through!' },
   { id: 5, hide: true, emoji: '🏆', label: '13 to 99', sub: '', color: '#e03131', title: 'Ages 13 to 99 🏆', hint: 'Tough puzzles and expert challenges. Think it through!' },
-  { id: 6, emoji: '🎲', label: 'Board games', sub: 'Ludo, Snakes & Ladders', color: '#0b7285', title: 'Board games 🎲', hint: 'For everyone, any age. Play with friends or the computer!' }];
+  { id: 6, emoji: '🎲', label: 'Card & board games', sub: 'Ludo, Hearts, Chess, Solitaire', color: '#0b7285', title: 'Card and board games 🎲', hint: 'For everyone, any age. Play with friends or the computer!' }];
 const goHome = () => band === null ? ageMenu() : showBand(band);
 $('#home').onclick = goHome;
 { const side = $('#side'); const sb = b => `<button class="age" data-b="${b.id}" style="background:${b.color}">${b.emoji} ${b.label}<small>${b.sub}</small></button>`;
@@ -31,9 +31,11 @@ function markSide() { document.querySelectorAll('#side .age').forEach(b => b.cla
 // Fun Zone keeps arcade-style games out of the age menus (they live in Brain Arcade). They stay registered so old links still open them.
 window.FZ_HIDDEN = ['Cricket', 'Snake', 'Whack-a-mole', 'Flappy', 'Breakout', 'Pong', 'Dino runner', 'Tetris', '2048'];
 // Ages 13 to 99 is one menu: bands 4 and 5 share it (ids kept so saved stars and old links keep working).
+// The grown-up card games are listed under "Card & board games". Their ids and links stay as they were (band 4), only the menu they appear in changes.
+const CARD_MOVED = ['spider solitaire', 'free cells', 'hearts', 'solitaire', 'twenty-eight', 'twenty-nine'];
 function bandGames(id) {
-  const KGx = window.KG || {}, ids = (id === 4 || id === 5) ? [4, 5] : [id], seen = new Set(), out = [];
-  ids.forEach(i => ((BASE[i] || []).concat(KGx[i] || [])).forEach(g => { const n = String(g[1]).trim().toLowerCase(); if (!seen.has(n)) { seen.add(n); out.push(g); } }));
+  const KGx = window.KG || {}, ids = (id === 4 || id === 5) ? [4, 5] : id === 6 ? [6, 4, 5] : [id], seen = new Set(), out = [];
+  ids.forEach(i => ((BASE[i] || []).concat(KGx[i] || [])).forEach(g => { const n = String(g[1]).trim().toLowerCase(), mv = CARD_MOVED.includes(n); if ((id === 6 && i !== 6 && !mv) || ((id === 4 || id === 5) && mv)) return; if (!seen.has(n)) { seen.add(n); out.push(g); } }));
   return out;
 }
 function showBand(id, all) { clearTimers(); if (id === 1) return menu(); const b = BANDS[id]; bandMenu(id, b.title, b.hint, bandGames(id).filter(g => all || !window.FZ_HIDDEN.includes(String(g[1]).trim()))); }
