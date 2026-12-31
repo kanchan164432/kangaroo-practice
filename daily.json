@@ -2,62 +2,44 @@
  "date": "2026-12-31",
  "history": [
   {
-   "year": 1960,
-   "text": "The farthing (example pictured), a British coin first minted in England in the 13th century, ceased to be legal tender.",
-   "url": "https://en.wikipedia.org/wiki/History_of_the_British_farthing"
-  },
-  {
-   "year": 1942,
-   "text": "USS Essex, first aircraft carrier of a 24-ship class, is commissioned.",
-   "url": "https://en.wikipedia.org/wiki/USS_Essex_(CV-9)"
-  },
-  {
    "year": 1995,
    "text": "The final comic of Calvin and Hobbes is published.",
    "url": "https://en.wikipedia.org/wiki/Calvin_and_Hobbes"
   },
   {
-   "year": 1907,
-   "text": "The first ever ball drop in Times Square.",
-   "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
+   "year": 1956,
+   "text": "The Romanian Television network begins its first broadcast in Bucharest.",
+   "url": "https://en.wikipedia.org/wiki/TVR_(TV_network)"
+  },
+  {
+   "year": 1759,
+   "text": "Arthur Guinness signed a 9,000-year lease at £45 per annum to the St. James's Gate Brewery in Dublin to begin brewing a stout, Guinness.",
+   "url": "https://en.wikipedia.org/wiki/Arthur_Guinness"
+  },
+  {
+   "year": 1105,
+   "text": "Holy Roman Emperor Henry IV is forced to abdicate in favor of his son, Henry V, in Ingelheim.",
+   "url": "https://en.wikipedia.org/wiki/Holy_Roman_Emperor"
   }
  ],
  "births": [
   {
-   "year": 1976,
-   "text": "Matthew Hoggard, English cricketer",
-   "url": "https://en.wikipedia.org/wiki/Matthew_Hoggard"
+   "year": 1953,
+   "text": "Jane Badler, American actress",
+   "url": "https://en.wikipedia.org/wiki/Jane_Badler"
   },
   {
-   "year": 1974,
-   "text": "Ryan Sakoda, Japanese-American wrestler and trainer",
-   "url": "https://en.wikipedia.org/wiki/Ryan_Sakoda"
+   "year": 2002,
+   "text": "Ryan Flamingo, Dutch footballer",
+   "url": "https://en.wikipedia.org/wiki/Ryan_Flamingo"
   },
   {
-   "year": 1967,
-   "text": "Paul McGregor, Australian rugby league player and coach",
-   "url": "https://en.wikipedia.org/wiki/Paul_McGregor_(rugby_league)"
+   "year": 1960,
+   "text": "Steve Bruce, English footballer and manager",
+   "url": "https://en.wikipedia.org/wiki/Steve_Bruce"
   }
  ],
  "trivia": [
-  {
-   "q": "Who invented the first ever chocolate bar, in 1847?",
-   "a": "Joseph Fry",
-   "w": [
-    "Andrew Johnson",
-    "John Cadbury",
-    "John Tyler"
-   ]
-  },
-  {
-   "q": "Which restaurant's mascot is a clown?",
-   "a": "McDonald's",
-   "w": [
-    "Whataburger",
-    "Burger King",
-    "Sonic"
-   ]
-  },
   {
    "q": "What is the perimeter of a circle more commonly known as?",
    "a": "Circumference",
@@ -68,84 +50,102 @@
    ]
   },
   {
-   "q": "Which of these words refers to something made, distributed, or sold illegally?",
-   "a": "Bootleg",
+   "q": "When was the website reddit founded ?",
+   "a": "2005",
    "w": [
-    "Bootblack",
-    "Bootlace",
-    "Bootstrap"
+    "2008",
+    "2004",
+    "2006"
    ]
   },
   {
-   "q": "Alzheimer's disease primarily affects which part of the human body?",
-   "a": "Brain",
+   "q": "The Flag of the European Union has how many stars on it?",
+   "a": "12",
    "w": [
-    "Lungs",
-    "Skin",
-    "Heart"
+    "10",
+    "14",
+    "16"
    ]
   },
   {
-   "q": "What is the speed of light in a vacuum?",
-   "a": "299,792,458 m/s",
+   "q": "The Hyundai Motor Company was founded in which country?",
+   "a": "South Korea",
    "w": [
-    "50,461 m/s",
-    "308,215,043 m/s",
-    "751,665,014,151 m/s"
+    "Russia",
+    "Japan",
+    "China"
    ]
   },
   {
-   "q": "Which noble gas has the lowest atomic number?",
-   "a": "Helium",
+   "q": "What is the hottest planet in the Solar System?",
+   "a": "Venus",
    "w": [
-    "Neon",
-    "Argon",
-    "Krypton"
+    "Mars",
+    "Mercury",
+    "Jupiter"
    ]
   },
   {
-   "q": "The human heart has how many chambers?",
-   "a": "4",
+   "q": "What is the primary addictive substance found in tobacco?",
+   "a": "Nicotine",
    "w": [
-    "2",
-    "6",
-    "3"
+    "Cathinone",
+    "Ephedrine",
+    "Glaucine"
    ]
   },
   {
-   "q": "Which continent is considered the largest and most populous continent in the world?",
-   "a": "Asia",
+   "q": "What did Gregory Mendel use to test genetic crossovers?",
+   "a": "Peas",
    "w": [
-    "Africa",
-    "Europe",
-    "North America"
+    "Cats",
+    "Flowers",
+    "Parrots"
    ]
   },
   {
-   "q": "Which of the following languages does NOT use the Latin alphabet?",
-   "a": "Georgian",
+   "q": "The element involved in making human blood red is which of the following?",
+   "a": "Iron",
    "w": [
-    "Turkish",
-    "Swahili",
-    "Vietnamese"
+    "Copper",
+    "Iridium",
+    "Cobalt"
    ]
   },
   {
-   "q": "What is the largest country, by area, that has only one time zone?",
-   "a": "China",
+   "q": "How many time zones does China have?",
+   "a": "1",
    "w": [
+    "3",
+    "4",
+    "2"
+   ]
+  },
+  {
+   "q": "What is the largest country in the world ?",
+   "a": "Russian Federation",
+   "w": [
+    "China",
     "Canada",
-    "India",
-    "Russia"
+    "Brazil"
    ]
   },
   {
-   "q": "Where was the ancient city of Pompeii?",
-   "a": "Italy",
+   "q": "What is the name of New Zealand's indigenous people?",
+   "a": "Maori",
    "w": [
-    "East Africa",
-    "South America",
-    "Pompilanus"
+    "Vikings",
+    "Polynesians",
+    "Samoans"
+   ]
+  },
+  {
+   "q": "How many US states start with the letter K?",
+   "a": "Two",
+   "w": [
+    "One",
+    "None",
+    "Three"
    ]
   }
  ],
