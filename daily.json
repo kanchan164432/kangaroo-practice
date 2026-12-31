@@ -2,150 +2,141 @@
  "date": "2026-12-31",
  "history": [
   {
-   "year": 1960,
-   "text": "The farthing (example pictured), a British coin first minted in England in the 13th century, ceased to be legal tender.",
-   "url": "https://en.wikipedia.org/wiki/History_of_the_British_farthing"
+   "year": 1907,
+   "text": "The first ever ball drop in Times Square.",
+   "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
   },
   {
-   "year": 1983,
-   "text": "Two Australian biologists published an article titled \"A Synopsis of the Class Reptilia in Australia\", initiating the Wells and Wellington affair.",
-   "url": "https://en.wikipedia.org/wiki/Wells_and_Wellington_affair"
+   "year": 1790,
+   "text": "Efimeris, the oldest Greek newspaper of which issues have survived till today, is published for the first time.",
+   "url": "https://en.wikipedia.org/wiki/Efimeris"
   },
   {
-   "year": 1796,
-   "text": "The incorporation of Baltimore as a city.",
-   "url": "https://en.wikipedia.org/wiki/Baltimore"
+   "year": 2020,
+   "text": "The World Health Organization issues its first emergency use validation for a COVID-19 vaccine.",
+   "url": "https://en.wikipedia.org/wiki/COVID-19_vaccine"
   },
   {
-   "year": 1857,
-   "text": "Queen Victoria chooses Ottawa, then a small logging town, as the capital of the Province of Canada.",
-   "url": "https://en.wikipedia.org/wiki/Queen_Victoria"
+   "year": 1757,
+   "text": "Empress Elizabeth I of Russia issues her ukase incorporating Königsberg into Russia.",
+   "url": "https://en.wikipedia.org/wiki/Elizabeth_of_Russia"
   }
  ],
  "births": [
   {
-   "year": 1946,
-   "text": "Eric Robson, Scottish journalist and author",
-   "url": "https://en.wikipedia.org/wiki/Eric_Robson"
+   "year": 1999,
+   "text": "Leif Davis, English footballer",
+   "url": "https://en.wikipedia.org/wiki/Leif_Davis"
   },
   {
-   "year": 1964,
-   "text": "Winston Benjamin, Antiguan cricketer",
-   "url": "https://en.wikipedia.org/wiki/Winston_Benjamin"
+   "year": 1975,
+   "text": "Toni Kuivasto, Finnish footballer and coach",
+   "url": "https://en.wikipedia.org/wiki/Toni_Kuivasto"
   },
   {
-   "year": 1973,
-   "text": "Curtis Myden, Canadian swimmer",
-   "url": "https://en.wikipedia.org/wiki/Curtis_Myden"
+   "year": 1970,
+   "text": "Carlos Morales Quintana, Spanish-Danish architect and sailor",
+   "url": "https://en.wikipedia.org/wiki/Princess_Alexia_of_Greece_and_Denmark"
   }
  ],
  "trivia": [
   {
-   "q": "Which American president appears on a one dollar bill?",
-   "a": "George Washington",
+   "q": "What is Cynophobia the fear of?",
+   "a": "Dogs",
    "w": [
-    "Thomas Jefferson",
-    "Abraham Lincoln",
-    "Benjamin Franklin"
+    "Birds",
+    "Flying",
+    "Germs"
    ]
   },
   {
-   "q": "Which of the three astronauts of the Apollo 11 spaceflight did NOT walk on the moon?",
-   "a": "Michael Collins",
+   "q": "In \"Katamari Damacy\", you control a character known as:",
+   "a": "The Prince",
    "w": [
-    "Buzz Aldrin",
-    "Neil Armstrong",
-    "None of them"
+    "Fujio",
+    "Ichigo",
+    "Foomin"
    ]
   },
   {
-   "q": "Earth is located in which galaxy?",
-   "a": "The Milky Way Galaxy",
+   "q": "Of the following months, which has the most amount of days?",
+   "a": "December",
    "w": [
-    "The Mars Galaxy",
-    "The Galaxy Note",
-    "The Black Hole"
+    "April",
+    "September",
+    "November"
    ]
   },
   {
-   "q": "How many letters are in the English alphabet?",
-   "a": "26",
+   "q": "Which element has the chemical symbol 'Fe'?",
+   "a": "Iron",
    "w": [
-    "30",
-    "17",
-    "5"
+    "Gold",
+    "Silver",
+    "Tin"
    ]
   },
   {
-   "q": "What is the powerhouse of the cell?",
-   "a": "Mitochondria",
+   "q": "Stars consist mainly of hydrogen and which other gas?",
+   "a": "Helium",
    "w": [
-    "Ribosome",
-    "Redbull",
-    "Nucleus"
+    "Oxygen",
+    "Argon",
+    "Nitrogen"
    ]
   },
   {
-   "q": "What is the standard SI unit for distance?",
-   "a": "Metre",
+   "q": "What is the unit of electrical resistance?",
+   "a": "Ohm",
    "w": [
-    "Angstrom",
-    "Foot",
-    "Fathom"
+    "Mho",
+    "Tesla",
+    "Joule"
    ]
   },
   {
-   "q": "What is the thin, outermost layer of the Earth?",
-   "a": "Crust",
+   "q": "What is the largest planet in the Solar System?",
+   "a": "Jupiter",
    "w": [
-    "Exosphere",
-    "Mantle",
-    "Outer Core"
+    "Saturn",
+    "Earth",
+    "Mars"
    ]
   },
   {
-   "q": "How many chromosomes are in your body cells?",
-   "a": "23",
+   "q": "What is the Capital of the United States?",
+   "a": "Washington, D.C.",
    "w": [
-    "21",
-    "22",
-    "24"
+    "Los Angelas, CA",
+    "New York City, NY",
+    "Houston, TX"
    ]
   },
   {
-   "q": "Harvard University is located in which city?",
-   "a": "Cambridge",
+   "q": "All of the following are classified as Finno-Ugric languages EXCEPT:",
+   "a": "Samoyedic",
    "w": [
-    "Providence",
-    "New York",
-    "Washington D.C."
+    "Hungarian",
+    "Finnish",
+    "Estonian"
    ]
   },
   {
-   "q": "Which city is the biggest in Canada?",
-   "a": "Toronto",
+   "q": "How many federal states does Germany have?",
+   "a": "16",
    "w": [
-    "Montreal",
-    "Vancouver",
-    "Ottawa"
+    "13",
+    "32",
+    "25"
    ]
   },
   {
-   "q": "Which of the following former Yugoslavian states is landlocked?",
-   "a": "Serbia",
+   "q": "Where would you find the \"Spanish Steps\"?",
+   "a": "Rome, Italy",
    "w": [
-    "Bosnia and Herzegovina",
-    "Montenegro",
-    "Croatia"
-   ]
-  },
-  {
-   "q": "What is the capital of Scotland?",
-   "a": "Edinburgh",
-   "w": [
-    "Glasgow",
-    "Dundee",
-    "London"
+    "Barcelona, Spain",
+    "Berlin, Germany",
+    "London, England"
    ]
   }
  ],
