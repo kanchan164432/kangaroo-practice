@@ -56,14 +56,14 @@
   }
   // PURE-END
   function rocketMath() {
-    clearTimers(); let fuel = 0;
-    app.innerHTML = `<h1>Rocket math 🚀</h1><div class="say">Right answers fuel the rocket. 8 right = the Moon!</div>
+    clearTimers(); let fuel = 0; const OFF = [0, 4, 10][window.KLevel ? KLevel.get('Rocket math') : 0];
+    app.innerHTML = `<h1>Rocket math 🚀</h1>${window.KLevel ? KLevel.html('Rocket math', ['Easy: small numbers', 'Medium', 'Hard: big numbers']) : ''}<div class="say">Right answers fuel the rocket. 8 right = the Moon!</div>
     <div class="kn-row"><div class="kn-trk"><div class="kn-m">🌕</div><div class="kn-r" id="kn-r2" style="bottom:4px">🚀</div></div>
     <div class="card" style="cursor:default;flex:1;min-width:200px"><div class="q" id="kn-f2">⛽ 0 / 8</div><div class="huge" id="kn-q2"></div></div></div><div class="choices" id="ch"></div>`;
-    const ask = () => { const q = mathQ(fuel); $('#kn-q2').textContent = q.text; choices(q.ans, numOpts(q.ans, 5), '', () => {
+    const ask = () => { const q = mathQ(fuel + OFF); $('#kn-q2').textContent = q.text; choices(q.ans, numOpts(q.ans, 5), '', () => {
       fuel++; $('#kn-f2').textContent = '⛽ ' + fuel + ' / 8'; $('#kn-r2').style.bottom = (4 + fuel * 33) + 'px';
       if (fuel >= 8) { $('#kn-q2').textContent = '🌕 Moon!'; $('#ch').innerHTML = ''; speak('You reached the Moon!'); timers.push(setTimeout(rocketMath, 2500)); } else ask(); }); };
-    ask();
+    ask(); if (window.KLevel) KLevel.wire(app, 'Rocket math', rocketMath);
   }
 
   // ===== BAND 3: Space dodge =====

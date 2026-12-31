@@ -262,8 +262,9 @@
   // ===== 3. Shelf Sort
   const SS_ICONS = ['🧸', '🍎', '📘', '🍯', '🎈', '🧦', '🔔', '🍋', '🚗', '🌵'];
   function shelfSort() {
-    clearTimers(); css(); const id = 'n1-ss'; let lv = 0, S, sel = null, hist = [], done = false, moves = 0;
-    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Shelf Sort 🧺</h1><div class="n1-ins">Tap an item, then tap a shelf to move it there. Put 3 of the same item on one shelf and they vanish. Clear every shelf!</div><div class="n1-st" id="n1-sss"></div><div class="n1-shelves" id="n1-ssb"></div><div class="n1-row"><button class="n1-b" id="n1-ssu" type="button">↩️ Undo</button><button class="n1-b" id="n1-ssr" type="button">🔄 Restart level</button><button class="n1-b hot" id="n1-ssx" type="button" hidden>Next level ▶</button></div></div>`;
+    clearTimers(); css(); const id = 'n1-ss'; let lv = [0, 3, 5][window.KLevel ? KLevel.get('Shelf Sort') : 0], S, sel = null, hist = [], done = false, moves = 0;
+    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Shelf Sort 🧺</h1>${window.KLevel ? KLevel.html('Shelf Sort', ['Easy: start simple', 'Medium: start mid-way', 'Hard: start tough']) : ''}<div class="n1-ins">Tap an item, then tap a shelf to move it there. Put 3 of the same item on one shelf and they vanish. Clear every shelf!</div><div class="n1-st" id="n1-sss"></div><div class="n1-shelves" id="n1-ssb"></div><div class="n1-row"><button class="n1-b" id="n1-ssu" type="button">↩️ Undo</button><button class="n1-b" id="n1-ssr" type="button">🔄 Restart level</button><button class="n1-b hot" id="n1-ssx" type="button" hidden>Next level ▶</button></div></div>`;
+    if (window.KLevel) KLevel.wire(app, 'Shelf Sort', shelfSort);
     const status = m => { q('#n1-sss').textContent = m || `Level ${lv + 1} of ${SS_LV.length}  ·  Moves ${moves}`; };
     const draw = () => { q('#n1-ssb').innerHTML = S.map((s, si) => `<div class="n1-shelf${sel && sel.s === si ? ' tgt' : ''}" data-s="${si}">${Array.from({ length: SS_CAP }, (_, k) => k < s.length ? `<span class="n1-it${sel && sel.s === si && sel.i === k ? ' on' : ''}" data-i="${k}">${SS_ICONS[s[k]]}</span>` : '<span class="n1-it empty"></span>').join('')}</div>`).join(''); };
     const start = () => { S = ssMake(SS_LV[lv][0], SS_LV[lv][1]); sel = null; hist = []; done = false; moves = 0; q('#n1-ssx').hidden = true; draw(); status(); };
@@ -294,9 +295,10 @@
   // ===== 4. Colour Doors
   const CD_COL = [['#fa5252', '●'], ['#339af0', '■'], ['#2f9e44', '▲'], ['#e8a900', '★'], ['#be4bdb', '◆'], ['#f76707', '♥']];
   function colourDoors() {
-    clearTimers(); css(); const id = 'n1-cd'; let L = 0, lv, bl, sel = -1, moves = 0, over = false, drag = null, init = null;
-    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Colour Doors 🚪</h1><div class="n1-ins">Slide each block to the door with its own colour and shape. Drag a block, or tap it and use the arrow buttons. A block fits only if it lines up with its whole door.</div><div class="n1-st" id="n1-cds"></div><div class="n1-cd" id="n1-cdb"></div><div class="n1-pad"><span></span><button class="n1-b" data-d="U" type="button" aria-label="Up">⬆️</button><span></span><button class="n1-b" data-d="L" type="button" aria-label="Left">⬅️</button><button class="n1-b" data-d="D" type="button" aria-label="Down">⬇️</button><button class="n1-b" data-d="R" type="button" aria-label="Right">➡️</button></div><div class="n1-row"><button class="n1-b" id="n1-cdr" type="button">🔄 Restart level</button><button class="n1-b hot" id="n1-cdx" type="button" hidden>Next level ▶</button></div></div>`;
+    clearTimers(); css(); const id = 'n1-cd'; let L = [0, 2, 4][window.KLevel ? KLevel.get('Colour Doors') : 0], lv, bl, sel = -1, moves = 0, over = false, drag = null, init = null;
+    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Colour Doors 🚪</h1>${window.KLevel ? KLevel.html('Colour Doors', ['Easy: start simple', 'Medium: start mid-way', 'Hard: start tough']) : ''}<div class="n1-ins">Slide each block to the door with its own colour and shape. Drag a block, or tap it and use the arrow buttons. A block fits only if it lines up with its whole door.</div><div class="n1-st" id="n1-cds"></div><div class="n1-cd" id="n1-cdb"></div><div class="n1-pad"><span></span><button class="n1-b" data-d="U" type="button" aria-label="Up">⬆️</button><span></span><button class="n1-b" data-d="L" type="button" aria-label="Left">⬅️</button><button class="n1-b" data-d="D" type="button" aria-label="Down">⬇️</button><button class="n1-b" data-d="R" type="button" aria-label="Right">➡️</button></div><div class="n1-row"><button class="n1-b" id="n1-cdr" type="button">🔄 Restart level</button><button class="n1-b hot" id="n1-cdx" type="button" hidden>Next level ▶</button></div></div>`;
     const board = q('#n1-cdb');
+    if (window.KLevel) KLevel.wire(app, 'Colour Doors', colourDoors);
     const status = m => { q('#n1-cds').textContent = m || `Level ${L + 1} of ${CD_LV.length}  ·  Moves ${moves}  ·  Blocks left ${bl.filter(b => !b.gone).length}`; };
     const draw = () => {
       const n = lv.n, M = n + 2, cells = Array.from({ length: M * M }, () => ({ cl: 'w', tx: '', st: '', b: -1 }));
@@ -336,8 +338,8 @@
   // ===== 5. Ball Tubes
   const BT_COL = ['#fa5252', '#339af0', '#40c057', '#fcc419', '#be4bdb', '#ff922b', '#15aabf', '#f06595', '#868e96', '#82c91e', '#5c7cfa', '#a0522d'], BT_G = ['●', '■', '▲', '★', '◆', '♥', '♣', '✚', '☻', '✿', '☾', '☀'];
   function ballTubes() {
-    clearTimers(); css(); const id = 'n1-bt'; let lv = 0, T, init, sel = -1, hist = [], moves = 0, done = false;
-    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Ball Tubes 🧪</h1><div class="n1-ins">Tap a tube to lift its top ball, then tap another tube to drop it. A ball can only go on the same colour or an empty tube. Fill each tube with one colour.</div><div class="n1-st" id="n1-bts"></div><div class="n1-tubes" id="n1-btb"></div><div class="n1-row"><button class="n1-b" id="n1-btu" type="button">↩️ Undo</button><button class="n1-b" id="n1-btr" type="button">🔄 Restart level</button><button class="n1-b hot" id="n1-btx" type="button" hidden>Next level ▶</button></div></div>`;
+    clearTimers(); css(); const id = 'n1-bt'; let lv = [0, 3, 6][window.KLevel ? KLevel.get('Ball Tubes') : 0], T, init, sel = -1, hist = [], moves = 0, done = false;
+    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Ball Tubes 🧪</h1>${window.KLevel ? KLevel.html('Ball Tubes', ['Easy: start with 3 colours', 'Medium: start with 5', 'Hard: start with 7']) : ''}<div class="n1-ins">Tap a tube to lift its top ball, then tap another tube to drop it. A ball can only go on the same colour or an empty tube. Fill each tube with one colour.</div><div class="n1-st" id="n1-bts"></div><div class="n1-tubes" id="n1-btb"></div><div class="n1-row"><button class="n1-b" id="n1-btu" type="button">↩️ Undo</button><button class="n1-b" id="n1-btr" type="button">🔄 Restart level</button><button class="n1-b hot" id="n1-btx" type="button" hidden>Next level ▶</button></div></div>`;
     const status = m => { q('#n1-bts').textContent = m || `Level ${lv + 1} of ${BT_LV.length}  ·  Moves ${moves}`; };
     const draw = () => { q('#n1-btb').innerHTML = T.map((t, i) => `<div class="n1-tube${i === sel ? ' on' : ''}" data-t="${i}" role="button" aria-label="Tube ${i + 1}">${t.map((c, k) => `<span class="n1-ball${i === sel && k === t.length - 1 ? ' up' : ''}" style="background:${BT_COL[c]}">${BT_G[c]}</span>`).join('')}</div>`).join(''); };
     const start = again => { if (!again) { T = btMake(BT_LV[lv]); init = JSON.stringify(T); } else T = JSON.parse(init); sel = -1; hist = []; moves = 0; done = false; q('#n1-btx').hidden = true; draw(); status(); };
@@ -351,7 +353,7 @@
     };
     q('#n1-btb').onclick = e => { const t = e.target.closest('[data-t]'); if (t) tap(+t.dataset.t); };
     q('#n1-btu').onclick = () => { if (!hist.length) return; T = JSON.parse(hist.pop()); moves = Math.max(0, moves - 1); sel = -1; done = false; q('#n1-btx').hidden = true; draw(); status(); };
-    q('#n1-btr').onclick = () => start(true);
+    q('#n1-btr').onclick = () => start(true); if (window.KLevel) KLevel.wire(app, 'Ball Tubes', ballTubes);
     q('#n1-btx').onclick = () => { lv = lv < BT_LV.length - 1 ? lv + 1 : 0; start(false); };
     let btPlan = null, btAt = -1;
     const btNext = s => { const o = []; for (let a = 0; a < s.length; a++) { const ta = s[a]; if (!ta.length || ta.every(x => x === ta[0]) && (ta.length === BT_CAP)) continue; for (let b = 0; b < s.length; b++) { if (!btCan(s, a, b)) continue; if (!s[b].length && ta.every(x => x === ta[0])) continue; const t = s.map(x => x.slice()); t[b].push(t[a].pop()); o.push([[a, b], t]); } } return o; };
@@ -397,9 +399,10 @@
   // ===== 7. Tile Stack
   const TS_SY = ['🍎', '🍌', '🍇', '🐱', '🐶', '🐸', '🌟', '🍪', '🚗', '🎈'];
   function tileStack() {
-    clearTimers(); css(); const id = 'n1-ts'; let lv = 0, P, gone, tray, hist, undos, shufs, over;
-    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Tile Stack 🀫</h1><div class="n1-ins">Tap a bright tile to send it to the tray. Three of the same picture vanish. If all 7 tray slots fill up, you lose. Covered tiles are grey.</div><div class="n1-st" id="n1-tss"></div><div class="n1-ts" id="n1-tsb"></div><div class="n1-tray" id="n1-tst"></div><div class="n1-row"><button class="n1-b" id="n1-tsu" type="button">↩️ Undo</button><button class="n1-b" id="n1-tsh" type="button">🔀 Shuffle</button><button class="n1-b" id="n1-tsr" type="button">🔄 Restart</button><button class="n1-b hot" id="n1-tsx" type="button" hidden>Next level ▶</button></div></div>`;
+    clearTimers(); css(); const id = 'n1-ts'; let lv = [0, 2, 4][window.KLevel ? KLevel.get('Tile Stack') : 0], P, gone, tray, hist, undos, shufs, over;
+    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Tile Stack 🀫</h1>${window.KLevel ? KLevel.html('Tile Stack', ['Easy: start simple', 'Medium: start mid-way', 'Hard: start tough']) : ''}<div class="n1-ins">Tap a bright tile to send it to the tray. Three of the same picture vanish. If all 7 tray slots fill up, you lose. Covered tiles are grey.</div><div class="n1-st" id="n1-tss"></div><div class="n1-ts" id="n1-tsb"></div><div class="n1-tray" id="n1-tst"></div><div class="n1-row"><button class="n1-b" id="n1-tsu" type="button">↩️ Undo</button><button class="n1-b" id="n1-tsh" type="button">🔀 Shuffle</button><button class="n1-b" id="n1-tsr" type="button">🔄 Restart</button><button class="n1-b hot" id="n1-tsx" type="button" hidden>Next level ▶</button></div></div>`;
     const left = () => gone.filter(x => !x).length;
+    if (window.KLevel) KLevel.wire(app, 'Tile Stack', tileStack);
     const status = m => { q('#n1-tss').textContent = m || `Level ${lv + 1} of ${TS_LV.length}  ·  Tiles left ${left()}  ·  Undo ${undos}  ·  Shuffle ${shufs}`; };
     const draw = () => {
       const W = Math.min(app.clientWidth || 340, 360) - 8, t = Math.max(40, Math.min(58, Math.floor(W / 6.5))), b = q('#n1-tsb');
@@ -428,9 +431,10 @@
 
   // ===== 8. Arrow Escape
   function arrowEscape() {
-    clearTimers(); css(); const id = 'n1-ae'; let lv = 0, g, lives, over, hint = null, bad = [];
-    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Arrow Escape ➡️</h1><div class="n1-ins">Tap an arrow to slide it off the board in the way it points. It only moves if nothing is in its path. A wrong tap costs a heart. Clear every arrow!</div><div class="n1-st" id="n1-aes"></div><div class="n1-ae" id="n1-aeb"></div><div class="n1-row"><button class="n1-b" id="n1-aeh" type="button">💡 Hint</button><button class="n1-b" id="n1-aer" type="button">🔄 New board</button><button class="n1-b hot" id="n1-aex" type="button" hidden>Next level ▶</button></div></div>`;
+    clearTimers(); css(); const id = 'n1-ae'; let lv = [0, 3, 5][window.KLevel ? KLevel.get('Arrow Escape') : 0], g, lives, over, hint = null, bad = [];
+    app.innerHTML = `<div class="n1-box" id="${id}"><h1>Arrow Escape ➡️</h1>${window.KLevel ? KLevel.html('Arrow Escape', ['Easy: start simple', 'Medium: start mid-way', 'Hard: start tough']) : ''}<div class="n1-ins">Tap an arrow to slide it off the board in the way it points. It only moves if nothing is in its path. A wrong tap costs a heart. Clear every arrow!</div><div class="n1-st" id="n1-aes"></div><div class="n1-ae" id="n1-aeb"></div><div class="n1-row"><button class="n1-b" id="n1-aeh" type="button">💡 Hint</button><button class="n1-b" id="n1-aer" type="button">🔄 New board</button><button class="n1-b hot" id="n1-aex" type="button" hidden>Next level ▶</button></div></div>`;
     const board = q('#n1-aeb'), count = () => g.flat().filter(v => v !== null).length;
+    if (window.KLevel) KLevel.wire(app, 'Arrow Escape', arrowEscape);
     const status = m => { q('#n1-aes').textContent = m || `Level ${lv + 1} of ${AE_LV.length}  ·  Arrows ${count()}  ·  ${'❤️'.repeat(lives)}${'🖤'.repeat(3 - lives)}`; };
     const draw = () => { const n = g.length; board.style.gridTemplateColumns = `repeat(${n},1fr)`;
       board.innerHTML = g.map((row, r) => row.map((v, c) => `<button class="n1-ar${v === null ? ' e' : ''}${bad.some(b => b[0] === r && b[1] === c) ? ' bad' : ''}${hint && hint[0] === r && hint[1] === c ? ' hint' : ''}" data-r="${r}" data-c="${c}" type="button"${v === null ? ' tabindex="-1" aria-hidden="true"' : ` aria-label="Arrow ${['up', 'right', 'down', 'left'][v]}"`}>${v === null ? '' : `<span style="transform:rotate(${v * 90 - 90}deg)">➤</span>`}</button>`).join('')).join(''); };

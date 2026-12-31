@@ -141,22 +141,22 @@
 
   // ================= 2. 15 puzzle =================
   function fifteen() {
-    clearTimers(); const t = [...Array(15).keys()].map(i => i + 1).concat(0); let z = 15, moves = 0, done = false;
-    const nb = i => { const r = (i / 4) | 0, c = i % 4, o = []; if (r > 0) o.push(i - 4); if (r < 3) o.push(i + 4); if (c > 0) o.push(i - 1); if (c < 3) o.push(i + 1); return o; };
-    const solved = () => t.every((v, i) => v === (i + 1) % 16);
-    do { let prev = -1; for (let k = 0; k < 250; k++) { const n = pick(nb(z).filter(x => x !== prev)); [t[z], t[n]] = [t[n], t[z]]; prev = z; z = n; } } while (solved());
-    app.innerHTML = `<h1>15 puzzle 🧱</h1><div id="ke-fp"><div class="ke-q" style="text-align:center">Slide the tiles into order 1 to 15. Click a tile, or press an arrow key to slide a tile that way.</div><div class="ke-msg" id="ke-fm">Moves: 0</div><div class="ke-fg" id="ke-fg"></div><div class="ke-np"><button class="ke-btn" id="ke-fn">🔀 New shuffle</button></div></div>`;
+    clearTimers(); const N = [3, 4, 5][window.KLevel ? KLevel.get('15 puzzle') : 1], NN = N * N, t = [...Array(NN - 1).keys()].map(i => i + 1).concat(0); let z = NN - 1, moves = 0, done = false;
+    const nb = i => { const r = (i / N) | 0, c = i % N, o = []; if (r > 0) o.push(i - N); if (r < N - 1) o.push(i + N); if (c > 0) o.push(i - 1); if (c < N - 1) o.push(i + 1); return o; };
+    const solved = () => t.every((v, i) => v === (i + 1) % NN);
+    do { let prev = -1; for (let k = 0; k < [60, 250, 400][N - 3]; k++) { const n = pick(nb(z).filter(x => x !== prev)); [t[z], t[n]] = [t[n], t[z]]; prev = z; z = n; } } while (solved());
+    app.innerHTML = `<h1>15 puzzle 🧱</h1>${window.KLevel ? KLevel.html('15 puzzle', ['Easy: 3x3', 'Medium: 4x4', 'Hard: 5x5']) : ''}<div id="ke-fp"><div class="ke-q" style="text-align:center">Slide the tiles into order 1 to ${NN - 1}. Click a tile, or press an arrow key to slide a tile that way.</div><div class="ke-msg" id="ke-fm">Moves: 0</div><div class="ke-fg" id="ke-fg" style="grid-template-columns:repeat(${N},1fr)"></div><div class="ke-np"><button class="ke-btn" id="ke-fn">🔀 New shuffle</button></div></div>`;
     const root = $('#ke-fp');
     const draw = () => { $('#ke-fg').innerHTML = t.map((v, i) => `<button class="ke-ft${v ? '' : ' z'}" data-t="${i}" style="background:${COLORS[v % 8]}">${v || ''}</button>`).join(''); $('#ke-fm').textContent = 'Moves: ' + moves; };
     const move = i => {
       if (done || !nb(z).includes(i)) return; [t[z], t[i]] = [t[i], t[z]]; z = i; moves++; beep([300 + moves % 8 * 40]); draw();
-      if (solved()) { done = true; win('You solved the 15 puzzle in ' + moves + ' moves!'); timers.push(setTimeout(fifteen, 2800)); }
+      if (solved()) { done = true; win('You solved the puzzle in ' + moves + ' moves!'); timers.push(setTimeout(fifteen, 2800)); }
     };
     $('#ke-fg').onclick = e => { const b = e.target.closest('[data-t]'); if (b) move(+b.dataset.t); };
-    $('#ke-fn').onclick = fifteen;
+    $('#ke-fn').onclick = fifteen; if (window.KLevel) KLevel.wire(app, '15 puzzle', fifteen);
     const key = e => {
       if (!root.isConnected) return removeEventListener('keydown', key);
-      const r = (z / 4) | 0, c = z % 4, d = { ArrowLeft: c < 3 ? z + 1 : -1, ArrowRight: c > 0 ? z - 1 : -1, ArrowUp: r < 3 ? z + 4 : -1, ArrowDown: r > 0 ? z - 4 : -1 }[e.key];
+      const r = (z / N) | 0, c = z % N, d = { ArrowLeft: c < N - 1 ? z + 1 : -1, ArrowRight: c > 0 ? z - 1 : -1, ArrowUp: r < N - 1 ? z + N : -1, ArrowDown: r > 0 ? z - N : -1 }[e.key];
       if (d !== undefined) { e.preventDefault(); if (d >= 0) move(d); }
     };
     addEventListener('keydown', key); draw();
@@ -313,7 +313,7 @@
   function nim() {
     clearTimers(); const piles = [0, 0, 0].map(() => 3 + rnd(5)), xr = () => piles.reduce((a, b) => a ^ b, 0), left = () => piles.reduce((a, b) => a + b, 0);
     let turn = xr() !== 0 || Math.random() < 0.2 ? 'me' : 'cpu', over = false, sel = { p: 0, n: 1 };
-    app.innerHTML = `<h1>Nim 🪨</h1><div id="ke-nm"><div class="ke-q" style="text-align:center">Take turns removing stones from ONE pile. Whoever takes the LAST stone wins! Click a stone to pick it and all above it, or use ← → ↑ ↓, then Space.</div>
+    app.innerHTML = `<h1>Nim 🪨</h1>${window.KLevel ? KLevel.html('Nim', ['Easy: computer slips', 'Medium', 'Hard: no slips']) : ''}<div id="ke-nm"><div class="ke-q" style="text-align:center">Take turns removing stones from ONE pile. Whoever takes the LAST stone wins! Click a stone to pick it and all above it, or use ← → ↑ ↓, then Space.</div>
       <div class="ke-msg" id="ke-nmm"></div><div class="ke-nmw" id="ke-nmw"></div><div class="ke-np"><button class="ke-btn" id="ke-take">Take</button><button class="ke-k" id="ke-hint">💡 Hint</button><button class="ke-btn" id="ke-again" style="background:#2b8a3e;display:none">▶ Play again</button></div></div>`;
     const root = $('#ke-nm'), msg = t => $('#ke-nmm').textContent = t;
     const fixSel = () => { if (!piles[sel.p]) sel.p = Math.max(0, piles.findIndex(x => x > 0)); sel.n = Math.min(Math.max(sel.n, 1), piles[sel.p] || 1); };
@@ -325,7 +325,7 @@
     const end = won => { over = true; draw(); if (won) { msg('You took the last stone, you win! 🎉'); win('You took the last stone! You win!'); } else { msg('I took the last stone this time. Want to try again?'); beep([300, 220]); } };
     const cpu = () => {
       if (over) return; const x = xr(); let p, n;
-      if (x) { p = piles.findIndex(s => (s ^ x) < s); n = piles[p] - (piles[p] ^ x); } else { p = pick([0, 1, 2].filter(i => piles[i] > 0)); n = 1 + rnd(piles[p]); }
+      if (x && Math.random() >= [0.5, 0.2, 0][window.KLevel ? KLevel.get('Nim') : 2]) { p = piles.findIndex(s => (s ^ x) < s); n = piles[p] - (piles[p] ^ x); } else { p = pick([0, 1, 2].filter(i => piles[i] > 0)); n = 1 + rnd(piles[p]); }
       piles[p] -= n; beep([260]); msg(`I took ${n} from pile ${p + 1}. Your turn!`);
       if (!left()) return end(false); turn = 'me'; sel = { p: piles.findIndex(s => s > 0), n: 1 }; draw();
     };
@@ -334,7 +334,7 @@
       if (!left()) return end(true); turn = 'cpu'; msg('I am thinking…'); draw(); timers.push(setTimeout(cpu, 1000));
     };
     $('#ke-nmw').onclick = e => { const b = e.target.closest('[data-j]'); if (b && turn === 'me' && !over) { const p = +b.dataset.p; sel = { p, n: piles[p] - +b.dataset.j }; draw(); } };
-    $('#ke-take').onclick = take; $('#ke-again').onclick = nim;
+    $('#ke-take').onclick = take; $('#ke-again').onclick = nim; if (window.KLevel) KLevel.wire(app, 'Nim', nim);
     $('#ke-hint').onclick = () => { if (turn !== 'me' || over) return; const x = xr(); if (x) { const p = piles.findIndex(s => (s ^ x) < s); sel = { p, n: piles[p] - (piles[p] ^ x) }; msg(`Try taking ${sel.n} from pile ${p + 1}.`); draw(); } else msg('No sure move now. Take 1 and hope I slip up!'); };
     const key = e => {
       if (!root.isConnected) return removeEventListener('keydown', key);

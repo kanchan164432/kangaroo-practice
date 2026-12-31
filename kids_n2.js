@@ -676,7 +676,7 @@
       + '@keyframes n2-fl{50%{background:#fff}}.n2-ww{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin:8px 0;font-weight:800;font-size:clamp(13px,3.8vw,16px)}.n2-ww span.f{text-decoration:line-through;opacity:.5}'
       + '.n2-sel{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:2px solid #868e96;padding:0 8px;background:#fff;color:#222}');
     let G, found, start = null, cur = null, dragging = false, secs = 0, finished = false, hint = -1;
-    app.innerHTML = '<div class="n2-box" id="n2-ws"><h1>Word Search 🔎</h1><div class="n2-ins">Find all the hidden words. Drag across the letters, or tap the first letter and then tap the last letter. Words can go across, down and diagonally.</div>'
+    app.innerHTML = '<div class="n2-box" id="n2-ws"><h1>Word Search 🔎</h1>' + (window.KLevel ? KLevel.html('Word Search', ['Easy: 5 words, small', 'Medium: 8 words', 'Hard: 8 words, big grid']) : '') + '<div class="n2-ins">Find all the hidden words. Drag across the letters, or tap the first letter and then tap the last letter. Words can go across, down and diagonally.</div>'
       + '<div class="n2-row"><select class="n2-sel" id="n2-wst" aria-label="theme">' + Object.keys(WST).map(t => `<option>${t}</option>`).join('') + '</select><button class="n2-b" id="n2-wsn" type="button">🔄 New game</button></div>'
       + '<div class="n2-st" id="n2-wss"></div><div class="n2-wg" id="n2-wsg"></div><div class="n2-ww" id="n2-wsw"></div>'
       + '<div class="n2-row"><button class="n2-b" id="n2-wsh" type="button">💡 Hint</button><button class="n2-b" id="n2-wsb" type="button"></button><button class="n2-b" id="n2-wsm" type="button"></button></div></div>';
@@ -689,7 +689,8 @@
       q('#n2-wsw').innerHTML = G.placed.slice().sort((a, b) => a.w < b.w ? -1 : 1).map(p => `<span class="${found.some(f => f.w === p.w) ? 'f' : ''}">${p.w}</span>`).join('');
       q('#n2-wsb').textContent = WSHARD ? '↔ Backwards: on' : '→ Backwards: off'; q('#n2-wsm').textContent = WSTIMER ? '⏱ Timer: on' : '⏱ Timer: off'; status();
     };
-    const load = () => { G = wsBuild(WST[WSTHEME], 10, Math.random, WSHARD); found = []; start = cur = null; secs = 0; finished = false; hint = -1; sel.value = WSTHEME; draw(); };
+    const WLV = window.KLevel ? KLevel.get('Word Search') : 1;
+    const load = () => { G = wsBuild(WLV === 0 ? WST[WSTHEME].slice().sort(() => Math.random() - .5).slice(0, 5) : WST[WSTHEME], [9, 10, 12][WLV], Math.random, WSHARD); found = []; start = cur = null; secs = 0; finished = false; hint = -1; sel.value = WSTHEME; draw(); };
     const tryWord = cells => {
       const txt = cells.map(i => G.grid[i]).join(''), rev = [...txt].reverse().join('');
       const p = G.placed.find(x => !found.some(f => f.w === x.w) && (x.w === txt || x.w === rev));
@@ -711,6 +712,7 @@
       const cells = wsLine(G.N, start, cur); if (!tryWord(cells)) beep([180]); start = cur = null; draw();
     };
     g.onpointerup = up; g.onpointercancel = () => { dragging = false; start = cur = null; draw(); };
+    if (window.KLevel) KLevel.wire(app, 'Word Search', wordSearch);
     sel.onchange = () => { WSTHEME = sel.value; tapStart = null; load(); };
     q('#n2-wsn').onclick = () => { tapStart = null; load(); };
     q('#n2-wsb').onclick = () => { WSHARD = !WSHARD; tapStart = null; load(); };

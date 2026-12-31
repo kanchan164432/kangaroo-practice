@@ -77,6 +77,15 @@
     const tryWin = p => ok.find(c => { const t = b.slice(); c4drop(t, c, p); return c4win(t); });
     let m = tryWin(2); if (m === undefined) m = tryWin(1);
     if (m !== undefined) return m;
+    const LV = window.KLevel ? KLevel.get('Connect 4') : 1;
+    if (LV === 0 && Math.random() < 0.4) return pick(ok);
+    if (LV === 2) { // looks 4 moves ahead (computer = 2)
+      const sc = (t, d, p, a, bt) => { const w = c4win(t); if (w) return t[w[0]] === 2 ? 100 + d : -100 - d; if (d === 0 || !t.some(x => !x)) return 0;
+        let best = p === 2 ? -999 : 999; for (let c = 0; c < C; c++) if (!t[c]) { const u = t.slice(); c4drop(u, c, p); const v = sc(u, d - 1, 3 - p, a, bt) - (p === 2 ? Math.abs(c - 3) * 0.01 : 0);
+          if (p === 2) { best = Math.max(best, v); a = Math.max(a, v); } else { best = Math.min(best, v); bt = Math.min(bt, v); } if (a >= bt) break; } return best; };
+      let bv = -999, bm = []; for (const c of ok) { const u = b.slice(); c4drop(u, c, 2); const v = sc(u, 3, 1, -999, 999) - Math.abs(c - 3) * 0.01; if (v > bv + 1e-9) { bv = v; bm = [c]; } else if (Math.abs(v - bv) < 1e-9) bm.push(c); }
+      return pick(bm);
+    }
     const humanCanWin = t => { for (let d = 0; d < C; d++) if (!t[d]) { const u = t.slice(); c4drop(u, d, 1); if (c4win(u)) return true; } return false; };
     const safe = ok.filter(c => { const t = b.slice(); c4drop(t, c, 2); return !humanCanWin(t); });
     const pool = safe.length ? safe : ok, w = c => 4 - Math.abs(c - 3);
@@ -125,9 +134,10 @@
   function connect4() {
     if (window.KNet) { KNet.leave(); c4Cur = null; (window.KNetGames = window.KNetGames || {}).connect4 = Object.assign(window.KNetGames.connect4 || {}, { name: 'Connect 4', emoji: '🔴', band: BAND, join: code => c4Online(code), resume: () => { const s = KNet.takeState(); if (c4Ok(s)) c4Online(null, s); } }); }
     clearTimers(); const b = Array(R * C).fill(0); let busy = false, over = false, turn = 1; const two = c4two, nm = ['', two ? 'Player 1 🔴' : 'You 🔴', two ? 'Player 2 🟡' : 'Computer 🟡'];
-    app.innerHTML = `<div id="ki-c4"><h1>Connect 4 🔴</h1><div class="items"><button class="pill ${two ? '' : 'on'}" data-m="0">🤖 vs Computer</button><button class="pill ${two ? 'on' : ''}" data-m="1">👥 2 players</button>${window.KNet ? ' <button class="pill" id="ki-m3" type="button" style="min-height:48px;min-width:48px">👫 Play a friend online</button>' : ''}</div><div class="q">Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}">${n}</button>`).join('')}</div><div class="ki-b" id="ki-bd" style="grid-template-columns:repeat(7,1fr)">${b.map(() => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">${two ? 'Player 1 🔴 turn' : 'Your turn 🔴'}</div></div>`;
+    app.innerHTML = `<div id="ki-c4"><h1>Connect 4 🔴</h1>${window.KLevel && !two ? KLevel.html('Connect 4') : ''}<div class="items"><button class="pill ${two ? '' : 'on'}" data-m="0">🤖 vs Computer</button><button class="pill ${two ? 'on' : ''}" data-m="1">👥 2 players</button>${window.KNet ? ' <button class="pill" id="ki-m3" type="button" style="min-height:48px;min-width:48px">👫 Play a friend online</button>' : ''}</div><div class="q">Get 4 in a row! Press 1 to 7 or tap a column.</div><div class="ki-cols">${[1, 2, 3, 4, 5, 6, 7].map(n => `<button class="ki-col" data-c="${n - 1}">${n}</button>`).join('')}</div><div class="ki-b" id="ki-bd" style="grid-template-columns:repeat(7,1fr)">${b.map(() => '<div class="ki-c"></div>').join('')}</div><div class="say" id="ki-s">${two ? 'Player 1 🔴 turn' : 'Your turn 🔴'}</div></div>`;
     app.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { c4two = x.dataset.m === '1'; connect4(); });
     if (window.KNet) $('#ki-m3').onclick = () => c4Online();
+    if (window.KLevel && !two) KLevel.wire(app, 'Connect 4', connect4);
     const cells = app.querySelectorAll('.ki-c'), say = t => $('#ki-s').textContent = t;
     const paint = () => b.forEach((p, i) => cells[i].style.background = p === 1 ? '#e03131' : p === 2 ? '#fcc419' : '#fff');
     const finish = () => { const w = c4win(b); if (!w && b.some(x => !x)) return false; over = true; w && w.forEach(i => cells[i].style.outline = '4px solid #2b8a3e');
@@ -149,18 +159,18 @@
   // ---------- Hangman ----------
   const HW = { Animal: 'elephant giraffe penguin dolphin kangaroo butterfly crocodile hamster octopus squirrel leopard dinosaur'.split(' '), Food: 'pancake sandwich chocolate spaghetti pineapple strawberry broccoli popcorn pudding cucumber'.split(' '), Place: 'airport library mountain jungle volcano island castle desert harbour stadium'.split(' '), Thing: 'rocket bicycle umbrella telescope keyboard backpack lantern compass trumpet blanket'.split(' ') };
   function hangman() {
-    clearTimers(); const cat = pick(Object.keys(HW)), word = pick(HW[cat]).toUpperCase(), got = new Set(), bad = new Set(); let over = false;
+    clearTimers(); const cat = pick(Object.keys(HW)), word = pick(HW[cat]).toUpperCase(), got = new Set(), bad = new Set(), MB = [8, 6, 4][window.KLevel ? KLevel.get('Hangman') : 1]; let over = false;
     const parts = ['😀', '👕', '💪', '💪', '🦵', '🦵'];
-    app.innerHTML = `<div id="ki-hm"><h1>Hangman 🔤</h1><div class="q">Guess the ${cat} word. Type letters or tap them. 6 mistakes allowed.</div><div class="items" id="ki-hp"></div><div class="ki-w" id="ki-hw"></div><div id="ki-hk">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button class="ki-key" data-l="${l}">${l}</button>`).join('')}</div><div class="say" id="ki-hs"></div></div>`;
-    const show = () => { $('#ki-hw').textContent = [...word].map(l => got.has(l) ? l : '_').join(' '); $('#ki-hp').textContent = '🪢' + parts.slice(0, bad.size).join('') + ' ' + '❤️'.repeat(6 - bad.size); };
+    app.innerHTML = `<div id="ki-hm"><h1>Hangman 🔤</h1>${window.KLevel ? KLevel.html('Hangman', ['Easy: 8 mistakes', 'Medium: 6 mistakes', 'Hard: 4 mistakes']) : ''}<div class="q">Guess the ${cat} word. Type letters or tap them. ${MB} mistakes allowed.</div><div class="items" id="ki-hp"></div><div class="ki-w" id="ki-hw"></div><div id="ki-hk">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => `<button class="ki-key" data-l="${l}">${l}</button>`).join('')}</div><div class="say" id="ki-hs"></div></div>`;
+    const show = () => { $('#ki-hw').textContent = [...word].map(l => got.has(l) ? l : '_').join(' '); $('#ki-hp').textContent = '🪢' + parts.slice(0, Math.ceil(bad.size * 6 / MB)).join('') + ' ' + '❤️'.repeat(MB - bad.size); };
     const guess = l => { if (over || got.has(l) || bad.has(l)) return; const k = app.querySelector(`[data-l="${l}"]`);
       if (word.includes(l)) { got.add(l); k.classList.add('ok'); beep([660]); } else { bad.add(l); k.classList.add('no'); beep([200]); }
       show();
       if ([...word].every(x => got.has(x))) { over = true; win('You got it!'); later(hangman, 2600); }
-      else if (bad.size >= 6) { over = true; $('#ki-hs').textContent = 'The word was ' + word; speak('The word was ' + word); later(hangman, 3500); } };
+      else if (bad.size >= MB) { over = true; $('#ki-hs').textContent = 'The word was ' + word; speak('The word was ' + word); later(hangman, 3500); } };
     app.querySelectorAll('.ki-key').forEach(k => k.onclick = () => guess(k.dataset.l));
     onKeys('ki-hm', e => { if (/^[a-zA-Z]$/.test(e.key)) guess(e.key.toUpperCase()); });
-    show();
+    show(); if (window.KLevel) KLevel.wire(app, 'Hangman', hangman);
   }
 
   // ---------- Flood it ----------
@@ -169,14 +179,14 @@
   function floodMove(g, col) { const reg = floodRegion(g); reg.forEach(i => g[i] = col); }
   function floodGreedy(g0) { const g = g0.slice(); let n = 0; while (new Set(g).size > 1) { let bc = 0, bs = -1; for (let c = 0; c < FC.length; c++) { if (c === g[0]) continue; const t = g.slice(); floodMove(t, c); const s = floodRegion(t).size; if (s > bs) { bs = s; bc = c; } } floodMove(g, bc); n++; } return n; }
   function flood() {
-    clearTimers(); const g = Array.from({ length: N * N }, () => rnd(6)), limit = floodGreedy(g) + 3; let left = limit, over = false;
-    app.innerHTML = `<div id="ki-fl"><h1>Flood it 🌊</h1><div class="q">Fill the whole board with ONE colour. Pick colours (keys 1-6) to grow from the top-left corner.</div><div class="say" id="ki-fs"></div><div class="ki-f" style="grid-template-columns:repeat(${N},1fr)">${g.map(() => '<i></i>').join('')}</div><div class="ki-pal">${FC.map((c, i) => `<button style="background:${c}" data-k="${i}">${i + 1}</button>`).join('')}</div></div>`;
+    clearTimers(); const g = Array.from({ length: N * N }, () => rnd(6)), limit = floodGreedy(g) + [6, 3, 1][window.KLevel ? KLevel.get('Flood it') : 1]; let left = limit, over = false;
+    app.innerHTML = `<div id="ki-fl"><h1>Flood it 🌊</h1>${window.KLevel ? KLevel.html('Flood it', ['Easy: many spare moves', 'Medium: some spare', 'Hard: few spare']) : ''}<div class="q">Fill the whole board with ONE colour. Pick colours (keys 1-6) to grow from the top-left corner.</div><div class="say" id="ki-fs"></div><div class="ki-f" style="grid-template-columns:repeat(${N},1fr)">${g.map(() => '<i></i>').join('')}</div><div class="ki-pal">${FC.map((c, i) => `<button style="background:${c}" data-k="${i}">${i + 1}</button>`).join('')}</div></div>`;
     const cells = app.querySelectorAll('.ki-f i'), paint = () => { g.forEach((c, i) => cells[i].style.background = FC[c]); $('#ki-fs').textContent = 'Moves left: ' + left; };
     const go = c => { if (over || c === g[0]) return; floodMove(g, c); left--; beep([300 + c * 60]); paint();
       if (new Set(g).size === 1) { over = true; win('You flooded it!'); later(flood, 2600); } else if (left <= 0) { over = true; $('#ki-fs').textContent = 'Out of moves. New board!'; later(flood, 2200); } };
     app.querySelectorAll('.ki-pal button').forEach(b => b.onclick = () => go(+b.dataset.k));
     onKeys('ki-fl', e => { if (/^[1-6]$/.test(e.key)) go(+e.key - 1); });
-    paint();
+    paint(); if (window.KLevel) KLevel.wire(app, 'Flood it', flood);
     if (window.KAuto) KAuto.make({ host: '#ki-fl', step: () => { if (over) return 'stop'; let bc = -1, bs = -1; for (let c = 0; c < FC.length; c++) { if (c === g[0]) continue; const t = g.slice(); floodMove(t, c); const s = floodRegion(t).size; if (s > bs) { bs = s; bc = c; } } if (bc < 0) return false; go(bc); return true; } });
   }
 
@@ -202,13 +212,15 @@
 
   // ---------- Typing race ----------
   const TW = 'jungle rocket planet bridge guitar monkey pencil window thunder pirate dragon puzzle castle garden yellow magnet cookie rabbit silver winter'.split(' ');
+  const TWL = ['cat dog sun hat map cup bird fish tree moon star rain milk frog duck ball cake book jump play'.split(' '), TW, 'adventure butterfly chocolate dinosaur elephant mountain umbrella treasure telescope fantastic rainbow giraffe notebook playground crocodile sandwich skeleton popcorn pineapple'.split(' ')];
   function typing() {
-    clearTimers(); const ws = shuffle(TW).slice(0, 8), key = 'kids.ki.type'; let i = 0, t0 = 0;
-    app.innerHTML = `<div id="ki-ty"><h1>Typing race ⌨️</h1><div class="q">Type each word. 8 words, as fast as you can!</div><div class="card" style="cursor:default"><div class="ki-w" id="ki-tw"></div><input class="ki-in" id="ki-ti" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="type here"></div><div class="say" id="ki-ts"></div></div>`;
-    const inp = $('#ki-ti'), best = +localStorage.getItem(key) || 0, show = () => { $('#ki-tw').textContent = ws[i]; $('#ki-ts').textContent = `Word ${i + 1} of 8` + (best ? ` | Best: ${best}s` : ''); };
+    clearTimers(); const LV = window.KLevel ? KLevel.get('Typing race') : 1, NW = [5, 8, 12][LV], ws = shuffle(TWL[LV]).slice(0, NW), key = 'kids.ki.type' + (LV === 1 ? '' : '.' + LV); let i = 0, t0 = 0;
+    app.innerHTML = `<div id="ki-ty"><h1>Typing race ⌨️</h1>${window.KLevel ? KLevel.html('Typing race', ['Easy: 5 short words', 'Medium: 8 words', 'Hard: 12 long words']) : ''}<div class="q">Type each word. ${NW} words, as fast as you can!</div><div class="card" style="cursor:default"><div class="ki-w" id="ki-tw"></div><input class="ki-in" id="ki-ti" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="type here"></div><div class="say" id="ki-ts"></div></div>`;
+    const inp = $('#ki-ti'), best = +localStorage.getItem(key) || 0, show = () => { $('#ki-tw').textContent = ws[i]; $('#ki-ts').textContent = `Word ${i + 1} of ${NW}` + (best ? ` | Best: ${best}s` : ''); };
+    if (window.KLevel) KLevel.wire(app, 'Typing race', typing);
     inp.focus(); show();
     inp.oninput = () => { if (!t0) t0 = Date.now(); const v = inp.value.toLowerCase().trim(); if (v === ws[i]) { inp.value = ''; beep([500 + i * 40]); i++;
-      if (i >= 8) { const s = Math.round((Date.now() - t0) / 100) / 10; inp.disabled = true; let m = `Done in ${s} seconds!`; if (!best || s < best) { localStorage.setItem(key, s); m += ' New best!'; } $('#ki-ts').textContent = m; win(m); later(typing, 3500); } else show(); }
+      if (i >= NW) { const s = Math.round((Date.now() - t0) / 100) / 10; inp.disabled = true; let m = `Done in ${s} seconds!`; if (!best || s < best) { localStorage.setItem(key, s); m += ' New best!'; } $('#ki-ts').textContent = m; win(m); later(typing, 3500); } else show(); }
       else if (!ws[i].startsWith(v)) { inp.style.borderColor = '#e03131'; } else inp.style.borderColor = '#7048e8'; };
   }
 

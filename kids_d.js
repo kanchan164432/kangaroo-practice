@@ -66,12 +66,12 @@
     return pick(B)();
   }
   function algebra() {
-    clearTimers(); let solved = 0;
+    clearTimers(); let solved = [0, 3, 6][window.KLevel ? KLevel.get('Algebra') : 0];
     const next = () => {
       const level = Math.min(3, Math.floor(solved / 3)), [eq, x] = genAlg(level);
       const o = [x]; shuffle([x + 1, x - 1, x + 2, x - 2, x + 3, x - 3, -x]).forEach(v => { if (o.length < 4 && !o.includes(v)) o.push(v); });
-      app.innerHTML = `<div id="kd-alg"><h1>Algebra 🧮</h1><div class="kd-ins">Solve for x. Level ${level + 1} of 4. Press 1 to 4 to answer.</div><div class="card"><div class="kd-eq">${eq}</div><div class="q">x = ?</div></div><div class="choices" id="ch"></div></div>`;
-      choices(x, shuffle(o), '', () => { solved++; next(); });
+      app.innerHTML = `<div id="kd-alg"><h1>Algebra 🧮</h1>${window.KLevel ? KLevel.html('Algebra', ['Easy: start simple', 'Medium: start harder', 'Hard: start tough']) : ''}<div class="kd-ins">Solve for x. Level ${level + 1} of 4. Press 1 to 4 to answer.</div><div class="card"><div class="kd-eq">${eq}</div><div class="q">x = ?</div></div><div class="choices" id="ch"></div></div>`;
+      choices(x, shuffle(o), '', () => { solved++; next(); }); if (window.KLevel) KLevel.wire(app, 'Algebra', algebra);
     };
     next();
   }
@@ -153,10 +153,10 @@
   }
   // ---------------------------------------------------------------- 4. lights out 5x5
   const loNb = i => { const r = Math.floor(i / 5), c = i % 5, o = [i]; if (r > 0) o.push(i - 5); if (r < 4) o.push(i + 5); if (c > 0) o.push(i - 1); if (c < 4) o.push(i + 1); return o; };
-  function genLights() { let a; do { a = Array(25).fill(0); for (let i = 0; i < 25; i++) if (Math.random() < .4) loNb(i).forEach(j => a[j] ^= 1); } while (!a.some(v => v)); return a; }
+  function genLights(p) { let a; p = p || .4; do { a = Array(25).fill(0); for (let i = 0; i < 25; i++) if (Math.random() < p) loNb(i).forEach(j => a[j] ^= 1); } while (!a.some(v => v)); return a; }
   function lights() {
-    clearTimers(); const a = genLights(); let cur = 12, moves = 0, done = false;
-    app.innerHTML = `<div id="kd-lor"><h1>Lights out 💡</h1><div class="kd-ins">Press a light: it and its 4 neighbours flip. Turn them ALL off. Arrow keys move, Space or Enter presses.</div><div class="kd-sm" id="kd-lom"></div><div class="kd-g kd-lo" id="kd-log" style="grid-template-columns:repeat(5,auto)"></div><button class="go" id="kd-lon">🔄 New game</button></div>`;
+    clearTimers(); const a = genLights([.12, .4, .65][window.KLevel ? KLevel.get('Lights out') : 1]); let cur = 12, moves = 0, done = false;
+    app.innerHTML = `<div id="kd-lor"><h1>Lights out 💡</h1>${window.KLevel ? KLevel.html('Lights out', ['Easy: few lights', 'Medium', 'Hard: many lights']) : ''}<div class="kd-ins">Press a light: it and its 4 neighbours flip. Turn them ALL off. Arrow keys move, Space or Enter presses.</div><div class="kd-sm" id="kd-lom"></div><div class="kd-g kd-lo" id="kd-log" style="grid-template-columns:repeat(5,auto)"></div><button class="go" id="kd-lon">🔄 New game</button></div>`;
     const draw = () => {
       g('kd-lom').textContent = 'Moves: ' + moves; g('kd-log').innerHTML = '';
       a.forEach((v, i) => { const d = document.createElement('div'); d.className = 'kd-c' + (v ? ' on' : '') + (i === cur ? ' cur' : ''); d.textContent = v ? '💡' : ''; d.onclick = () => { cur = i; press(); }; g('kd-log').appendChild(d); });
@@ -165,7 +165,7 @@
       if (done) return; loNb(cur).forEach(j => a[j] ^= 1); moves++; beep([260 + (moves % 6) * 50]); draw();
       if (!a.some(v => v)) { done = true; win('All lights off in ' + moves + ' moves!'); later(lights, 2800); }
     };
-    g('kd-lon').onclick = lights; draw();
+    g('kd-lon').onclick = lights; if (window.KLevel) KLevel.wire(app, 'Lights out', lights); draw();
     let plan = [];
     const loPlan = () => { const M = a.map((v, i) => { const r = Array(26).fill(0); loNb(i).forEach(j => r[j] = 1); r[25] = v; return r; }), pv = []; let row = 0;
       for (let c = 0; c < 25 && row < 25; c++) { const p = M.findIndex((r, i) => i >= row && r[c]); if (p < 0) continue; [M[row], M[p]] = [M[p], M[row]]; for (let i = 0; i < 25; i++) if (i !== row && M[i][c]) for (let k = 0; k < 26; k++) M[i][k] ^= M[row][k]; pv.push(c); row++; }
@@ -344,14 +344,15 @@
     const v = evalTokens(tokens); if (!v) return 'That expression is not valid.';
     return v[0] === 24 && v[1] === 1 ? true : 'That makes ' + (v[1] === 1 ? v[0] : v[0] + '/' + v[1]) + ', not 24.';
   }
-  let pool24 = [];
-  function set24() {
-    if (!pool24.length) { while (pool24.length < 30) { const n = [0, 0, 0, 0].map(() => 1 + rnd(9)); if (solution24(n)) pool24.push(n); } }
+  const pools24 = [[], [], []];
+  function set24(lv) {
+    lv = lv === undefined ? 1 : lv; const pool24 = pools24[lv], hi = [5, 9, 13][lv];
+    if (!pool24.length) { while (pool24.length < [30, 30, 4][lv]) { const n = [0, 0, 0, 0].map(() => 1 + rnd(hi)); if (solution24(n)) pool24.push(n); } }
     return pool24.splice(rnd(pool24.length), 1)[0];
   }
   function make24() {
-    clearTimers(); const nums = set24(); let tok = [], done = false;
-    app.innerHTML = `<div id="kd-24r"><h1>Make 24 🎯</h1><div class="kd-ins">Use all four numbers once each, with + − × ÷ and brackets, to make exactly 24. Tap tiles or type, Enter to check.</div><div class="kd-ex" id="kd-24e"></div>
+    clearTimers(); const nums = set24(window.KLevel ? KLevel.get('Make 24') : 1); let tok = [], done = false;
+    app.innerHTML = `<div id="kd-24r"><h1>Make 24 🎯</h1>${window.KLevel ? KLevel.html('Make 24', ['Easy: numbers 1-5', 'Medium: 1-9', 'Hard: 1-13']) : ''}<div class="kd-ins">Use all four numbers once each, with + − × ÷ and brackets, to make exactly 24. Tap tiles or type, Enter to check.</div><div class="kd-ex" id="kd-24e"></div>
     <div id="kd-24n"></div><div id="kd-24o"></div><div><button class="go" id="kd-24k">= Check</button> <button class="pill" id="kd-24s">💡 Show a solution</button></div><div class="kd-sm" id="kd-24m"></div></div>`;
     const draw = () => {
       g('kd-24e').textContent = tok.map(x => x.s).join(' ') || '…';
@@ -364,6 +365,7 @@
       if (done) return; const r = check24(tok.map(x => x.s), nums);
       if (r === true) { done = true; g('kd-24m').textContent = '✅ Yes! That is 24!'; win('Exactly 24!'); later(make24, 2800); } else { g('kd-24m').textContent = r; shakeEl(g('kd-24e')); beep([200, 160]); }
     };
+    if (window.KLevel) KLevel.wire(app, 'Make 24', make24);
     g('kd-24k').onclick = go; g('kd-24s').onclick = () => { g('kd-24m').textContent = 'One way: ' + solution24(nums) + ' = 24'; };
     draw();
     bindKey('m24', 'kd-24r', e => {

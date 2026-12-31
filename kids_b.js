@@ -19,17 +19,17 @@
   // ---------- 1. Coin counter ----------
   const COINS = [[1, 'penny', '#b5651d'], [5, 'nickel', '#868e96'], [10, 'dime', '#5c7cfa'], [25, 'quarter', '#495057'], [100, 'dollar', '#e8a200']];
   const fmt = c => c < 100 ? c + 'c' : '$' + (c / 100).toFixed(2);
-  function coinRound() {
-    let cs, total;
-    do { cs = Array.from({ length: 3 + rnd(4) }, () => pick(COINS)); total = cs.reduce((s, c) => s + c[0], 0); } while (total >= 200 || total < 6);
+  function coinRound(lv) {
+    let cs, total; lv = lv === undefined ? 1 : lv; const cap = [100, 200, 300][lv];
+    do { cs = Array.from({ length: [2 + rnd(2), 3 + rnd(4), 5 + rnd(4)][lv] }, () => pick(lv === 0 ? COINS.slice(0, 3) : COINS)); total = cs.reduce((s, c) => s + c[0], 0); } while (total >= cap || total < 6);
     const opts = [total];
-    shuffle([5, -5, 10, -10, 25, -25, 1, -1, 15, 20]).forEach(d => { if (opts.length < 4 && total + d > 0 && total + d < 200 && !opts.includes(total + d)) opts.push(total + d); });
+    shuffle([5, -5, 10, -10, 25, -25, 1, -1, 15, 20]).forEach(d => { if (opts.length < 4 && total + d > 0 && total + d < cap && !opts.includes(total + d)) opts.push(total + d); });
     return { cs, total, opts: shuffle(opts.map(fmt)) };
   }
   function coins() {
-    clearTimers(); const r = coinRound();
-    app.innerHTML = `<h1>Coin counter 🪙</h1><div class="q">Add up the coins. How much money?</div><div class="card"><div class="kb-row">${r.cs.map(c => `<div class="kb-coin" style="background:${c[2]}" title="${c[1]}">${c[0] < 100 ? c[0] + 'c' : '$1'}</div>`).join('')}</div></div><div class="choices" id="ch"></div>`;
-    choices(fmt(r.total), r.opts, '', coins);
+    clearTimers(); const r = coinRound(window.KLevel ? KLevel.get('Coin counter') : 1);
+    app.innerHTML = `<h1>Coin counter 🪙</h1>${window.KLevel ? KLevel.html('Coin counter', ['Easy: small coins', 'Medium', 'Hard: more coins']) : ''}<div class="q">Add up the coins. How much money?</div><div class="card"><div class="kb-row">${r.cs.map(c => `<div class="kb-coin" style="background:${c[2]}" title="${c[1]}">${c[0] < 100 ? c[0] + 'c' : '$1'}</div>`).join('')}</div></div><div class="choices" id="ch"></div>`;
+    choices(fmt(r.total), r.opts, '', coins); if (window.KLevel) KLevel.wire(app, 'Coin counter', coins);
   }
 
   // ---------- 2. Odd one out ----------
@@ -65,34 +65,35 @@
   // ---------- 4. Number order ----------
   let nround = 0;
   function order() {
-    clearTimers(); nround++; const n = 5 + rnd(2), max = nround > 3 ? 999 : 99, asc = nround % 2 === 1, id = 'kb-no' + Date.now(), nums = new Set();
+    clearTimers(); nround++; const LV = window.KLevel ? KLevel.get('Number order') : 1, n = [4, 5 + rnd(2), 7][LV], max = LV === 0 ? 20 : LV === 2 ? 999 : nround > 3 ? 999 : 99, asc = nround % 2 === 1, id = 'kb-no' + Date.now(), nums = new Set();
     while (nums.size < n) nums.add(1 + rnd(max));
     const arr = shuffle([...nums]), goal = [...nums].sort((a, b) => asc ? a - b : b - a); let next = 0;
-    app.innerHTML = `<h1>Number order 🔢</h1><div class="q">Tap the numbers from <b>${asc ? 'smallest to biggest' : 'biggest to smallest'}</b>! (keys 1-${n} pick by position)</div><div class="card" id="${id}"><div class="kb-row" id="${id}t">${arr.map((v, i) => `<button class="kb-n" style="background:${COLORS[(i * 3) % 8]}">${v}</button>`).join('')}</div><div class="kb-ord" id="${id}o">&nbsp;</div></div>`;
+    app.innerHTML = `<h1>Number order 🔢</h1>${window.KLevel ? KLevel.html('Number order', ['Easy: 4 small numbers', 'Medium', 'Hard: 7 big numbers']) : ''}<div class="q">Tap the numbers from <b>${asc ? 'smallest to biggest' : 'biggest to smallest'}</b>! (keys 1-${n} pick by position)</div><div class="card" id="${id}"><div class="kb-row" id="${id}t">${arr.map((v, i) => `<button class="kb-n" style="background:${COLORS[(i * 3) % 8]}">${v}</button>`).join('')}</div><div class="kb-ord" id="${id}o">&nbsp;</div></div>`;
     const bs = [...document.querySelectorAll('#' + id + 't .kb-n')], tap = i => { const b = bs[i]; if (!b || next >= n || b.classList.contains('used')) return;
       if (+b.textContent === goal[next]) { b.classList.add('used'); next++; beep([300 + next * 70]); mine(id + 'o').textContent = goal.slice(0, next).join(' → ');
         if (next === n) { win(); timers.push(setTimeout(order, 2500)); } } else { shakeEl(b); beep([200, 160]); } };
-    bs.forEach((b, i) => b.onclick = () => tap(i));
-    const key = e => { if (!mine(id)) return removeEventListener('keydown', key); if (/^[1-6]$/.test(e.key)) tap(+e.key - 1); };
+    bs.forEach((b, i) => b.onclick = () => tap(i)); if (window.KLevel) KLevel.wire(app, 'Number order', order);
+    const key = e => { if (!mine(id)) return removeEventListener('keydown', key); if (/^[1-7]$/.test(e.key)) tap(+e.key - 1); };
     addEventListener('keydown', key);
   }
 
   // ---------- 5. Whack-a-mole ----------
   function mole() {
-    clearTimers(); const id = 'kb-mo' + Date.now(), best = +localStorage.getItem('kids.bestMole') || 0;
-    app.innerHTML = `<h1>Whack-a-mole 🐹</h1><div class="q">Hit the mole when it pops up! Click it, or press keys 1-9 (like a keypad).</div><div class="say" id="${id}s">Press start!</div><div class="kb-g" id="${id}"></div><div><button class="go" id="${id}b" style="font-size:28px;padding:12px 30px">▶ Start</button> <span class="q">Best: ${best}</span></div>`;
+    clearTimers(); const id = 'kb-mo' + Date.now(), LV = window.KLevel ? KLevel.get('Whack-a-mole') : 0, UP = [1000, 800, 600][LV], BK = 'kids.bestMole' + (LV ? '.' + LV : ''), best = +localStorage.getItem(BK) || 0;
+    app.innerHTML = `<h1>Whack-a-mole 🐹</h1>${window.KLevel ? KLevel.html('Whack-a-mole', ['Easy: slow moles', 'Medium', 'Hard: quick moles']) : ''}<div class="q">Hit the mole when it pops up! Click it, or press keys 1-9 (like a keypad).</div><div class="say" id="${id}s">Press start!</div><div class="kb-g" id="${id}"></div><div><button class="go" id="${id}b" style="font-size:28px;padding:12px 30px">▶ Start</button> <span class="q">Best: ${best}</span></div>`;
     const g = mine(id), hs = []; let score = 0, left = 0, up = -1, on = false, tok = 0, tick = 0;
     for (let i = 0; i < 9; i++) { const h = document.createElement('button'); h.className = 'kb-h'; h.innerHTML = `<span></span><small>${7 - 3 * Math.floor(i / 3) + i % 3}</small>`; h.onclick = () => hit(i); g.appendChild(h); hs.push(h); }
     const show = () => { const s = mine(id + 's'); if (s && on) s.textContent = `⏱ ${left}   ⭐ ${score}`; };
     const hide = () => { if (up >= 0) hs[up].firstChild.textContent = ''; up = -1; };
     function hit(i) { if (!on) return; if (i === up) { hide(); tok++; score++; beep([600, 800]); show(); timers.push(setTimeout(pop, 250)); } else beep([160]); }
     function pop() { if (!on || !mine(id)) return; hide(); let k; do { k = rnd(9); } while (k === up); up = k; hs[k].firstChild.textContent = '🐹'; const my = ++tok;
-      timers.push(setTimeout(() => { if (my !== tok || !on) return; hide(); timers.push(setTimeout(pop, 250 + rnd(250))); }, 900)); }
+      timers.push(setTimeout(() => { if (my !== tok || !on) return; hide(); timers.push(setTimeout(pop, 250 + rnd(250))); }, UP)); }
     function end() { on = false; tok++; hide(); const s = mine(id + 's'); if (!s) return;
-      if (score > best) { localStorage.setItem('kids.bestMole', score); s.textContent = `New best: ${score}! 🏆`; win('New best score!'); } else { s.textContent = `Time up! Score: ${score}`; beep([300, 250, 200]); }
+      if (score > best) { localStorage.setItem(BK, score); s.textContent = `New best: ${score}! 🏆`; win('New best score!'); } else { s.textContent = `Time up! Score: ${score}`; beep([300, 250, 200]); }
       const b = mine(id + 'b'); b.textContent = '▶ Again'; b.style.display = ''; b.onclick = mole; }
     mine(id + 'b').onclick = e => { on = true; score = 0; left = 30; e.target.style.display = 'none'; show(); pop();
       tick = setInterval(() => { if (!mine(id)) return clearInterval(tick); left--; show(); if (left <= 0) { clearInterval(tick); end(); } }, 1000); timers.push(tick); };
+    if (window.KLevel) KLevel.wire(app, 'Whack-a-mole', mole);
     const key = e => { if (!mine(id)) return removeEventListener('keydown', key); if (/^[1-9]$/.test(e.key)) { const k = +e.key - 1; hit(6 - 3 * Math.floor(k / 3) + k % 3); } };
     addEventListener('keydown', key);
   }

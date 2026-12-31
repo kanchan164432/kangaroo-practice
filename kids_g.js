@@ -68,17 +68,19 @@
   // ---------- band 1 ----------
   function memory() {
     clearTimers(); css();
-    const A = ['🐶', '🐱', '🐮', '🐷', '🐸', '🦁', '🐵', '🐰', '🐼', '🦆'], deck = shuffle(shuffle(A).slice(0, 3).flatMap(a => [a, a]));
+    const LV = window.KLevel ? KLevel.get('Memory') : 0, NP = [3, 4, 6][LV];
+    const A = ['🐶', '🐱', '🐮', '🐷', '🐸', '🦁', '🐵', '🐰', '🐼', '🦆'], deck = shuffle(shuffle(A).slice(0, NP).flatMap(a => [a, a]));
     let open = [], done = 0, lock = false;
-    app.innerHTML = `<h1>Memory 🧠</h1><div class="q">Find the matching pairs! Tap a card or press 1 to 6.</div><div class="kg-mem" id="kg-m">${deck.map((a, i) => `<button class="tile kg-card" data-k="${i}">❓</button>`).join('')}</div>`;
+    app.innerHTML = `<h1>Memory 🧠</h1>${window.KLevel ? KLevel.html('Memory', ['Easy: 3 pairs', 'Medium: 4 pairs', 'Hard: 6 pairs']) : ''}<div class="q">Find the matching pairs! Tap a card or press 1 to 9.</div><div class="kg-mem" id="kg-m" style="grid-template-columns:repeat(${NP === 3 ? 3 : 4},1fr)">${deck.map((a, i) => `<button class="tile kg-card" data-k="${i}">❓</button>`).join('')}</div>`;
     const bs = [...$('#kg-m').children];
     const flip = i => { if (lock || open.includes(i) || bs[i].classList.contains('kg-ok')) return;
       bs[i].textContent = deck[i]; bs[i].classList.add('kg-up'); beep([400 + i * 50]); open.push(i);
       if (open.length < 2) return; const [x, y] = open;
-      if (deck[x] === deck[y]) { [x, y].forEach(j => { bs[j].classList.add('kg-ok'); bs[j].classList.remove('kg-up'); }); open = []; if (++done === 3) { win('You found them all!'); later(memory, 2500); } else beep([523, 784]); }
+      if (deck[x] === deck[y]) { [x, y].forEach(j => { bs[j].classList.add('kg-ok'); bs[j].classList.remove('kg-up'); }); open = []; if (++done === NP) { win('You found them all!'); later(memory, 2500); } else beep([523, 784]); }
       else { lock = true; later(() => { [x, y].forEach(j => { bs[j].textContent = '❓'; bs[j].classList.remove('kg-up'); }); open = []; lock = false; }, 1000); } };
     bs.forEach((b, i) => b.onclick = () => flip(i));
-    onKey('kg-m', e => { if (/^[1-6]$/.test(e.key)) flip(+e.key - 1); });
+    if (window.KLevel) KLevel.wire(app, 'Memory', memory);
+    onKey('kg-m', e => { if (/^[1-9]$/.test(e.key) && +e.key <= deck.length) flip(+e.key - 1); });
   }
   function feed() {
     clearTimers(); css();
@@ -105,10 +107,11 @@
   }
   function hunt() {
     clearTimers(); css();
-    const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), T = pick(AZ), cells = shuffle([T, T, T].concat(shuffle(AZ.filter(x => x !== T)).slice(0, 9))); let found = 0;
-    app.innerHTML = `<h1>Letter hunt 🔎</h1><div class="q">Find all 3 letters <b style="color:#e03131;font-size:1.4em">${T}</b>. Tap them or press ${T} on the keyboard.</div><div class="kg-lg" id="kg-h">${cells.map((c, i) => `<button class="kg-l" data-k="${i}" style="background:${COLORS[i % 8]}">${c}</button>`).join('')}</div>`;
-    const bs = [...$('#kg-h').children];
-    const got = b => { if (b.classList.contains('kg-ok')) return; b.classList.add('kg-ok'); beep([500 + found * 120]); if (++found === 3) { win('You found them all!'); later(hunt, 2500); } };
+    const LV = window.KLevel ? KLevel.get('Letter hunt') : 1, NT = [2, 3, 5][LV], TOT = [8, 12, 16][LV];
+    const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), T = pick(AZ), cells = shuffle(Array(NT).fill(T).concat(shuffle(AZ.filter(x => x !== T)).slice(0, TOT - NT))); let found = 0;
+    app.innerHTML = `<h1>Letter hunt 🔎</h1>${window.KLevel ? KLevel.html('Letter hunt', ['Easy: 2 to find', 'Medium: 3 to find', 'Hard: 5 to find']) : ''}<div class="q">Find all ${NT} letters <b style="color:#e03131;font-size:1.4em">${T}</b>. Tap them or press ${T} on the keyboard.</div><div class="kg-lg" id="kg-h">${cells.map((c, i) => `<button class="kg-l" data-k="${i}" style="background:${COLORS[i % 8]}">${c}</button>`).join('')}</div>`;
+    const bs = [...$('#kg-h').children]; if (window.KLevel) KLevel.wire(app, 'Letter hunt', hunt);
+    const got = b => { if (b.classList.contains('kg-ok')) return; b.classList.add('kg-ok'); beep([500 + found * 120]); if (++found === NT) { win('You found them all!'); later(hunt, 2500); } };
     bs.forEach(b => b.onclick = () => b.textContent === T ? got(b) : (shakeEl(b), beep([200, 160])));
     onKey('kg-h', e => { if (e.key.length === 1 && e.key.toUpperCase() === T) { const b = bs.find(x => x.textContent === T && !x.classList.contains('kg-ok')); if (b) got(b); } });
     speak('Find the letter ' + T);

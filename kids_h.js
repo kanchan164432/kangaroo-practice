@@ -59,7 +59,7 @@
   const HW = [['CAT', '🐱'], ['DOG', '🐶'], ['SUN', '☀️'], ['FISH', '🐟'], ['BIRD', '🐦'], ['TREE', '🌳'], ['MOON', '🌙'], ['STAR', '⭐'], ['FROG', '🐸'], ['CAKE', '🎂'], ['BOOK', '📖'], ['SHIP', '🚢'], ['APPLE', '🍎'], ['HORSE', '🐴'], ['TRAIN', '🚂'], ['HOUSE', '🏠'], ['PIZZA', '🍕'], ['ROBOT', '🤖'], ['TIGER', '🐯'], ['BANANA', '🍌'], ['ROCKET', '🚀'], ['FLOWER', '🌸']];
   function hangman() {
     clearTimers();
-    const [word, em] = pick(HW), LIVES = 6; let guessed = new Set(), wrong = 0, done = false;
+    const [word, em] = pick(HW), LIVES = [8, 6, 4][window.KLevel ? KLevel.get('Hangman') : 1]; let guessed = new Set(), wrong = 0, done = false;
     const draw = () => {
       $('#kh-hw').textContent = [...word].map(c => guessed.has(c) ? c : '_').join(' ');
       $('#kh-hl').textContent = '❤️'.repeat(LIVES - wrong) + '🖤'.repeat(wrong);
@@ -72,11 +72,12 @@
       if ([...word].every(x => guessed.has(x))) { done = true; win(word.toLowerCase() + '! You saved him!'); later(hangman, 2500); }
       else if (wrong >= LIVES) { done = true; $('#kh-hw').textContent = [...word].join(' '); $('#kh-hm').textContent = 'The word was ' + word + '. Try the next one!'; later(hangman, 2800); }
     };
-    app.innerHTML = `<div id="kh-hg"><div class="q">Guess the word! Type letters on the keyboard or tap them.</div><div class="pic">${em}</div><div id="kh-hl" class="items" style="min-height:0"></div>
+    app.innerHTML = `<div id="kh-hg">${window.KLevel ? KLevel.html('Hangman', ['Easy: 8 lives', 'Medium: 6 lives', 'Hard: 4 lives']) : ''}<div class="q">Guess the word! Type letters on the keyboard or tap them.</div><div class="pic">${em}</div><div id="kh-hl" class="items" style="min-height:0"></div>
       <div class="kh-wd" id="kh-hw"></div><div class="say" id="kh-hm">&nbsp;</div>
       <div class="kh-keys">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="pill" data-l="${c}">${c}</button>`).join('')}</div></div>`;
     app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => guess(b.dataset.l));
     onKey('kh-hg', e => { if (/^[a-z]$/i.test(e.key)) guess(e.key.toUpperCase()); });
+    if (window.KLevel) KLevel.wire(app, 'Hangman', hangman);
     draw();
   }
 
@@ -126,7 +127,12 @@
   //ENGINE-END
   const findMove = (b, m) => { for (const L of LINES) { const v = L.map(i => b[i]); if (v.filter(c => c === m).length === 2 && v.includes(null)) return L[v.indexOf(null)]; } return -1; };
   const aiMove = b => { const free = b.map((c, i) => c ? -1 : i).filter(i => i >= 0); let m = findMove(b, 'O'); if (m < 0) m = findMove(b, 'X');
-    if (m < 0 || Math.random() < 0.25) m = Math.random() < 0.3 ? pick(free) : (b[4] ? pick([0, 2, 6, 8].filter(i => !b[i]).concat(free)) : 4); return free.includes(m) ? m : pick(free); };
+    const LV = window.KLevel ? KLevel.get('Tic-tac-toe') : 0;
+    if (LV === 2 && Math.random() > 0.12) { let best = -9, bm = [];
+      const mm = (bd, turn) => { const w = winner(bd); if (w === 'O') return 1; if (w === 'X') return -1; if (w === 'draw') return 0; let r = turn === 'O' ? -9 : 9;
+        for (let i = 0; i < 9; i++) if (!bd[i]) { bd[i] = turn; const v = mm(bd, turn === 'O' ? 'X' : 'O'); bd[i] = null; r = turn === 'O' ? Math.max(r, v) : Math.min(r, v); } return r; };
+      for (const i of free) { b[i] = 'O'; const v = mm(b, 'X'); b[i] = null; if (v > best) { best = v; bm = [i]; } else if (v === best) bm.push(i); } return pick(bm); }
+    if (m < 0 || Math.random() < [0.25, 0.1, 0.05][LV]) m = Math.random() < 0.3 ? pick(free) : (b[4] ? pick([0, 2, 6, 8].filter(i => !b[i]).concat(free)) : 4); return free.includes(m) ? m : pick(free); };
   let ttt2 = false, tttCur = null;
   function tttOnline(code, saved) {
     if (!window.KNet) return;
@@ -182,13 +188,14 @@
       if (ttt2) { b[i] = turn; draw(); if (end()) return; turn = turn === 'X' ? 'O' : 'X'; say(nm(turn) + "'s turn " + (turn === 'X' ? '❌' : '⭕')); return; }
       b[i] = 'X'; draw(); if (end()) return; lock = true;
       later(() => { b[aiMove(b)] = 'O'; lock = false; draw(); end(); }, 500); };
-    app.innerHTML = `<div id="kh-tt"><div class="q">${ttt2 ? '❌ Player 1 and ⭕ Player 2 take turns.' : 'You are ❌.'} Get 3 in a row! Tap a box or press keys 1 to 9.</div>
+    app.innerHTML = `<div id="kh-tt">${window.KLevel && !ttt2 ? KLevel.html('Tic-tac-toe') : ''}<div class="q">${ttt2 ? '❌ Player 1 and ⭕ Player 2 take turns.' : 'You are ❌.'} Get 3 in a row! Tap a box or press keys 1 to 9.</div>
       <div><button class="pill${ttt2 ? '' : ' on'}" id="kh-m1">🤖 vs computer</button> <button class="pill${ttt2 ? ' on' : ''}" id="kh-m2">👥 2 players</button>${window.KNet ? ' <button class="pill kh-nb" id="kh-m3" type="button">👫 Play a friend online</button>' : ''}</div>
       <div class="say" id="kh-tm">${ttt2 ? "Player 1's turn ❌" : '&nbsp;'}</div>
       <div class="kh-board kh-ttt">${b.map((_, i) => `<button class="kh-c" data-c="${i}" aria-label="Box ${i + 1}"></button>`).join('')}</div></div>`;
     app.querySelectorAll('.kh-c').forEach(c => c.onclick = () => play(+c.dataset.c));
     $('#kh-m1').onclick = () => { ttt2 = false; tictactoe(); }; $('#kh-m2').onclick = () => { ttt2 = true; tictactoe(); };
     if (window.KNet) $('#kh-m3').onclick = () => tttOnline();
+    if (window.KLevel && !ttt2) KLevel.wire(app, 'Tic-tac-toe', tictactoe);
     onKey('kh-tt', e => { if (/^[1-9]$/.test(e.key)) play(+e.key - 1); });
     if (window.KAuto && !ttt2) KAuto.make({ host: '#kh-tt', alive: () => $('#kh-tt'), step: () => {
       if (over) return 'stop'; if (lock) return false;
@@ -200,20 +207,21 @@
   // ---------- Colour memory (Simon) ----------
   function simon() {
     clearTimers();
-    const PADS = [['#e03131', 392], ['#2f9e44', 523], ['#1971c2', 659], ['#f08c00', 784]], GOAL = 5;
+    const PADS = [['#e03131', 392], ['#2f9e44', 523], ['#1971c2', 659], ['#f08c00', 784]], GOAL = [5, 7, 10][window.KLevel ? KLevel.get('Colour memory') : 0], GAP = [650, 520, 400][window.KLevel ? KLevel.get('Colour memory') : 0];
     let seq = [], idx = 0, turn = false;
     const flash = i => { const p = $('#kh-p' + i); if (!p) return; p.classList.add('lit'); beep([PADS[i][1]]); later(() => p.classList.remove('lit'), 350); };
-    const show = () => { turn = false; idx = 0; $('#kh-sm').textContent = 'Watch...'; seq.forEach((p, k) => later(() => flash(p), 700 + k * 650));
-      later(() => { turn = true; $('#kh-sm').textContent = 'Your turn! Press 1 2 3 4'; }, 700 + seq.length * 650); };
+    const show = () => { turn = false; idx = 0; $('#kh-sm').textContent = 'Watch...'; seq.forEach((p, k) => later(() => flash(p), 700 + k * GAP));
+      later(() => { turn = true; $('#kh-sm').textContent = 'Your turn! Press 1 2 3 4'; }, 700 + seq.length * GAP); };
     const next = () => { seq.push(rnd(4)); show(); };
     const press = i => { if (!turn) return; flash(i);
       if (i !== seq[idx]) { turn = false; $('#kh-sm').textContent = 'Oops! Watch again.'; beep([200]); return later(show, 1200); }
       if (++idx < seq.length) return;
       turn = false;
       if (seq.length >= GOAL) { win('You remembered them all!'); later(simon, 2500); } else { $('#kh-sm').textContent = 'Good!'; later(next, 900); } };
-    app.innerHTML = `<div id="kh-si"><div class="q">Watch the colours light up, then press them in the same order. Keys 1 2 3 4 or tap. Get ${GOAL} in a row!</div><div class="say" id="kh-sm">&nbsp;</div>
+    app.innerHTML = `<div id="kh-si">${window.KLevel ? KLevel.html('Colour memory', ['Easy: 5 long', 'Medium: 7 long', 'Hard: 10, fast']) : ''}<div class="q">Watch the colours light up, then press them in the same order. Keys 1 2 3 4 or tap. Get ${GOAL} in a row!</div><div class="say" id="kh-sm">&nbsp;</div>
       <div>${PADS.map((p, i) => `<button class="kh-pad" id="kh-p${i}" data-p="${i}" style="background:${p[0]}">${i + 1}</button>`).join('')}</div></div>`;
     app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => press(+b.dataset.p));
+    if (window.KLevel) KLevel.wire(app, 'Colour memory', simon);
     onKey('kh-si', e => { if (/^[1-4]$/.test(e.key)) press(+e.key - 1); });
     later(next, 600);
   }

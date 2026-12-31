@@ -295,11 +295,13 @@
   }
   function jigsaw(b) {
     clearTimers(); const my = ++tok;
-    const [C, R] = pick(JS[b]); let arr, sel = null, cur = 0, done = false, drag = null;
+    const JLV = window.KLevel ? KLevel.get('Jigsaw') : 1, JSZ = JLV === 1 ? JS[b] : JLV === 0 ? [[[2, 2]], [[3, 2]], [[3, 3]]][b - 1] : [[[3, 3]], [[4, 4]], [[5, 5]]][b - 1];
+    const [C, R] = pick(JSZ); let arr, sel = null, cur = 0, done = false, drag = null;
     const url = scene();
     const solved = () => arr.every((v, i) => v === i);
     do { arr = shuffle([...Array(C * R).keys()]); } while (arr.some((v, i) => v === i));
-    app.innerHTML = `<div class="kv-w" id="kv-jig"><div class="q" style="font-size:clamp(16px,4vw,22px)">Put the pieces back to make the picture. Tap two pieces to swap, or drag one!</div><div class="kv-top"><img src="${url}" alt="" style="width:90px;border-radius:8px;box-shadow:0 3px 0 #0003"><span>This is the picture</span></div><div class="kv-jb" id="kv-jb" style="grid-template-columns:repeat(${C},1fr);grid-template-rows:repeat(${R},1fr)"></div><div class="txt" style="font-size:14px">Keys: arrows move, Enter picks and swaps.</div></div>`;
+    app.innerHTML = `<div class="kv-w" id="kv-jig">${window.KLevel ? KLevel.html('Jigsaw', ['Easy: fewer pieces', 'Medium', 'Hard: more pieces']) : ''}<div class="q" style="font-size:clamp(16px,4vw,22px)">Put the pieces back to make the picture. Tap two pieces to swap, or drag one!</div><div class="kv-top"><img src="${url}" alt="" style="width:90px;border-radius:8px;box-shadow:0 3px 0 #0003"><span>This is the picture</span></div><div class="kv-jb" id="kv-jb" style="grid-template-columns:repeat(${C},1fr);grid-template-rows:repeat(${R},1fr)"></div><div class="txt" style="font-size:14px">Keys: arrows move, Enter picks and swaps.</div></div>`;
+    if (window.KLevel) KLevel.wire(app, 'Jigsaw', () => jigsaw(b));
     const bd = $('#kv-jb'), later = (f, ms) => timers.push(setTimeout(() => { if (my === tok && $('#kv-jig')) f(); }, ms));
     function render() {
       bd.className = 'kv-jb' + (done ? ' ok' : '');

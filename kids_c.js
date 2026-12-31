@@ -120,8 +120,8 @@
     for (let x = 1; s.size < 4; x++) s.add(ans + x);
     return shuffle([...s]).map(fmt);
   }
-  function fracQuestion() {
-    const t = rnd(6);
+  function fracQuestion(lv) {
+    const t = lv === 0 ? pick([1, 2]) : lv === 2 ? pick([0, 3, 4, 5]) : rnd(6);
     if (t === 0) { const p = pick([10, 20, 25, 50, 75, 5, 30, 40]); let n; do { n = (1 + rnd(20)) * 20; } while ((n * p) % 100);
       const a = n * p / 100; return { q: `What is ${p}% of ${n}?`, a: String(a), o: distinctNums(a, Math.max(4, Math.round(a / 3)), String) }; }
     if (t === 1) { const b = pick([2, 3, 4, 5, 6, 8, 10]), a = 1 + rnd(b - 1), n = b * (2 + rnd(8)), r = n / b * a;
@@ -141,8 +141,8 @@
   }
   function fractions() {
     clearTimers();
-    app.innerHTML = `<h1>Fractions ➗</h1><div class="card" style="cursor:default"><div class="q" id="kc-fq"></div></div><div class="choices" id="ch"></div>`;
-    const Q = fracQuestion(); $('#kc-fq').textContent = Q.q;
+    app.innerHTML = `<h1>Fractions ➗</h1>${window.KLevel ? KLevel.html('Fractions', ['Easy: parts and bigger', 'Medium: a mix', 'Hard: percent and simplify']) : ''}<div class="card" style="cursor:default"><div class="q" id="kc-fq"></div></div><div class="choices" id="ch"></div>`;
+    const Q = fracQuestion(window.KLevel ? KLevel.get('Fractions') : undefined); if (window.KLevel) KLevel.wire(app, 'Fractions', fractions); $('#kc-fq').textContent = Q.q;
     choices(Q.a, Q.o, '', fractions);
     document.querySelectorAll('#ch .tile').forEach(b => { b.style.width = 'auto'; b.style.aspectRatio = 'auto'; b.style.padding = '14px 22px'; b.style.fontSize = 'clamp(24px,6vw,38px)'; });
   }
@@ -158,8 +158,8 @@
     return w;
   }
   function maze(n) {
-    clearTimers(); n = n || 9;
-    app.innerHTML = `<h1>Maze runner 🌀</h1><div class="kc-hint">Reach the 🏁 with the arrow keys (or the buttons). Size ${n}x${n}.</div><div id="kc-mz" class="kc-mz"></div>
+    clearTimers(); n = n || [7, 9, 13][window.KLevel ? KLevel.get('Maze runner') : 1];
+    app.innerHTML = `<h1>Maze runner 🌀</h1>${window.KLevel ? KLevel.html('Maze runner', ['Easy: small maze', 'Medium', 'Hard: big maze']) : ''}<div class="kc-hint">Reach the 🏁 with the arrow keys (or the buttons). Size ${n}x${n}.</div><div id="kc-mz" class="kc-mz"></div>
       <div class="kc-pad"><span></span><button class="kc-b" data-k="ArrowUp">▲</button><span></span><button class="kc-b" data-k="ArrowLeft">◀</button><button class="kc-b" data-k="ArrowDown">▼</button><button class="kc-b" data-k="ArrowRight">▶</button></div>`;
     const W = mazeMake(n), cs = Math.max(18, Math.min(34, Math.floor(Math.min(innerWidth - 80, 480) / n))); let pos = 0, done = false;
     const mz = $('#kc-mz'); mz.style.gridTemplateColumns = `repeat(${n},${cs}px)`;
@@ -168,6 +168,7 @@
       if (W[pos][d[0]]) { beep([180]); return; }
       pos += d[1] + d[2] * n; beep([300 + (pos % 5) * 40]); draw();
       if (pos === n * n - 1) { done = true; win('You found the way out!'); timers.push(setTimeout(() => maze(Math.min(15, n + 2)), 2500)); } };
+    if (window.KLevel) KLevel.wire(app, 'Maze runner', () => maze());
     document.querySelectorAll('.kc-pad .kc-b').forEach(b => b.onclick = () => go(b.dataset.k));
     onKeys('kc-mz', e => { if (e.key.startsWith('Arrow')) { e.preventDefault(); go(e.key); } });
     draw();
@@ -253,7 +254,7 @@
     ['🔲', 'Sudoku 4x4', 'Fill the grid with 1 to 4', '#1971c2', sudoku],
     ['🗼', 'Tower of Hanoi', 'Move the discs to peg 3', '#e8590c', () => hanoi()],
     ['➗', 'Fractions', 'Fractions and percent', '#9c36b5', fractions],
-    ['🌀', 'Maze runner', 'Find the way out', '#2f9e44', () => maze(9)],
+    ['🌀', 'Maze runner', 'Find the way out', '#2f9e44', () => maze()],
     ['🌍', 'Trivia', '10 fun facts, win at 8', '#0c8599', trivia],
   ]);
 })();

@@ -52,10 +52,10 @@
     return { a, b, d };
   }
   function spot(band) {
-    clearTimers(); const n = band === 1 ? 3 : 5, sc = spotScene(band === 1 ? 12 : 16, n); let found = new Set(), done = false;
-    app.innerHTML = `<h1>Spot the difference 🔍</h1><div class="q" id="kw-sp">Find <b id="kw-n">${n}</b> differences. Tap them!</div>
+    clearTimers(); const SL = window.KLevel ? KLevel.get('Spot the difference') : 1, n = (band === 1 ? [2, 3, 5] : [3, 5, 8])[SL], sc = spotScene((band === 1 ? [8, 12, 16] : [12, 16, 24])[SL], n); let found = new Set(), done = false;
+    app.innerHTML = `<h1>Spot the difference 🔍</h1>${window.KLevel ? KLevel.html('Spot the difference', ['Easy: fewer', 'Medium', 'Hard: more, bigger']) : ''}<div class="q" id="kw-sp">Find <b id="kw-n">${n}</b> differences. Tap them!</div>
     <div class="kw-g" id="kw-A"></div><div class="kw-g" id="kw-B"></div>`;
-    const root = $('#kw-sp'), cells = [[], []];
+    const root = $('#kw-sp'), cells = [[], []]; if (window.KLevel) KLevel.wire(app, 'Spot the difference', () => spot(band));
     ['A', 'B'].forEach((L, k) => { const g = $('#kw-' + L); (k ? sc.b : sc.a).forEach((e, i) => { const c = document.createElement('button'); c.className = 'kw-c'; c.textContent = e; c.setAttribute('aria-label', 'picture ' + (i + 1)); cells[k][i] = c;
       c.onclick = () => {
         if (done || found.has(i)) return;

@@ -192,24 +192,37 @@
 
   // ---------- 3. Word guess ----------
   const WORDS5 = ('about above actor adult after again agree ahead alarm album alive allow alone along angry apple april arrow aside asked awake award aware badge baker beach beard beast begin being below bench birth black blade blame blank blind block blood board boast bonus bound brain brave bread break brick bride brief bring broad brown brush build bunch cabin candy carry catch cause chain chair chalk charm chart chase cheap check cheek cheer chess chest chief child chill choir civil claim class clean clear clerk click cliff climb clock close cloth cloud clown coach coast color count court cover crack craft crane crash crazy cream crowd crown crush curve daily dance dealt death debut delay depth dirty dozen draft drain drama dream dress drift drink drive eager early earth eight elbow empty enjoy enter equal error event every exact extra faint fairy faith false fancy fault feast fence fever field fifth fight final flame flash fleet float flood floor flour fluid focus force forth found frame fresh front frost fruit funny ghost giant given glass globe glory grace grade grain grand grant grape grass great green greet grill group guard guess guest guide habit happy heart heavy hello honey horse hotel house human humor ideal image inbox index inner input issue ivory jelly jewel joint judge juice jumbo kayak knife knock label large laser later laugh layer learn least leave lemon level light limit linen liver lobby local logic loose lucky lunch magic major maple march match maybe mayor meant medal media melon mercy metal meter might minor mixed model money month moral motor mount mouse mouth movie music nerve never newly night noble noise north novel nurse ocean offer often olive onion opera orbit order other outer owner paint panel paper party pasta patch pause peace pearl phone photo piano piece pilot pitch pizza place plain plane plant plate plaza point polar pound power press price pride prime print prize proof proud pulse punch pupil queen quest quick quiet quite radio raise range rapid ratio reach ready relax reply rider ridge right rival river roast robot rocky rough round route royal rural salad sauce scale scare scene scope score scout sense serve seven shade shake shape share sharp sheep sheet shelf shell shift shine shirt shoes shoot shore short shout sight silly since sixth skate skill sleep slice slide small smart smile smoke snack snake solar solid solve sound south space spare speak speed spell spend spice spike spoon sport spray squad stack staff stage stair stamp stand start state steam steel steep stick still stone stood store storm story strip study stuff style sugar suite sunny super sweet swift swing sword table taste teach thank theme thick thing think third three throw thumb tiger tight timer title toast today tooth topic torch total touch tough tower toxic trace track trade trail train treat trend trial tribe trick truck truly trust truth twice uncle under union unity until upper upset urban usual valid value video virus visit vital vivid voice waste watch water wheel where which while white whole whose width woman world worry worth would wound write wrong young youth zebra').split(' ');
+  const WORDS_BY = {
+    3: 'ant arm bag bat bay bed bee big bit bow box bug bus cab can cap car cat cow cry cup cut dad day den dig dip dog dot dry ear egg eye fan fig fit fly fog fox fun gap gem gum hat hen hop hot hug hut ice ink jam jar jaw jet joy key kid kit lap leg lid lip log lot map mat mix mop mud nap net nod nut oak oil old owl pad pan pea pen pet pie pig pin pit pot ram rat ray red rib rod row rug run sad sea sew shy sip sit sky sum sun tag tan tap ten tie tin tip toe top toy tub van vet wag wax way web wet wig win yes zip zoo'.split(' '),
+    4: 'ball band bank barn bear beat bell bike bird blue boat bone book boot bowl cake calm camp card care cave city clap clay clip coat cold cook cool corn crab crow cube dark dawn deer desk dish dive door drum duck dust farm fast fish flag flat foot fork frog game gate gift goat gold hair hand hill hold home hope horn jump kind king kite lake lamp leaf lion list lock luck milk moon nest nine nose pace park path pear pink play pond rain read ring road rock roof room rose sand seed ship shoe sing skip slow snow sock song star swim tail team tent tree tuna wall wave wind wing wolf wood yard year zero zone fire food fall farm girl glad grow hawk idea jazz keep lend mail nice open pail rice sail soap tiger'.split(' ').filter(w => w.length === 4),
+    5: WORDS5,
+    6: 'animal basket beach bridge bright butter button candle carrot castle cherry circle clever cookie corner cotton dinner doctor dragon engine famous farmer flower forest friend garden ginger golden guitar hammer  island jacket jungle kitten ladder  letter little market monkey mother  orange pencil pepper pillow planet pocket  rabbit rocket school shadow silver simple spider spring square summer sunset target ticket tunnel turtle window winter yellow zipper'.split(' ').filter(w => /^[a-z]{6}$/.test(w)),
+    7: 'balloon blanket cabbage captain chicken  compass   dolphin   feather  holiday journey kitchen lantern monster morning   pancake picture  popcorn present rainbow      sunrise  thunder traffic trumpet tractor  village          pumpkin penguin dancing diamond cricket brother crayons fishing   kingdom machine  mystery     '.split(' ').filter(w => /^[a-z]{7}$/.test(w))
+  };
+  WORDS_BY[3] = [...new Set(WORDS_BY[3])]; WORDS_BY[4] = [...new Set(WORDS_BY[4])];
   function wordGame() {
-    clearTimers(); let ans, rows, cur, done, keys;
-    const fresh = () => { ans = pick(WORDS5); rows = []; cur = ''; done = false; keys = {}; draw(); };
+    clearTimers(); let ans, rows, cur, done, keys, L = 5, WL = WORDS5;
+    const lvl = () => window.KLevel ? KLevel.get('Word guess') : 1;
+    const hardLen = () => { try { const v = +localStorage.getItem('kz.wlen'); return v >= 5 && v <= 7 ? v : 5; } catch (e) { return 5; } };
+    const fresh = () => { const lv = lvl(); L = lv === 0 ? 3 : lv === 1 ? 4 : hardLen(); WL = WORDS_BY[L]; ans = pick(WL); rows = []; cur = ''; done = false; keys = {}; draw(); };
     const draw = (msg) => {
       let h = ''; for (let r = 0; r < 6; r++) { const sc = rows[r] ? wordScore(rows[r], ans) : null, w = rows[r] || (r === rows.length ? cur : '');
-        h += `<div class="kj-wr">${[0, 1, 2, 3, 4].map(i => `<div class="kj-wt ${sc ? sc[i] : ''}">${w[i] || ''}</div>`).join('')}</div>`; }
+        h += `<div class="kj-wr">${Array.from({ length: L }, (_, i) => i).map(i => `<div class="kj-wt ${sc ? sc[i] : ''}">${w[i] || ''}</div>`).join('')}</div>`; }
       const kb = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((row, i) => `<div>${i === 2 ? '<button class="kj-wk" data-k="Enter">⏎</button>' : ''}${[...row].map(c => `<button class="kj-wk ${keys[c] || ''}" data-k="${c}">${c}</button>`).join('')}${i === 2 ? '<button class="kj-wk" data-k="Backspace">⌫</button>' : ''}</div>`).join('');
-      app.innerHTML = `<h1>🔤 Word guess</h1><div class="kj-ins">Guess the secret 5-letter word in 6 tries. 🟩 right spot, 🟨 wrong spot, grey: not in the word. Type, then press Enter.</div>
+      const lp = lvl() === 2 ? `<div class="kl-lv" id="kj-wl">${[5, 6, 7].map(n => `<button type="button" data-n="${n}"${n === L ? ' class="on"' : ''}>${n} letters</button>`).join('')}</div>` : '';
+      app.innerHTML = `<h1>🔤 Word guess</h1>${window.KLevel ? KLevel.html('Word guess', ['Easy: 3 letters', 'Medium: 4 letters', 'Hard: 5-7 letters']) : ''}${lp}<div class="kj-ins">Guess the secret ${L}-letter word in 6 tries. 🟩 right spot, 🟨 wrong spot, grey: not in the word. Type, then press Enter.</div>
       <div id="kj-word">${h}<div class="kj-msg">${msg || ''}</div>${kb}<button class="kj-pill" id="kj-new">🔄 New word</button></div>`;
       $('#kj-new').onclick = fresh;
+      if (window.KLevel) KLevel.wire(app, 'Word guess', fresh);
+      app.querySelectorAll('#kj-wl button').forEach(b => { b.onclick = () => { try { localStorage.setItem('kz.wlen', b.dataset.n); } catch (e) {} fresh(); }; });
       app.querySelectorAll('.kj-wk').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => key(b.dataset.k); });
     };
     const key = k => {
       if (done) return;
       if (k === 'Backspace') cur = cur.slice(0, -1);
       else if (k === 'Enter') {
-        if (cur.length < 5) return draw('Need 5 letters');
-        if (!WORDS5.includes(cur)) return draw('Not in my word list');
+        if (cur.length < L) return draw('Need ' + L + ' letters');
+        if (L === 5 && !WL.includes(cur)) return draw('Not in my word list');
         const sc = wordScore(cur, ans), rank = { x: 0, y: 1, g: 2 };
         [...cur].forEach((c, i) => { if (!keys[c] || rank[sc[i]] > rank[keys[c]]) keys[c] = sc[i]; });
         rows.push(cur); const g = cur; cur = '';
@@ -217,7 +230,7 @@
         else if (rows.length === 6) { done = true; draw('The word was ' + ans.toUpperCase()); later(fresh, 3800); }
         else draw();
         return;
-      } else if (/^[a-z]$/.test(k) && cur.length < 5) cur += k;
+      } else if (/^[a-z]$/.test(k) && cur.length < L) cur += k;
       draw();
     };
     fresh();
@@ -228,38 +241,39 @@
   // ---------- 4. Code breaker ----------
   const PEGS = ['#e03131', '#f08c00', '#2f9e44', '#1971c2', '#9c36b5', '#0b7285'];
   function codeBreaker() {
-    clearTimers(); let code, rows, cur, done;
-    const fresh = () => { code = [0, 0, 0, 0].map(() => rnd(6)); rows = []; cur = []; done = false; draw(); };
+    clearTimers(); let code, rows, cur, done; const LV = window.KLevel ? KLevel.get('Code breaker') : 1, LEN = [3, 4, 5][LV], NC = [4, 6, 6][LV], IDX = Array.from({ length: LEN }, (_, i) => i);
+    const fresh = () => { code = IDX.map(() => rnd(NC)); rows = []; cur = []; done = false; draw(); };
     const peg = (c, id) => `<div class="kj-mp" style="${c === undefined ? '' : 'background:' + PEGS[c] + ';border-color:' + PEGS[c]}">${c === undefined ? '' : c + 1}</div>`;
     const draw = msg => {
-      const fb = sc => `<div class="kj-fb">${[0, 1, 2, 3].map(i => `<i class="${i < sc[0] ? 'k' : i < sc[0] + sc[1] ? 'w' : ''}"></i>`).join('')}</div>`;
+      const fb = sc => `<div class="kj-fb">${IDX.map(i => `<i class="${i < sc[0] ? 'k' : i < sc[0] + sc[1] ? 'w' : ''}"></i>`).join('')}</div>`;
       const hist = rows.map(r => `<div class="kj-mr">${r.g.map(c => peg(c)).join('')}${fb(r.s)}</div>`).join('');
-      const now = done ? '' : `<div class="kj-mr">${[0, 1, 2, 3].map(i => peg(cur[i])).join('')}</div>`;
-      app.innerHTML = `<h1>🔐 Code breaker</h1><div class="kj-ins">Crack the secret code of 4 colours (colours can repeat). ⚫ = right colour in the right place, ⚪ = right colour, wrong place. 10 tries. Keys 1-6, Backspace, Enter.</div>
+      const now = done ? '' : `<div class="kj-mr">${IDX.map(i => peg(cur[i])).join('')}</div>`;
+      app.innerHTML = `<h1>🔐 Code breaker</h1>${window.KLevel ? KLevel.html('Code breaker', ['Easy: 3 pegs, 4 colours', 'Medium: 4 pegs, 6 colours', 'Hard: 5 pegs, 6 colours']) : ''}<div class="kj-ins">Crack the secret code of ${LEN} colours (colours can repeat). ⚫ = right colour in the right place, ⚪ = right colour, wrong place. 10 tries. Keys 1-${NC}, Backspace, Enter.</div>
       <div id="kj-cb">${hist}${now}<div class="kj-msg">${msg || ''}</div>
-      <div>${PEGS.map((c, i) => `<button class="kj-mp" style="display:inline-flex;background:${c};border-color:${c};margin:3px" data-c="${i}">${i + 1}</button>`).join('')}</div>
+      <div>${PEGS.slice(0, NC).map((c, i) => `<button class="kj-mp" style="display:inline-flex;background:${c};border-color:${c};margin:3px" data-c="${i}">${i + 1}</button>`).join('')}</div>
       <button class="kj-pill" data-a="b">⌫</button><button class="kj-pill" data-a="e">✔ Check</button><button class="kj-pill" data-a="n">🔄 New code</button><div class="kj-sm" style="font-weight:800">Try ${Math.min(rows.length + 1, 10)} of 10</div></div>`;
+      if (window.KLevel) KLevel.wire(app, 'Code breaker', codeBreaker);
       app.querySelectorAll('[data-c]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => add(+b.dataset.c); });
       app.querySelectorAll('[data-a]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => ({ b: back, e: submit, n: fresh })[b.dataset.a](); });
     };
-    const add = c => { if (done || cur.length >= 4) return; cur.push(c); draw(); };
+    const add = c => { if (done || cur.length >= LEN) return; cur.push(c); draw(); };
     const back = () => { if (done) return; cur.pop(); draw(); };
     const submit = () => {
-      if (done) return; if (cur.length < 4) return draw('Pick 4 colours');
+      if (done) return; if (cur.length < LEN) return draw('Pick ' + LEN + ' colours');
       const s = codeScore(code, cur); rows.push({ g: cur, s }); cur = [];
-      if (s[0] === 4) { done = true; draw('🎉 Code cracked!'); win('You cracked the code!'); later(fresh, 2800); }
+      if (s[0] === LEN) { done = true; draw('🎉 Code cracked!'); win('You cracked the code!'); later(fresh, 2800); }
       else if (rows.length === 10) { done = true; draw('The code was ' + code.map(c => c + 1).join(' ')); later(fresh, 3800); }
       else draw();
     };
     fresh();
     bind('c', 'kj-cb', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key;
-      if (/^[1-6]$/.test(k)) add(+k - 1); else if (k === 'Backspace') { e.preventDefault(); back(); } else if (k === 'Enter') { e.preventDefault(); submit(); } });
+      if (/^[1-9]$/.test(k) && +k <= NC) add(+k - 1); else if (k === 'Backspace') { e.preventDefault(); back(); } else if (k === 'Enter') { e.preventDefault(); submit(); } });
   }
 
   (window.KG = window.KG || {})[BAND] = ((window.KG || {})[BAND] || []).concat([
     ['🖼️', 'Nonogram', 'Number clues hide a picture', '#364fc7', nonogram],
     ['📦', 'Box pusher', 'Push boxes onto the goals', '#e8590c', sokoban],
-    ['🔤', 'Word guess', 'Find the 5-letter word', '#2f9e44', wordGame],
+    ['🔤', 'Word guess', 'Find the secret word', '#2f9e44', wordGame],
     ['🔐', 'Code breaker', 'Crack the colour code', '#9c36b5', codeBreaker],
   ]);
 })();

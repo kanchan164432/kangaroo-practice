@@ -96,8 +96,8 @@
   // ===== 2. Snake Maths: eat the multiples in order, wrong numbers shrink you
   function snakeMaths() {
     clearTimers(); css();
-    const N = 12, M = pick([2, 3, 4, 5]), NEED = 8; let snake = [[5, 6], [4, 6], [3, 6]], dir = [1, 0], nd = [1, 0], k = 0, items = [], over = false, go = false;
-    app.innerHTML = '<div class="kn-box" id="kn-s"><h1>Snake Maths 🐍</h1><div class="kn-ins" id="kn-si"></div><div class="kn-st" id="kn-ss"></div><div class="kn-g" id="kn-sg" style="grid-template-columns:repeat(12,1fr)"></div><div class="kn-row"><button class="kn-b" data-d="U" type="button">▲</button></div><div class="kn-row"><button class="kn-b" data-d="L" type="button">◀</button><button class="kn-b" data-d="D" type="button">▼</button><button class="kn-b" data-d="R" type="button">▶</button></div><div class="kn-row"><button class="kn-b" id="kn-sn" type="button">🔄 New game</button></div></div>';
+    const SLV = window.KLevel ? KLevel.get('Snake Maths') : 1, N = 12, M = pick([[2, 5, 10], [2, 3, 4, 5], [6, 7, 8, 9]][SLV]), NEED = 8; let snake = [[5, 6], [4, 6], [3, 6]], dir = [1, 0], nd = [1, 0], k = 0, items = [], over = false, go = false;
+    app.innerHTML = '<div class="kn-box" id="kn-s"><h1>Snake Maths 🐍</h1>' + (window.KLevel ? KLevel.html('Snake Maths', ['Easy: 2, 5, 10 times tables', 'Medium: 2 to 5', 'Hard: 6 to 9']) : '') + '<div class="kn-ins" id="kn-si"></div><div class="kn-st" id="kn-ss"></div><div class="kn-g" id="kn-sg" style="grid-template-columns:repeat(12,1fr)"></div><div class="kn-row"><button class="kn-b" data-d="U" type="button">▲</button></div><div class="kn-row"><button class="kn-b" data-d="L" type="button">◀</button><button class="kn-b" data-d="D" type="button">▼</button><button class="kn-b" data-d="R" type="button">▶</button></div><div class="kn-row"><button class="kn-b" id="kn-sn" type="button">🔄 New game</button></div></div>';
     q('#kn-si').textContent = `Eat the multiples of ${M} in order: ${M}, ${M * 2}, ${M * 3}... Eating a wrong number shrinks your tail! Press an arrow to start. Arrows, WASD or swipe.`;
     const free = () => { for (let t = 0; t < 200; t++) { const x = rnd(N), y = rnd(N); if (!snake.some(s => s[0] === x && s[1] === y) && !items.some(s => s.x === x && s.y === y)) return [x, y]; } return null; };
     const fill = () => {
@@ -124,7 +124,7 @@
     };
     const turn = d => { const v = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[d]; if (v && !(v[0] === -dir[0] && v[1] === -dir[1] && snake.length > 1)) { nd = v; go = true; } };
     fill(); draw(); every(step, 300);
-    qa('[data-d]').forEach(b => b.onclick = () => turn(b.dataset.d)); q('#kn-sn').onclick = snakeMaths;
+    qa('[data-d]').forEach(b => b.onclick = () => turn(b.dataset.d)); q('#kn-sn').onclick = snakeMaths; if (window.KLevel) KLevel.wire(app, 'Snake Maths', snakeMaths);
     keys('kn-s', e => { const m = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R', W: 'U', S: 'D', A: 'L', D: 'R' }[e.key]; if (m) { e.preventDefault(); turn(m); } });
     swipe(q('#kn-sg'), turn);
   }
@@ -132,8 +132,8 @@
   // ===== 3. Memory Dash: watch a colour pattern, dodge falling things, then repeat the pattern
   function memoryDash() {
     clearTimers(); css();
-    const COL = ['🔴', '🟢', '🔵', '🟡'], ROUNDS = 3; let round = 0, pat = [], pos = 0, phase = 'idle', hearts = 3, lane = 2, objs = [], tick = 0;
-    app.innerHTML = '<div class="kn-box" id="kn-m"><h1>Memory Dash 🧠</h1><div class="kn-ins">1. Watch the colours. 2. Dodge the falling rocks! 3. Repeat the colours from memory. Clear 3 rounds.</div><div class="kn-st" id="kn-ms"></div><div class="kn-q" id="kn-mq" style="min-height:1.3em"></div><div class="kn-lane" id="kn-ml" style="grid-template-columns:repeat(5,1fr)"></div><div class="kn-row" id="kn-mb"></div><div class="kn-row"><button class="kn-b kn-big" id="kn-mg" type="button">▶ Start</button></div></div>';
+    const COL = ['🔴', '🟢', '🔵', '🟡'], ROUNDS = [2, 3, 5][window.KLevel ? KLevel.get('Memory Dash') : 1]; let round = 0, pat = [], pos = 0, phase = 'idle', hearts = 3, lane = 2, objs = [], tick = 0;
+    app.innerHTML = '<div class="kn-box" id="kn-m"><h1>Memory Dash 🧠</h1>' + (window.KLevel ? KLevel.html('Memory Dash', ['Easy: 2 rounds', 'Medium: 3 rounds', 'Hard: 5 rounds']) : '') + '<div class="kn-ins">1. Watch the colours. 2. Dodge the falling rocks! 3. Repeat the colours from memory. Clear ' + ROUNDS + ' rounds.</div><div class="kn-st" id="kn-ms"></div><div class="kn-q" id="kn-mq" style="min-height:1.3em"></div><div class="kn-lane" id="kn-ml" style="grid-template-columns:repeat(5,1fr)"></div><div class="kn-row" id="kn-mb"></div><div class="kn-row"><button class="kn-b kn-big" id="kn-mg" type="button">▶ Start</button></div></div>';
     const st = t => { q('#kn-ms').textContent = t; };
     const lanes = () => { const g = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) g.push(r === 5 && c === lane ? '🦘' : objs.some(o => o.r === r && o.c === c) ? '🪨' : ''); q('#kn-ml').innerHTML = phase === 'dodge' ? g.map(x => `<div>${x}</div>`).join('') : ''; };
     const buttons = on => { q('#kn-mb').innerHTML = COL.map((c, i) => `<button class="kn-b kn-big" data-c="${i}" type="button" ${on ? '' : 'disabled'}>${c}</button>`).join(''); qa('[data-c]').forEach(b => b.onclick = () => press(+b.dataset.c)); };
@@ -151,6 +151,7 @@
     const press = i => { if (phase !== 'repeat') return; if (pat[pos] !== i) return fail('❌ Wrong colour.'); beep([300 + i * 120]); pos++; q('#kn-mq').textContent = COL[i];
       if (pos >= pat.length) { round++; if (round >= ROUNDS) { phase = 'won'; st('🎉 All rounds cleared!'); win('Super memory!'); later(memoryDash, 2800); return; } st('✅ Right! Next round...'); buttons(false); later(watch, 1000); } };
     const move = d => { if (phase !== 'dodge') return; lane = Math.max(0, Math.min(4, lane + d)); lanes(); };
+    if (window.KLevel) KLevel.wire(app, 'Memory Dash', memoryDash);
     q('#kn-mg').onclick = () => { clearTimers(); round = 0; pat = []; q('#kn-mg').disabled = true; watch(); };
     q('#kn-ml').onclick = e => { const r = q('#kn-ml').getBoundingClientRect(); move(e.clientX < r.left + r.width / 2 ? -1 : 1); };
     keys('kn-m', e => { if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); move(-1); } else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); move(1); } else if (phase === 'repeat' && '1234'.includes(e.key)) press(+e.key - 1); });

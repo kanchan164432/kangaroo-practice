@@ -228,11 +228,11 @@ window.KAuto = window.KAuto || { make(o) {
   function moreless() {
     clearTimers(); css(); moreless.k = !moreless.k;
     const E = ['🍎', '⭐', '🐟', '🎈', '🍪', '🐱', '🚗', '🌸'], more = moreless.k, ea = pick(E); let eb; do { eb = pick(E); } while (eb === ea);
-    const a = 1 + rnd(9); let b; do { b = 1 + rnd(9); } while (b === a);
+    const MX = [5, 9, 14][window.KLevel ? KLevel.get('More or less') : 1], a = 1 + rnd(MX); let b; do { b = 1 + rnd(MX); } while (b === a);
     const right = more ? (a > b ? 0 : 1) : (a < b ? 0 : 1), word = more ? 'MORE' : 'FEWER'; let lock = false;
-    app.innerHTML = `<h1>More or less ⚖️</h1><div class="say" id="ka-root">Which has ${word}?</div><div class="ka-two">
+    app.innerHTML = `<h1>More or less ⚖️</h1>${window.KLevel ? KLevel.html('More or less', ['Easy: up to 5', 'Medium: up to 9', 'Hard: up to 14']) : ''}<div class="say" id="ka-root">Which has ${word}?</div><div class="ka-two">
     <button class="ka-grp">${ea.repeat(a)}</button><button class="ka-grp">${eb.repeat(b)}</button></div><div class="q">Tap a group (keys ⬅️ ➡️ or 1 2)</div>`;
-    const gs = [...app.querySelectorAll('.ka-grp')];
+    const gs = [...app.querySelectorAll('.ka-grp')]; if (window.KLevel) KLevel.wire(app, 'More or less', moreless);
     const choose = i => {
       if (lock) return;
       if (i === right) { lock = true; win(`Yes! ${right === 0 ? a : b} is ${more ? 'more' : 'fewer'}!`); later(moreless, 2500); }

@@ -32,7 +32,7 @@
     ['lights out', 'Pressing a light flips it and its 4 neighbours. Turn every light off.'],
     ['nonogram', 'The numbers tell how many filled squares are in each row and column, in order. Fill squares (Space) or cross them out (X) to reveal the picture.'],
     ['box pusher', 'Push every box onto a goal spot. You can only push, never pull. Press U to undo and R to restart.'],
-    ['word guess', 'Guess the 5-letter word in 6 tries. Green = right letter, right place. Yellow = right letter, wrong place. Grey = not in the word.'],
+    ['word guess', 'Guess the secret word in 6 tries (Easy 3 letters, Medium 4, Hard 5 to 7). Green = right letter, right place. Yellow = right letter, wrong place. Grey = not in the word.'],
     ['code breaker', 'Crack the secret colour code. Black peg = right colour in the right place. White peg = right colour, wrong place.'],
     ['secret code', 'Each letter has been moved along the alphabet by the shift number. Move them back to read the message.'],
     ['mastermind', 'Crack the secret colour code. Black peg = right colour in the right place. White peg = right colour, wrong place.'],
