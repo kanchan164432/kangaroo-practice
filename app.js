@@ -13,8 +13,9 @@ const deriveCode = code => window.KDF.pbkdf2Code(code);   // kdf.js: works witho
 
 // Deterministic shuffle so the correct answer is not always first.
 function seeded(str) { let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
-const VAR = window.VARIANTS || [];
-const BANK = window.QUESTIONS.flatMap(q => [q, ...VAR.filter(v => v.parent === q.id)]).map(q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; });
+let VAR = [], BANK = [];
+// The big question files (variants, papers, practice sets: about 4 MB) are members-only, so they are fetched only after login, not for every visitor.
+const prep = q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; };
 
 const session = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const load = e => { try { return JSON.parse(localStorage.getItem(progKey(e))) || {}; } catch { return {}; } };
@@ -75,10 +76,19 @@ const isOwner = s => !!s && window.USERS[s.hash] === 'Owner demo';
 const isMember = s => !!s && s.hash in window.USERS; // the owner and all 5 friends-and-family logins get the full practice area
 const nameOf = id => { const e = Object.entries(window.USERS).find(([x]) => x.slice(0, 16) === id); return e ? e[1] : id; };
 
-const prepQ = q => { const o = [q.correct, ...q.wrong], r = seeded(q.id); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return { ...q, options: o, answer: o.indexOf(q.correct) }; };
-const PQ = (window.PAPERS || []).map(prepQ), PR = (window.PRACTICE || []).map(prepQ);
+const prepQ = prep;
+let PQ = [], PR = [], dataReady = null;
 const IDX = new Map(), BYID = new Map(); // IDX: paper group -> questions; BYID: any paper/practice-set question by id
-for (const q of PQ.concat(PR)) { const k = `${q.level}|${q.paper}|${q.set || 0}`; (IDX.get(k) || IDX.set(k, []).get(k)).push(q); BYID.set(q.id, q); }
+const loadJs = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => no(new Error('load ' + src)); document.head.appendChild(e); });
+function ensureData() {
+  if (!dataReady) dataReady = Promise.all(['variants.js', 'papers.js', 'practice.js'].map(loadJs)).then(() => {
+    VAR = window.VARIANTS || [];
+    BANK = window.QUESTIONS.flatMap(q => [q, ...VAR.filter(v => v.parent === q.id)]).map(prep);
+    PQ = (window.PAPERS || []).map(prepQ); PR = (window.PRACTICE || []).map(prepQ);
+    for (const q of PQ.concat(PR)) { const k = `${q.level}|${q.paper}|${q.set || 0}`; (IDX.get(k) || IDX.set(k, []).get(k)).push(q); BYID.set(q.id, q); }
+  }).catch(e => { dataReady = null; throw e; });
+  return dataReady;
+}
 const paperQs = (lv, k, set = 0) => IDX.get(`${lv}|${k}|${set}`) || [];
 const nPapers = lv => lv === 0 ? 12 : 17, NSETS = 4;
 
@@ -312,6 +322,7 @@ async function route() {
   if (!page) { app.classList.remove('wide'); return hubView(s); }
   if (!s) return lockedView();
   app.classList.remove('wide');
+  try { await ensureData(); } catch { return show(h('div', { class: 'card' }, h('p', {}, 'Could not load the practice questions. Please check your connection and reload.'))); }
   if (page === 'saved') return savedView(s);
   if (page === 'family' && isOwner(s)) return familyView(s);
   if (page === 'stats') return statsView(s, arg && (arg === s.id || (isOwner(s) && Object.keys(window.USERS).some(x => x.slice(0, 16) === arg))) ? arg : s.id);
