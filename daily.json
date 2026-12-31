@@ -2,150 +2,150 @@
  "date": "2026-12-31",
  "history": [
   {
-   "year": 1660,
-   "text": "James, Duke of York is named Duke of Normandy by Louis XIV of France.",
-   "url": "https://en.wikipedia.org/wiki/James_II_of_England"
+   "year": 1960,
+   "text": "The farthing (example pictured), a British coin first minted in England in the 13th century, ceased to be legal tender.",
+   "url": "https://en.wikipedia.org/wiki/History_of_the_British_farthing"
+  },
+  {
+   "year": 1942,
+   "text": "USS Essex, first aircraft carrier of a 24-ship class, is commissioned.",
+   "url": "https://en.wikipedia.org/wiki/USS_Essex_(CV-9)"
+  },
+  {
+   "year": 1995,
+   "text": "The final comic of Calvin and Hobbes is published.",
+   "url": "https://en.wikipedia.org/wiki/Calvin_and_Hobbes"
   },
   {
    "year": 1907,
-   "text": "New York City held its first annual ball drop event in Times Square as part of New Year's Eve celebrations.",
+   "text": "The first ever ball drop in Times Square.",
    "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
-  },
-  {
-   "year": 1983,
-   "text": "The AT&T Bell System is broken up by the United States Government.",
-   "url": "https://en.wikipedia.org/wiki/AT%26T_Corporation"
-  },
-  {
-   "year": 1999,
-   "text": "Russian prime minister Vladimir Putin became acting president upon President Boris Yeltsin's unexpected resignation.",
-   "url": "https://en.wikipedia.org/wiki/Vladimir_Putin"
   }
  ],
  "births": [
   {
-   "year": 2002,
-   "text": "Sophia Laforteza, Filipino-American singer",
-   "url": "https://en.wikipedia.org/wiki/Sophia_Laforteza"
+   "year": 1976,
+   "text": "Matthew Hoggard, English cricketer",
+   "url": "https://en.wikipedia.org/wiki/Matthew_Hoggard"
   },
   {
-   "year": 1952,
-   "text": "Jean-Pierre Rives, French rugby player, painter, and sculptor",
-   "url": "https://en.wikipedia.org/wiki/Jean-Pierre_Rives"
+   "year": 1974,
+   "text": "Ryan Sakoda, Japanese-American wrestler and trainer",
+   "url": "https://en.wikipedia.org/wiki/Ryan_Sakoda"
   },
   {
-   "year": 1982,
-   "text": "The Rocket Summer, American singer-songwriter, guitarist, and producer",
-   "url": "https://en.wikipedia.org/wiki/The_Rocket_Summer"
+   "year": 1967,
+   "text": "Paul McGregor, Australian rugby league player and coach",
+   "url": "https://en.wikipedia.org/wiki/Paul_McGregor_(rugby_league)"
   }
  ],
  "trivia": [
   {
-   "q": "Who is the youngest person to receive a Nobel Prize?",
-   "a": "Malala Yousafzai",
+   "q": "Who invented the first ever chocolate bar, in 1847?",
+   "a": "Joseph Fry",
    "w": [
-    "Lawrence Bragg",
-    "Werner Heisenberg",
-    "Yasser Arafat"
+    "Andrew Johnson",
+    "John Cadbury",
+    "John Tyler"
    ]
   },
   {
-   "q": "Which American-owned brewery led the country in sales by volume in 2015?",
-   "a": "D. G. Yuengling and Son, Inc",
+   "q": "Which restaurant's mascot is a clown?",
+   "a": "McDonald's",
    "w": [
-    "Anheuser Busch",
-    "Boston Beer Company",
-    "Miller Coors"
+    "Whataburger",
+    "Burger King",
+    "Sonic"
    ]
   },
   {
-   "q": "What is the closest planet to our solar system's sun?",
-   "a": "Mercury",
+   "q": "What is the perimeter of a circle more commonly known as?",
+   "a": "Circumference",
    "w": [
-    "Mars",
-    "Jupiter",
-    "Earth"
+    "Diameter",
+    "Radius",
+    "Arc"
    ]
   },
   {
-   "q": "What are Panama hats made out of?",
-   "a": "Straw",
+   "q": "Which of these words refers to something made, distributed, or sold illegally?",
+   "a": "Bootleg",
    "w": [
-    "Silk",
-    "Hemp",
-    "Flax"
+    "Bootblack",
+    "Bootlace",
+    "Bootstrap"
    ]
   },
   {
-   "q": "Which of the following is not one of the groups on the periodic table?",
-   "a": "Fluorines",
+   "q": "Alzheimer's disease primarily affects which part of the human body?",
+   "a": "Brain",
    "w": [
-    "Alkali Metals",
-    "Halogens",
-    "Noble Gases"
+    "Lungs",
+    "Skin",
+    "Heart"
    ]
   },
   {
-   "q": "Dry ice is the solid form of what substance?",
-   "a": "Carbon dioxide",
+   "q": "What is the speed of light in a vacuum?",
+   "a": "299,792,458 m/s",
    "w": [
-    "Nitrogen",
-    "Ammonia",
-    "Oxygen"
+    "50,461 m/s",
+    "308,215,043 m/s",
+    "751,665,014,151 m/s"
    ]
   },
   {
-   "q": "Naturally occuring uranium primarily consists of which isotope?",
-   "a": "238",
+   "q": "Which noble gas has the lowest atomic number?",
+   "a": "Helium",
    "w": [
-    "235",
-    "239",
-    "233"
+    "Neon",
+    "Argon",
+    "Krypton"
    ]
   },
   {
-   "q": "Who discovered the Law of Gravity?",
-   "a": "Sir Isaac Newton",
+   "q": "The human heart has how many chambers?",
+   "a": "4",
    "w": [
-    "Galileo Galilei",
-    "Charles Darwin",
-    "Albert Einstein"
+    "2",
+    "6",
+    "3"
    ]
   },
   {
-   "q": "What is Canada's smallest province?",
-   "a": "Prince Edward Island",
+   "q": "Which continent is considered the largest and most populous continent in the world?",
+   "a": "Asia",
    "w": [
-    "New Brunswick",
-    "Nova Scotia",
-    "Yukon"
+    "Africa",
+    "Europe",
+    "North America"
    ]
   },
   {
-   "q": "Which area of Eastern Europe is famous for its association with vampires?",
-   "a": "Transylvania",
+   "q": "Which of the following languages does NOT use the Latin alphabet?",
+   "a": "Georgian",
    "w": [
-    "Silesia",
-    "Macedonia",
-    "Slovakia"
+    "Turkish",
+    "Swahili",
+    "Vietnamese"
    ]
   },
   {
-   "q": "What is the capital of Spain?",
-   "a": "Madrid",
+   "q": "What is the largest country, by area, that has only one time zone?",
+   "a": "China",
    "w": [
-    "Barcelona",
-    "Sevilla",
-    "Toledo"
+    "Canada",
+    "India",
+    "Russia"
    ]
   },
   {
-   "q": "In which country is the city of Rio de Janeiro?",
-   "a": "Brazil",
+   "q": "Where was the ancient city of Pompeii?",
+   "a": "Italy",
    "w": [
-    "Peru",
-    "Chile",
-    "Venezuela"
+    "East Africa",
+    "South America",
+    "Pompilanus"
    ]
   }
  ],
