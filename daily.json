@@ -2,150 +2,150 @@
  "date": "2026-12-31",
  "history": [
   {
+   "year": 1983,
+   "text": "In Nigeria, a coup d'état led by Major General Muhammadu Buhari ends the Second Nigerian Republic.",
+   "url": "https://en.wikipedia.org/wiki/Nigeria"
+  },
+  {
+   "year": 1796,
+   "text": "The incorporation of Baltimore as a city.",
+   "url": "https://en.wikipedia.org/wiki/Baltimore"
+  },
+  {
+   "year": 1983,
+   "text": "Two Australian biologists published an article titled \"A Synopsis of the Class Reptilia in Australia\", initiating the Wells and Wellington affair.",
+   "url": "https://en.wikipedia.org/wiki/Wells_and_Wellington_affair"
+  },
+  {
    "year": 1857,
-   "text": "Queen Victoria announced the choice of Ottawa , then a small logging town, to be the capital of the British colony of Canada.",
+   "text": "Queen Victoria chooses Ottawa, then a small logging town, as the capital of the Province of Canada.",
    "url": "https://en.wikipedia.org/wiki/Queen_Victoria"
-  },
-  {
-   "year": 1790,
-   "text": "Efimeris, the oldest Greek newspaper of which issues have survived till today, is published for the first time.",
-   "url": "https://en.wikipedia.org/wiki/Efimeris"
-  },
-  {
-   "year": 1981,
-   "text": "A coup d'état in Ghana removes President Hilla Limann's PNP government and replaces it with the Provisional National Defence Council led by Flight lieutenant Jerry Rawlings.",
-   "url": "https://en.wikipedia.org/wiki/1981_Ghanaian_coup_d'%C3%A9tat"
-  },
-  {
-   "year": 1906,
-   "text": "Mozaffar ad-Din Shah Qajar signs the Persian Constitution of 1906.",
-   "url": "https://en.wikipedia.org/wiki/Mozaffar_ad-Din_Shah_Qajar"
   }
  ],
  "births": [
   {
-   "year": 1975,
-   "text": "Rob Penders, Dutch footballer",
-   "url": "https://en.wikipedia.org/wiki/Rob_Penders"
+   "year": 1956,
+   "text": "Robert Goodwill, English farmer and politician",
+   "url": "https://en.wikipedia.org/wiki/Robert_Goodwill"
   },
   {
-   "year": 1979,
-   "text": "Ricky Whittle, British actor",
-   "url": "https://en.wikipedia.org/wiki/Ricky_Whittle"
+   "year": 1950,
+   "text": "Cheryl Womack, American businesswoman",
+   "url": "https://en.wikipedia.org/wiki/Cheryl_Womack"
   },
   {
-   "year": 1970,
-   "text": "Jorjão, Brazilian footballer",
-   "url": "https://en.wikipedia.org/wiki/Jorj%C3%A3o_(footballer)"
+   "year": 1991,
+   "text": "Dennis Everberg, Swedish ice hockey player",
+   "url": "https://en.wikipedia.org/wiki/Dennis_Everberg"
   }
  ],
  "trivia": [
   {
-   "q": "The word \"dozen\" usually refers to a group of how many objects?",
-   "a": "12",
+   "q": "What is the profession of Elon Musk's mom, Maye Musk?",
+   "a": "Model",
    "w": [
-    "6",
-    "20",
-    "10"
+    "Professor",
+    "Biologist",
+    "Musician"
    ]
   },
   {
-   "q": "Five dollars is worth how many nickels?",
-   "a": "100",
+   "q": "Which country has the Union Jack in its flag?",
+   "a": "New Zealand",
    "w": [
-    "50",
-    "25",
-    "69"
+    "South Africa",
+    "Canada",
+    "Hong Kong"
    ]
   },
   {
-   "q": "What step in cellular respiration forms ATP?",
-   "a": "Oxidative Phosphorylation",
+   "q": "What does a funambulist walk on?",
+   "a": "A Tight Rope",
    "w": [
-    "Glycolysis",
-    "Pyruvate Oxidation",
-    "Calvin Cycle"
+    "Broken Glass",
+    "Balls",
+    "The Moon"
    ]
   },
   {
-   "q": "What planet is not named after a Greek or Roman god?",
-   "a": "Earth",
+   "q": "Which restaurant's mascot is a clown?",
+   "a": "McDonald's",
    "w": [
-    "Jupiter",
-    "Mars",
-    "Mercury"
+    "Whataburger",
+    "Burger King",
+    "Sonic"
    ]
   },
   {
-   "q": "What is the atomic mass of Carbon?",
-   "a": "12",
+   "q": "What produces the green colour of most plant leaves?",
+   "a": "Chlorophyll",
    "w": [
-    "14",
-    "16",
-    "10"
+    "Light refraction",
+    "Natural pigments",
+    "UV radiation"
    ]
   },
   {
-   "q": "Which is the longest bone in the human body?",
-   "a": "Femur",
+   "q": "What is the primary addictive substance found in tobacco?",
+   "a": "Nicotine",
    "w": [
-    "Scapula",
-    "Fibula",
-    "Ulna"
+    "Cathinone",
+    "Ephedrine",
+    "Glaucine"
    ]
   },
   {
-   "q": "Which of the following bones is not in the leg?",
-   "a": "Radius",
+   "q": "How many planets are in our Solar System?",
+   "a": "Eight",
    "w": [
-    "Patella",
-    "Tibia",
-    "Fibula"
+    "Nine",
+    "Seven",
+    "Ten"
    ]
   },
   {
-   "q": "What does the letter 'S' stand for in 'NASA'?",
-   "a": "Space",
+   "q": "Which of these Elements is a metalloid?",
+   "a": "Antimony",
    "w": [
-    "Science",
-    "Society",
-    "Star"
+    "Tin",
+    "Bromine",
+    "Rubidium"
    ]
   },
   {
-   "q": "How many countries does Mexico border?",
-   "a": "3",
+   "q": "What is the largest country in the world?",
+   "a": "Russia",
    "w": [
-    "2",
-    "4",
-    "1"
+    "Canada",
+    "China",
+    "United States"
    ]
   },
   {
-   "q": "What is the capital of Spain?",
-   "a": "Madrid",
+   "q": "What is the name of the peninsula containing Spain and Portugal?",
+   "a": "Iberian Peninsula",
    "w": [
-    "Barcelona",
-    "Sevilla",
-    "Toledo"
+    "European Peninsula",
+    "Peloponnesian Peninsula",
+    "Scandinavian Peninsula"
    ]
   },
   {
-   "q": "Which country was NOT part of the Soviet Union?",
-   "a": "Romania",
+   "q": "What is the capital of Finland?",
+   "a": "Helsinki",
    "w": [
-    "Turkmenistan",
-    "Belarus",
-    "Tajikistan"
+    "Jabraltar",
+    "Macedonia",
+    "Oslo"
    ]
   },
   {
-   "q": "Which of the following European languages is classified as a \"language isolate?\"",
-   "a": "Basque",
+   "q": "Which of the following former Yugoslavian states is landlocked?",
+   "a": "Serbia",
    "w": [
-    "Galician",
-    "Maltese",
-    "Hungarian"
+    "Bosnia and Herzegovina",
+    "Montenegro",
+    "Croatia"
    ]
   }
  ],
