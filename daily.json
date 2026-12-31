@@ -2,105 +2,96 @@
  "date": "2026-12-31",
  "history": [
   {
+   "year": 1660,
+   "text": "James, Duke of York is named Duke of Normandy by Louis XIV of France.",
+   "url": "https://en.wikipedia.org/wiki/James_II_of_England"
+  },
+  {
    "year": 1907,
-   "text": "The first ever ball drop in Times Square.",
+   "text": "New York City held its first annual ball drop event in Times Square as part of New Year's Eve celebrations.",
    "url": "https://en.wikipedia.org/wiki/Times_Square_Ball"
   },
   {
+   "year": 1983,
+   "text": "The AT&T Bell System is broken up by the United States Government.",
+   "url": "https://en.wikipedia.org/wiki/AT%26T_Corporation"
+  },
+  {
    "year": 1999,
-   "text": "The first President of Russia, Boris Yeltsin, resigns from office, leaving Prime Minister Vladimir Putin as the acting President and successor.",
-   "url": "https://en.wikipedia.org/wiki/President_of_Russia"
-  },
-  {
-   "year": 1879,
-   "text": "Thomas Edison demonstrates incandescent lighting to the public for the first time, in Menlo Park, New Jersey.",
-   "url": "https://en.wikipedia.org/wiki/Thomas_Edison"
-  },
-  {
-   "year": 2011,
-   "text": "NASA succeeds in putting the first of two Gravity Recovery and Interior Laboratory satellites in orbit around the Moon.",
-   "url": "https://en.wikipedia.org/wiki/NASA"
+   "text": "Russian prime minister Vladimir Putin became acting president upon President Boris Yeltsin's unexpected resignation.",
+   "url": "https://en.wikipedia.org/wiki/Vladimir_Putin"
   }
  ],
  "births": [
   {
-   "year": 1949,
-   "text": "Susan Shwartz, American author",
-   "url": "https://en.wikipedia.org/wiki/Susan_Shwartz"
+   "year": 2002,
+   "text": "Sophia Laforteza, Filipino-American singer",
+   "url": "https://en.wikipedia.org/wiki/Sophia_Laforteza"
   },
   {
-   "year": 1959,
-   "text": "Liveris Andritsos, Greek basketball player",
-   "url": "https://en.wikipedia.org/wiki/Liveris_Andritsos"
+   "year": 1952,
+   "text": "Jean-Pierre Rives, French rugby player, painter, and sculptor",
+   "url": "https://en.wikipedia.org/wiki/Jean-Pierre_Rives"
   },
   {
-   "year": 1981,
-   "text": "Jason Campbell, American football player",
-   "url": "https://en.wikipedia.org/wiki/Jason_Campbell"
+   "year": 1982,
+   "text": "The Rocket Summer, American singer-songwriter, guitarist, and producer",
+   "url": "https://en.wikipedia.org/wiki/The_Rocket_Summer"
   }
  ],
  "trivia": [
   {
-   "q": "Which country, not including Japan, has the most people of Japanese descent?",
-   "a": "Brazil",
+   "q": "Who is the youngest person to receive a Nobel Prize?",
+   "a": "Malala Yousafzai",
    "w": [
-    "China",
-    "South Korea",
-    "United States of America"
+    "Lawrence Bragg",
+    "Werner Heisenberg",
+    "Yasser Arafat"
    ]
   },
   {
-   "q": "In which cardinal direction does the Sun rise from?",
-   "a": "East",
+   "q": "Which American-owned brewery led the country in sales by volume in 2015?",
+   "a": "D. G. Yuengling and Son, Inc",
    "w": [
-    "West",
-    "North",
-    "South"
+    "Anheuser Busch",
+    "Boston Beer Company",
+    "Miller Coors"
    ]
   },
   {
-   "q": "Which canal connects the Mediterranean Sea with the Red Sea?",
-   "a": "Suez Canal",
+   "q": "What is the closest planet to our solar system's sun?",
+   "a": "Mercury",
    "w": [
-    "Panama Canal",
-    "Sinai Canal",
-    "Qaraqum Canal"
+    "Mars",
+    "Jupiter",
+    "Earth"
    ]
   },
   {
-   "q": "What is Tasmania?",
-   "a": "An Australian State",
+   "q": "What are Panama hats made out of?",
+   "a": "Straw",
    "w": [
-    "A flavor of Ben and Jerry's ice-cream",
-    "A Psychological Disorder",
-    "The Name of a Warner Brothers Cartoon Character"
+    "Silk",
+    "Hemp",
+    "Flax"
    ]
   },
   {
-   "q": "What is the elemental symbol for mercury?",
-   "a": "Hg",
+   "q": "Which of the following is not one of the groups on the periodic table?",
+   "a": "Fluorines",
    "w": [
-    "Me",
-    "Mc",
-    "Hy"
+    "Alkali Metals",
+    "Halogens",
+    "Noble Gases"
    ]
   },
   {
-   "q": "Which element has the chemical symbol 'Fe'?",
-   "a": "Iron",
+   "q": "Dry ice is the solid form of what substance?",
+   "a": "Carbon dioxide",
    "w": [
-    "Gold",
-    "Silver",
-    "Tin"
-   ]
-  },
-  {
-   "q": "The asteroid belt is located between which two planets?",
-   "a": "Mars and Jupiter",
-   "w": [
-    "Jupiter and Saturn",
-    "Mercury and Venus",
-    "Earth and Mars"
+    "Nitrogen",
+    "Ammonia",
+    "Oxygen"
    ]
   },
   {
@@ -113,39 +104,48 @@
    ]
   },
   {
-   "q": "Vatican City, the smallest country in the world, is fully enclosed by which country?",
-   "a": "Italy",
+   "q": "Who discovered the Law of Gravity?",
+   "a": "Sir Isaac Newton",
    "w": [
-    "France",
-    "Spain",
-    "Germany"
+    "Galileo Galilei",
+    "Charles Darwin",
+    "Albert Einstein"
    ]
   },
   {
-   "q": "What is the capital of Scotland?",
-   "a": "Edinburgh",
+   "q": "What is Canada's smallest province?",
+   "a": "Prince Edward Island",
    "w": [
-    "Glasgow",
-    "Dundee",
-    "London"
+    "New Brunswick",
+    "Nova Scotia",
+    "Yukon"
    ]
   },
   {
-   "q": "What country has a horizontal bicolor red and white flag?",
-   "a": "Monaco",
+   "q": "Which area of Eastern Europe is famous for its association with vampires?",
+   "a": "Transylvania",
    "w": [
-    "Bahrain",
-    "Malta",
-    "Liechenstein"
+    "Silesia",
+    "Macedonia",
+    "Slovakia"
    ]
   },
   {
-   "q": "What is the capital of India?",
-   "a": "New Delhi",
+   "q": "What is the capital of Spain?",
+   "a": "Madrid",
    "w": [
-    "Beijing",
-    "Montreal",
-    "Tithi"
+    "Barcelona",
+    "Sevilla",
+    "Toledo"
+   ]
+  },
+  {
+   "q": "In which country is the city of Rio de Janeiro?",
+   "a": "Brazil",
+   "w": [
+    "Peru",
+    "Chile",
+    "Venezuela"
    ]
   }
  ],
