@@ -1,97 +1,97 @@
 {
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "history": [
   {
-   "year": 1955,
-   "text": "General Motors becomes the first U.S. corporation to make over US$1 billion in a year.",
-   "url": "https://en.wikipedia.org/wiki/General_Motors"
+   "year": 1899,
+   "text": "Spanish rule ends in Cuba.",
+   "url": "https://en.wikipedia.org/wiki/Captaincy_General_of_Cuba"
   },
   {
-   "year": 2009,
-   "text": "Both a blue moon and a lunar eclipse occur.",
-   "url": "https://en.wikipedia.org/wiki/Blue_moon"
+   "year": 1259,
+   "text": "Michael VIII Palaiologos is proclaimed co-emperor of the Empire of Nicaea with his ward John IV Laskaris.",
+   "url": "https://en.wikipedia.org/wiki/Michael_VIII_Palaiologos"
   },
   {
-   "year": 2020,
-   "text": "The World Health Organization issues its first emergency use validation for a COVID-19 vaccine.",
-   "url": "https://en.wikipedia.org/wiki/COVID-19_vaccine"
+   "year": 1928,
+   "text": "Joseph Stalin's personal secretary, Boris Bazhanov, crossed the Iranian border and defected from the Soviet Union.",
+   "url": "https://en.wikipedia.org/wiki/Joseph_Stalin"
   },
   {
-   "year": 1968,
-   "text": "The first flight of the Tupolev Tu-144, the first civilian supersonic transport in the world.",
-   "url": "https://en.wikipedia.org/wiki/Tupolev_Tu-144"
+   "year": 2007,
+   "text": "Bulgaria and Romania join the EU.",
+   "url": "https://en.wikipedia.org/wiki/Bulgaria"
   }
  ],
  "births": [
   {
-   "year": 1989,
-   "text": "Kelvin Herrera, Dominican baseball player",
-   "url": "https://en.wikipedia.org/wiki/Kelvin_Herrera"
+   "year": 1995,
+   "text": "Sardar Azmoun, Iranian footballer",
+   "url": "https://en.wikipedia.org/wiki/Sardar_Azmoun"
   },
   {
-   "year": 1968,
-   "text": "Gerry Dee, Canadian comedian, actor, and screenwriter",
-   "url": "https://en.wikipedia.org/wiki/Gerry_Dee"
+   "year": 1944,
+   "text": "Jimmy Hart, American professional wrestling manager",
+   "url": "https://en.wikipedia.org/wiki/Jimmy_Hart"
   },
   {
-   "year": 1997,
-   "text": "Cameron Carter-Vickers, English-American soccer player",
-   "url": "https://en.wikipedia.org/wiki/Cameron_Carter-Vickers"
+   "year": 1994,
+   "text": "Brendan Elliot, Australian rugby league player",
+   "url": "https://en.wikipedia.org/wiki/Brendan_Elliot"
   }
  ],
  "trivia": [
   {
-   "q": "When was the Playstation 3 released?",
-   "a": "November 11, 2006",
+   "q": "What step in cellular respiration forms ATP?",
+   "a": "Oxidative Phosphorylation",
    "w": [
-    "January 8, 2007",
-    "December 25, 2007",
-    "July 16, 2006"
+    "Glycolysis",
+    "Pyruvate Oxidation",
+    "Calvin Cycle"
    ]
   },
   {
-   "q": "Red Vines is a brand of what type of candy?",
-   "a": "Licorice",
+   "q": "Which restaurant's mascot is a clown?",
+   "a": "McDonald's",
    "w": [
-    "Lollipop",
-    "Chocolate",
-    "Bubblegum"
+    "Whataburger",
+    "Burger King",
+    "Sonic"
    ]
   },
   {
-   "q": "What is the name of the extra pedal on a manual or standard transmission car?",
-   "a": "Clutch",
+   "q": "Which American president appears on a one dollar bill?",
+   "a": "George Washington",
    "w": [
-    "Shifter",
-    "Booster",
-    "Parking Brake"
+    "Thomas Jefferson",
+    "Abraham Lincoln",
+    "Benjamin Franklin"
    ]
   },
   {
-   "q": "What is the thin, outermost layer of the Earth?",
-   "a": "Crust",
+   "q": "Which is the second largest native language spoken in Spain by numbers of speakers?",
+   "a": "Catalan",
    "w": [
-    "Exosphere",
-    "Mantle",
-    "Outer Core"
+    "Portuguese",
+    "Spanish",
+    "French"
    ]
   },
   {
-   "q": "What was the name of the first artificial Earth satellite, launched by the Soviet Union in 1957?",
-   "a": "Sputnik 1",
+   "q": "How many moons does Pluto have?",
+   "a": "Five",
    "w": [
-    "Soyuz 7K-OK",
-    "Zenit-2",
-    "Voskhod 3KV"
+    "Two",
+    "Three",
+    "One"
    ]
   },
   {
-   "q": "What is an example of a bacterial pathogen?",
-   "a": "Cholera",
+   "q": "Which of the following blood vessels carries deoxygenated blood?",
+   "a": "Pulmonary Artery",
    "w": [
-    "Measles",
-    "AIDS",
-    "Ringworm"
+    "Pulmonary Vein",
+    "Aorta",
+    "Coronary Artery"
    ]
   },
   {
@@ -104,53 +104,62 @@
    ]
   },
   {
-   "q": "Where was the ancient city of Pompeii?",
-   "a": "Italy",
+   "q": "What is the chemical symbol for Helium?",
+   "a": "He",
    "w": [
-    "East Africa",
-    "South America",
-    "Pompilanus"
+    "H",
+    "Hg",
+    "Hs"
    ]
   },
   {
-   "q": "What is the capital of the American state of Arizona?",
-   "a": "Phoenix",
+   "q": "In which ocean is the R union island?",
+   "a": "Indian Ocean",
    "w": [
-    "Montgomery",
-    "Tallahassee",
-    "Raleigh"
+    "Atlantic Ocean",
+    "South Pacific Ocean",
+    "North Pacific Ocean"
    ]
   },
   {
-   "q": "Which Borough is the farthest in the north of New York City?",
-   "a": "Bronx",
+   "q": "Which area of Eastern Europe is famous for its association with vampires?",
+   "a": "Transylvania",
    "w": [
-    "Queens",
-    "Brooklyn",
-    "Manhattan"
+    "Silesia",
+    "Macedonia",
+    "Slovakia"
    ]
   },
   {
-   "q": "How many stars are featured on New Zealand's flag?",
-   "a": "4",
+   "q": "What is the capital of Scotland?",
+   "a": "Edinburgh",
    "w": [
-    "5",
-    "2",
-    "0"
+    "Glasgow",
+    "Dundee",
+    "London"
+   ]
+  },
+  {
+   "q": "On which continent does the Andes mountain range lie?",
+   "a": "South America",
+   "w": [
+    "Europe",
+    "Asia",
+    "Africa"
    ]
   }
  ],
  "apod": {
-  "title": "A Year of Launches",
-  "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2026/december/LaunchpadWrapped-Orlando-StevenMadow.jpg",
-  "text": "Tonight there will be celebrations and fireworks shows in many parts of the world. A professional display may typically have tens to hundreds of fireworks per minute, or more. In contrast, today's featured image presents a much slower display. How so? The fiery tracks in the sky shown here were caused by rocket launches on different days of the year, each one observed for about five minutes from a rooftop in Orlando,",
-  "credit": "Steven Madow"
+  "title": "An Atlas of the Southern Summer Sky",
+  "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2027/january/Outlook-2mtpqwvm.jpg",
+  "text": "If you could see deep into the southern sky, what wonders might appear? In this panoramic composite image, the Milky Way arches across the sky, mapping many of the Southern Hemisphere’s most iconic summer deep-sky objects, from the Eridanus Loop and Barnard’s Loop to the immense Gum Nebula, the Carina Nebula, and both Magellanic Clouds. This image was taken over the rocky coastline of Te Arai, in New Zealand, during ",
+  "credit": "Zihang Zhou"
  },
  "art": {
-  "title": "Young Ladies of the Village",
-  "artist": "Gustave Courbet",
-  "date": "1851–52",
-  "img": "https://images.metmuseum.org/CRDImages/ep/web-large/DT1967.jpg",
-  "url": "https://www.metmuseum.org/art/collection/search/438820"
+  "title": "Lion",
+  "artist": "Unknown artist",
+  "date": "after 1200",
+  "img": "https://images.metmuseum.org/CRDImages/cl/web-large/DP-43080-001.jpg",
+  "url": "https://www.metmuseum.org/art/collection/search/471061"
  }
 }
