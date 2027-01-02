@@ -2,150 +2,150 @@
  "date": "2027-01-02",
  "history": [
   {
-   "year": 1967,
-   "text": "Ronald Reagan  began his career in government when he was sworn in as the 33rd governor of California.",
-   "url": "https://en.wikipedia.org/wiki/Ronald_Reagan"
+   "year": 533,
+   "text": "Mercurius becomes Pope John II, the first pope to adopt a new name upon elevation to the papacy.",
+   "url": "https://en.wikipedia.org/wiki/Pope_John_II"
   },
   {
-   "year": 2004,
-   "text": "The Stardust space probe flew by the comet Wild 2 and collected particle samples from its coma, which were later returned to Earth.",
-   "url": "https://en.wikipedia.org/wiki/Stardust_(spacecraft)"
+   "year": 1900,
+   "text": "Chicago Canal opens.",
+   "url": "https://en.wikipedia.org/wiki/Chicago_Sanitary_and_Ship_Canal"
   },
   {
-   "year": 2004,
-   "text": "Stardust successfully flies past Comet Wild 2, collecting samples that are returned to Earth.",
-   "url": "https://en.wikipedia.org/wiki/Stardust_(spacecraft)"
+   "year": 2024,
+   "text": "South Korean opposition leader Lee Jae Myung is stabbed in the neck in Gadeokdo, Busan.",
+   "url": "https://en.wikipedia.org/wiki/Lee_Jae_Myung"
   },
   {
-   "year": 1942,
-   "text": "The Federal Bureau of Investigation (FBI) obtains the conviction of 33 members of a German spy ring headed by Fritz Joubert Duquesne in the largest espionage case in United States history; Also known as the Duquesne Spy Ring.",
-   "url": "https://en.wikipedia.org/wiki/Federal_Bureau_of_Investigation"
+   "year": 1788,
+   "text": "Georgia becomes the fourth state to ratify the United States Constitution.",
+   "url": "https://en.wikipedia.org/wiki/Georgia_(U.S._state)"
   }
  ],
  "births": [
   {
-   "year": 1980,
-   "text": "David Gyasi, British actor",
-   "url": "https://en.wikipedia.org/wiki/David_Gyasi"
+   "year": 1972,
+   "text": "Shiraz Minwalla, Indian theoretical physicist and string theorist",
+   "url": "https://en.wikipedia.org/wiki/Shiraz_Minwalla"
   },
   {
-   "year": 1997,
-   "text": "Arshad Nadeem, Pakistani javelin thrower",
-   "url": "https://en.wikipedia.org/wiki/Arshad_Nadeem"
+   "year": 1969,
+   "text": "Christy Turlington, American model",
+   "url": "https://en.wikipedia.org/wiki/Christy_Turlington"
   },
   {
-   "year": 1948,
-   "text": "Judith Miller, American journalist",
-   "url": "https://en.wikipedia.org/wiki/Judith_Miller"
+   "year": 1999,
+   "text": "Georgios Kalaitzakis, Greek basketball player",
+   "url": "https://en.wikipedia.org/wiki/Georgios_Kalaitzakis"
   }
  ],
  "trivia": [
   {
-   "q": "What is Tasmania?",
-   "a": "An Australian State",
+   "q": "Which is the second largest native language spoken in Spain by numbers of speakers?",
+   "a": "Catalan",
    "w": [
-    "A flavor of Ben and Jerry's ice-cream",
-    "A Psychological Disorder",
-    "The Name of a Warner Brothers Cartoon Character"
+    "Portuguese",
+    "Spanish",
+    "French"
    ]
   },
   {
-   "q": "What is the closest planet to our solar system's sun?",
-   "a": "Mercury",
+   "q": "In \"Katamari Damacy\", you control a character known as:",
+   "a": "The Prince",
    "w": [
-    "Mars",
-    "Jupiter",
-    "Earth"
+    "Fujio",
+    "Ichigo",
+    "Foomin"
    ]
   },
   {
-   "q": "Which country, not including Japan, has the most people of Japanese descent?",
-   "a": "Brazil",
+   "q": "What was the nickname given to the Hughes H-4 Hercules, a heavy transport flying boat which achieved flight in 1947?",
+   "a": "Spruce Goose",
    "w": [
-    "China",
-    "South Korea",
-    "United States of America"
+    "Noah's Ark",
+    "Fat Man",
+    "Trojan Horse"
    ]
   },
   {
-   "q": "On a dartboard, what number is directly opposite No. 1?",
-   "a": "19",
+   "q": "What is the largest organ of the human body?",
+   "a": "Skin",
    "w": [
-    "20",
-    "12",
-    "15"
+    "Heart",
+    "large Intestine",
+    "Liver"
    ]
   },
   {
-   "q": "How many planets make up our Solar System?",
-   "a": "8",
+   "q": "What is the standard SI unit for mass?",
+   "a": "Kilogram",
    "w": [
-    "7",
-    "9",
-    "6"
+    "Tonne",
+    "Pound",
+    "Gram"
    ]
   },
   {
-   "q": "Who discovered the Law of Gravity?",
-   "a": "Sir Isaac Newton",
+   "q": "Which of the following blood vessels carries deoxygenated blood?",
+   "a": "Pulmonary Artery",
    "w": [
-    "Galileo Galilei",
-    "Charles Darwin",
-    "Albert Einstein"
+    "Pulmonary Vein",
+    "Aorta",
+    "Coronary Artery"
    ]
   },
   {
-   "q": "What does DNA stand for?",
-   "a": "Deoxyribonucleic Acid",
+   "q": "Human cells typically have how many copies of each gene?",
+   "a": "2",
    "w": [
-    "Deoxyribogenetic Acid",
-    "Deoxyribogenetic Atoms",
-    "Detoxic Acid"
+    "1",
+    "4",
+    "3"
    ]
   },
   {
-   "q": "Which gas forms about 78% of the Earth s atmosphere?",
-   "a": "Nitrogen",
+   "q": "What is the \"powerhouse\" of the Eukaryotic animal cell?",
+   "a": "Mitochondria",
    "w": [
-    "Oxygen",
-    "Argon",
-    "Carbon Dioxide"
+    "Nucleus",
+    "Chloroplast",
+    "Endoplasmic Reticulum"
    ]
   },
   {
-   "q": "Which city is the capital of the United States of America?",
-   "a": "Washington D.C",
+   "q": "The body of the Egyptian Sphinx was based on which animal?",
+   "a": "Lion",
    "w": [
-    "Seattle",
-    "Albany",
-    "Los Angeles"
+    "Bull",
+    "Horse",
+    "Dog"
    ]
   },
   {
-   "q": "Which Russian oblast forms a border with Poland?",
-   "a": "Kaliningrad",
+   "q": "All of the following are classified as Finno-Ugric languages EXCEPT:",
+   "a": "Samoyedic",
    "w": [
-    "Samara",
-    "Nizhny Novgorod",
-    "Omsk"
+    "Hungarian",
+    "Finnish",
+    "Estonian"
    ]
   },
   {
-   "q": "Greenland is a part of which kingdom?",
-   "a": "Denmark",
+   "q": "On which continent does the Andes mountain range lie?",
+   "a": "South America",
    "w": [
-    "Sweden",
-    "Norway",
-    "United Kingdom"
+    "Europe",
+    "Asia",
+    "Africa"
    ]
   },
   {
-   "q": "Which country does Austria not border?",
-   "a": "France",
+   "q": "Which city is the biggest in Canada?",
+   "a": "Toronto",
    "w": [
-    "Slovenia",
-    "Switzerland",
-    "Slovakia"
+    "Montreal",
+    "Vancouver",
+    "Ottawa"
    ]
   }
  ],
