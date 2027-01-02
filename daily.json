@@ -1,165 +1,165 @@
 {
- "date": "2027-01-01",
+ "date": "2027-01-02",
  "history": [
   {
-   "year": 1899,
-   "text": "Spanish rule ends in Cuba.",
-   "url": "https://en.wikipedia.org/wiki/Captaincy_General_of_Cuba"
+   "year": 1967,
+   "text": "Ronald Reagan  began his career in government when he was sworn in as the 33rd governor of California.",
+   "url": "https://en.wikipedia.org/wiki/Ronald_Reagan"
   },
   {
-   "year": 1259,
-   "text": "Michael VIII Palaiologos is proclaimed co-emperor of the Empire of Nicaea with his ward John IV Laskaris.",
-   "url": "https://en.wikipedia.org/wiki/Michael_VIII_Palaiologos"
+   "year": 2004,
+   "text": "The Stardust space probe flew by the comet Wild 2 and collected particle samples from its coma, which were later returned to Earth.",
+   "url": "https://en.wikipedia.org/wiki/Stardust_(spacecraft)"
   },
   {
-   "year": 1928,
-   "text": "Joseph Stalin's personal secretary, Boris Bazhanov, crossed the Iranian border and defected from the Soviet Union.",
-   "url": "https://en.wikipedia.org/wiki/Joseph_Stalin"
+   "year": 2004,
+   "text": "Stardust successfully flies past Comet Wild 2, collecting samples that are returned to Earth.",
+   "url": "https://en.wikipedia.org/wiki/Stardust_(spacecraft)"
   },
   {
-   "year": 2007,
-   "text": "Bulgaria and Romania join the EU.",
-   "url": "https://en.wikipedia.org/wiki/Bulgaria"
+   "year": 1942,
+   "text": "The Federal Bureau of Investigation (FBI) obtains the conviction of 33 members of a German spy ring headed by Fritz Joubert Duquesne in the largest espionage case in United States history; Also known as the Duquesne Spy Ring.",
+   "url": "https://en.wikipedia.org/wiki/Federal_Bureau_of_Investigation"
   }
  ],
  "births": [
   {
-   "year": 1995,
-   "text": "Sardar Azmoun, Iranian footballer",
-   "url": "https://en.wikipedia.org/wiki/Sardar_Azmoun"
+   "year": 1980,
+   "text": "David Gyasi, British actor",
+   "url": "https://en.wikipedia.org/wiki/David_Gyasi"
   },
   {
-   "year": 1944,
-   "text": "Jimmy Hart, American professional wrestling manager",
-   "url": "https://en.wikipedia.org/wiki/Jimmy_Hart"
+   "year": 1997,
+   "text": "Arshad Nadeem, Pakistani javelin thrower",
+   "url": "https://en.wikipedia.org/wiki/Arshad_Nadeem"
   },
   {
-   "year": 1994,
-   "text": "Brendan Elliot, Australian rugby league player",
-   "url": "https://en.wikipedia.org/wiki/Brendan_Elliot"
+   "year": 1948,
+   "text": "Judith Miller, American journalist",
+   "url": "https://en.wikipedia.org/wiki/Judith_Miller"
   }
  ],
  "trivia": [
   {
-   "q": "What step in cellular respiration forms ATP?",
-   "a": "Oxidative Phosphorylation",
+   "q": "What is Tasmania?",
+   "a": "An Australian State",
    "w": [
-    "Glycolysis",
-    "Pyruvate Oxidation",
-    "Calvin Cycle"
+    "A flavor of Ben and Jerry's ice-cream",
+    "A Psychological Disorder",
+    "The Name of a Warner Brothers Cartoon Character"
    ]
   },
   {
-   "q": "Which restaurant's mascot is a clown?",
-   "a": "McDonald's",
+   "q": "What is the closest planet to our solar system's sun?",
+   "a": "Mercury",
    "w": [
-    "Whataburger",
-    "Burger King",
-    "Sonic"
+    "Mars",
+    "Jupiter",
+    "Earth"
    ]
   },
   {
-   "q": "Which American president appears on a one dollar bill?",
-   "a": "George Washington",
+   "q": "Which country, not including Japan, has the most people of Japanese descent?",
+   "a": "Brazil",
    "w": [
-    "Thomas Jefferson",
-    "Abraham Lincoln",
-    "Benjamin Franklin"
+    "China",
+    "South Korea",
+    "United States of America"
    ]
   },
   {
-   "q": "Which is the second largest native language spoken in Spain by numbers of speakers?",
-   "a": "Catalan",
+   "q": "On a dartboard, what number is directly opposite No. 1?",
+   "a": "19",
    "w": [
-    "Portuguese",
-    "Spanish",
-    "French"
+    "20",
+    "12",
+    "15"
    ]
   },
   {
-   "q": "How many moons does Pluto have?",
-   "a": "Five",
+   "q": "How many planets make up our Solar System?",
+   "a": "8",
    "w": [
-    "Two",
-    "Three",
-    "One"
+    "7",
+    "9",
+    "6"
    ]
   },
   {
-   "q": "Which of the following blood vessels carries deoxygenated blood?",
-   "a": "Pulmonary Artery",
+   "q": "Who discovered the Law of Gravity?",
+   "a": "Sir Isaac Newton",
    "w": [
-    "Pulmonary Vein",
-    "Aorta",
-    "Coronary Artery"
+    "Galileo Galilei",
+    "Charles Darwin",
+    "Albert Einstein"
    ]
   },
   {
-   "q": "What is the standard SI unit for time?",
-   "a": "Second",
+   "q": "What does DNA stand for?",
+   "a": "Deoxyribonucleic Acid",
    "w": [
-    "Minute",
-    "Hour",
-    "Day"
+    "Deoxyribogenetic Acid",
+    "Deoxyribogenetic Atoms",
+    "Detoxic Acid"
    ]
   },
   {
-   "q": "What is the chemical symbol for Helium?",
-   "a": "He",
+   "q": "Which gas forms about 78% of the Earth s atmosphere?",
+   "a": "Nitrogen",
    "w": [
-    "H",
-    "Hg",
-    "Hs"
+    "Oxygen",
+    "Argon",
+    "Carbon Dioxide"
    ]
   },
   {
-   "q": "In which ocean is the R union island?",
-   "a": "Indian Ocean",
+   "q": "Which city is the capital of the United States of America?",
+   "a": "Washington D.C",
    "w": [
-    "Atlantic Ocean",
-    "South Pacific Ocean",
-    "North Pacific Ocean"
+    "Seattle",
+    "Albany",
+    "Los Angeles"
    ]
   },
   {
-   "q": "Which area of Eastern Europe is famous for its association with vampires?",
-   "a": "Transylvania",
+   "q": "Which Russian oblast forms a border with Poland?",
+   "a": "Kaliningrad",
    "w": [
-    "Silesia",
-    "Macedonia",
+    "Samara",
+    "Nizhny Novgorod",
+    "Omsk"
+   ]
+  },
+  {
+   "q": "Greenland is a part of which kingdom?",
+   "a": "Denmark",
+   "w": [
+    "Sweden",
+    "Norway",
+    "United Kingdom"
+   ]
+  },
+  {
+   "q": "Which country does Austria not border?",
+   "a": "France",
+   "w": [
+    "Slovenia",
+    "Switzerland",
     "Slovakia"
-   ]
-  },
-  {
-   "q": "What is the capital of Scotland?",
-   "a": "Edinburgh",
-   "w": [
-    "Glasgow",
-    "Dundee",
-    "London"
-   ]
-  },
-  {
-   "q": "On which continent does the Andes mountain range lie?",
-   "a": "South America",
-   "w": [
-    "Europe",
-    "Asia",
-    "Africa"
    ]
   }
  ],
  "apod": {
-  "title": "An Atlas of the Southern Summer Sky",
-  "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2027/january/Outlook-2mtpqwvm.jpg",
-  "text": "If you could see deep into the southern sky, what wonders might appear? In this panoramic composite image, the Milky Way arches across the sky, mapping many of the Southern Hemisphere’s most iconic summer deep-sky objects, from the Eridanus Loop and Barnard’s Loop to the immense Gum Nebula, the Carina Nebula, and both Magellanic Clouds. This image was taken over the rocky coastline of Te Arai, in New Zealand, during ",
-  "credit": "Zihang Zhou"
+  "title": "Galaxies in Space",
+  "url": "https://assets.science.nasa.gov/content/dam/science/cds/apod/apod/2027/january/iss072e574593_DonPetit4096.jpg",
+  "text": "The luminous band of starlight along the plane of our Milky Way galaxy extends beyond the limb of planet Earth in this space age snapshot captured by astronaut Don Pettit. His camera, with low light and long exposure settings, was pointed out the window of a Dragon crew spacecraft docked with the International Space Station on 2025, January 29. The orbital outpost was at an altitude of about 400 kilometers above the ",
+  "credit": "License: NASA, ISS Expedition 72, Don Petit"
  },
  "art": {
-  "title": "Lion",
-  "artist": "Unknown artist",
-  "date": "after 1200",
-  "img": "https://images.metmuseum.org/CRDImages/cl/web-large/DP-43080-001.jpg",
-  "url": "https://www.metmuseum.org/art/collection/search/471061"
+  "title": "Wheat Field with Cypresses",
+  "artist": "Vincent van Gogh",
+  "date": "1889",
+  "img": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-42549-001.jpg",
+  "url": "https://www.metmuseum.org/art/collection/search/436535"
  }
 }
